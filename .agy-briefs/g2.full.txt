@@ -1,0 +1,16 @@
+You are building mini-games for 柴寶島, a gamified financial-literacy prototype inside a Taiwanese bank app (彰化銀行 e財寶). FIRST read SPEC.md fully (especially「遊戲介面」and「視覺風格」), then read js/core.js and css/app.css to see the available SB API and shared classes (.sb-btn, .sb-card, etc).
+
+Rules:
+- Only create/edit the game files assigned below. Do NOT edit core.js, app.css, index.html, data.js or any other file.
+- Plain JS, no modules, no external libraries/CDN/network. Must work from file://.
+- Mobile portrait 320-430px wide, touch + mouse. Each game ~2-3 minutes, genuinely fun, polished visuals (CSS/SVG/emoji; you may use SB.img('shiba-wave'|'shiba-cheer'|'shiba-think'|'shiba-oops'|'shiba-head') for the mascot 柴寶, which falls back to emoji automatically).
+- All UI text in Traditional Chinese (Taiwan). Financial content must be accurate for Taiwan.
+- ctx.difficulty (1-3) must really change the game. Use ctx.say for mascot explanations on right/wrong. Call ctx.finish({stars, score, summary, concepts}) exactly once. destroy() must clear all timers/listeners.
+- When done, verify syntax with: node --check <file>. Reply with a short summary of each game, its concept ids, and how difficulty changes it.
+Assigned files: js/games/credit.js and js/games/invest.js
+
+1) credit.js — id 'credit', title '月底帳單大作戰' (信用卡山: 信用卡/循環利息/信用分數)
+Simulate 6 months as a young person with a credit card. Each month: some purchases happen (choose to buy or skip temptations), then a bill arrives and player picks 繳全額 / 繳最低應繳金額 / 繳一部分 / 忘記繳. Show consequences with animated meters: 帳戶餘額, 卡債, 循環利息 (Taiwan cap: 循環信用利率上限 15% 年利率), 違約金, and 信用分數 (聯徵, show as a gauge — explain 遲繳會影響信用紀錄). End with comparison of what they paid in interest. Difficulty: 1 = 4 months, clear hints; 2 = 6 months + 分期 0 利率 vs 手續費 trap; 3 = income shock event + 預借現金 trap. Concepts: 'revolving-interest', 'minimum-payment', 'credit-score', 'installment'.
+
+2) invest.js — id 'invest', title '定期定額森林' (投資森林: 基金/定期定額/風險屬性)
+Part A: quick 3-question 風險屬性 mini-check (保守/穩健/積極) for flavor. Part B: a market simulation over 24 months with a fluctuating fund NAV line chart (canvas or SVG, seeded random with crashes and rebounds). Player compares strategies: 單筆投入 at month 0 vs 定期定額 each month, and must decide at a crash event whether to 停扣/贖回 or 繼續扣款. Show units accumulated (低點買到更多單位 = 平均成本), final value. Then 2-3 short prediction questions. Emphasize 投資有風險、不保證獲利、分散風險. Difficulty: 1 = gentle market, 2 = one crash, 3 = volatile + 手續費 + 分散投資 choice between 1 fund vs 3 funds. Concepts: 'dca', 'risk-profile', 'diversification', 'volatility'.

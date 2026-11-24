@@ -1,0 +1,15 @@
+# 名詞表
+
+| 名詞 | 意思 | 詳見 |
+|---|---|---|
+| 柴寶島 | 彰銀 e財寶 App 裡的遊戲式金融學習分頁 | `../SPEC.md` |
+| 功能島 | 對應一種理財能力的島，例如保險島 | [C03](concepts/C03-island-level.md) |
+| 財寶大學 | 教系統課程的概念島，不看財富 | [C04](concepts/C04-university.md) |
+| 建築 | 代表財富的畫面元素 | [C01](concepts/C01-dual-axis-visual.md) |
+| 環境 | 代表知識的畫面元素：植被、天氣 | [C01](concepts/C01-dual-axis-visual.md) |
+| 三選二門檻 | 知識、行動、持有三條件，達兩項就升級 | [C03](concepts/C03-island-level.md) |
+| 島嶼向量 | 8 座島等級排成的一列數字，用於行銷分群 | [M02](marketing/M02-rule-table.md) |
+| AUM | 客戶在銀行的總資產（Assets Under Management） | [C02](concepts/C02-wealth-tier.md) |
+| KYC | 認識客戶，包含風險屬性評估 | [L01](compliance/L01-fair-treatment.md) |
+| uplift | 行銷介入帶來的增量效果 | [M03](marketing/M03-ml-uplift.md) |
+| 橫向／縱向聯邦學習 | 同特徵不同人／同一批人不同特徵 | [M04](marketing/M04-federated.md) |
