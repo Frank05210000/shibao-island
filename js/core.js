@@ -53,7 +53,7 @@
   /* ---------------- state ---------------- */
   // 舊版 classic/ 也共用這份 core.js，用 window.SB_STORE_KEY 讓兩版進度分開存
   const KEY = window.SB_STORE_KEY || 'shibao-v1';
-  const ISLAND_IDS = ['savings', 'payment', 'credit', 'invest', 'loan', 'insure'];
+  const ISLAND_IDS = ['savings', 'payment', 'credit', 'invest', 'loan', 'insure', 'fx', 'trust'];
   SB.ISLAND_IDS = ISLAND_IDS;
   SB.KNOW_KEYS = ['read', 'quiz', 'apply', 'uni'];
   SB.ACT_KEYS  = ['game', 'task', 'setting', 'calc', 'alert'];
@@ -113,8 +113,8 @@
     'ecaibao': { name: 'e財寶 上手', icon: '📱', desc: '完成 3 個 e財寶 模擬任務' },
     'fraud-buster': { name: '識詐達人', icon: '🛡️', desc: '支付港口環境達到 Lv3' },
     'builder': { name: '建島師', icon: '🏗️', desc: '第一座島環境達到 Lv3' },
-    'explorer': { name: '群島探險家', icon: '🧭', desc: '6 座島都登陸過' },
-    'master': { name: '金融素養大師', icon: '👑', desc: '6 座島全部達到 Lv3' },
+    'explorer': { name: '群島探險家', icon: '🧭', desc: '8 座島都登陸過' },
+    'master': { name: '金融素養大師', icon: '👑', desc: '8 座島全部達到 Lv3' },
   };
   SB.giveBadge = function (id) {
     if (!SB.BADGES[id] || SB.state.badges.includes(id)) return false;

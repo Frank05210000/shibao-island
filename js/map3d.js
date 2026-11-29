@@ -1051,7 +1051,7 @@ function cardIsland(k, L) {
 }
 
 /* ============================================================
-   九座島定義（中央 uni，外圈 6 座功能島，外圍 2 座預覽島）
+   九座島定義（中央 uni，外圈 6 座功能島，外圍外匯島、信託島）
    ============================================================ */
 const DEFS = [
   { id: 'uni',     name: '財寶大學', fn: edu,        a: null, r: 0 },
@@ -1077,7 +1077,12 @@ function getIslandName(id) {
   return d ? d.name : id;
 }
 
-const FUNC_IDS = ['savings', 'payment', 'credit', 'invest', 'loan', 'insure'];
+const FUNC_IDS = ['savings', 'payment', 'credit', 'invest', 'loan', 'insure', 'fx', 'trust'];
+// 島嶼資料標記 preview:true 才視為預覽島（目前沒有；外匯島、信託島已完整開放）
+function isPreviewIsland(id) {
+  const d = SB.islandData && SB.islandData(id);
+  return !!(d && d.preview);
+}
 
 function getEnvLevel(id) {
   if (typeof SB.envLevel === 'function') {
@@ -1426,7 +1431,7 @@ function onIslandClick(id) {
     } else if (typeof SB.toast === 'function') {
       SB.toast('財寶大學準備中', '🎓');
     }
-  } else if (id === 'fx' || id === 'trust') {
+  } else if (isPreviewIsland(id)) {
     focus(id);
     if (SB.panel && typeof SB.panel.openPreview === 'function') {
       SB.panel.openPreview(id);
@@ -1460,7 +1465,7 @@ function updatePillContent(s) {
   if (!s.pillEl) return;
   const id = s.id;
   const isUni = id === 'uni';
-  const isPreviewOnly = id === 'fx' || id === 'trust';
+  const isPreviewOnly = isPreviewIsland(id);
   const envLv = isUni ? getUniEnvLevel() : getEnvLevel(id);
   const holdLv = isUni ? 2 : (isPreviewOnly ? 0 : getHoldLevel(id));
   const held = isUni ? true : (isPreviewOnly ? false : isHeld(id));
@@ -1481,7 +1486,7 @@ function updatePillContent(s) {
 function updateIslandVisual(s, popAnimation = false) {
   const id = s.id;
   const isUni = id === 'uni';
-  const isPreviewOnly = id === 'fx' || id === 'trust';
+  const isPreviewOnly = isPreviewIsland(id);
 
   const envLv = isUni ? getUniEnvLevel() : getEnvLevel(id);
   const holdLv = isUni ? 2 : (isPreviewOnly ? 0 : getHoldLevel(id));

@@ -520,6 +520,14 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
         '💳 「謹慎理財，信用至上」，信用卡循環信用年利率最高 15%。',
         '📅 建議設定全額自動扣繳，按期繳清維持個人聯徵優良信用紀錄。'
       ],
+      fx: [
+        '💱 換外幣看銀行「賣出價」、賣回台幣看「買入價」；不領現鈔用即期匯率，價差通常較小。',
+        '⚖️ 外幣存款有匯率風險，換回新臺幣時可能因匯率變動而虧損；外幣存款與台幣存款合併計算存款保險上限 300 萬元。'
+      ],
+      trust: [
+        '📜 信託依契約專款專用，信託財產具獨立性；信託不是存款，也不保證收益。',
+        '💡 信託有簽約費與管理費，他益信託可能涉及贈與稅，簽約前請與家人及理專討論清楚。'
+      ],
       insure: [
         '🛡️ 「先保障再求儲蓄」，優先轉嫁無法承受的重大疾病與意外身故風險。',
         '📄 投保時務必據實告知健康狀況；個人保險依法享有 10 天契約撤銷猶豫期。'
@@ -633,9 +641,8 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
   SB.panel = {
     open(id) {
       if (!id || id === 'home') return;
-      if (id === 'fx' || id === 'trust') {
-        return SB.panel.openPreview(id);
-      }
+      const pd = SB.islandData(id);
+      if (pd && pd.preview) return SB.panel.openPreview(id);
       SB.css('pn', CSS);
       const body = SB.sheetBody && SB.sheetBody();
       if (cur && cur.id === id && body && body.contains(cur.root)) return; // already showing

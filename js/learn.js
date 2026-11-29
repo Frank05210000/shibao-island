@@ -13,6 +13,8 @@
     invest: { name: '投資森林', service: '基金・定期定額', dim: 'invest', emoji: '🌲', color: '#3a9e68' },
     loan: { name: '貸款峽谷', service: '信貸・房貸', dim: 'credit', emoji: '🌉', color: '#e8954a' },
     insure: { name: '保險燈塔', service: '保險', dim: 'protect', emoji: '🗼', color: '#ffc23d' },
+    fx: { name: '外匯島', service: '外幣・匯率', dim: 'invest', emoji: '💱', color: '#8da4c4' },
+    trust: { name: '信託島', service: '安養・教育信託', dim: 'protect', emoji: '📜', color: '#a3907c' },
   };
   const PERSONA_FB = {
     student: { label: '學生', emoji: '🎒', desc: '管理零用錢與打工收入', route: ['savings', 'payment', 'credit', 'invest', 'insure', 'loan'] },
@@ -42,6 +44,8 @@
       explain: '來路不明的連結千萬別點！到官方 App 查詢，或撥 165 反詐騙專線確認最安全。' },
   ];
   const CONCEPT_FB = {
+    'fx-spread': '匯率價差', 'fx-cash-spot': '現鈔與即期匯率', 'fx-timing': '分批換匯', 'fx-risk': '匯率風險', 'fx-deposit': '外幣存款保障', 'fx-limit': '外匯申報',
+    'trust-roles': '信託三方角色', 'trust-earmark': '專款專用', 'trust-fraud': '信託防詐', 'trust-elder': '安養信託', 'trust-supervisor': '信託監察人', 'trust-protect': '信託財產獨立性', 'trust-cost': '信託費用與稅務',
     'compound': '複利', 'time-value': '時間價值', 'deposit-insurance': '存款保險', 'time-deposit': '定期存款', 'demand-deposit': '活期存款',
     'interest-rate': '利率', 'emergency-fund': '緊急預備金', 'budget': '預算規劃', 'saving-habit': '儲蓄習慣', 'pay-yourself-first': '先存再花',
     'phishing-sms': '釣魚簡訊', 'fraud': '詐騙識別', 'anti-fraud': '防詐騙', 'otp': '簡訊驗證碼', 'mobile-payment': '行動支付', 'transfer': '轉帳',
@@ -1387,7 +1391,7 @@
         a ? SB.img(d.img, d.name, 'im') : SB.img('shiba-cheer', '柴寶', 'im'),
         h('span', { class: 'tx' },
           h('span', { class: 'k' }, '🧭 今日推薦', a ? h('span', { class: 'sb-muted' }, `・航線第 ${a.n + 1} 站`) : null),
-          h('span', { class: 'a' }, a ? actionText(a) : '6 座島全部建設完成！🎉'),
+          h('span', { class: 'a' }, a ? actionText(a) : '所有島嶼全部建設完成！🎉'),
           h('span', { class: 't' }, '💡 ' + todayTip())),
         h('span', { class: 'go', 'aria-hidden': 'true' }, '›'));
         const min = h('button', { class: 'ln-dmin', 'aria-label': '收合今日推薦', onclick: (e) => { e.stopPropagation(); setMin(true); renderDock(); } }, h('i', null, '▾'));
