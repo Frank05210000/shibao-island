@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { makeClayBuilding } from './clay-models.js';
 
 const SB = (window.SB = window.SB || {});
 
@@ -15,6 +16,7 @@ const D = Math.sqrt(3) * R + GAP; // 相鄰島中心距 (~11.86)
 const DEG = Math.PI / 180;
 const ISO_EL = 34 * DEG;          // 2.5D 正交俯角
 const ISO_DIST = 90;              // 相機離中心距離
+const CLAY_SCALE = 1.3;           // 黏土模型縮放（Lv3 主體放大 1.32 倍後仍留在六角島內、不壓到橋）
 
 function rng(seed) { // mulberry32
   let a = seed >>> 0;
@@ -1467,69 +1469,118 @@ function updateIslandVisual(s, popAnimation = false) {
     targetLandIdx = landMap[Math.min(3, Math.max(0, envLv))];
   }
 
-  // 建築對應（D016）：大小看知識＋行動 envLevel 0/1/2/3 -> L1/L2/L4/L5；
-  // 沒有真實帳戶 -> 奶油白模（'d'）；持有 1 上色；持有 2 加路燈旗子；持有 3 鑲金。財寶大學人人平等，只上色不鑲金
-  const sizeL = [1, 2, 4, 5][Math.min(3, Math.max(0, envLv))];
-  const painted = isUni || (!isPreviewOnly && holdLv > 0);
-  const targetBuildIdx = sizeL + (painted ? '' : 'd');
-  const decorLv = (isUni || isPreviewOnly) ? 0 : holdLv;
-  s.decor.forEach((dg, H) => { if (dg) dg.visible = decorLv >= 2 && H === Math.min(3, decorLv); });
-
   // 更新陸地顯示
   for (let L = 0; L <= 5; L++) {
     if (s.land[L]) s.land[L].visible = (L === targetLandIdx);
   }
 
-  // 更新建築顯示
-  const prevBuildIdx = s.currentBuildIdx;
-  const BKEYS = Object.keys(s.build);
-  if (popAnimation && targetBuildIdx !== prevBuildIdx) {
-    cancelTween('build_' + s.idx);
-    const growNew = () => {
-      BKEYS.forEach((key) => { s.build[key].visible = (key === targetBuildIdx); });
-      const nb = s.build[targetBuildIdx];
-      nb.scale.set(0.001, 0.001, 0.001);
+  if (s.clay) {
+    // 黏土模型：所有方塊建築與 map3d 裝飾層一律隱藏（黏土有自己的旗燈與金飾）
+    Object.keys(s.build).forEach((key) => { s.build[key].visible = false; });
+    s.decor.forEach((dg) => { if (dg) dg.visible = false; });
+
+    const newLearning = envLv;
+    const newHolding = isPreviewOnly ? 0 : holdLv;
+    const oldLearning = s.clay.learning;
+    const oldHolding = s.clay.holding;
+    const changed = (oldLearning !== newLearning || oldHolding !== newHolding);
+
+    if (popAnimation && changed) {
+      cancelTween('clay_' + s.idx);
       s.ring.visible = true;
       s.ring.scale.setScalar(2);
       s.ring.material.opacity = 0.9;
-      tween(0.75, 0, (p) => {
-        const e = Math.max(0.001, easeOutBack(p));
-        nb.scale.set(0.55 + 0.45 * e, e, 0.55 + 0.45 * e);
+      tween(0.9, 0, (p) => {
+        const curL = oldLearning + (newLearning - oldLearning) * p;
+        const curH = oldHolding + (newHolding - oldHolding) * p;
+        s.clay.learning = curL;
+        s.clay.holding = curH;
+        s.clay.appearance(curL, curH);
+
         const rp = Math.min(1, p * 1.3);
         s.ring.scale.setScalar(2 + rp * 4.5);
         s.ring.material.opacity = (1 - rp) * 0.9;
+
+        const bounce = 1 + 0.12 * Math.sin(p * Math.PI);
+        s.clay.wrap.scale.set(CLAY_SCALE, CLAY_SCALE * bounce, CLAY_SCALE);
         dirty = true;
       }, () => {
-        nb.scale.set(1, 1, 1);
+        s.clay.learning = newLearning;
+        s.clay.holding = newHolding;
+        s.clay.appearance(newLearning, newHolding);
+        s.clay.wrap.scale.setScalar(CLAY_SCALE);
         s.ring.visible = false;
         dirty = true;
-      }, 'build_' + s.idx);
-    };
-
-    if (prevBuildIdx !== -1 && s.build[prevBuildIdx]) {
-      const ob = s.build[prevBuildIdx];
-      tween(0.2, 0, (p) => {
-        const e = 1 - easeInOut(p);
-        ob.scale.set(1, Math.max(0.001, e), 1);
-        dirty = true;
-      }, () => {
-        ob.visible = false;
-        ob.scale.set(1, 1, 1);
-        growNew();
-      }, 'build_' + s.idx);
+      }, 'clay_' + s.idx);
     } else {
-      growNew();
+      cancelTween('clay_' + s.idx);
+      s.clay.learning = newLearning;
+      s.clay.holding = newHolding;
+      s.clay.appearance(newLearning, newHolding);
+      s.clay.wrap.scale.setScalar(CLAY_SCALE);
+      s.ring.visible = false;
     }
   } else {
-    BKEYS.forEach((key) => {
-      s.build[key].visible = (key === targetBuildIdx);
-      s.build[key].scale.set(1, 1, 1);
-    });
-    s.ring.visible = false;
+    // 建築對應（D016）：大小看知識＋行動 envLevel 0/1/2/3 -> L1/L2/L4/L5；
+    // 沒有真實帳戶 -> 奶油白模（'d'）；持有 1 上色；持有 2 加路燈旗子；持有 3 鑲金。財寶大學人人平等，只上色不鑲金
+    const sizeL = [1, 2, 4, 5][Math.min(3, Math.max(0, envLv))];
+    const painted = isUni || (!isPreviewOnly && holdLv > 0);
+    const targetBuildIdx = sizeL + (painted ? '' : 'd');
+    const decorLv = (isUni || isPreviewOnly) ? 0 : holdLv;
+    s.decor.forEach((dg, H) => { if (dg) dg.visible = decorLv >= 2 && H === Math.min(3, decorLv); });
+
+    // 更新建築顯示
+    const prevBuildIdx = s.currentBuildIdx;
+    const BKEYS = Object.keys(s.build);
+    if (popAnimation && targetBuildIdx !== prevBuildIdx) {
+      cancelTween('build_' + s.idx);
+      const growNew = () => {
+        BKEYS.forEach((key) => { s.build[key].visible = (key === targetBuildIdx); });
+        const nb = s.build[targetBuildIdx];
+        nb.scale.set(0.001, 0.001, 0.001);
+        s.ring.visible = true;
+        s.ring.scale.setScalar(2);
+        s.ring.material.opacity = 0.9;
+        tween(0.75, 0, (p) => {
+          const e = Math.max(0.001, easeOutBack(p));
+          nb.scale.set(0.55 + 0.45 * e, e, 0.55 + 0.45 * e);
+          const rp = Math.min(1, p * 1.3);
+          s.ring.scale.setScalar(2 + rp * 4.5);
+          s.ring.material.opacity = (1 - rp) * 0.9;
+          dirty = true;
+        }, () => {
+          nb.scale.set(1, 1, 1);
+          s.ring.visible = false;
+          dirty = true;
+        }, 'build_' + s.idx);
+      };
+
+      if (prevBuildIdx !== -1 && s.build[prevBuildIdx]) {
+        const ob = s.build[prevBuildIdx];
+        tween(0.2, 0, (p) => {
+          const e = 1 - easeInOut(p);
+          ob.scale.set(1, Math.max(0.001, e), 1);
+          dirty = true;
+        }, () => {
+          ob.visible = false;
+          ob.scale.set(1, 1, 1);
+          growNew();
+        }, 'build_' + s.idx);
+      } else {
+        growNew();
+      }
+    } else {
+      BKEYS.forEach((key) => {
+        s.build[key].visible = (key === targetBuildIdx);
+        s.build[key].scale.set(1, 1, 1);
+      });
+      s.ring.visible = false;
+    }
+
+    s.currentBuildIdx = targetBuildIdx;
   }
 
   s.currentLandIdx = targetLandIdx;
-  s.currentBuildIdx = targetBuildIdx;
   updatePillContent(s);
   dirty = true;
 }
@@ -1722,6 +1773,24 @@ function setupScene() {
       decor[H] = dg;
     }
 
+    // 黏土建築模型（若有黏土模型則加入 wrapper，方塊建築仍預建保留回退但保持隱藏）
+    const clay = makeClayBuilding(d.id);
+    let clayState = null;
+    if (clay) {
+      const wrap = new THREE.Group();
+      wrap.scale.setScalar(CLAY_SCALE);
+      wrap.rotation.y = rot;
+      wrap.position.y = 0;
+      wrap.add(clay.group);
+      g.add(wrap);
+      clayState = {
+        wrap,
+        appearance: clay.appearance,
+        learning: 0,
+        holding: 0,
+      };
+    }
+
     // 預覽持有外觀專用模型（半透明 build[3]）
     let previewMesh = null;
     {
@@ -1772,6 +1841,7 @@ function setupScene() {
       name: getIslandName(d.id),
       def: d,
       group: g,
+      clay: clayState,
       land,
       build,
       decor,
