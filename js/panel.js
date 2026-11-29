@@ -1,19 +1,9 @@
-/* 柴寶島 panel — island page (bottom sheet): construction, intro, 4-step storyboard, actions, notes. See SPEC.md */
+/* 柴寶島 panel — island page (bottom sheet): dual-axis progress, conditions, service link, notes. See SPEC.md */
 (function () {
   'use strict';
   const SB = (window.SB = window.SB || {});
   const h = (...a) => SB.h(...a);
 
-  const MS = [
-    ['read', '📖', '讀完圖解'],
-    ['game', '🎮', '通關遊戲'],
-    ['quiz', '📝', '測驗過關'],
-    ['task', '📱', 'e財寶任務'],
-  ];
-  const msDone = (id, key) => {
-    const s = SB.island(id);
-    return key === 'read' ? !!s.read : key === 'game' ? s.game > 0 : key === 'quiz' ? s.quiz >= 70 : !!s.task;
-  };
   function rgba(hex, a) {
     let x = String(hex || '#5cc58a').replace('#', '');
     if (x.length === 3) x = x.split('').map((c) => c + c).join('');
@@ -22,7 +12,7 @@
   }
 
   const CSS = `
-.pn{--pn-c:#5cc58a;padding-bottom:8px;user-select:text}
+.pn{--pn-c:#5cc58a;padding-bottom:12px;user-select:text}
 .pn-hero{position:relative;margin:-6px -16px 0;padding:6px 16px 14px;display:grid;grid-template-columns:118px 1fr;gap:10px;align-items:center;
   background:linear-gradient(180deg,var(--pn-t) 0,var(--cream) 100%)}
 .pn-art{width:118px;height:118px;object-fit:contain;filter:drop-shadow(0 6px 0 rgba(59,42,32,.12));animation:pnHop 3s ease-in-out infinite}
@@ -35,21 +25,29 @@ span.pn-art{font-size:76px}
   text-shadow:0 3px 0 var(--brown),2.5px 0 0 var(--brown),-2.5px 0 0 var(--brown),0 -2.5px 0 var(--brown),2px 2px 0 var(--brown),-2px 2px 0 var(--brown),2px -2px 0 var(--brown),-2px -2px 0 var(--brown),0 6px 0 var(--brown)}
 .pn-tagline{margin:8px 0 0;font:700 13.5px/1.5 var(--round);color:var(--brown-2)}
 
-.pn-build{margin:4px 0 14px;padding:12px 12px 12px}
-.pn-build-h{display:flex;align-items:center;gap:8px;margin-bottom:10px;font:900 15px var(--round)}
-.pn-build-h .lv{margin-left:auto;font:900 13px var(--num);background:var(--cream-2);border:2px solid var(--brown);border-radius:99px;padding:2px 9px}
-.pn-build-h .lv.full{background:var(--mint);color:#fff}
-.pn-bar{height:10px;border-radius:9px;background:var(--cream-2);border:2px solid var(--brown);overflow:hidden;margin-bottom:10px}
-.pn-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--sun),#ffd978);border-radius:9px;transition:width .6s cubic-bezier(.34,1.3,.64,1)}
-.pn-ms{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.pn-m{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px 7px;border-radius:14px;background:var(--cream);border:2px dashed var(--brown-3);
-  font:800 11px/1.2 var(--round);color:var(--brown-2);text-align:center}
-.pn-m .ic{font-size:22px;line-height:1;filter:grayscale(.85);opacity:.6}
-.pn-m.on{background:#e3f6e9;border:2px solid var(--brown);color:var(--brown)}
-.pn-m.on .ic{filter:none;opacity:1}
-.pn-m.on::after{content:"✓";position:absolute;top:-7px;right:-5px;width:20px;height:20px;border-radius:50%;background:var(--mint);color:#fff;border:2px solid var(--brown);
-  font:900 12px/16px var(--num);text-align:center;animation:pnPop .4s cubic-bezier(.34,1.56,.64,1)}
-@keyframes pnPop{from{transform:scale(0)}}
+/* dual axis progress */
+.pn-dual{margin:4px 0 12px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.pn-dual-row{display:flex;flex-direction:column;gap:4px}
+.pn-dual-h{display:flex;align-items:center;justify-content:space-between;font:900 14px var(--round)}
+.pn-dual-h .tag{display:inline-flex;align-items:center;gap:4px}
+.pn-dual-h .lv{font:900 12.5px var(--num);background:var(--cream-2);border:2px solid var(--brown);border-radius:99px;padding:1px 8px}
+.pn-dual-h .lv.full{background:var(--mint);color:#fff}
+.pn-dual-bar{height:10px;border-radius:9px;background:var(--cream-2);border:2px solid var(--brown);overflow:hidden}
+.pn-dual-bar i{display:block;height:100%;border-radius:9px;transition:width .5s cubic-bezier(.34,1.3,.64,1)}
+.pn-dual-bar.hold i{background:linear-gradient(90deg,var(--shiba),#ffc23d)}
+.pn-dual-bar.env i{background:linear-gradient(90deg,var(--mint),#8ae6b0)}
+.pn-dual-explain{margin:2px 0 0;font:700 12px/1.45 var(--round);color:var(--brown-2);background:var(--cream-2);border-radius:10px;padding:6px 10px}
+
+/* grey island & service callout */
+.pn-grey-card{margin:4px 0 12px;background:#fdf5eb;border:2.5px dashed var(--brown-3);border-radius:18px;padding:12px;text-align:left}
+.pn-held-card{margin:4px 0 12px;display:flex;align-items:center;justify-content:space-between;background:#fff;border:var(--bw) solid var(--brown);border-radius:16px;padding:10px 12px;box-shadow:0 3px 0 var(--brown)}
+
+/* conditions section */
+.pn-cond-sec{margin:12px 0 6px}
+.pn-cond-grid{display:grid;gap:10px}
+.pn-cond-group{background:var(--card);border:var(--bw) solid var(--brown);border-radius:18px;padding:12px;box-shadow:0 3px 0 var(--brown)}
+.pn-cond-gh{display:flex;align-items:center;gap:6px;font:900 15px var(--round);margin-bottom:8px}
+.pn-cond-gh .cnt{margin-left:auto;font:900 12px var(--num);background:var(--cream-2);border:1.5px solid var(--brown);border-radius:99px;padding:1px 7px}
 
 .pn-say{display:flex;align-items:flex-end;gap:8px;margin:0 0 6px}
 .pn-say > img,.pn-say > span{width:76px;height:76px;flex:none;object-fit:contain;margin-bottom:-2px}
@@ -69,8 +67,11 @@ span.pn-art{font-size:76px}
   radial-gradient(circle at 18% 78%,rgba(255,255,255,.7) 0 16px,transparent 17px),
   radial-gradient(circle at 84% 22%,rgba(255,255,255,.6) 0 26px,transparent 27px),
   radial-gradient(circle at 70% 85%,rgba(255,255,255,.45) 0 10px,transparent 11px),var(--pn-t);border-bottom:3px solid var(--brown);overflow:hidden}
-.pn-step-ic{font-size:70px;line-height:1;filter:drop-shadow(0 5px 0 rgba(59,42,32,.15))}
-.pn-step.on .pn-step-ic{animation:pnWiggle .7s cubic-bezier(.34,1.56,.64,1)}
+.pn-step-ic,.pn-step-pic.sb-emoji{font-size:70px;line-height:1;filter:drop-shadow(0 5px 0 rgba(59,42,32,.15))}
+img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.pn-step-art:has(img.pn-step-pic){height:168px}
+.pn-step-art .pn-step-n,.pn-step-art .pn-step-of{z-index:1}
+.pn-step.on .pn-step-pic.sb-emoji,.pn-step.on .pn-step-ic{animation:pnWiggle .7s cubic-bezier(.34,1.56,.64,1)}
 @keyframes pnWiggle{0%{transform:scale(.6) rotate(-12deg)}60%{transform:scale(1.12) rotate(6deg)}100%{transform:none}}
 .pn-step-n{position:absolute;top:10px;left:10px;width:40px;height:40px;border-radius:50%;background:var(--red);color:#fff;border:3px solid var(--brown);
   display:grid;place-items:center;font:900 20px var(--num);box-shadow:0 3px 0 var(--brown)}
@@ -113,6 +114,23 @@ span.pn-art{font-size:76px}
 .pn-badge.go{background:var(--red);color:#fff}
 .pn-badge.wip{background:#eee;color:var(--brown-2);border-style:dashed}
 
+/* apply card */
+.pn-apply-card{background:#fff;border:2.5px solid var(--brown);border-radius:18px;padding:12px;box-shadow:0 3px 0 var(--brown);display:flex;flex-direction:column;gap:8px}
+.pn-apply-q{font:900 14.5px/1.45 var(--round);margin:0 0 4px}
+.pn-apply-opts{display:grid;gap:6px}
+.pn-apply-opt{padding:8px 10px;border-radius:12px;border:2px solid var(--brown);background:var(--cream);font:800 13px var(--round);text-align:left;transition:transform .08s}
+.pn-apply-opt:active{transform:translateY(2px)}
+.pn-apply-done{background:#eefbf3;border:2px solid var(--mint-d);border-radius:12px;padding:8px 12px;font:800 13px/1.5 var(--round);color:var(--mint-d)}
+
+/* setting card */
+.pn-setting-card{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:2.5px solid var(--brown);border-radius:18px;padding:12px;box-shadow:0 3px 0 var(--brown)}
+.pn-setting-t b{display:block;font:900 14.5px var(--round)}
+.pn-setting-t small{display:block;font:700 12px var(--round);color:var(--brown-2);margin-top:2px}
+.pn-switch{position:relative;width:52px;height:30px;border-radius:99px;background:#ddd;border:2.5px solid var(--brown);cursor:pointer;flex:none;transition:background .2s}
+.pn-switch.on{background:var(--mint)}
+.pn-switch i{position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--brown);transition:transform .2s}
+.pn-switch.on i{transform:translateX(22px)}
+
 .pn-facts{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .pn-facts li{display:flex;gap:9px;align-items:flex-start;font:600 14px/1.65 var(--round)}
 .pn-facts li::before{content:"🐾";flex:none;width:26px;height:26px;border-radius:50%;background:var(--cream-2);border:2px solid var(--brown);display:grid;place-items:center;font-size:12px;margin-top:1px}
@@ -121,63 +139,178 @@ span.pn-art{font-size:76px}
 .pn-fit h4{margin:0 0 4px;font:900 14.5px var(--round)}
 .pn-fit.yes{background:#e3f6e9}
 .pn-fit.no{background:#ffe6df;border-style:dashed}
-@media (max-width:359px){.pn-hero{grid-template-columns:92px 1fr}.pn-art{width:92px;height:92px}.pn-name{font-size:25px}.pn-fits{grid-template-columns:1fr}.pn-m{font-size:10px}}
+@media (max-width:359px){.pn-hero{grid-template-columns:92px 1fr}.pn-art{width:92px;height:92px}.pn-name{font-size:25px}.pn-fits{grid-template-columns:1fr}}
 `;
 
-  let cur = null; // { id, root, parts }
+  let cur = null; // { id, root, parts, d, isReached }
 
-  function buildPart(id) {
-    const n = MS.filter(([k]) => msDone(id, k)).length;
-    return h('div', { class: 'sb-card pn-build' },
-      h('div', { class: 'pn-build-h' }, '🏗️ 島嶼建設',
-        h('span', { class: 'lv' + (n === 4 ? ' full' : '') }, n === 4 ? '完全建設 ✓' : `Lv ${n} / 4`)),
-      h('div', { class: 'pn-bar', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 4, 'aria-valuenow': n }, h('i', { style: { width: (n / 4) * 100 + '%' } })),
-      h('div', { class: 'pn-ms' }, MS.map(([k, ic, label]) =>
-        h('div', { class: 'pn-m' + (msDone(id, k) ? ' on' : ''), 'aria-label': label + (msDone(id, k) ? '・已完成' : '・未完成') },
-          h('span', { class: 'ic' }, ic), label))));
+  function stars(n) {
+    return h('span', { class: 'pn-stars', 'aria-label': `最佳 ${n} 星` }, [1, 2, 3].map((i) => h('span', { class: i <= n ? 'on' : '' }, '★')));
   }
 
-  function stars(n) { return h('span', { class: 'pn-stars', 'aria-label': `最佳 ${n} 星` }, [1, 2, 3].map((i) => h('span', { class: i <= n ? 'on' : '' }, '★'))); }
+  function dualBarPart(id) {
+    const hl = SB.holdLevel(id);
+    const el = SB.envLevel(id);
 
-  function actsPart(id, d) {
+    const holdLabels = ['未持有', '初階小屋', '繁榮分行', '總部大樓'];
+    const envLabels = ['荒地', '綠意草地', '花園造景', '繁茂森林'];
+
+    return h('div', { class: 'sb-card pn-dual' },
+      // 持有進度
+      h('div', { class: 'pn-dual-row' },
+        h('div', { class: 'pn-dual-h' },
+          h('span', { class: 'tag' }, '🏠 持有等級（建築）'),
+          h('span', { class: 'lv' + (hl === 3 ? ' full' : '') }, `Lv ${hl}/3・${holdLabels[hl] || ''}`)),
+        h('div', { class: 'pn-dual-bar hold', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 3, 'aria-valuenow': hl },
+          h('i', { style: { width: (hl / 3) * 100 + '%' } }))),
+      // 環境進度
+      h('div', { class: 'pn-dual-row' },
+        h('div', { class: 'pn-dual-h' },
+          h('span', { class: 'tag' }, '🌿 環境等級（學習）'),
+          h('span', { class: 'lv' + (el === 3 ? ' full' : '') }, `Lv ${el}/3・${envLabels[el] || ''}`)),
+        h('div', { class: 'pn-dual-bar env', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 3, 'aria-valuenow': el },
+          h('i', { style: { width: (el / 3) * 100 + '%' } }))),
+      h('p', { class: 'pn-dual-explain' }, '💡 建築看你用了哪些服務；環境看你學會、做到多少。兩軸互不干擾！'));
+  }
+
+  function serviceCardPart(id, d) {
+    const isHeld = SB.isHeld(id);
+    const hl = SB.holdLevel(id);
+
+    if (!isHeld) {
+      return h('div', { class: 'pn-grey-card' },
+        h('div', { style: 'display:flex;align-items:center;gap:6px;font-weight:900;font-size:14px;color:var(--brown);margin-bottom:4px;' },
+          '🩶 這座島還是灰色的：先學也可以！'),
+        h('p', { style: 'margin:0 0 10px;font-size:12.5px;color:var(--brown-2);line-height:1.5;' },
+          '開始使用後會長這樣：開立帳戶或啟用服務後，島上會長出專屬的可愛建築（本人隱私可見），並解鎖更進階的島嶼樣貌！'),
+        h('button', { class: 'sb-btn mint block', onclick: () => handleServiceClick(id, d) }, `前往 e財寶 ${d.name} 服務 ›`));
+    }
+
+    return h('div', { class: 'pn-held-card' },
+      h('div', null,
+        h('b', { style: 'font-size:14px;color:var(--cbc);display:block;' }, '🏠 已持有此項金融服務'),
+        h('small', { class: 'sb-muted', style: 'font-size:12px;' }, `持有等級：Lv ${hl} / 3（隱私僅本人可見）`)),
+      h('button', { class: 'sb-btn alt', style: 'min-height:38px;padding:4px 14px;font-size:13px;', onclick: () => handleServiceClick(id, d) }, '前往服務 ›'));
+  }
+
+  function conditionsPart(id, d) {
     const s = SB.island(id);
-    const gid = d.game || id, g = SB.games && SB.games[gid];
     const hasLearn = (fn) => SB.learn && typeof SB.learn[fn] === 'function';
-    const game = h('button', { class: 'pn-act g', onclick: () => { SB.closeSheet(); SB.startGame(gid); } },
-      h('span', { class: 'pn-act-ic' }, '🎮'),
-      h('span', { class: 'pn-act-t' }, h('b', null, g ? g.title : '小遊戲'),
-        h('small', null, g ? [g.subtitle, g.minutes ? `約 ${g.minutes} 分鐘` : ''].filter(Boolean).join('・') : '遊戲建造中，敬請期待')),
-      h('span', { class: 'pn-act-s' },
-        !g ? h('span', { class: 'pn-badge wip' }, '🚧 建造中')
-          : s.game > 0 ? [h('span', { class: 'pn-badge ok' }, '✓ 通關'), stars(s.game)]
-          : h('span', { class: 'pn-badge go' }, '開始玩 ›')));
-    const qOk = s.quiz >= 70;
-    const quiz = h('button', { class: 'pn-act q', onclick: () => (hasLearn('startQuiz') ? SB.learn.startQuiz(id) : SB.toast('小測驗準備中', '🚧')) },
+
+    // 知識完成數
+    const kRead = !!s.read;
+    const kQuiz = s.quiz >= 70;
+    const kApply = !!s.apply;
+    const kUni = !!s.uni;
+    const knowDone = (kRead ? 1 : 0) + (kQuiz ? 1 : 0) + (kApply ? 1 : 0) + (kUni ? 1 : 0);
+
+    // 行動完成數
+    const aGame = s.game > 0;
+    const aTask = !!s.task;
+    const aSetting = !!s.setting;
+    const aCalc = !!s.calc;
+    const aAlert = !!s.alert;
+    const actDone = (aGame ? 1 : 0) + (aTask ? 1 : 0) + (aSetting ? 1 : 0) + (aCalc ? 1 : 0) + (aAlert ? 1 : 0);
+
+    const wrap = h('div', { class: 'pn-cond-grid' });
+
+    // 1. 知識條件群
+    const gid = d.game || id, g = SB.games && SB.games[gid];
+    const quizBtn = h('button', { class: 'pn-act q', onclick: () => (hasLearn('startQuiz') ? SB.learn.startQuiz(id) : SB.toast('小測驗準備中', '🚧')) },
       h('span', { class: 'pn-act-ic' }, '📝'),
       h('span', { class: 'pn-act-t' }, h('b', null, '小測驗'), h('small', null, '依你的程度出題・70% 過關')),
       h('span', { class: 'pn-act-s' },
-        qOk ? h('span', { class: 'pn-badge ok' }, '✓ 過關') : h('span', { class: 'pn-badge go' }, s.quiz ? '再挑戰 ›' : '去挑戰 ›'),
+        kQuiz ? h('span', { class: 'pn-badge ok' }, '✓ 過關') : h('span', { class: 'pn-badge go' }, s.quiz ? '再挑戰 ›' : '去挑戰 ›'),
         s.quiz ? h('span', null, `最佳 ${s.quiz}%`) : null));
+
+    // 情境應用卡
+    let applyEl;
+    if (d.apply) {
+      if (kApply) {
+        applyEl = h('div', { class: 'pn-apply-done' },
+          '💡 情境應用：已完成！', h('br'),
+          h('small', { style: 'color:var(--brown-2);font-weight:700;' }, d.apply.tip || ''));
+      } else {
+        applyEl = h('div', { class: 'pn-apply-card' },
+          h('div', { class: 'pn-apply-q' }, '💡 情境應用題：', d.apply.q),
+          h('div', { class: 'pn-apply-opts' }, d.apply.options.map((opt) =>
+            h('button', { class: 'pn-apply-opt', onclick: () => {
+              SB.markMilestone(id, 'apply');
+              SB.addCoins(10, '情境應用');
+              SB.toast('完成情境應用題！知識 +1', '💡');
+              SB.confetti && SB.confetti();
+              rerender();
+            } }, opt))));
+      }
+    }
+
+    const knowGroup = h('div', { class: 'pn-cond-group' },
+      h('div', { class: 'pn-cond-gh' }, '🧠 知識條件（認識與理解）', h('span', { class: 'cnt' }, `完成 ${knowDone} 項`)),
+      h('p', { class: 'sb-muted', style: 'font-size:12px;margin:0 0 10px;font-weight:700;' }, '完成圖解、小測驗或情境應用，累積從小荒地到森林的知識養分：'),
+      quizBtn,
+      applyEl || null,
+      kUni ? h('div', { class: 'sb-chip', style: 'margin-top:8px;background:#eefbf3;color:var(--mint-d);border-color:var(--mint-d);' }, '🏛️ 財寶大學學分已入帳 ✓') : null);
+
+    // 2. 行動條件群
+    const gameBtn = h('button', { class: 'pn-act g', onclick: () => { SB.closeSheet(); SB.startGame(gid); } },
+      h('span', { class: 'pn-act-ic' }, '🎮'),
+      h('span', { class: 'pn-act-t' }, h('b', null, g ? g.title : '情境小遊戲'),
+        h('small', null, g ? [g.subtitle, g.minutes ? `約 ${g.minutes} 分鐘` : ''].filter(Boolean).join('・') : '遊戲建造中，敬請期待')),
+      h('span', { class: 'pn-act-s' },
+        !g ? h('span', { class: 'pn-badge wip' }, '🚧 建造中')
+          : aGame ? [h('span', { class: 'pn-badge ok' }, '✓ 通關'), stars(s.game)]
+          : h('span', { class: 'pn-badge go' }, '開始玩 ›')));
+
     const task = d.task || {};
-    const tsk = h('button', { class: 'pn-act t', onclick: () => (hasLearn('startTask') ? SB.learn.startTask(id) : SB.toast('e財寶 任務準備中', '🚧')) },
+    const taskBtn = h('button', { class: 'pn-act t', onclick: () => (hasLearn('startTask') ? SB.learn.startTask(id) : SB.toast('e財寶 任務準備中', '🚧')) },
       h('span', { class: 'pn-act-ic' }, '📱'),
-      h('span', { class: 'pn-act-t' }, h('b', null, 'e財寶 任務'), h('small', null, task.title || '模擬 e財寶 操作')),
-      h('span', { class: 'pn-act-s' }, s.task ? h('span', { class: 'pn-badge ok' }, '✓ 完成') : h('span', { class: 'pn-badge go' }, '去練習 ›')));
-    return h('div', { class: 'pn-acts' }, game, quiz, tsk);
+      h('span', { class: 'pn-act-t' }, h('b', null, 'e財寶 模擬操作'), h('small', null, task.title || '模擬 e財寶 操作流程')),
+      h('span', { class: 'pn-act-s' }, aTask ? h('span', { class: 'pn-badge ok' }, '✓ 完成') : h('span', { class: 'pn-badge go' }, '去練習 ›')));
+
+    // 真實設定開關
+    let settingEl;
+    if (d.setting) {
+      settingEl = h('div', { class: 'pn-setting-card' },
+        h('div', { class: 'pn-setting-t' },
+          h('b', null, '⚙️ ' + d.setting.title),
+          h('small', null, d.setting.desc)),
+        h('button', {
+          class: 'pn-switch' + (aSetting ? ' on' : ''),
+          'aria-label': d.setting.title,
+          onclick: () => {
+            const next = !s.setting;
+            SB.markMilestone(id, 'setting', next);
+            SB.toast(next ? `已開啟「${d.setting.title}」` : '已關閉提醒', '⚙️');
+            rerender();
+          }
+        }, h('i')));
+    }
+
+    const actGroup = h('div', { class: 'pn-cond-group' },
+      h('div', { class: 'pn-cond-gh' }, '⚡ 行動條件（模擬與設定）', h('span', { class: 'cnt' }, `完成 ${actDone} 項`)),
+      h('p', { class: 'sb-muted', style: 'font-size:12px;margin:0 0 10px;font-weight:700;' }, '不需簽契約或真花錢，透過遊戲模擬或提醒設定化知識為行動：'),
+      h('div', { class: 'pn-acts' }, gameBtn, taskBtn),
+      settingEl ? h('div', { style: 'margin-top:10px;' }, settingEl) : null,
+      (aCalc || aAlert) ? h('div', { style: 'margin-top:8px;display:flex;gap:6px;' },
+        aCalc ? h('span', { class: 'sb-chip', style: 'background:#eefbf3;color:var(--mint-d);border-color:var(--mint-d);font-size:11px;' }, '🎯 儲蓄目標已設定') : null,
+        aAlert ? h('span', { class: 'sb-chip', style: 'background:#eefbf3;color:var(--mint-d);border-color:var(--mint-d);font-size:11px;' }, '🔔 防詐通知已開啟') : null) : null);
+
+    wrap.append(knowGroup, actGroup);
+    return wrap;
   }
 
   function readPart(id, d, reached) {
     const box = h('div', { class: 'pn-read' });
-    if (SB.island(id).read) box.append(h('span', { class: 'pn-read-done' }, '✅ 已讀完圖解・建設完成一格'));
+    if (SB.island(id).read) box.append(h('span', { class: 'pn-read-done' }, '✅ 已讀完圖解・知識達成一項'));
     else if (reached) {
       box.append(h('button', { class: 'sb-btn mint', onclick: () => {
         if (SB.island(id).read) return;
         SB.markMilestone(id, 'read');
         if (d.dim) SB.addSkill(d.dim, 5);
         SB.confetti && SB.confetti();
-        SB.say && SB.say('太棒了！看懂圖解，島上蓋好第一棟建築囉！', 'cheer', 3200);
+        SB.say && SB.say('太棒了！看懂圖解，小島環境開始長草囉！', 'cheer', 3200);
       } }, '我看懂了！ 👍'));
-    } else box.append(h('span', { class: 'pn-read-hint' }, '看完 4 張圖解卡，就能幫小島建設喔 →'));
+    } else box.append(h('span', { class: 'pn-read-hint' }, '看完 4 張圖解卡，就能獲得這座島的基礎知識喔 →'));
     return box;
   }
 
@@ -189,7 +322,7 @@ span.pn-art{font-size:76px}
       h('div', { class: 'pn-step-art' },
         h('span', { class: 'pn-step-n' }, String(i + 1)),
         h('span', { class: 'pn-step-of' }, `${i + 1} / ${N}`),
-        h('span', { class: 'pn-step-ic', 'aria-hidden': 'true' }, st.icon || '✨')),
+        d.steps && d.steps.length ? SB.img(`steps/${id}-${i + 1}`, '', 'pn-step-pic', st.icon || '✨') : h('span', { class: 'pn-step-ic', 'aria-hidden': 'true' }, st.icon || '✨')),
       h('div', { class: 'pn-step-txt' }, h('h4', null, st.title || ''), h('p', null, st.text || ''))));
     car.append(...cards);
     const dots = h('div', { class: 'pn-dots' }, cards.map((c, i) => h('button', { 'aria-label': `看第 ${i + 1} 步`, onclick: () => go(i) })));
@@ -235,6 +368,190 @@ span.pn-art{font-size:76px}
     return { car, nav };
   }
 
+  /* ---------------- G05 業務導流決策樹 ---------------- */
+  function openLoanFlow() {
+    let purpose = null;
+    let salary = 50000, loanAmt = 500000, months = 36;
+
+    const modalBox = h('div');
+
+    function renderStep1() {
+      modalBox.innerHTML = '';
+      modalBox.append(
+        h('p', { class: 'sb-muted', style: 'margin:0 0 12px;font-size:14px;font-weight:700;' }, '在前往申請貸款前，請先告訴柴寶您的資金需求來源：'),
+        h('div', { style: 'display:grid;gap:8px;' },
+          [
+            { id: 'house', label: '🏡 購屋成家與房屋修繕', ok: true },
+            { id: 'study', label: '🎓 個人進修與技能培訓', ok: true },
+            { id: 'biz', label: '💼 創業成立工作室或營運', ok: true },
+            { id: 'invest', label: '📈 想投資但手頭資金不夠', ok: false }
+          ].map((item) => h('button', {
+            class: 'sb-btn alt',
+            style: 'text-align:left;justify-content:flex-start;padding:12px 14px;font-size:14.5px;min-height:50px;',
+            onclick: () => {
+              if (!item.ok) renderRedLine();
+              else { purpose = item.id; renderStep2(); }
+            }
+          }, item.label))));
+    }
+
+    function renderRedLine() {
+      modalBox.innerHTML = '';
+      modalBox.append(
+        h('div', { class: 'sb-card', style: 'background:#ffebeb;border:2.5px solid #a32d2d;color:#501313;padding:12px;margin-bottom:12px;' },
+          h('b', { style: 'display:block;font-size:15px;margin-bottom:6px;' }, '🛑 借錢投資紅線警告（不予導流貸款）'),
+          h('p', { style: 'margin:0;font-size:13px;line-height:1.6;' },
+            '彰銀嚴格落實公平待客與適合度原則：絕不導流「借錢去投資」。市場投資具有價格波動風險，融資借貸將放大財務槓桿，一旦虧損仍需償還借款本息，極易陷入沉重負債危機！')),
+        h('p', { style: 'font-weight:800;font-size:13.5px;margin:0 0 8px;' }, '柴寶建議您從安全穩健的基礎開始：'),
+        h('div', { style: 'display:grid;gap:8px;' },
+          h('button', { class: 'sb-btn sun', style: 'font-size:14px;', onclick: () => {
+            closeModal();
+            SB.closeSheet();
+            SB.emit('nav', { island: 'savings' });
+            setTimeout(() => { if (SB.learn && SB.learn.showBeginnerTasks) SB.learn.showBeginnerTasks(); }, 350);
+          } }, '🌱 前往存款島：設定儲蓄目標'),
+          h('button', { class: 'sb-btn alt', style: 'font-size:14px;', onclick: () => {
+            closeModal();
+            SB.closeSheet();
+            SB.emit('nav', { island: 'invest' });
+            setTimeout(() => { SB.panel.open('invest'); }, 350);
+          } }, '🌲 前往投資森林：學習風險屬性與小額定期定額'),
+          h('button', { class: 'sb-btn', style: 'background:#999;font-size:13px;', onclick: () => closeModal() }, '我明白了，關閉')));
+    }
+
+    function renderStep2() {
+      modalBox.innerHTML = '';
+      const updateCalc = () => {
+        const rate = 0.035;
+        const mr = rate / 12;
+        const pmt = Math.round((loanAmt * mr * Math.pow(1 + mr, months)) / (Math.pow(1 + mr, months) - 1));
+        const dsr = salary > 0 ? Math.round((pmt / salary) * 100) : 0;
+        const pmtEl = modalBox.querySelector('#dsr-pmt');
+        const dsrEl = modalBox.querySelector('#dsr-rate');
+        const warnEl = modalBox.querySelector('#dsr-warn');
+        if (pmtEl) pmtEl.textContent = 'NT$ ' + SB.fmt(pmt);
+        if (dsrEl) dsrEl.textContent = dsr + '%';
+        if (warnEl) {
+          if (dsr > 40) {
+            warnEl.style.background = '#fff3cf';
+            warnEl.style.color = '#8a5b00';
+            warnEl.innerHTML = `⚠️ 負債比為 ${dsr}%，已超過建議門檻 40%！月付負擔偏高，建議拉長還款期數或調低借款金額。`;
+          } else {
+            warnEl.style.background = '#eefbf3';
+            warnEl.style.color = '#155724';
+            warnEl.innerHTML = `✓ 負債比為 ${dsr}%，在健康安全負擔門檻（40% 以下）內。`;
+          }
+        }
+      };
+
+      modalBox.append(
+        h('p', { class: 'sb-muted', style: 'margin:0 0 10px;font-size:13.5px;font-weight:700;' }, '試算每月還款與負債收入比 (DSR)：'),
+        h('div', { style: 'display:grid;gap:10px;' },
+          h('label', { style: 'font-weight:900;font-size:13px;display:flex;flex-direction:column;gap:3px;' },
+            '您的月收入（元）：',
+            h('input', { type: 'number', value: '50000', step: '5000', style: 'padding:6px 10px;border:2px solid var(--brown);border-radius:10px;font:900 15px var(--num);', oninput: (e) => { salary = Math.max(1, parseInt(e.target.value, 10) || 1); updateCalc(); } })),
+          h('label', { style: 'font-weight:900;font-size:13px;display:flex;flex-direction:column;gap:3px;' },
+            '預計申貸金額（元）：',
+            h('input', { type: 'number', value: '500000', step: '50000', style: 'padding:6px 10px;border:2px solid var(--brown);border-radius:10px;font:900 15px var(--num);', oninput: (e) => { loanAmt = Math.max(10000, parseInt(e.target.value, 10) || 10000); updateCalc(); } })),
+          h('label', { style: 'font-weight:900;font-size:13px;display:flex;flex-direction:column;gap:3px;' },
+            '預計期數（月）：',
+            h('input', { type: 'number', value: '36', min: '12', max: '84', style: 'padding:6px 10px;border:2px solid var(--brown);border-radius:10px;font:900 15px var(--num);', oninput: (e) => { months = Math.max(6, parseInt(e.target.value, 10) || 6); updateCalc(); } })),
+          h('div', { class: 'sb-card', style: 'background:var(--cream);padding:10px;text-align:center;' },
+            h('div', { style: 'font-size:12px;color:var(--brown-2);font-weight:800;' }, '預估每月還款（本息平均攤還，年利率估算 3.5%）'),
+            h('div', { id: 'dsr-pmt', style: 'font:900 20px var(--num);color:var(--brown);margin:2px 0;' }, 'NT$ 14,653'),
+            h('div', { style: 'font-size:12px;color:var(--brown-2);font-weight:800;' }, '月負債比 (月付金 / 月收入)：', h('b', { id: 'dsr-rate', style: 'font-size:14px;color:var(--cbc);' }, '29%')),
+            h('div', { id: 'dsr-warn', style: 'margin-top:6px;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:800;background:#eefbf3;color:#155724;' }, '✓ 負債比為 29%，在健康安全門檻（40% 以下）內。')),
+          h('div', { style: 'display:flex;gap:8px;justify-content:flex-end;margin-top:6px;' },
+            h('button', { class: 'sb-btn alt', style: 'font-size:13px;', onclick: renderStep1 }, '‹ 上一步'),
+            h('button', { class: 'sb-btn mint', style: 'font-size:13px;', onclick: renderStep3 }, '下一步：法定警語 ›'))));
+      updateCalc();
+    }
+
+    function renderStep3() {
+      modalBox.innerHTML = '';
+      modalBox.append(
+        h('div', { class: 'sb-card', style: 'background:#fffdf9;border:2.5px solid var(--brown);padding:12px;margin-bottom:12px;' },
+          h('b', { style: 'display:block;font-size:15px;color:var(--brown);margin-bottom:6px;' }, '📋 貸款重要法定揭露與警語'),
+          h('div', { style: 'font-size:12.5px;line-height:1.6;color:var(--brown);' },
+            h('p', { style: 'margin:0 0 6px;' }, h('b', null, '總費用年百分率 (APR)：'), '2.58% ～ 14.88%（依個人信用與各專案而定）。'),
+            h('p', { style: 'margin:0 0 6px;color:var(--red-d);font-weight:900;font-size:14px;' }, '「謹慎理財 信用至上」'),
+            h('p', { style: 'margin:0 0 6px;' }, '本廣告揭露之年百分率係按主管機關備查之標準計算範例予以計算，實際貸款條件仍以本行核定之條件為準。'),
+            h('p', { style: 'margin:0;' }, '借貸前請審慎衡量自身財務與還款能力，按時還款以累積個人優良聯徵信用紀錄。'))),
+        h('div', { style: 'display:flex;gap:8px;justify-content:flex-end;' },
+          h('button', { class: 'sb-btn alt', style: 'font-size:13px;', onclick: renderStep2 }, '‹ 重算'),
+          h('button', { class: 'sb-btn mint', style: 'font-size:14px;', onclick: () => {
+            closeModal();
+            SB.setHolding('loan', Math.max(1, SB.holdLevel('loan')));
+            SB.toast('原型示意：將開啟 e財寶 貸款申辦服務', '📱');
+            rerender();
+          } }, '了解，前往 e財寶 申貸 🚀')));
+    }
+
+    const closeModal = SB.modal({
+      title: '🌉 e財寶 貸款評估與導流',
+      content: modalBox,
+      buttons: []
+    });
+
+    renderStep1();
+  }
+
+  function handleServiceClick(id, d) {
+    if (id === 'loan') {
+      return openLoanFlow();
+    }
+
+    // 30 秒重點
+    const POINTS = {
+      invest: [
+        '⚠️ 基金投資非屬存款，不受中央存款保險保障，投資具風險且過去績效不代表未來，本金可能虧損。',
+        '📝 申購前須完成「KYC 客戶風險屬性」評估，確認投資商品符合您的風險承受等級。',
+        '📉 建議採取定期定額長期紀律投資，避免短線追高殺低或借款投資。'
+      ],
+      savings: [
+        '🛡️ 本行存款受中央存款保險保障，每位存款人在同一要保機構本金加利息最高 300 萬元。',
+        '🔒 定存提前解約利息可能打折，建議先備足 3～6 個月生活預備金再開立定存。'
+      ],
+      payment: [
+        '🚨 銀行絕不會以簡訊或電話要求操作 ATM「解除分期付款」或索取簡訊 OTP 驗證碼。',
+        '🔔 建議開啟每一筆轉帳與消費即時推播通知，第一時間防範偽冒盜刷。'
+      ],
+      credit: [
+        '💳 「謹慎理財，信用至上」，信用卡循環信用年利率最高 15%。',
+        '📅 建議設定全額自動扣繳，按期繳清維持個人聯徵優良信用紀錄。'
+      ],
+      insure: [
+        '🛡️ 「先保障再求儲蓄」，優先轉嫁無法承受的重大疾病與意外身故風險。',
+        '📄 投保時務必據實告知健康狀況；個人保險依法享有 10 天契約撤銷猶豫期。'
+      ]
+    };
+
+    const pts = POINTS[id] || [
+      '🛡️ 彰化銀行落實公平待客，提供安全多元的數位金融服務。',
+      '💡 申辦金融服務前請審慎閱讀相關契約條款與權益說明。'
+    ];
+
+    SB.modal({
+      title: `${d.name}・30 秒重點`,
+      html: `
+        <div style="text-align:left;line-height:1.65;font-size:14px;font-weight:700;">
+          <p style="margin:0 0 8px;color:var(--brown-2);">在開啟 e財寶 服務前，柴寶提醒你注意以下重點：</p>
+          <ul style="margin:0;padding-left:20px;display:grid;gap:6px;">
+            ${pts.map((p) => `<li>${p}</li>`).join('')}
+          </ul>
+        </div>
+      `,
+      buttons: [
+        { label: '取消', cls: 'alt' },
+        { label: '了解，前往 e財寶', cls: 'mint', onClick: () => {
+          SB.setHolding(id, Math.max(1, SB.holdLevel(id)));
+          SB.toast(`原型示意：將開啟 e財寶 ${d.name} 服務`, '📱');
+          rerender();
+        } }
+      ]
+    });
+  }
+
   function render(id) {
     const d = SB.islandData(id) || { id, name: id, steps: [], facts: [] };
     const color = d.color || '#5cc58a';
@@ -252,8 +569,13 @@ span.pn-art{font-size:76px}
         h('h2', { class: 'pn-name' }, d.name || id),
         d.tagline ? h('p', { class: 'pn-tagline' }, d.tagline) : null)));
 
-    parts.build = buildPart(id);
-    root.append(parts.build);
+    // 雙軸進度
+    parts.dual = dualBarPart(id);
+    root.append(parts.dual);
+
+    // 服務持有狀態卡 / 灰島預覽提示
+    parts.serviceCard = serviceCardPart(id, d);
+    root.append(parts.serviceCard);
 
     if (d.intro) root.append(h('div', { class: 'pn-say' }, SB.img('shiba-wave', '柴寶'), h('p', null, d.intro)));
 
@@ -268,10 +590,10 @@ span.pn-art{font-size:76px}
     parts.read = readPart(id, d, false);
     root.append(cr.car, cr.nav, parts.read);
 
-    // actions
-    root.append(h('div', { class: 'pn-sec' }, '開始建設', h('small', null, '完成 4 項 → 島嶼完全建設')));
-    parts.acts = actsPart(id, d);
-    root.append(parts.acts);
+    // 升級條件（知識＋行動）
+    root.append(h('div', { class: 'pn-sec pn-cond-sec' }, '島嶼升級條件', h('span', { class: 'sb-chip' }, `Lv ${SB.envLevel(id)} / 3`), h('small', null, '知識與行動各需一項')));
+    parts.conditions = conditionsPart(id, d);
+    root.append(parts.conditions);
 
     // notes
     if ((d.facts && d.facts.length) || d.good || d.care) {
@@ -290,14 +612,19 @@ span.pn-art{font-size:76px}
     const body = SB.sheetBody && SB.sheetBody();
     if (!body || !body.contains(cur.root)) { cur = null; return; }
     const { id, parts, d } = cur;
-    const nb = buildPart(id); parts.build.replaceWith(nb); parts.build = nb;
-    const na = actsPart(id, d); parts.acts.replaceWith(na); parts.acts = na;
+
+    const nd = dualBarPart(id); parts.dual.replaceWith(nd); parts.dual = nd;
+    const ns = serviceCardPart(id, d); parts.serviceCard.replaceWith(ns); parts.serviceCard = ns;
+    const nc = conditionsPart(id, d); parts.conditions.replaceWith(nc); parts.conditions = nc;
     const nr = readPart(id, d, cur.isReached()); parts.read.replaceWith(nr); parts.read = nr;
   }
 
   SB.panel = {
     open(id) {
       if (!id || id === 'home') return;
+      if (id === 'fx' || id === 'trust') {
+        return SB.panel.openPreview(id);
+      }
       SB.css('pn', CSS);
       const body = SB.sheetBody && SB.sheetBody();
       if (cur && cur.id === id && body && body.contains(cur.root)) return; // already showing
@@ -307,8 +634,37 @@ span.pn-art{font-size:76px}
       cur = me;
       if (body !== SB.sheetBody()) { const b = SB.sheetBody(); if (b) b.scrollTop = 0; }
     },
+    openPreview(id) {
+      const titles = {
+        fx: '外匯島',
+        trust: '信託島'
+      };
+      const descs = {
+        fx: '外匯島本次 demo 先做預覽。未來將教你：外幣買賣原理、匯率波動與匯率風險、換匯最佳時機與外幣優利定存配置！',
+        trust: '信託島本次 demo 先做預覽。未來將教你：安養信託規劃、高齡防詐與長照資產守護、子女教育專款專用與資產保全！'
+      };
+      const name = titles[id] || id;
+      const desc = descs[id] || '本次 demo 先做預覽，敬請期待未來新課程！';
+
+      SB.modal({
+        title: `🏝️ ${name}（預覽）`,
+        html: `
+          <div style="text-align:left;line-height:1.65;font-size:14.5px;font-weight:700;">
+            <p style="color:var(--red-d);margin:0 0 8px;font-weight:900;">【本次 demo 先做預覽・即將開放】</p>
+            <p style="margin:0 0 12px;color:var(--brown);">${desc}</p>
+            <div style="background:var(--cream);border-radius:12px;padding:8px 12px;border:1.5px solid var(--brown);font-size:13px;color:var(--brown-2);">
+              💡 預覽島嶼仍可查看未來學習藍圖，完整互動即將推出！
+            </div>
+          </div>
+        `,
+        buttons: [{ label: '我知道了 👍', cls: 'mint' }]
+      });
+    },
     current: () => (cur ? cur.id : null),
   };
+
   SB.on && SB.on('progress', rerender);
+  SB.on && SB.on('holding', rerender);
+  SB.on && SB.on('account', rerender);
   SB.on && SB.on('reset', () => { if (cur) SB.closeSheet(); });
 })();

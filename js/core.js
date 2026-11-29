@@ -28,10 +28,10 @@
     'island-savings': '🌳', 'island-payment': '⚓', 'island-credit': '⛰️', 'island-invest': '🌲', 'island-loan': '🌉',
     'island-insure': '🗼', 'island-home': '🏠',
   };
-  SB.img = function (name, alt = '', cls = '') {
+  SB.img = function (name, alt = '', cls = '', fallback) {
     const i = SB.h('img', { src: `assets/img/${name}.png`, alt, class: cls, draggable: 'false', decoding: 'async' });
     i.addEventListener('error', () => {
-      const s = SB.h('span', { class: (cls ? cls + ' ' : '') + 'sb-emoji', role: 'img', 'aria-label': alt }, FALLBACK[name] || '✨');
+      const s = SB.h('span', { class: (cls ? cls + ' ' : '') + 'sb-emoji', role: 'img', 'aria-label': alt }, fallback || FALLBACK[name] || '✨');
       i.replaceWith(s);
     }, { once: true });
     return i;
@@ -49,17 +49,31 @@
   const KEY = 'shibao-v1';
   const ISLAND_IDS = ['savings', 'payment', 'credit', 'invest', 'loan', 'insure'];
   SB.ISLAND_IDS = ISLAND_IDS;
+  SB.KNOW_KEYS = ['read', 'quiz', 'apply', 'uni'];
+  SB.ACT_KEYS  = ['game', 'task', 'setting', 'calc', 'alert'];
+
   const fresh = () => ({
     v: 1, onboarded: false,
     profile: { name: '', persona: 'starter', goal: 'basic', level: 1 },
     coins: 0, badges: [],
     skill: { save: 0, pay: 0, credit: 0, invest: 0, protect: 0 },
     concepts: {}, islands: {}, log: [], route: ISLAND_IDS.slice(), current: 'home',
+    holdings: { savings: 0, payment: 0, credit: 0, invest: 0, loan: 0, insure: 0, fx: 0, trust: 0 },
+    consent: { data: false, marketing: false },
+    account: null,
+    uniCourses: {},
   });
   function load() {
     try {
       const s = JSON.parse(localStorage.getItem(KEY));
-      if (s && s.v === 1) return Object.assign(fresh(), s);
+      if (s && s.v === 1) {
+        const res = Object.assign(fresh(), s);
+        res.holdings = Object.assign({ savings: 0, payment: 0, credit: 0, invest: 0, loan: 0, insure: 0, fx: 0, trust: 0 }, s.holdings || {});
+        res.consent = Object.assign({ data: false, marketing: false }, s.consent || {});
+        res.account = s.account !== undefined ? s.account : null;
+        res.uniCourses = s.uniCourses || {};
+        return res;
+      }
     } catch (e) { /* storage blocked */ }
     return fresh();
   }
@@ -67,7 +81,10 @@
   SB.save = () => { try { localStorage.setItem(KEY, JSON.stringify(SB.state)); } catch (e) { /* ignore */ } };
   SB.reset = () => { SB.state = fresh(); SB.save(); SB.emit('reset'); SB.emit('progress', {}); SB.emit('coins', { total: 0 }); };
 
-  SB.island = (id) => (SB.state.islands[id] = SB.state.islands[id] || { read: false, game: 0, quiz: 0, task: false, visits: 0 });
+  SB.island = (id) => (SB.state.islands[id] = SB.state.islands[id] || {
+    read: false, game: 0, quiz: 0, task: false, visits: 0,
+    apply: false, uni: false, setting: false, calc: false, alert: false
+  });
   SB.islandData = (id) => (SB.DATA && SB.DATA.islands.find((i) => i.id === id)) || null;
   const log = (type, island, text) => {
     SB.state.log.push({ t: Date.now(), type, island, text });
@@ -88,10 +105,10 @@
     'gamer': { name: '遊戲高手', icon: '🎮', desc: '任一遊戲拿到 3 星' },
     'quiz-ace': { name: '測驗滿分', icon: '💯', desc: '任一測驗全部答對' },
     'ecaibao': { name: 'e財寶 上手', icon: '📱', desc: '完成 3 個 e財寶 模擬任務' },
-    'fraud-buster': { name: '識詐達人', icon: '🛡️', desc: '支付港口完全建設' },
-    'builder': { name: '建島師', icon: '🏗️', desc: '第一座島完全建設' },
+    'fraud-buster': { name: '識詐達人', icon: '🛡️', desc: '支付港口環境達到 Lv3' },
+    'builder': { name: '建島師', icon: '🏗️', desc: '第一座島環境達到 Lv3' },
     'explorer': { name: '群島探險家', icon: '🧭', desc: '6 座島都登陸過' },
-    'master': { name: '金融素養大師', icon: '👑', desc: '6 座島全部完全建設' },
+    'master': { name: '金融素養大師', icon: '👑', desc: '6 座島全部達到 Lv3' },
   };
   SB.giveBadge = function (id) {
     if (!SB.BADGES[id] || SB.state.badges.includes(id)) return false;
@@ -101,28 +118,51 @@
     return true;
   };
 
-  const MS_TEXT = { read: '讀完圖解', game: '通關遊戲', quiz: '測驗過關', task: '完成 e財寶 任務' };
-  SB.islandLevel = (id) => { const s = SB.island(id); return (s.read ? 1 : 0) + (s.game > 0 ? 1 : 0) + (s.quiz >= 70 ? 1 : 0) + (s.task ? 1 : 0); };
-  /** key: read | game(stars) | quiz(percent) | task */
+  const MS_TEXT = {
+    read: '讀完圖解', game: '通關遊戲', quiz: '測驗過關', task: '完成 e財寶 任務',
+    apply: '情境應用', uni: '大學學分', setting: '完成設定', calc: '完成試算', alert: '開啟通知'
+  };
+  SB.envLevel = function (id) {
+    const s = SB.island(id);
+    const know = (s.read ? 1 : 0) + (s.quiz >= 70 ? 1 : 0) + (s.apply ? 1 : 0) + (s.uni ? 1 : 0);
+    const act = (s.game > 0 ? 1 : 0) + (s.task ? 1 : 0) + (s.setting ? 1 : 0) + (s.calc ? 1 : 0) + (s.alert ? 1 : 0);
+    // D008：Lv1、Lv2 知識和行動各需一項；Lv3 只需再多一項知識（應用層）
+    if (know >= 3 && act >= 2) return 3;
+    return Math.min(know, act, 2);
+  };
+  SB.holdLevel = (id) => (SB.state.holdings && SB.state.holdings[id]) || 0;
+  SB.isHeld = (id) => SB.holdLevel(id) > 0;
+  SB.setHolding = function (id, lv) {
+    SB.state.holdings = SB.state.holdings || {};
+    SB.state.holdings[id] = Math.max(0, Math.min(3, lv | 0));
+    SB.save();
+    SB.emit('holding', { island: id });
+  };
+  SB.islandLevel = (id) => SB.envLevel(id);
+
+  /** key: read | game(stars) | quiz(percent) | task | apply | uni | setting | calc | alert */
   SB.markMilestone = function (id, key, value) {
-    const s = SB.island(id), before = SB.islandLevel(id);
+    const s = SB.island(id), before = SB.envLevel(id);
     if (key === 'read') s.read = true;
     else if (key === 'task') s.task = true;
-    else if (key === 'game') s.game = Math.max(s.game, value | 0);
-    else if (key === 'quiz') s.quiz = Math.max(s.quiz, value | 0);
-    const after = SB.islandLevel(id), d = SB.islandData(id);
+    else if (key === 'game') s.game = Math.max(s.game || 0, value | 0);
+    else if (key === 'quiz') s.quiz = Math.max(s.quiz || 0, value | 0);
+    else if (['apply', 'uni', 'setting', 'calc', 'alert'].includes(key)) {
+      s[key] = value === undefined ? true : !!value;
+    }
+    const after = SB.envLevel(id), d = SB.islandData(id);
     const nm = d ? d.name : id;
     if (after > before) {
-      log(key, id, `${nm}・${MS_TEXT[key]}`);
+      log(key, id, `${nm}・${MS_TEXT[key] || key}`);
       SB.save();
-      SB.addCoins(20, `${nm}建設 Lv${after}`);
-      if (after === 4) { SB.giveBadge('builder'); if (id === 'payment') SB.giveBadge('fraud-buster'); }
+      SB.addCoins(20, `${nm}環境 Lv${after}`);
+      if (after === 3) { SB.giveBadge('builder'); if (id === 'payment') SB.giveBadge('fraud-buster'); }
     } else SB.save();
     // badges by totals
     const all = ISLAND_IDS.map((i) => SB.island(i));
     if (all.filter((x) => x.read).length >= 3) SB.giveBadge('reader');
     if (all.filter((x) => x.task).length >= 3) SB.giveBadge('ecaibao');
-    if (ISLAND_IDS.every((i) => SB.islandLevel(i) === 4)) SB.giveBadge('master');
+    if (ISLAND_IDS.every((i) => SB.envLevel(i) === 3)) SB.giveBadge('master');
     SB.emit('progress', { island: id, key, level: after, leveledUp: after > before });
   };
   SB.visit = function (id) {

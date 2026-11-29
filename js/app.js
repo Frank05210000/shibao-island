@@ -7,6 +7,7 @@
   // e財寶 tab bar (mock — only 柴寶島 is live)
   SB.$$('#tabbar button').forEach((b) => b.addEventListener('click', () => {
     if (b.dataset.tab === 'island') { SB.emit('nav', { island: SB.state.current || 'home' }); return; }
+    if (b.dataset.tab === 'more' && SB.demo && SB.demo.openMenu) { SB.demo.openMenu(); return; }
     SB.toast(`「${b.textContent.trim()}」是 e財寶 原有功能（原型示意）`, '📱');
   }));
 

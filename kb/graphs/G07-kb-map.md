@@ -17,7 +17,7 @@ flowchart LR
   subgraph CG["核心概念"]
     C01["C01 雙軸視覺模型"]
     C02["C02 財富（建築）"]
-    C03["C03 功能島等級與三選二門檻"]
+    C03["C03 功能島等級（知識＋行動）"]
     C04["C04 財寶大學"]
     C05["C05 衰退與降級"]
     C06["C06 新開戶冷啟動"]
@@ -105,8 +105,8 @@ flowchart LR
   classDef draft fill:#f1efe8,stroke:#888780,color:#444441
   classDef hold fill:#faeeda,stroke:#ba7517,color:#633806
   classDef old fill:#fcebeb,stroke:#a32d2d,color:#501313,stroke-dasharray:4 3
-  class L02,C01,C06,C07 done
-  class L01,L03,L04,C02,C03,C04,C05,C09,C10,I05,I07,M01,M02,M06 prop
+  class L02,C01,C03,C06,C07 done
+  class L01,L03,L04,C02,C04,C05,C09,C10,I05,I07,M01,M02,M06 prop
   class I01,I02,I03,I04,I06,I08 draft
   class M03,M04,M05 hold
   class C08 old

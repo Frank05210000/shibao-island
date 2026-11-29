@@ -1,0 +1,9 @@
+## Shared art direction — "TAVA clay" style (apply to EVERY image)
+First LOOK at these style reference images with your image viewing ability and match their rendering closely:
+- /Users/frank/Documents/uni/115-1/資材金融/彰化銀行競賽/tava-hex/assets/lm-cover.webp
+- /Users/frank/Documents/uni/115-1/資材金融/彰化銀行競賽/tava-hex/assets/lm-web.webp
+- /Users/frank/Documents/uni/115-1/資材金融/彰化銀行競賽/tava-hex/assets/lm-threed.webp
+- /Users/frank/Documents/uni/115-1/資材金融/彰化銀行競賽/tava-hex/assets/bear-wave.webp
+- /Users/frank/Documents/uni/115-1/資材金融/彰化銀行競賽/tava-hex/assets/steps/cover-1.webp
+Style: soft 3D render of handmade clay / needle-felted wool miniatures. Matte, slightly fuzzy plush surface texture, rounded chunky toy-like shapes, soft warm studio lighting with gentle ambient occlusion, subtle soft shadows. NO black or dark outlines, NO flat vector / cel-shaded cartoon look, NO pixel art. Warm pastel palette: cream, warm sand, soft moss green, coral red (#f05a3c), sunny yellow (#ffc23d), soft sky blue (#62c6dd), warm orange-tan.
+Original art only: no brand logos, NO text, letters, numbers, or symbols with letters anywhere in the image (no $ signs, no % signs, no words on signs/screens/cards — screens and cards show only simple shapes or colour blocks).

@@ -2,7 +2,7 @@
 id: G01
 title: 雙軸模型
 status: 定案
-depicts: [D001, C01, C02, C04, L04]
+depicts: [D001, D016, C01, C02, C04, L04]
 updated: 2026-11-24
 ---
 
@@ -38,4 +38,6 @@ flowchart LR
 | 橘 | 財富軸（建築） |
 | 綠 | 知識軸（環境） |
 
-相關：[D001](../decisions.md#d001)、[C01](../concepts/C01-dual-axis-visual.md)、[C02](../concepts/C02-wealth-tier.md)、[C04](../concepts/C04-university.md)、[L04](../compliance/L04-wealth-visibility.md)
+> 依 [D016](../decisions.md#d016) 更新：建築大小看知識＋行動，持有只決定上色、細節、鑲金。
+
+相關：[D001](../decisions.md#d001)、[D016](../decisions.md#d016)、[C01](../concepts/C01-dual-axis-visual.md)、[C02](../concepts/C02-wealth-tier.md)、[C04](../concepts/C04-university.md)、[L04](../compliance/L04-wealth-visibility.md)

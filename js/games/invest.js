@@ -230,6 +230,11 @@
   font-size: 38px;
   line-height: 1;
 }
+img.g-invest-badge-icon {
+  width: 88px;
+  height: 88px;
+  object-fit: contain;
+}
 `;
 
   SB.registerGame({
@@ -452,7 +457,7 @@
         const panel = SB.h('div', { class: 'g-invest-panel' },
           SB.h('h3', { class: 'g-invest-title' }, `✨ 你的專屬風險屬性`),
           SB.h('div', { class: 'g-invest-badge-card' },
-            SB.h('span', { class: 'g-invest-badge-icon' }, profileData.icon),
+            SB.img({ '🦌': 'icons/investor-deer', '🐕': 'shiba-cheer', '🦅': 'icons/investor-eagle' }[profileData.icon] || 'x', '', 'g-invest-badge-icon', profileData.icon),
             SB.h('h4', { class: 'sb-h', style: 'margin:0;font-size:18px;color:var(--cbc);' }, profileData.title),
             SB.h('p', { style: 'margin:0;font-size:13px;line-height:1.5;' }, profileData.desc),
             SB.h('div', { style: 'background:var(--cream);border-radius:10px;padding:8px 10px;font-size:12px;color:var(--brown-2);margin-top:4px;' },

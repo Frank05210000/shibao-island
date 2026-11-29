@@ -43,7 +43,7 @@
 |---|---|---|---|
 | [C01](concepts/C01-dual-axis-visual.md) | 雙軸視覺模型 | 定案 | 建築豪華度＝財富，環境茂盛度＝知識 |
 | [C02](concepts/C02-wealth-tier.md) | 財富（建築） | 提案 | 不做對外財富等級；建築只反映各島持有 |
-| [C03](concepts/C03-island-level.md) | 功能島等級與三選二門檻 | 提案 | 每級有知識、行動、持有三條件，達兩項就升級 |
+| [C03](concepts/C03-island-level.md) | 功能島等級（知識＋行動） | 定案 | Lv1、Lv2 各需一項知識＋一項行動，Lv3 只需知識；持有只影響建築 |
 | [C04](concepts/C04-university.md) | 財寶大學 | 提案 | 系統課程、學位制度，唯一不看財富的島 |
 | [C05](concepts/C05-decay.md) | 衰退與降級 | 提案 | 環境會荒廢可修復，建築不倒退 |
 | [C06](concepts/C06-onboarding.md) | 新開戶冷啟動 | 定案 | 開戶即有第一間小屋＋三個新手任務 |
@@ -92,7 +92,7 @@
 | 編號 | 圖 | 狀態 | 對應規則 |
 |---|---|---|---|
 | [G01](graphs/G01-dual-axis.md) | 雙軸模型 | 定案 | D001 |
-| [G02](graphs/G02-island-upgrade.md) | 單島升級規則 | 草案 | D008（討論中） |
+| [G02](graphs/G02-island-upgrade.md) | 單島升級規則 | 定案 | D008 |
 | [G03](graphs/G03-user-journey.md) | 新用戶旅程 | 定案 | D012、D013 |
 | [G04](graphs/G04-island-states.md) | 島的狀態 | 定案 | D014、D005 |
 | [G05](graphs/G05-service-links.md) | 業務導流決策樹 | 提案 | D009、D010 |
@@ -107,6 +107,6 @@
 
 ### 下一個可用編號
 
-C11 · I09 · M07 · L05 · G08 · D016 · Q23
+C11 · I09 · M07 · L05 · G08 · D017 · Q23
 
-（D008 保留給「知識＋行動升級機制」子對話使用）
+（D008 已由「知識＋行動升級機制」子對話使用）

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#62c6dd">
+<title>柴寶島｜遊戲式金融學習（非官方提案）</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="desk">
+  <aside id="pitch" aria-label="產品介紹">
+    <p class="pitch-kicker">非官方 · 學生競賽概念提案</p>
+    <h1>柴寶島</h1>
+    <p class="pitch-lead">讓金融不再艱深難懂，<br>以雙軸模型打造兼顧隱私與素養的遊戲化島嶼。</p>
+    <ul class="pitch-list">
+      <li><b>🏠 建築＝持有（財富軸）</b>使用開戶、投保、辦卡等金融服務長出專屬建築；資產隱私僅本人可見，不炫富、不比較。</li>
+      <li><b>🌿 環境＝知識＋行動（知識軸）</b>讀懂圖解、通過測驗並完成設定試算，荒地變茂盛森林；訪客也能看見你的金融素養。</li>
+      <li><b>🏛️ 財寶大學人人平等</b>6 大學院 12 門實用短課；只比學分晉升學士、碩士、博士學位，不看財富高低。</li>
+      <li><b>🧭 不鎖島自由探索</b>未持有的功能島以灰色島呈現，一樣能先學習、能預覽，落實普惠金融不設門檻。</li>
+      <li><b>🛡️ 兩層同意與公平待客</b>資料運作與個人化推薦分層授權；嚴守適合度紅線，絕不導流「借錢去投資」。</li>
+    </ul>
+
+    <div class="pitch-demo-block">
+      <h3 class="pitch-demo-title">🎮 示範操作</h3>
+      <div class="pitch-demo-btns">
+        <button class="sb-btn alt" data-demo="rookie">👤 新手小柴</button>
+        <button class="sb-btn alt" data-demo="star">⭐ 潛力新星阿明</button>
+        <button class="sb-btn alt" data-demo="vip">💼 有錢不懂王董</button>
+      </div>
+      <div class="pitch-demo-row2" style="margin-top:8px;display:flex;gap:8px;">
+        <button class="sb-btn mint" id="btn-open-segment" style="flex:1;">🏦 銀行端分群 (M06)</button>
+        <button class="sb-btn sun" id="btn-demo-reset" style="flex:1;">🔄 重新開始 (新用戶)</button>
+      </div>
+      <button class="sb-btn alt" id="btn-demo-levels" style="margin-top:8px;width:100%;">🎚️ 等級調整（建築等級／豪華程度）</button>
+    </div>
+
+    <p class="pitch-foot">右邊是可操作的手機原型，直接點點看 →</p>
+    <p class="pitch-note">本網站為學生競賽概念原型，<b>非官方網站</b>，與任何金融機構無官方關聯。圖片參考：財寶。<br><a href="/">← 回到版本選擇</a></p>
+  </aside>
+
+  <p id="m-disclaimer">非官方概念原型 · 圖片參考財寶</p>
+  <div id="phone">
+    <div id="stage">
+      <div id="statusbar" aria-hidden="true"><span class="sb-time">9:41</span><span class="sb-sys"><i class="sig"></i><i class="bat"></i></span></div>
+      <div id="hud"></div>
+      <div id="map-wrap"></div>
+      <div id="dock"></div>
+      <nav id="tabbar" aria-label="e財寶 主選單">
+        <button data-tab="home"><i>🏠</i>首頁</button>
+        <button data-tab="acct"><i>💳</i>帳戶</button>
+        <button data-tab="xfer"><i>🔁</i>轉帳</button>
+        <button data-tab="island" class="on" aria-current="page"><i class="pup"></i>柴寶島</button>
+        <button data-tab="more"><i>☰</i>更多</button>
+      </nav>
+    </div>
+  </div>
+</div>
+
+<script src="js/core.js"></script>
+<script src="js/data.js"></script>
+<script src="js/map.js"></script>
+<script src="js/panel.js"></script>
+<script src="js/learn.js"></script>
+<script src="js/games/savings.js"></script>
+<script src="js/games/payment.js"></script>
+<script src="js/games/credit.js"></script>
+<script src="js/games/invest.js"></script>
+<script src="js/games/loan.js"></script>
+<script src="js/games/insure.js"></script>
+<script src="js/demo.js"></script>
+<script src="js/app.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module" src="js/map3d.js"></script>
+</body>
+</html>

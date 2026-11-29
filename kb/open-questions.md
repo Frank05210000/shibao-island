@@ -9,7 +9,9 @@
 相關：[C02](concepts/C02-wealth-tier.md)
 
 ## Q02
-**原型的 `SB.islandLevel`（0..4 里程碑）要怎麼和三選二門檻（Lv0–3）對齊？** 財富要新增哪個欄位（例如 `wealthTier`）？原型用模擬資料填嗎？
+**已解決 → [D008](decisions.md#d008)：`read`＋`game`＝Lv1、`quiz`＋`task`＝Lv2，Lv3 新增一個知識里程碑；財富依模擬帳戶。**
+
+~~原型的 `SB.islandLevel`（0..4 里程碑）要怎麼和三選二門檻（Lv0–3）對齊？財富要新增哪個欄位（例如 `wealthTier`）？原型用模擬資料填嗎？~~
 相關：[C01](concepts/C01-dual-axis-visual.md)、[C03](concepts/C03-island-level.md)
 
 ## Q03
@@ -33,7 +35,7 @@
 相關：[C07](concepts/C07-island-unlock.md)
 
 ## Q07
-**其餘 7 座島的三選二條件表。** 目前只有保險島完整。
+**其餘 7 座島的升級條件表（依 D008：知識＋行動）。** 目前只有保險島完整。
 相關：[C03](concepts/C03-island-level.md)、I01–I08
 
 ## Q08

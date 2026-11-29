@@ -1,0 +1,18 @@
+# 柴寶島 shibao-island
+
+彰化銀行 e財寶 App「柴寶島」分頁的前端原型（比賽展示用）：個人化、遊戲式的金融學習介面。純 HTML/CSS/JS，不需建置工具。
+
+## 本機執行
+
+```bash
+python3 serve.py 8791
+```
+
+開啟 http://localhost:8791 。也可以直接雙擊 `index.html`（必須支援 file://）。
+
+## 協作規則
+
+- 開發規格、硬性規則與視覺風格請先讀 [SPEC.md](SPEC.md)。
+- 每個功能開一個分支（例如 `feat/savings-game`），完成後發 Pull Request 合併到 `main`，不要直接推 `main`。
+- 只改自己負責的檔案；需要動共用的 `js/core.js`、`css/app.css`、`index.html` 時先在 PR 或群組說明。
+- 原始大圖（`assets/img/raw/`）不進版控。

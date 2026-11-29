@@ -71,6 +71,15 @@
         { title: '確認並送出', hint: '柴寶提示：再核對一次期別與金額，沒問題就按「確認開立」！', ui: [row('存款期別', '1年期'), row('存入金額', 'NT$ 50,000'), row('到期處理', '本息轉入活存'), btn('確認開立', true)] },
       ],
     },
+    apply: {
+      q: '如果下個月有一筆突發生活支出，你目前的緊急預備金足夠支撐幾個月？',
+      options: ['不到 1 個月', '1～3 個月', '3～6 個月（建議值）', '6 個月以上'],
+      tip: '建議至少準備 3～6 個月的生活費作為緊急預備金，存放在活存隨時可動用！'
+    },
+    setting: {
+      title: '發薪日自動存入提醒',
+      desc: '每月 5 號發薪日自動推播提醒「先存再花」'
+    },
   });
 
   /* =============== 2. 支付港口 =============== */
@@ -122,6 +131,15 @@
         { title: '設定轉帳通知', hint: '柴寶提示：選「App 推播」，之後每筆轉帳都會馬上通知你。', ui: [ch('通知方式', ['App 推播', '簡訊', 'Email'], 'App 推播', true), info('完成', '轉帳成功，已開啟轉帳通知')] },
       ],
     },
+    apply: {
+      q: '在咖啡廳用公共 Wi-Fi 時突然需要網路轉帳，你會怎麼做？',
+      options: ['直接用公共 Wi-Fi 轉帳', '切換為手機行動網路 (4G/5G)', '請朋友用他的手機代轉', '只要有密碼就沒關係'],
+      tip: '公共 Wi-Fi 容易有側錄風險，涉及敏感帳戶交易請切換為行動網路！'
+    },
+    setting: {
+      title: '轉帳交易即時推播',
+      desc: '任何單筆或累計轉帳異動立即發送 App 通知'
+    },
   });
 
   /* =============== 3. 信用卡山 =============== */
@@ -171,6 +189,15 @@
         { title: '選擇扣繳方式', hint: '柴寶提示：選「全額繳清」，就不會被收循環利息啦！', ui: [ch('扣繳方式', ['最低應繳', '全額繳清', '自訂金額'], '全額繳清', true), info('扣款帳戶', '活期儲蓄存款 ＊＊1234')] },
         { title: '確認設定', hint: '柴寶提示：確認扣款帳戶有足夠餘額，按「確認設定」。', ui: [row('扣繳方式', '全額繳清'), row('扣款日', '繳款截止日'), info('小提醒', '請保持帳戶餘額足夠'), btn('確認設定', true)] },
       ],
+    },
+    apply: {
+      q: '收到信用卡帳單時，你通常的繳費習慣是什麼？',
+      options: ['設定帳戶全額自動扣繳', '手動全額繳清', '只繳最低應繳金額', '偶爾逾期才補繳'],
+      tip: '準時全額繳清能避開高達 15% 的循環利息，也能持續累積聯徵優良信用！'
+    },
+    setting: {
+      title: '繳款截止日前 3 天提醒',
+      desc: '帳單繳款日前 3 天提醒核對帳單與確認扣款帳戶餘額'
     },
   });
 
@@ -222,6 +249,15 @@
         { title: '設定定期定額', hint: '柴寶提示：每月 3,000 元，輸入金額送出。基金有風險，不保證獲利。', ui: [row('基金', '全球股債平衡基金（示意）'), info('扣款日', '每月 10 日'), amt('每月扣款金額', '3,000', true), info('風險提醒', '基金有風險，不保證獲利')] },
       ],
     },
+    apply: {
+      q: '如果定期定額投資的標的短期下跌 15%，你傾向怎麼做？',
+      options: ['驚慌停扣並全部贖回', '維持紀律繼續扣款，攤平成本', '不看損益也不做任何功課', '借錢大筆槓桿加碼'],
+      tip: '定期定額在市場下跌時能買進更多單位，發揮微笑曲線效果，切忌盲目停扣或借貸加碼！'
+    },
+    setting: {
+      title: '市場重大波動理財快訊',
+      desc: '當市場波動劇烈時，接收客觀市場分析與資產配置建議'
+    },
   });
 
   /* =============== 5. 貸款峽谷 =============== */
@@ -271,6 +307,15 @@
         { title: '選擇還款方式', hint: '柴寶提示：先選「本息平均攤還」，每月金額固定，好規劃。', ui: [ch('還款方式', ['本息平均攤還', '本金平均攤還'], '本息平均攤還', true), info('差別', '本金平均攤還前期月付較高')] },
         { title: '試算結果', hint: '柴寶提示：看看每月還款與總利息，確認不會壓垮生活再申請。', ui: [info('每月約需還款（示意）', 'NT$ 8,991'), info('總利息約（示意）', 'NT$ 23,676'), info('提醒', '實際利率與費用以銀行核定為準'), btn('了解申請流程', true)] },
       ],
+    },
+    apply: {
+      q: '評估申辦貸款時，每月還款金額佔月收入的比例多少比較健康？',
+      options: ['不超過 30%～40%', '50% 左右還可以承受', '70% 以上只要能借都好', '不需要算，借越多越好'],
+      tip: '負債收入比 (DSR) 建議控制在 40% 以下，才能保有生活品質並防範收入中斷風險！'
+    },
+    setting: {
+      title: '貸款還款日前通知',
+      desc: '每月應繳日前 2 天提醒確認扣款帳戶餘額充足'
     },
   });
 
@@ -323,6 +368,33 @@
         { title: '確認投保', hint: '柴寶提示：核對天數與保費（示意），確認後按「確認投保」。', ui: [row('旅遊天數', '5 天'), row('保費（示意）', 'NT$ 300'), row('扣款帳戶', '活期儲蓄存款 ＊＊1234'), btn('確認投保', true)] },
       ],
     },
+    apply: {
+      q: '規劃個人的第一張保單時，應優先考慮哪種類型？',
+      options: ['先求保本儲蓄的險種', '純投資型保單', '轉嫁無法承擔風險的純保障險（如醫療、意外）', '保費最便宜隨便買'],
+      tip: '「先保障、後儲蓄」是保險的核心原則，先轉嫁可能拖垮家庭財務的重大醫療風險！'
+    },
+    setting: {
+      title: '年度保單保障健檢提醒',
+      desc: '每年定期提醒檢視家庭責任變化與既有保額缺口'
+    },
+  });
+
+  /* =============== 7. 外匯島 (預覽) =============== */
+  islands.push({
+    id: 'fx', name: '外匯島', service: '外幣・匯率・外幣定存', dim: 'invest',
+    color: '#8da4c4', emoji: '💱', img: 'island-payment', map: { x: 0, y: 0 },
+    preview: true,
+    tagline: '搞懂外幣買賣、匯率風險與換匯時機',
+    intro: '外匯島本次 demo 先做預覽。未來將教你：外幣買賣原理、匯率波動與避險、換匯時機與外幣優利定存！',
+  });
+
+  /* =============== 8. 信託島 (預覽) =============== */
+  islands.push({
+    id: 'trust', name: '信託島', service: '安養信託・子女教育信託', dim: 'protect',
+    color: '#a3907c', emoji: '📜', img: 'island-savings', map: { x: 0, y: 0 },
+    preview: true,
+    tagline: '專款專用、資產保全與安養照護',
+    intro: '信託島本次 demo 先做預覽。未來將教你：安養信託規劃、高齡防詐資產守護、子女教育專款專用！',
   });
 
   /* =============== 首頁 / 入島問卷 / 角色 =============== */
@@ -331,18 +403,18 @@
   const onboarding = [
     { id: 'persona', kind: 'choice', say: '汪！我是柴寶。先認識一下你是哪一種冒險者吧？', q: '你現在最像哪一種身分？',
       options: [
-        { label: '學生', value: 'student', emoji: '🎒' },
-        { label: '社會新鮮人', value: 'starter', emoji: '💼' },
-        { label: '成家族', value: 'family', emoji: '🏡' },
-        { label: '樂齡族', value: 'senior', emoji: '🌿' },
+        { label: '學生', value: 'student', img: 'icons/persona-student', emoji: '🎒' },
+        { label: '社會新鮮人', value: 'starter', img: 'icons/persona-starter', emoji: '💼' },
+        { label: '成家族', value: 'family', img: 'icons/persona-family', emoji: '🏡' },
+        { label: '樂齡族', value: 'senior', img: 'icons/persona-senior', emoji: '🌿' },
       ] },
     { id: 'goal', kind: 'choice', say: '你最想先學會什麼呢？', q: '你現在最想完成的金融目標是？',
       options: [
-        { label: '把錢存下來', value: 'save', emoji: '🌳', island: 'savings' },
-        { label: '開始投資', value: 'invest', emoji: '🌲', island: 'invest' },
-        { label: '保障自己與家人', value: 'protect', emoji: '🗼', island: 'insure' },
-        { label: '搞懂貸款與負債', value: 'debt', emoji: '🌉', island: 'loan' },
-        { label: '先學會基本操作', value: 'basic', emoji: '⚓', island: 'payment' },
+        { label: '把錢存下來', value: 'save', emoji: '🌳', island: 'savings', img: 'island-savings' },
+        { label: '開始投資', value: 'invest', emoji: '🌲', island: 'invest', img: 'island-invest' },
+        { label: '保障自己與家人', value: 'protect', emoji: '🗼', island: 'insure', img: 'island-insure' },
+        { label: '搞懂貸款與負債', value: 'debt', emoji: '🌉', island: 'loan', img: 'island-loan' },
+        { label: '先學會基本操作', value: 'basic', emoji: '⚓', island: 'payment', img: 'island-payment' },
       ] },
     { id: 'q1', kind: 'knowledge', level: 1, concept: 'phishing-sms', say: '來三個小小暖身題，不用緊張，答錯也沒關係～',
       q: '收到簡訊說「帳戶異常，請點連結輸入帳號密碼」，你會怎麼做？',

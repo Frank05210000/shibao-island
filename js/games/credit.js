@@ -165,6 +165,12 @@
   font-size: 32px;
   line-height: 1;
 }
+img.g-credit-item-icon {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  flex: none;
+}
 .g-credit-item-body {
   flex: 1;
 }
@@ -557,7 +563,7 @@
             `領薪水扣除生活固定支出後，你迎來了本月的消費選擇：`
           ),
           SB.h('div', { class: 'g-credit-item-card' },
-            SB.h('span', { class: 'g-credit-item-icon' }, sc.icon),
+            SB.img('icons/item-' + ({ '🍲': 'hotpot', '👟': 'sneakers', '💻': 'laptop', '🛵': 'scooter', '📚': 'books', '🎧': 'headphones', '🏖️': 'trip', '🤖': 'robot-vacuum' }[sc.icon] || 'x'), '', 'g-credit-item-icon', sc.icon),
             SB.h('div', { class: 'g-credit-item-body' },
               SB.h('div', { class: 'g-credit-item-name' }, sc.item),
               SB.h('div', { class: 'g-credit-item-sub' }, sc.desc)

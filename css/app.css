@@ -47,10 +47,19 @@ img{display:block;max-width:100%}
 .pitch-list b{display:block;font-size:16px}
 .pitch-foot{font-weight:800;color:var(--red)}
 
+.pitch-demo-block{background:var(--card);border:var(--bw) solid var(--brown);border-radius:18px;padding:12px 14px;box-shadow:0 3px 0 var(--brown);margin:0 0 16px}
+.pitch-demo-title{font-size:15px;font-weight:900;margin:0 0 8px;display:flex;align-items:center;gap:6px}
+.pitch-demo-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pitch-demo-btns .sb-btn{min-height:44px;padding:6px 4px;font-size:12px;white-space:nowrap}
+.pitch-demo-row2 .sb-btn{min-height:44px;padding:6px 8px;font-size:12.5px;white-space:nowrap}
+
 /* ---------- app regions ---------- */
 #hud{position:absolute;z-index:20;left:0;right:0;top:var(--status-h)}
 #map-wrap{position:absolute;inset:0;z-index:1}
 #dock{position:absolute;z-index:15;left:0;right:0;bottom:calc(var(--tab-h) + env(safe-area-inset-bottom))}
+/* dock 是整條透明區塊，只讓裡面的卡片和按鈕接收點擊，避免擋住地圖右下角的旋轉按鈕 */
+#dock{pointer-events:none}
+#dock button,#dock a,#dock .ln-dock>*{pointer-events:auto}
 #tabbar{position:absolute;z-index:30;left:0;right:0;bottom:0;height:calc(var(--tab-h) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);
   display:flex;background:#fff;border-top:2px solid #e8dccd}
 #tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:700;color:#8b7d72}
@@ -136,3 +145,7 @@ img{display:block;max-width:100%}
 @keyframes sbFall{to{top:105%;transform:rotate(720deg) translateX(40px)}}
 
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+.pitch-note{font-size:13px;line-height:1.6;color:var(--brown);opacity:.8;margin-top:14px;padding-top:10px;border-top:1px dashed currentColor}
+#m-disclaimer{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 66px);z-index:999;margin:0;padding:3px 10px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:700;white-space:nowrap;pointer-events:none}
+@media (min-width:900px) and (min-height:700px){#m-disclaimer{display:none}}
