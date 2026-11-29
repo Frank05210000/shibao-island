@@ -25,7 +25,7 @@ python3 tools/impact.py                    # 或：分析目前已經改了的�
 python3 tools/impact.py --graph            # 看整張依賴圖（Mermaid）
 ```
 
-它會列出：會波及哪些檔案（以及用到了哪些 `SB.xxx`）、影響度高／中／低、跟其他進行中的分支或 worktree 有沒有交集，最後給出兩個建議：**要不要開 worktree**、**直接推 main 還是發 PR**（只有改到共用核心才需要 PR）。照建議做；建議和使用者指示不同時，以使用者為準。
+它會列出：會波及哪些檔案（以及用到了哪些 `SB.xxx`）、影響度高／中／低、跟其他進行中的分支或 worktree 有沒有交集，最後給出兩個建議：**要不要開 worktree**、**推之前要多做哪些確認**。照建議做；建議和使用者指示不同時，以使用者為準。
 
 影響度怎麼算：
 - **高**：改到共用核心（`js/core.js`、`css/app.css`、`index.html`、`app.html`），或波及 6 個以上檔案。
@@ -36,12 +36,12 @@ python3 tools/impact.py --graph            # 看整張依賴圖（Mermaid）
 
 每完成一個可運作的段落就 commit 並立刻 push，不要讓改動只留在本機。
 
-**預設一律直接推 `main`，不用發 PR。** 約 1 分鐘後 https://shibao-island.vercel.app 就會更新。
+**一律直接推 `main`，不用發 PR。** 約 1 分鐘後 https://shibao-island.vercel.app 就會更新。
 
-**唯一的例外：改到共用核心才發 PR。** 共用核心是 `js/core.js`、`css/app.css`、`index.html`、`app.html`（`classic/` 裡同名的檔案也算）。這時開分支（`feat/…`、`fix/…`）推上去發 PR，用 Vercel 自動產生的預覽網址確認沒壞再合併。
+改到共用核心（`js/core.js`、`css/app.css`、`index.html`、`app.html`，以及 `classic/` 裡同名的檔案）一樣直接推，但要多做兩件事：推之前先用 `python3 serve.py 8791` 在本機把每座島、每個遊戲點過一遍；推完後到正式網站再確認一次，並在群組說一聲。
 
 - 推之前先 `git pull --ff-only`，推不上去就先拉再推，**絕不 force push**。
-- 跟別人的工作有交集時，不用發 PR，但要先跟對方說一聲，等對方推完、拉下來再推。
+- 跟別人的工作有交集時，要先跟對方說一聲，等對方推完、拉下來再推。
 - 不要 commit：`assets/img/raw/`、`.vercel`、金鑰或帳密、`.agy-staff/` 暫存。
 - commit 訊息用繁體中文，一句話說明改了什麼。
 

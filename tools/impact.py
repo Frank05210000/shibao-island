@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""柴寶島 影響度分析：改這些檔案會波及誰？要不要開 worktree？要不要發 PR？
+"""柴寶島 影響度分析：改這些檔案會波及誰？要不要開 worktree？推之前要多確認什麼？
 
 用法：
   python3 tools/impact.py                     # 分析目前分支相對 origin/main 的改動 + 未提交改動
@@ -208,7 +208,7 @@ def main(argv):
         wt = "不用 worktree：沒有其他進行中的工作，直接在主目錄做"
     core_hit = sorted(changed & CORE)
     if core_hit:
-        ship = f"發 PR：改到共用核心（{'、'.join(core_hit)}），用 Vercel 預覽網址確認沒壞再合併"
+        ship = f"直接推 main，但改到共用核心（{'、'.join(core_hit)}）：推之前先用 serve.py 在本機點過每座島和遊戲，推完到正式網站確認，並在群組說一聲"
     elif conflicts:
         ship = "直接推 main，但先等對方推完、git pull 之後再推"
     else:
