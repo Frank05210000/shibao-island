@@ -309,7 +309,7 @@ function buildLand(k, L, seed, fallVertex) {
   }
   // 土層 + 草皮
   k.add(G.hex, L >= 3 ? 0xccbba5 : 0x9e7a57, 0, top, 0, R * 2, -0.12 - top, R * 2);
-  const grass = [0x9db76a, 0x8fc25e, 0x82c45a, 0x76c158, 0x6dc35a][L - 1];
+  const grass = [0xb0b882, 0xa3b26e, 0x98af60, 0x8ca75c, 0x809d56][L - 1]; // 黏土預覽的柔和橄欖綠
   k.add(G.hex, grass, 0, -0.12, 0, R * 2 * 0.985, 0.12, R * 2 * 0.985);
   // 沙灘與浪花
   k.add(G.hex, 0xfaedd0, 0, SEA - 0.4, 0, R * 2 * 1.1, 0.46, R * 2 * 1.1);
