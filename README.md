@@ -16,3 +16,8 @@ python3 serve.py 8791
 - 每個功能開一個分支（例如 `feat/savings-game`），完成後發 Pull Request 合併到 `main`，不要直接推 `main`。
 - 只改自己負責的檔案；需要動共用的 `js/core.js`、`css/app.css`、`index.html` 時先在 PR 或群組說明。
 - 原始大圖（`assets/img/raw/`）不進版控。
+
+## 線上預覽（自動部署）
+
+- 正式網址：https://shibao-island.vercel.app —— 每次推到 `main`，Vercel 會在約 1 分鐘內自動更新。
+- 每個 Pull Request 會自動產生獨立的預覽網址（Vercel 會留言在 PR 裡），合併前就能看到改動效果。
