@@ -14,7 +14,6 @@ AI 代理與協作者的核心規則。這份每次對話都會載入，**保持
 - 改到共用核心（`js/core.js`、`css/app.css`、`index.html`、`app.html`）：推之前用 `python3 serve.py 8791` 本機測過，推完到正式網站確認，並在群組說一聲。
 - **強制寫工作紀錄**：每次推送前跑 `python3 tools/log.py "用中文寫做了什麼、為什麼"`（未完成加 `--wip`），和改動放同一個 commit。
 - commit 訊息用繁體中文；不要 commit `assets/img/raw/`、`.vercel`、金鑰、`.agy-staff/`。
-- 網站壞了：Vercel → Deployments → 上一個正常版本 → Promote to Production。
 
 ## 3. 省上下文
 

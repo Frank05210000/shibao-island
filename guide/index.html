@@ -62,122 +62,6 @@ p{line-height:1.75;margin:0 0 10px}
 .bubble{position:relative;background:#fff;border:2.5px solid var(--brown);border-radius:16px;padding:10px 12px;line-height:1.7;font-size:15px}
 .bubble b{color:var(--red-d)}
 
-/* 封面 */
-.cover{text-align:center}
-.cover img{display:block;width:140px;height:140px;object-fit:contain;margin:-6px auto 4px}
-.route{display:grid;gap:8px;text-align:left;margin:14px 0 16px}
-.route div{display:flex;gap:10px;align-items:center;background:var(--cream);border:2px solid var(--line);border-radius:14px;padding:8px 12px;font-weight:700;font-size:15px}
-.route i{font-style:normal;flex:0 0 28px;height:28px;border-radius:50%;background:var(--sun);border:2px solid var(--brown);display:grid;place-items:center;font-family:var(--num);font-weight:900}
-
-/* 第一章：兩座島 */
-.flow{display:grid;grid-template-columns:1fr 24px 1fr;grid-template-rows:auto auto;gap:10px 4px;align-items:center;margin:12px 0}
-.node{background:var(--cream);border:2.5px solid var(--brown);border-radius:16px;padding:10px 8px;text-align:center;font-weight:800;font-size:14px;line-height:1.4;position:relative}
-.node small{display:block;font-weight:600;color:var(--brown-2);font-size:12px}
-.arrow{text-align:center;font-weight:900;color:var(--brown-2)}
-.islands{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.isle{border:2.5px solid var(--brown);border-radius:18px;padding:10px 8px 12px;text-align:center;background:linear-gradient(#bfeaf4,#9fdcec);position:relative;transition:opacity .4s,transform .4s;min-height:150px}
-.isle .name{font-weight:900;font-size:14px}
-.isle .url{font-family:var(--mono);font-size:10.5px;color:var(--brown-2);word-break:break-all;margin-top:2px}
-.isle .land{margin:10px auto 0;width:86%;height:54px;border-radius:50% 50% 40% 40%;background:#8fd16a;border:2.5px solid var(--brown);position:relative;display:flex;align-items:flex-end;justify-content:center;gap:4px;padding-bottom:6px;font-size:22px;line-height:1}
-.isle .flags{display:flex;gap:2px}
-.isle.ghost{opacity:.35;filter:grayscale(.7)}
-.isle .badge{position:absolute;top:-10px;right:-6px;background:var(--sun);border:2px solid var(--brown);border-radius:999px;font-size:11px;font-weight:900;padding:1px 8px}
-.isle.busy .land::after{content:"部署中…";position:absolute;inset:auto 0 -26px;font-size:12px;font-weight:800;color:var(--brown)}
-.packet{position:absolute;font-size:22px;transition:left .7s ease,top .7s ease;z-index:3;pointer-events:none}
-.narr{background:var(--brown);color:#fff7ec;border-radius:16px;padding:12px 14px;line-height:1.75;font-size:15px;margin:12px 0}
-.narr b{color:var(--sun)}
-.ctrl{display:grid;gap:8px}
-
-/* 第二章：影響度地圖 */
-.map{position:relative;height:320px;background:var(--cream);border:2.5px solid var(--brown);border-radius:18px;margin:10px 0;overflow:hidden}
-.map svg{position:absolute;inset:0;width:100%;height:100%}
-.map line{stroke:var(--line);stroke-width:2;vector-effect:non-scaling-stroke}
-.map line.hot{stroke:var(--red);stroke-width:3}
-.fn{position:absolute;transform:translate(-50%,-50%);border:2px solid var(--brown);background:#fff;border-radius:10px;padding:5px 7px;font-family:var(--mono);font-size:11px;font-weight:700;white-space:nowrap;
-  box-shadow:0 2px 0 var(--brown);transition:background .2s,transform .2s}
-.fn.core{border-width:2.5px}
-.fn.sel{background:var(--red);color:#fff;transform:translate(-50%,-50%) scale(1.08)}
-.fn.hit{background:var(--sun)}
-.fn.dim{opacity:.45}
-.layer{position:absolute;left:8px;font-size:11px;font-weight:800;color:var(--brown-3)}
-.verdict{border:2.5px solid var(--brown);border-radius:16px;padding:12px;background:#fff;line-height:1.7;font-size:14.5px;min-height:96px}
-.lvl{display:inline-block;border:2px solid var(--brown);border-radius:999px;padding:0 10px;font-weight:900;font-size:13px;margin-right:6px}
-.lvl.h{background:var(--red);color:#fff}.lvl.m{background:var(--sun)}.lvl.l{background:var(--mint);color:#fff}
-.rules{display:grid;gap:8px;margin:10px 0 0}
-.rules div{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.6}
-.rules .lvl{flex:0 0 auto;margin-top:2px}
-
-/* 第二章：分流遊戲 */
-.hud{display:flex;gap:8px;margin-bottom:8px}
-.chip{flex:1;text-align:center;background:#fff;border:2.5px solid var(--brown);border-radius:12px;padding:4px;font-weight:800;font-size:14px}
-.chip b{font-family:var(--num);font-size:18px}
-.field{position:relative;height:300px;border:3px solid var(--brown);border-radius:18px;background:linear-gradient(#d7f3fa,#a8e2ef);overflow:hidden}
-.drop{position:absolute;left:50%;top:0;transform:translate(-50%,0);width:82%;background:#fff;border:2.5px solid var(--brown);border-radius:14px;padding:10px 12px;
-  font-weight:800;font-size:15px;line-height:1.5;text-align:center;box-shadow:0 4px 0 var(--brown);will-change:top}
-.drop small{display:block;font-family:var(--mono);font-size:11px;color:var(--brown-2);font-weight:600;margin-top:2px}
-.drop.fly{transition:all .35s ease;opacity:0}
-.danger{position:absolute;left:0;right:0;bottom:0;height:34px;background:repeating-linear-gradient(45deg,rgba(240,90,60,.22) 0 10px,transparent 10px 20px)}
-.bins{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
-.bin{border:2.5px solid var(--brown);border-radius:16px;padding:8px 4px;font-weight:900;font-size:14px;line-height:1.3;box-shadow:0 4px 0 var(--brown);min-height:64px}
-.bin span{display:block;font-size:22px}
-.bin.main{background:var(--mint);color:#fff}.bin.pr{background:var(--sun)}.bin.no{background:#fff}
-.bin:active{transform:translateY(3px);box-shadow:0 1px 0 var(--brown)}
-.toast{position:absolute;left:10px;right:10px;bottom:10px;border:2.5px solid var(--brown);border-radius:14px;padding:8px 10px;font-size:13.5px;line-height:1.6;font-weight:700;
-  background:#fff;transition:opacity .25s,transform .25s;opacity:0;transform:translateY(10px);z-index:4}
-.toast.on{opacity:1;transform:none}
-.toast.ok{background:#e7f8ef}.toast.bad{background:#ffede8}
-.notif{position:absolute;inset:0;background:rgba(59,42,32,.45);display:flex;align-items:flex-start;justify-content:center;padding:12px;z-index:6}
-.ncard{width:100%;background:var(--card);border:2.5px solid var(--brown);border-radius:16px;padding:12px;animation:drop .35s ease;max-height:100%;overflow:auto}
-@keyframes drop{from{transform:translateY(-30px);opacity:0}to{transform:none;opacity:1}}
-.nhead{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:var(--brown-2);margin-bottom:6px}
-.nhead i{font-style:normal;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:13px;border:2px solid var(--brown)}
-.nmsg{font-weight:800;line-height:1.6;font-size:14.5px;margin-bottom:8px}
-.nmsg code{font-size:12px}
-.nq{font-size:14px;margin-bottom:8px;color:var(--brown-2);font-weight:700}
-.nopts{display:grid;gap:6px}
-.nopt{text-align:left;border:2.5px solid var(--brown);border-radius:12px;background:#fff;padding:8px 10px;font-weight:800;font-size:14px;line-height:1.5}
-.nopt.ok{background:#e7f8ef;border-color:var(--mint-d)}.nopt.bad{background:#ffede8;border-color:var(--red)}
-.nwhy{margin-top:8px;font-size:13.5px;line-height:1.65;background:var(--brown);color:#fff7ec;border-radius:12px;padding:8px 10px}
-.end{text-align:center}
-.end .big{font-family:var(--num);font-size:46px;font-weight:900;line-height:1}
-.review{display:grid;gap:6px;text-align:left;margin:12px 0;max-height:220px;overflow:auto}
-.review div{font-size:13px;line-height:1.55;border:2px solid var(--line);border-radius:10px;padding:6px 8px;background:#fff}
-.review div.x{border-color:var(--red);background:#fff6f3}
-
-/* 第三章：情境 */
-.meters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
-.meter{background:#fff;border:2.5px solid var(--brown);border-radius:14px;padding:6px 10px}
-.meter .lab{display:flex;justify-content:space-between;font-weight:800;font-size:13px}
-.meter .lab b{font-family:var(--num)}
-.bar{height:10px;border:2px solid var(--brown);border-radius:999px;margin-top:4px;overflow:hidden;background:var(--cream)}
-.bar i{display:block;height:100%;width:50%;background:var(--mint);transition:width .6s ease,background .3s}
-.delta{font-family:var(--num);font-weight:900;font-size:13px;margin-left:4px}
-.delta.up{color:var(--mint-d)}.delta.dn{color:var(--red-d)}
-.scene-time{display:inline-block;font-family:var(--num);font-weight:900;background:var(--brown);color:var(--sun);border-radius:8px;padding:1px 8px;font-size:13px;margin-bottom:8px}
-.chat{background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 10px;font-size:14px;line-height:1.6;margin-bottom:10px}
-.chat b{color:var(--cbc)}
-.choices{display:grid;gap:8px;margin-top:10px}
-.choice{text-align:left;border:2.5px solid var(--brown);background:#fff;border-radius:14px;padding:10px 12px;font-weight:800;font-size:15px;line-height:1.5;box-shadow:0 3px 0 var(--brown)}
-.choice:active{transform:translateY(2px);box-shadow:0 1px 0 var(--brown)}
-.choice.picked{background:var(--sun)}
-.choice:disabled{cursor:default}
-.choice:disabled:not(.picked){opacity:.5}
-.why{margin-top:12px;background:var(--brown);color:#fff7ec;border-radius:14px;padding:12px 14px;line-height:1.75;font-size:14.5px;animation:in .3s}
-.why b{color:var(--sun);display:block;margin-bottom:2px}
-
-/* 第四章：快問快答 */
-.tbar{height:12px;border:2.5px solid var(--brown);border-radius:999px;overflow:hidden;background:#fff;margin-bottom:10px}
-.tbar i{display:block;height:100%;background:var(--red);transform-origin:left;transform:scaleX(1)}
-.qtext{font-weight:900;font-size:19px;line-height:1.55;margin:4px 0 12px}
-.qopts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.qopt{border:2.5px solid var(--brown);border-radius:16px;background:#fff;padding:14px 10px;font-weight:900;font-size:15px;line-height:1.45;min-height:88px;box-shadow:0 4px 0 var(--brown)}
-.qopt:active{transform:translateY(3px);box-shadow:0 1px 0 var(--brown)}
-.qopt.right{background:#e7f8ef;border-color:var(--mint-d)}
-.qopt.wrong{background:#ffede8;border-color:var(--red)}
-.qopt:disabled{cursor:default}
-.combo{display:inline-block;background:var(--sun);border:2px solid var(--brown);border-radius:999px;padding:0 10px;font-weight:900;font-size:13px;margin-left:6px;opacity:0;transition:opacity .2s}
-.combo.on{opacity:1}
-
 /* 小抄 */
 .cheat{counter-reset:c;display:grid;gap:10px}
 .cheat>div{border:2.5px solid var(--brown);border-radius:16px;background:#fff;padding:10px 12px 10px 48px;position:relative;line-height:1.65;font-size:14.5px}
@@ -220,6 +104,11 @@ th{background:var(--cream-2)}
 .principles{counter-reset:p;display:grid;gap:8px;margin-top:8px}
 .principles div{position:relative;padding:8px 10px 8px 44px;border:2px solid var(--line);border-radius:12px;background:#fff;font-size:14.5px;line-height:1.65}
 .principles div::before{counter-increment:p;content:counter(p);position:absolute;left:10px;top:8px;width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;border:2px solid var(--brown);display:grid;place-items:center;font-family:var(--num);font-weight:900;font-size:13px}
+.toc{display:flex;gap:6px;flex:1;justify-content:flex-end}
+.toc a{display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:12px;border:2.5px solid var(--brown);background:rgba(255,255,255,.7);font-weight:800;font-size:13px;color:var(--brown);text-decoration:none}
+.hero{text-align:center}
+.hero img{display:block;width:120px;height:120px;object-fit:contain;margin:-4px auto 4px}
+[id]{scroll-margin-top:64px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -227,204 +116,21 @@ th{background:var(--cream-2)}
 <div class="wrap">
   <div class="top">
     <div class="toprow">
-      <a class="home" href="../index.html" aria-label="回首頁">←<span class="hl"> 首頁</span></a>
-      <div class="steps" id="steps">
-        <button class="step" data-go="s1">上線</button>
-        <button class="step" data-go="s2">影響</button>
-        <button class="step" data-go="s3">情境</button>
-        <button class="step" data-go="s4">快答</button>
-        <button class="step" data-go="s6">設計</button>
-      </div>
+      <a class="home" href="../index.html" aria-label="回首頁">← 首頁</a>
+      <nav class="toc"><a href="#design">設計參考</a><a href="#rules">協作規則</a></nav>
     </div>
   </div>
 
-  <!-- 封面 -->
-  <section class="screen on" id="s0">
-    <div class="card cover">
+    <div class="card hero">
       <img src="../assets/img/shiba-wave.png" alt="" onerror="this.replaceWith(document.createTextNode('🐕'))">
       <span class="kicker">給組員與 AI 代理</span>
       <h1>協作指南</h1>
-      <p>柴寶島是很多人一起蓋的。<br>這裡用 10 分鐘，玩過一遍大家每天都會遇到的事。</p>
-      <div class="route">
-        <div><i>1</i>兩座島：改動怎麼變成網站</div>
-        <div><i>2</i>影響度：先看會波及誰，再決定怎麼上線</div>
-        <div><i>3</i>週四晚上：比賽前一週的真實情境</div>
-        <div><i>4</i>快問快答：10 秒內反應</div>
-        <div><i>5</i>設計：柴寶島的遊戲要做成什麼樣</div>
-      </div>
-      <button class="btn block" data-go="s1">開始 →</button>
-      <p class="muted" style="margin:12px 0 0">趕時間？<a href="#" data-go="s5" style="color:var(--red-d);font-weight:800">直接看小抄</a></p>
+      <p style="margin:0">動手做柴寶島之前，先看兩件事：<br>我們想做出<b>什麼樣的遊戲</b>，以及大家<b>怎麼一起改網站</b>。</p>
     </div>
-  </section>
 
-  <!-- 第一章 -->
-  <section class="screen" id="s1">
     <div class="card">
-      <span class="kicker">第 1 站</span>
-      <h2>你的改動，怎麼變成大家看到的網站？</h2>
-      <div class="shiba">
-        <img src="../assets/img/shiba-think.png" alt="" onerror="this.replaceWith(document.createTextNode('🐕'))">
-        <div class="bubble">程式都放在 <b>GitHub</b>。<b>Vercel</b> 一直盯著 <b>main</b>，有新東西就重新蓋正式島。大家<b>都直接推 main</b>，不發 PR。按下面的按鈕，看看一般改動和改到共用核心有什麼不同。</div>
-      </div>
-      <div style="position:relative" id="flowBox">
-        <div class="flow">
-          <div class="node" id="nLocal">💻 你的電腦<small>改了一面旗子 🚩</small></div>
-          <div class="arrow">→</div>
-          <div class="node" id="nGit">🐙 GitHub<small id="gitSub">main 分支</small></div>
-        </div>
-        <div class="islands">
-          <div class="isle" id="isleMain">
-            <div class="name">🏝 正式島</div>
-            <div class="url">shibao-island.vercel.app</div>
-            <div class="land"><span>🌴</span><span class="flags" id="mainFlags"></span></div>
-          </div>
-          <div class="isle ghost" id="islePrev">
-                        <div class="name">💻 本機島</div>
-            <div class="url" id="prevUrl">localhost:8791（只有你看得到）</div>
-            <div class="land"><span>🌴</span><span class="flags" id="prevFlags"></span></div>
-          </div>
-        </div>
-      </div>
-      <div class="narr" id="narr">先選一種方式，把你的 🚩 送上島。</div>
-      <div class="ctrl">
-        <div class="row">
-          <button class="btn mint" id="bPush">一般改動：直接推 main</button>
-          <button class="btn sun" id="bPR">改到共用核心：先本機全測</button>
-        </div>
-        <button class="btn hidden" id="bBroke">如果推上去才發現壞了？</button>
-        <button class="btn hidden" id="bMerge">每座島都點過了，推 main</button>
-        <button class="btn alt hidden" id="bReset">再玩一次</button>
-      </div>
-    </div>
-    <button class="btn block" data-go="s2" id="next1" disabled>下一站：影響度 →</button>
-  </section>
-
-  <!-- 第二章 -->
-  <section class="screen" id="s2">
-    <div class="card" id="mapCard">
-      <span class="kicker">第 2 站</span>
-      <h2>動工前，先看會波及誰</h2>
-      <p>柴寶島的程式都透過 <code>window.SB</code> 互相呼叫：一個檔案寫了 <code>SB.panel = …</code>，其他檔案用到 <code>SB.panel</code>，改它就會連到它們。<b>點一個檔案</b>看看：</p>
-      <div class="map" id="map">
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" id="mapSvg"></svg>
-        <span class="layer" style="top:4px">共用核心</span>
-        <span class="layer" style="top:29%">模組</span>
-        <span class="layer" style="top:64%">畫面與遊戲</span>
-      </div>
-      <div class="verdict" id="verdict">點上面任何一個檔案。<br><span class="muted">紅色＝你改的，黃色＝會被波及的。</span></div>
-      <div class="rules">
-        <div><span class="lvl h">高</span><span>改到 <code>core.js</code>、<code>app.css</code>、<code>index.html</code>、<code>app.html</code>，或波及 6 個以上檔案 → 一樣直接推 main，但<b>推之前在本機把每座島、每個遊戲點過一遍，推完到正式網站確認，並在群組說一聲</b></span></div>
-        <div><span class="lvl m">中</span><span>有別的檔案用到你改的東西 → 直接推 main，順手看一下被波及的畫面</span></div>
-        <div><span class="lvl l">低</span><span>只影響自己（單一遊戲、文件）→ <b>直接推 main</b></span></div>
-      </div>
-      <p class="muted" style="margin:10px 0 0">實際開工時跑 <code>python3 tools/impact.py js/要改的檔案.js</code>，它會算給你看，還會檢查有沒有人正在改同一批檔案。<b>有交集</b>時先跟對方說一聲，等對方推完、你拉下來再推。</p>
-    </div>
-
-    <div class="card" id="gameCard">
-      <span class="kicker">小遊戲：分流守門員</span>
-      <div id="gIntro">
-        <h3>改動從天而降，在它掉到底之前送進對的門</h3>
-        <p class="muted" style="margin-bottom:8px">中途會跳出群組訊息和錯誤通知，遊戲會暫停，等你想清楚再回答。</p>
-        <div class="bins" style="pointer-events:none;margin-bottom:12px">
-          <div class="bin main"><span>🚀</span>直接推 main</div>
-          <div class="bin pr"><span>🧪</span>本機全測再推</div>
-          <div class="bin no"><span>🚫</span>不能 commit</div>
-        </div>
-        <button class="btn block" id="gStart">開始守門</button>
-      </div>
-      <div id="gPlay" class="hidden">
-        <div class="hud">
-          <div class="chip">第 <b id="gIdx">1</b> / <span id="gTot">16</span></div>
-          <div class="chip">分數 <b id="gScore">0</b></div>
-        </div>
-        <div class="field" id="field"><div class="danger"></div><div class="toast" id="toast"></div></div>
-        <div class="bins">
-          <button class="bin main" data-bin="main"><span>🚀</span>直接推 main</button>
-          <button class="bin pr" data-bin="pr"><span>🧪</span>本機全測再推</button>
-          <button class="bin no" data-bin="no"><span>🚫</span>不能 commit</button>
-        </div>
-      </div>
-      <div id="gEnd" class="hidden end">
-        <div class="big" id="gFinal">0</div>
-        <p class="muted" style="margin:4px 0 0" id="gRank"></p>
-        <div class="review" id="gReview"></div>
-        <div class="row"><button class="btn alt" id="gAgain">再守一次</button><button class="btn" data-go="s3">下一站 →</button></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 第三章 -->
-  <section class="screen" id="s3">
-    <div class="card">
-      <span class="kicker">第 3 站</span>
-      <h2>比賽前一週，週四晚上</h2>
-      <div class="meters">
-        <div class="meter"><div class="lab">🏝 網站穩定 <span><b id="mSv">50</b><span class="delta" id="dS"></span></span></div><div class="bar"><i id="mS"></i></div></div>
-        <div class="meter"><div class="lab">🤝 團隊默契 <span><b id="mTv">50</b><span class="delta" id="dT"></span></span></div><div class="bar"><i id="mT"></i></div></div>
-      </div>
-      <div id="scene"></div>
-    </div>
-  </section>
-
-  <!-- 第四章 -->
-  <section class="screen" id="s4">
-    <div class="card">
-      <span class="kicker">第 4 站</span>
-      <div id="qIntro">
-        <h2>快問快答・5 題</h2>
-        <p>每題 10 秒，憑直覺選。答得越快分數越高，每題答完馬上告訴你為什麼。</p>
-        <button class="btn block" id="qStart">開始</button>
-      </div>
-      <div id="qPlay" class="hidden">
-        <div class="hud">
-          <div class="chip">第 <b id="qIdx">1</b> / 5</div>
-          <div class="chip">分數 <b id="qScore">0</b><span class="combo" id="qCombo"></span></div>
-        </div>
-        <div class="tbar"><i id="qBar"></i></div>
-        <div class="qtext" id="qText"></div>
-        <div class="qopts" id="qOpts"></div>
-        <div class="why hidden" id="qWhy"></div>
-        <button class="btn block hidden" id="qNext" style="margin-top:12px">下一題 →</button>
-      </div>
-      <div id="qEnd" class="hidden end">
-        <div class="big" id="qFinal">0</div>
-        <p class="muted" id="qRank" style="margin-top:6px"></p>
-        <div class="row"><button class="btn alt" id="qAgain">再挑戰</button><button class="btn" data-go="s6">下一站：設計 →</button></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 小抄 -->
-  <section class="screen" id="s5">
-    <div class="card">
-      <span class="kicker">小抄・截圖帶著走</span>
-      <h2>每次動工的 4 個動作</h2>
-      <div class="cheat">
-        <div><h3>開工先同步</h3><code>git pull --ff-only</code>，站在大家最新的進度上開始。</div>
-        <div><h3>看影響度、看交集</h3><code>python3 tools/impact.py 檔名</code>，看會波及誰、有沒有人正在改同一批檔案。<b>有交集</b>就先說一聲，等對方推完、拉下來再改。</div>
-        <div><h3>完成一段就推 main</h3>
-          <table>
-            <tr><th>影響度</th><th>推之前／之後</th></tr>
-            <tr><td>低・中</td><td>直接推，約 1 分鐘上線（中：順手看一下被波及的畫面）</td></tr>
-            <tr><td>高（共用核心）</td><td>推前 <code>python3 serve.py 8791</code> 把每座島、每個遊戲點一遍；推完到正式網站確認，在群組說一聲</td></tr>
-          </table>
-        </div>
-        <div><h3>壞了先退回</h3>Vercel → shibao-island → <b>Deployments</b> → 上一個正常版本 <code>⋯</code> → <b>Promote to Production</b>。網站恢復後再修。</div>
-      </div>
-      <h3 style="margin-top:16px">推之前：寫工作紀錄（強制）</h3>
-      <p style="font-size:14.5px">在 <code>WORKLOG.md</code> 最上面記一行 <code>- HH:MM @GitHub帳號 做了什麼</code>，用中文寫給組員看，和改動放在<b>同一個 commit</b> 一起推。沒寫就不准推。</p>
-      <h3 style="margin-top:6px">絕對不要</h3>
-      <div class="never"><span>git push --force</span><span>commit 金鑰或帳密</span><span>commit assets/img/raw/</span><span>commit .vercel</span><span>改動只留在自己電腦</span><span>沒寫 WORKLOG 就推</span></div>
-      <p class="muted" style="margin:14px 0 0">AI 代理（Claude、agy）也照同一套規則做：開工先同步、跑影響度、寫 WORKLOG、完成就推 main。完整規則在 repo 的 <code>AGENTS.md</code>。</p>
-    </div>
-    <div class="row"><button class="btn alt" data-go="s6">設計原則</button><a class="btn" href="../index.html">回柴寶島首頁</a></div>
-  </section>
-
-  <!-- 設計 -->
-  <section class="screen" id="s6">
-    <div class="card">
-      <span class="kicker">第 5 站・設計參考</span>
-      <h2>柴寶島的遊戲，要做成什麼樣？</h2>
+      <span class="kicker">一・設計參考</span>
+      <h2 id="design">柴寶島的遊戲，要做成什麼樣？</h2>
       <p>我們的參考是 <a href="https://www.tava-ai.com/ajvx6g7ugr/games/index.html" target="_blank" rel="noopener" style="color:var(--red-d);font-weight:800">TAVA × 乾淨世界 遊戲體驗站</a>。動手做柴寶島的遊戲前，先去玩一輪。</p>
       <div class="value">
         它最值得學的是<b>價值</b>：乾淨世界的推播，用 AI 判斷內容品質，<b>品質越好的內容越推廣給大家</b>。成癮的推播滑不完；乾淨世界的推播<b>有盡頭</b>，看完就是看完了。<br><br>
@@ -442,19 +148,16 @@ th{background:var(--cream-2)}
         <h3>乾淨樂學：演算法體驗站</h3>
         <p class="how">互動式簡報＋遊戲。一邊讀文字說明推播策略，一邊在介面上親眼看到乾淨世界的推播長什麼樣、滑得到盡頭。</p>
         <p class="learn"><b>學這個：</b>說明和體驗同時發生。不要先丟一大段文字，讓人邊做邊懂。</p>
-        <span class="here">本指南第 1 站「兩座島」就是這樣做的</span>
       </div>
       <div class="ref">
         <h3>樂學小書包：段考守護戰</h3>
         <p class="how">先說明知識，接著要你「接住」剛剛說過的知識，接的同時就得思考；還會不時跳出通知，要你停下來分析。</p>
         <p class="learn"><b>學這個：</b>手在動的時候腦也要動。每個操作都是一次判斷，通知打斷節奏、逼人想清楚。</p>
-        <span class="here">第 2 站「分流守門員」就是這樣做的</span>
       </div>
       <div class="ref">
         <h3>別讓家人被滑走</h3>
         <p class="how">模擬在家和家人相處。你選的每個答案都會潛移默化地造成影響，過程中告訴你這個決定為什麼會這樣。</p>
         <p class="learn"><b>學這個：</b>選擇要有後果，後果要有解釋。不是答對答錯，而是「你選了這個，所以發生了那個」。</p>
-        <span class="here">第 3 站「週四晚上」就是這樣做的</span>
       </div>
     </div>
 
@@ -470,7 +173,6 @@ th{background:var(--cream-2)}
         <div class="no"><h3>❌ 一般選擇題</h3>沒有節奏、四個選項慢慢刪，答完只給分數，感覺就是在寫考卷。</div>
         <div class="no"><h3>❌ 翻卡牌配對</h3>考的是記位置的短期記憶，和知識本身沒關係，玩法也過時了。</div>
       </div>
-      <span class="here" style="display:inline-block;font-size:12.5px;font-weight:800;background:var(--sun);border:2px solid var(--brown);border-radius:999px;padding:0 10px">第 4 站就是快問快答</span>
     </div>
 
     <div class="card">
@@ -483,344 +185,31 @@ th{background:var(--cream-2)}
         <div><b>用快問快答收尾</b>：不用考卷式選擇題，不用翻牌。</div>
       </div>
     </div>
-    <div class="row"><button class="btn alt" data-go="s0">回到封面</button><button class="btn" data-go="s5">看小抄 →</button></div>
-  </section>
 
-  <p class="foot">學生競賽概念原型，非官方網站。<br>正式網址 shibao-island.vercel.app ・ 每次推到 main 約 1 分鐘自動更新</p>
+    <div class="card" id="rules">
+      <span class="kicker">二・協作規則</span>
+      <h2>大家怎麼一起改網站</h2>
+      <p>我們<b>不發 PR</b>，一律直接推 <code>main</code>，推上去約 1 分鐘 <a href="https://shibao-island.vercel.app" style="color:var(--red-d);font-weight:800">shibao-island.vercel.app</a> 就會更新。每次動工照這 4 步：</p>
+      <div class="cheat">
+        <div><h3>開工先同步</h3><code>python3 tools/start.py</code>（或 <code>git pull --ff-only</code>），站在大家最新的進度上開始。</div>
+        <div><h3>看影響度、看交集</h3><code>python3 tools/impact.py 要改的檔案</code>，看會波及哪些檔案、有沒有人正在改同一批檔案。<b>有交集</b>就先跟對方說一聲，等對方推完、你拉下來再推。</div>
+        <div><h3>寫工作紀錄</h3><code>python3 tools/log.py "做了什麼、為什麼"</code>，它會在 <code>WORKLOG.md</code> 記一行（時間和 GitHub 帳號自動填）。用中文寫給組員看，和改動放在<b>同一個 commit</b>。沒寫就不准推。</div>
+        <div><h3>完成一段就推 main</h3>
+          <table>
+            <tr><th>改到什麼</th><th>推之前／之後</th></tr>
+            <tr><td>一般檔案（單一遊戲、文件、模組）</td><td>直接推</td></tr>
+            <tr><td><b>共用核心</b><br><span class="muted" style="font-size:12.5px">core.js、app.css、index.html、app.html</span></td><td>推前用 <code>python3 serve.py 8791</code> 在本機把每座島、每個遊戲點一遍；推完到正式網站確認，在群組說一聲</td></tr>
+          </table>
+        </div>
+      </div>
+      <h3 style="margin-top:16px">改壞了沒關係</h3>
+      <p style="font-size:14.5px">網站改壞了就修好再推一次。誰改的誰修，修好在群組說一聲。</p>
+      <h3 style="margin-top:6px">絕對不要</h3>
+      <div class="never"><span>git push --force</span><span>commit 金鑰或帳密</span><span>commit assets/img/raw/</span><span>commit .vercel</span><span>改動只留在自己電腦</span><span>沒寫 WORKLOG 就推</span></div>
+      <p class="muted" style="margin:14px 0 0">AI 代理（Claude、agy）也照同一套規則做。完整規則在 repo 的 <code>AGENTS.md</code>，細節在 <code>docs/協作細節.md</code>。</p>
+    </div>
+
+  <p class="foot">學生競賽概念原型，非官方網站。</p>
 </div>
-
-<script>
-(function(){
-"use strict";
-var $=function(id){return document.getElementById(id)};
-var REDUCED=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
-function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
-
-/* ---------- 畫面切換 ---------- */
-var visited={};
-var timers=[];
-function clearTimers(){timers.forEach(function(t){clearTimeout(t);clearInterval(t)});timers=[];if(game.raf){cancelAnimationFrame(game.raf);game.raf=0}}
-function go(id){
-  clearTimers();
-  if(game.on){game.on=false;game.paused=false;$("gPlay").classList.add("hidden");$("gIntro").classList.remove("hidden")}
-  if(qz.on){qz.on=false;$("qPlay").classList.add("hidden");$("qIntro").classList.remove("hidden")}
-  document.querySelectorAll(".screen").forEach(function(s){s.classList.toggle("on",s.id===id)});
-  visited[id]=1;
-  document.querySelectorAll(".step").forEach(function(b){var g=b.getAttribute("data-go");b.classList.toggle("on",g===id);b.classList.toggle("done",g!==id&&!!visited[g])});
-  if(id==="s3"&&!sc.started) scStart();
-  window.scrollTo(0,0);
-  try{history.replaceState(null,"","#"+id)}catch(e){}
-}
-document.addEventListener("click",function(e){var t=e.target.closest("[data-go]");if(t){e.preventDefault();go(t.getAttribute("data-go"))}});
-
-/* ---------- 第一章：兩座島 ---------- */
-var isl={busy:false};
-function narr(h){$("narr").innerHTML=h}
-function flag(box){var s=document.createElement("span");s.textContent="🚩";box.appendChild(s)}
-function setBtns(push,pr,merge,reset,broke){$("bPush").disabled=!push;$("bPR").disabled=!pr;$("bMerge").classList.toggle("hidden",!merge);$("bReset").classList.toggle("hidden",!reset);$("bBroke").classList.toggle("hidden",!broke)}
-function deploy(isle,box,ms,done){
-  isle.classList.add("busy");
-  timers.push(setTimeout(function(){isle.classList.remove("busy");flag(box);done&&done()},REDUCED?50:ms));
-}
-$("bPush").onclick=function(){
-  setBtns(false,false,false,false);
-  $("gitSub").textContent="main ← 你的 🚩";
-  narr("你把改動推到 <b>main</b>。Vercel 看到 main 有新東西，開始重新蓋<b>正式島</b>……");
-  deploy($("isleMain"),$("mainFlags"),1600,function(){
-    narr("<b>約 1 分鐘後</b>，所有人打開正式網址都看到你的 🚩。<br>平常大家都這樣做：<b>完成一段就推</b>，不用等人審核。<br>快，但沒有試衣間：改壞了，大家也是第一時間看到。");
-    $("bBroke").textContent="如果推上去才發現壞了？";$("bBroke").dataset.step="0";
-    setBtns(false,false,false,true,true);
-  });
-};
-$("bBroke").onclick=function(){
-  var b=$("bBroke");
-  if(b.dataset.step!=="1"){
-    b.dataset.step="1";$("mainFlags").textContent="💥";
-    narr("正式島壞了！先別急著在 main 上改，修的這段時間網站會一直壞著。<br><b>先退回</b>：Vercel 後台 → 專案 shibao-island → <b>Deployments</b> → 找上一個正常的版本 → <code>⋯</code> → <b>Promote to Production</b>。");
-    b.textContent="按下 Promote to Production";
-  }else{
-    b.dataset.step="2";$("mainFlags").textContent="";
-    narr("<b>幾秒內，正式島回到上一個正常的版本。</b><br>網站恢復了，再慢慢找問題、修好、推一次新版本。<b>每個組員都應該知道這個按鈕在哪裡。</b>");
-    setBtns(false,false,false,true,false);$("next1").disabled=false;
-  }
-};
-$("bPR").onclick=function(){
-  setBtns(false,false,false,false);
-  var p=$("islePrev");p.classList.remove("ghost");
-  narr("你改的是 <b>css/app.css</b>（共用核心）。先在自己電腦跑 <code>python3 serve.py 8791</code>，蓋一座只有你看得到的<b>本機島</b>……");
-  deploy(p,$("prevFlags"),1100,function(){
-    narr("本機島上有你的 🚩，<b>正式島完全沒變</b>。<br>現在把<b>每座島、每個遊戲都點過一遍</b>，確定別人的畫面沒被你改壞。");
-    setBtns(false,false,true,false);
-  });
-};
-$("bMerge").onclick=function(){
-  setBtns(false,false,false,false);
-  $("gitSub").textContent="main ← 你的 🚩";
-  narr("測過了，推到 <b>main</b>。Vercel 重新蓋正式島……");
-  deploy($("isleMain"),$("mainFlags"),1400,function(){
-    narr("正式島也有 🚩 了。還差兩件事：<b>到正式網站再確認一次</b>，然後<b>在群組說一聲</b>你動了共用核心。<br>萬一還是壞了？往下看。");
-    $("bBroke").textContent="如果推上去才發現壞了？";$("bBroke").dataset.step="0";
-    setBtns(false,false,false,true,true);
-  });
-};
-$("bReset").onclick=function(){
-  $("mainFlags").innerHTML="";$("prevFlags").innerHTML="";$("gitSub").textContent="main 分支";
-  $("islePrev").classList.add("ghost");
-  narr("再選一次，比較看看另一種方式。");setBtns(true,true,false,false,false);
-};
-
-/* ---------- 第二章：影響度地圖（資料來自 tools/impact.py） ---------- */
-var FILES={
-  "core.js":{x:18,y:14,lv:"h",core:1,to:["app.js","demo.js","games/*.js","learn.js","map3d.js"],why:"它定義了 SB.h、SB.img、SB.state 等共用工具，11 個檔案都在用"},
-  "app.html":{x:50,y:14,lv:"h",core:1,to:"ALL",why:"新版的入口頁，決定載入哪些檔案、順序是什麼"},
-  "app.css":{x:82,y:14,lv:"h",core:1,to:"ALL",why:"全站共用樣式，所有畫面都會跟著變"},
-  "data.js":{x:14,y:42,lv:"m",to:["core.js","learn.js","map3d.js"],why:"6 座島的內容和題庫（SB.DATA）"},
-  "map.js":{x:38,y:54,lv:"m",to:["app.js","demo.js","map3d.js"],why:"地圖與 HUD（SB.map）"},
-  "panel.js":{x:62,y:42,lv:"m",to:["learn.js","map3d.js"],why:"島嶼頁面板（SB.panel）"},
-  "learn.js":{x:85,y:54,lv:"m",to:["app.js","demo.js","map3d.js","panel.js"],why:"問卷、測驗、成長頁（SB.learn）"},
-  "demo.js":{x:14,y:76,lv:"m",to:["app.js"],why:"示範角色（SB.demo）"},
-  "map3d.js":{x:38,y:88,lv:"l",to:[],why:"2.5D 六角地圖，沒有別人用到它"},
-  "app.js":{x:62,y:76,lv:"l",to:[],why:"開機流程，沒有別人用到它"},
-  "games/*.js":{x:84,y:88,lv:"l",to:[],why:"6 個小遊戲，各自獨立"}
-};
-var NAMES=Object.keys(FILES);
-function targets(n){var t=FILES[n].to;return t==="ALL"?NAMES.filter(function(k){return k!==n&&!FILES[k].core}):t}
-var LV={h:["高","推之前用 serve.py 在本機點過每座島和遊戲，推完到正式網站確認，並在群組說一聲"],m:["中","直接推 main，順手看一下被波及的畫面"],l:["低","直接推 main，約 1 分鐘上線"]};
-(function buildMap(){
-  var map=$("map"),svg=$("mapSvg"),ns="http://www.w3.org/2000/svg";
-  NAMES.forEach(function(n){
-    var f=FILES[n];
-    (f.to==="ALL"?[]:f.to).forEach(function(t){var g=FILES[t],l=document.createElementNS(ns,"line");
-      l.setAttribute("x1",f.x);l.setAttribute("y1",f.y);l.setAttribute("x2",g.x);l.setAttribute("y2",g.y);l.setAttribute("data-k",n+"|"+t);svg.appendChild(l)});
-  });
-  NAMES.forEach(function(n){
-    var f=FILES[n],b=document.createElement("button");b.className="fn"+(f.core?" core":"");b.textContent=n;b.style.left=f.x+"%";b.style.top=f.y+"%";b.setAttribute("data-f",n);
-    b.onclick=function(){pick(n)};map.appendChild(b);
-  });
-})();
-function pick(n){
-  var f=FILES[n],ts=targets(n),svg=$("mapSvg"),ns="http://www.w3.org/2000/svg";
-  svg.querySelectorAll("line.tmp").forEach(function(l){l.remove()});
-  if(f.to==="ALL") ts.forEach(function(t){var g=FILES[t],l=document.createElementNS(ns,"line");l.setAttribute("class","tmp hot");
-    l.setAttribute("x1",f.x);l.setAttribute("y1",f.y);l.setAttribute("x2",g.x);l.setAttribute("y2",g.y);svg.appendChild(l)});
-  svg.querySelectorAll("line:not(.tmp)").forEach(function(l){l.classList.toggle("hot",l.getAttribute("data-k").split("|")[0]===n)});
-  document.querySelectorAll(".fn").forEach(function(b){var k=b.getAttribute("data-f");b.classList.toggle("sel",k===n);b.classList.toggle("hit",ts.indexOf(k)>=0);b.classList.toggle("dim",k!==n&&ts.indexOf(k)<0)});
-  var lv=LV[f.lv];
-  var who=ts.length?"會波及 <b>"+(f.to==="ALL"?"整個新版的每一個畫面":ts.length+" 個檔案："+ts.join("、"))+"</b>":"<b>只有它自己</b>";
-  $("verdict").innerHTML='<span class="lvl '+f.lv+'">'+lv[0]+'</span><code>'+esc(n)+"</code>："+esc(f.why)+"。<br>改它"+who+"。<br>→ "+lv[1]+"。";
-}
-
-/* ---------- 第二章：分流守門員 ---------- */
-var ITEMS=[
-  {t:"修正存錢遊戲題目的錯字",f:"js/games/savings.js",a:"main",why:"單一遊戲，只影響自己（低）。"},
-  {t:"更新 README 的執行說明",f:"README.md",a:"main",why:"文件不會波及程式（低）。"},
-  {t:"在知識庫新增一篇筆記",f:"kb/concepts/複利.md",a:"main",why:"知識庫是文件（低）。"},
-  {t:"貸款遊戲新增一個還款情境",f:"js/games/loan.js",a:"main",why:"單一遊戲，只影響自己（低）。"},
-  {t:"改 SB.img 的圖片載入邏輯",f:"js/core.js",a:"pr",why:"core.js 被 11 個檔案使用，是共用核心（高）：推之前每座島都點一遍。"},
-  {t:"主按鈕改成更圓的圓角",f:"css/app.css",a:"pr",why:"app.css 全站共用，一改所有畫面都變（高）。"},
-  {t:"在首頁加一張「協作指南」卡片",f:"index.html",a:"pr",why:"index.html 是共用核心（高），推完還要到正式網站確認。"},
-  {t:"調整 script 的載入順序",f:"app.html",a:"pr",why:"順序錯了整個新版會掛掉（高）。"},
-  {t:"島嶼頁面板加一個說明按鈕",f:"js/panel.js",a:"main",why:"中影響（learn.js、map3d.js 會用到），直接推，順手看一下那兩個畫面。"},
-  {t:"11MB 的島嶼原始大圖",f:"assets/img/raw/",a:"no",why:"原圖太大又用不到，已列在 .gitignore。"},
-  {t:"Vercel 的連結設定資料夾",f:".vercel/",a:"no",why:"這是你電腦和 Vercel 的連結，每個人都不同。"},
-  {t:"寫著 API 金鑰的設定檔",f:"config.local.js",a:"no",why:"金鑰一推上 GitHub 就算外洩，刪掉了歷史紀錄裡還在。"},
-  {t:"AI 代理的工作暫存",f:".agy-staff/",a:"no",why:"暫存檔不是作品的一部分。"}
-];
-var NOTIFS=[
-  {at:3,icon:"💬",bg:"#5cc58a",from:"群組・小美",msg:"我在改 <code>js/map.js</code> 的 HUD，大概半小時後推～",q:"你等一下也要動 js/map.js，怎麼做最好？",
-   opts:[{t:"跟她說一聲，等她推完、我拉下來再推",ok:1,why:"同一個檔案兩個人在改，就是「有交集」。讓她先推，你 pull 下來接在她的版本上，就不會互相蓋掉。"},
-         {t:"趁她還沒推，我先推上去",ok:0,why:"搶先推上去，衝突沒有消失，只是丟給小美收拾。有交集就先說一聲、排隊。"}]},
-  {at:8,icon:">_",bg:"#3b2a20",from:"Terminal",msg:"<code>! [rejected] main -> main (fetch first)</code><br>推不上去。",q:"你會怎麼做？",
-   opts:[{t:"git pull --ff-only，再推一次",ok:1,why:"代表遠端有別人剛推的 commit。先拉下來接上再推。如果拉不下來（兩邊分岔），就回報，不要硬來。"},
-         {t:"git push --force，蓋過去",ok:0,why:"force push 會把別人剛推的 commit 直接抹掉。這是規則裡明文禁止的。"}]},
-  {at:12,icon:"💬",bg:"#f05a3c",from:"群組・阿哲",msg:"正式網站的島嶼頁按鈕全部被撐破了！<br>好像是剛剛推的 <code>css/app.css</code>？",q:"網站現在是壞的，第一步？",
-   opts:[{t:"到 Vercel 把上一版 Promote to Production",ok:1,why:"先退回，幾秒內網站就恢復；恢復後再慢慢找問題、修好、推新版。"},
-         {t:"馬上在 main 改一版推上去",ok:0,why:"邊修邊推，修的這段時間網站一直是壞的，還可能越改越亂。先退回，再修。"}]}
-];
-var game={on:false};
-function gBuildQueue(){
-  var q=shuffle(ITEMS).map(function(x){return{k:"item",d:x}});
-  NOTIFS.slice().sort(function(a,b){return b.at-a.at}).forEach(function(n){q.splice(n.at,0,{k:"notif",d:n})});
-  return q;
-}
-function gStart(){
-  clearTimers();
-  game={on:true,q:gBuildQueue(),i:0,score:0,n:0,log:[],speed:0,paused:false};
-  $("gTot").textContent=game.q.length;$("gScore").textContent="0";
-  $("gIntro").classList.add("hidden");$("gEnd").classList.add("hidden");$("gPlay").classList.remove("hidden");
-  $("field").querySelectorAll(".drop,.notif").forEach(function(e){e.remove()});
-  timers.push(setTimeout(gNext,400));
-}
-function gNext(){
-  if(!game.on) return;
-  if(game.i>=game.q.length) return gEnd();
-  $("gIdx").textContent=game.i+1;
-  var s=game.q[game.i];
-  if(s.k==="notif") return gNotif(s.d);
-  var d=s.d,el=document.createElement("div");el.className="drop";el.innerHTML=esc(d.t)+"<small>"+esc(d.f)+"</small>";
-  $("field").appendChild(el);
-  var H=$("field").clientHeight-34-el.offsetHeight;
-  var dur=Math.max(3400,7000-game.speed*330);game.speed++;
-  game.cur={d:d,el:el,y:0,H:H,v:H/dur,last:performance.now()};
-  game.raf=requestAnimationFrame(gTick);
-}
-function gTick(now){
-  var c=game.cur;if(!game.on||!c) return;
-  var dt=now-c.last;c.last=now;
-  if(!game.paused){c.y+=c.v*dt;c.el.style.top=c.y+"px"}
-  if(c.y>=c.H) return gJudge(null);
-  game.raf=requestAnimationFrame(gTick);
-}
-function gJudge(bin){
-  var c=game.cur;if(!c) return;game.cur=null;cancelAnimationFrame(game.raf);game.raf=0;
-  var ok=bin===c.d.a,lab={main:"🚀 直接推 main",pr:"🧪 本機全測再推",no:"🚫 不能 commit"};
-  if(ok){game.score+=10;game.n++}
-  $("gScore").textContent=game.score;
-  game.log.push({ok:ok,t:c.d.t+"（"+c.d.f+"）",a:lab[c.d.a],why:c.d.why});
-  if(bin){var tx={main:"-120%",pr:"-50%",no:"20%"}[bin];c.el.style.transform="translate("+tx+",60px) scale(.6)";c.el.classList.add("fly")}else c.el.classList.add("fly");
-  timers.push(setTimeout(function(){c.el.remove()},400));
-  var t=$("toast");t.className="toast on "+(ok?"ok":"bad");
-  t.innerHTML=(ok?"✅ 對！":(bin?"❌ 應該是 ":"⏰ 掉下去了！應該是 ")+lab[c.d.a]+"。")+" "+esc(c.d.why);
-  timers.push(setTimeout(function(){t.classList.remove("on")},2300));
-  game.i++;timers.push(setTimeout(gNext,ok?650:1300));
-}
-document.querySelectorAll("[data-bin]").forEach(function(b){b.onclick=function(){if(game.on&&game.cur&&!game.paused) gJudge(b.getAttribute("data-bin"))}});
-function gNotif(n){
-  var w=document.createElement("div");w.className="notif";
-  var h='<div class="ncard"><div class="nhead"><i style="background:'+n.bg+';color:#fff">'+n.icon+"</i>"+esc(n.from)+'・剛剛</div><div class="nmsg">'+n.msg+'</div><div class="nq">'+esc(n.q)+'</div><div class="nopts">';
-  var opts=shuffle(n.opts);
-  opts.forEach(function(o,k){h+='<button class="nopt" data-k="'+k+'">'+esc(o.t)+"</button>"});
-  h+="</div></div>";w.innerHTML=h;$("field").appendChild(w);
-  w.querySelectorAll(".nopt").forEach(function(b){b.onclick=function(){
-    var o=opts[+b.getAttribute("data-k")];
-    w.querySelectorAll(".nopt").forEach(function(x){x.disabled=true;if(opts[+x.getAttribute("data-k")].ok)x.classList.add("ok")});
-    if(!o.ok)b.classList.add("bad");else{game.score+=15;game.n++;$("gScore").textContent=game.score}
-    game.log.push({ok:!!o.ok,t:n.from+"："+n.q,a:opts.filter(function(x){return x.ok})[0].t,why:o.why});
-    var why=document.createElement("div");why.className="nwhy";why.textContent=(o.ok?"✅ ":"❌ ")+o.why;w.firstChild.appendChild(why);
-    var nb=document.createElement("button");nb.className="btn block";nb.style.marginTop="8px";nb.textContent="繼續守門";
-    nb.onclick=function(){w.remove();game.i++;gNext()};w.firstChild.appendChild(nb);
-  }});
-}
-function gEnd(){
-  game.on=false;$("gPlay").classList.add("hidden");$("gEnd").classList.remove("hidden");
-  var tot=game.q.length,n=game.n;$("gFinal").textContent=n+" / "+tot;
-  $("gRank").textContent=n>=tot-1?"守門大師！這些判斷你已經很熟了。":n>=tot-4?"大部分都對了，看看下面錯在哪。":"影響度表再看一次，然後再守一次。";
-  $("gReview").innerHTML=game.log.map(function(l){return'<div class="'+(l.ok?"":"x")+'">'+(l.ok?"✅ ":"❌ ")+esc(l.t)+"<br><b>"+esc(l.a)+"</b>："+esc(l.why)+"</div>"}).join("");
-}
-$("gStart").onclick=gStart;$("gAgain").onclick=gStart;
-
-/* ---------- 第三章：週四晚上 ---------- */
-var SCENES=[
-  {time:"20:00",img:"shiba-think",chat:"<b>小美</b>：我下午把新版地圖推上 main 了喔",text:"你打開電腦，準備開始改柴寶島。",
-   ch:[{t:"直接開始改，等一下再說",s:-15,m:-5,why:"你在舊版本上改，等一下推的時候會和小美的新地圖撞在一起，多出一堆衝突要解。"},
-       {t:"先 git pull，同步到最新",s:10,m:5,why:"開工前先同步，等於站在大家最新的進度上開始。這是每次動工的第一個動作。"},
-       {t:"刪掉整個資料夾，重新 clone",s:-5,m:0,why:"能拿到最新版，但你電腦上還沒推的改動也一起沒了。一行 git pull 就夠了。"}]},
-  {time:"20:15",img:"shiba-think",chat:"<b>阿哲</b>：我正在改 app.css 的字體喔",text:"你想把首頁按鈕改圓一點，樣式剛好在 css/app.css。",
-   ch:[{t:"各改各的，反正改的是不同段",s:-10,m:-10,why:"同一個檔案兩個人同時改，推的時候很容易衝突。而且 app.css 全站共用，誰改壞都會連到對方。"},
-       {t:"跟阿哲說一聲，等他推完、拉下來再改",s:10,m:10,why:"有交集就排隊。等 10 分鐘，省下 1 小時解衝突，阿哲也知道你接著要動。"},
-       {t:"開一個 worktree，同時改",s:-5,m:0,why:"worktree 只是把資料夾分開，改的還是同一個檔案，最後一樣衝突。worktree 適合「沒有交集」的並行工作。"}]},
-  {time:"21:10",img:"shiba-cheer",chat:"<b>阿哲</b>：字體推上去了，換你～",text:"你 git pull 拿到阿哲的字體，把按鈕改好了，首頁看起來很棒。要怎麼上線？",
-   ch:[{t:"首頁沒問題，直接推",s:-15,m:0,why:"app.css 是共用核心（高影響），你只看了首頁。島嶼頁、遊戲都吃同一份樣式，沒點過就推，壞了就是全站一起壞。"},
-       {t:"用 serve.py 把每座島、每個遊戲點過一遍，再推；推完看正式網站、在群組說一聲",s:10,m:10,why:"共用核心一樣直接推 main，但要多做這兩件事：推前本機全測、推後確認並通知。大家就知道剛剛動了什麼。"},
-       {t:"先存在電腦裡，明天再一起推",s:-5,m:-10,why:"改動只留在本機，組員看不到、也沒辦法接著做，電腦出事就沒了。完成一段就 commit、push。"}]},
-  {time:"21:40",img:"shiba-oops",chat:"<b>小美</b>：欸，正式網站的島嶼頁怪怪的，關卡按鈕被撐破了",text:"是你剛推的圓按鈕。那頁剛好有一個按鈕寫法比較特別，你測的時候漏掉了。",
-   ch:[{t:"那頁不是我負責的，請小美自己修",s:-15,m:-10,why:"共用樣式改壞別人的畫面，也是這次改動造成的。網站還一直壞著。"},
-       {t:"先到 Vercel 把上一版 Promote to Production，再修好重推",s:10,m:10,why:"先退回，幾秒內網站就恢復。恢復後再慢慢找問題、修好、推一次新版本。"},
-       {t:"在 main 上趕快改，一直推到好為止",s:-10,m:0,why:"每推一次就上線一次，修的這段時間網站一直是壞的，還可能越改越亂。先退回，再修。"}]},
-  {time:"22:30",img:"shiba-think",chat:"<b>小美</b>：今晚改了什麼？明天早上我要接著做",text:"你修好、重推了按鈕。準備推最後一次之前……",
-   ch:[{t:"commit 訊息寫清楚就好，直接推",s:0,m:-10,why:"規定是沒寫 WORKLOG.md 就不准推。commit 訊息是寫給 git 看的，小美明天要的是一句人話：誰、幾點、做了什麼、為什麼。"},
-       {t:"在 WORKLOG.md 最上面記一筆，和改動放同一個 commit 推",s:5,m:10,why:"像「22:30 @你的帳號 首頁按鈕改圓，順便修好島嶼頁被撐破的關卡按鈕」。小美早上一打開就知道從哪裡接。"},
-       {t:"先推，明天想起來再補紀錄",s:0,m:-5,why:"紀錄要和改動在同一個 commit。明天你多半已經忘了細節，小美也已經在猜了。"}]}
-];
-var sc={started:false};
-function meter(k,v,d){
-  v=Math.max(0,Math.min(100,v));$("m"+k).style.width=v+"%";$("m"+k+"v").textContent=v;
-  $("m"+k).style.background=v>=65?"var(--mint)":v>=40?"var(--sun)":"var(--red)";
-  var e=$("d"+k);if(d){e.textContent=(d>0?"+":"")+d;e.className="delta "+(d>0?"up":"dn")}else{e.textContent="";e.className="delta"}
-  return v;
-}
-function scStart(){sc={started:true,i:0,S:50,T:50,picks:[]};meter("S",50);meter("T",50);scRender()}
-function scRender(){
-  var s=SCENES[sc.i],box=$("scene");
-  var h='<span class="scene-time">'+s.time+'</span><div class="chat">'+s.chat+'</div><div class="shiba"><img src="../assets/img/'+s.img+'.png" alt="" onerror="this.replaceWith(document.createTextNode(\'🐕\'))"><div class="bubble">'+esc(s.text)+'<br><b>你會…</b></div></div><div class="choices">';
-  shuffle(s.ch.map(function(c,k){return k})).forEach(function(k){h+='<button class="choice" data-k="'+k+'">'+esc(s.ch[k].t)+"</button>"});
-  h+='</div><div id="scWhy"></div>';box.innerHTML=h;
-  box.querySelectorAll(".choice").forEach(function(b){b.onclick=function(){scPick(+b.getAttribute("data-k"),b)}});
-}
-function scPick(k,b){
-  var s=SCENES[sc.i],c=s.ch[k];
-  $("scene").querySelectorAll(".choice").forEach(function(x){x.disabled=true});b.classList.add("picked");
-  sc.S=meter("S",sc.S+c.s,c.s);sc.T=meter("T",sc.T+c.m,c.m);
-  var best=s.ch.reduce(function(a,x){return x.s+x.m>a.s+a.m?x:a});
-  sc.picks.push(c===best);
-  var w=document.createElement("div");w.className="why";
-  w.innerHTML="<b>"+(c===best?"好決定":"這樣會發生什麼")+"</b>"+esc(c.why)+(c===best?"":"<br><br>更好的做法：<b style='display:inline'>"+esc(best.t)+"</b>");
-  var nb=document.createElement("button");nb.className="btn block";nb.style.marginTop="12px";
-  var last=sc.i===SCENES.length-1;nb.textContent=last?"看結局 →":"下一幕 →";
-  nb.onclick=function(){if(last)scEnd();else{sc.i++;scRender();window.scrollTo(0,0)}};
-  $("scWhy").appendChild(w);$("scWhy").appendChild(nb);
-}
-function scEnd(){
-  var good=sc.picks.filter(Boolean).length,sum=sc.S+sc.T,img,title,msg;
-  if(sum>=160){img="shiba-cheer";title="週五早上，一切平靜";msg="網站穩穩的，大家也知道彼此在做什麼。這就是協作順的樣子：先同步、有交集就說、共用核心推前全測、壞了先退回、每次推都寫 WORKLOG。"}
-  else if(sum>=110){img="shiba-think";title="驚險過關";msg="網站最後是好的，但中間多花了一些力氣在收拾。回頭看看哪幾幕可以更順。"}
-  else{img="shiba-oops";title="週五早上，群組炸了";msg="正式網站壞過、改動撞在一起、有人的進度不見了。別擔心，這就是規則存在的原因。再走一次看看。"}
-  $("scene").innerHTML='<div class="end"><img src="../assets/img/'+img+'.png" alt="" style="width:120px;height:120px;object-fit:contain" onerror="this.replaceWith(document.createTextNode(\'🐕\'))"><h2>'+title+'</h2><p class="muted">'+good+" / "+SCENES.length+" 幕選到最好的做法</p><p style='text-align:left'>"+msg+'</p><div class="row"><button class="btn alt" id="scAgain">重新開始</button><button class="btn" data-go="s4">下一站 →</button></div></div>';
-  $("scAgain").onclick=function(){scStart();window.scrollTo(0,0)};
-}
-
-/* ---------- 第四章：快問快答 ---------- */
-var QS=[
-  {q:"推到 main 之後，正式網站多久會更新？",o:["約 1 分鐘","要等老師審核"],a:0,e:"Vercel 一看到 main 有新 commit 就自動部署，約 1 分鐘上線。沒有人會幫你擋，所以改到共用核心時，推之前要先在本機全部點過一遍。"},
-  {q:"只改了 js/games/invest.js 裡的文字，影響度是？",o:["低","高"],a:0,e:"單一遊戲檔沒有別人用到，只影響自己，可以直接推 main。"},
-  {q:"想知道改某個檔案會波及誰，要跑？",o:["python3 tools/impact.py 檔名","git log 檔名"],a:0,e:"impact.py 會列出波及的檔案、影響度，還會檢查有沒有人正在改同一批檔案。git log 只看得到過去。"},
-  {q:"git push 被拒絕了，絕對不能做的是？",o:["git push --force","git pull --ff-only"],a:0,e:"force push 會抹掉別人剛推的 commit。先 pull 接上再推，拉不下來就回報。"},
-  {q:"你和組員都要改 js/core.js，最好？",o:["先說一聲，等對方推完、拉下來再改","各開一個 worktree 同時改"],a:0,e:"worktree 只是分開資料夾。改到同一批檔案最後一樣衝突，有交集就排隊。"},
-  {q:"推之前一定要做的是？",o:["在 WORKLOG.md 記一筆","發 PR 等人審核"],a:0,e:"我們不發 PR，一律直接推 main。但沒寫 WORKLOG.md 就不准推，而且要和改動放在同一個 commit。"},
-  {q:"下面哪個「不能」commit？",o:["assets/img/raw/ 的原圖","js/games/loan.js"],a:0,e:"原始大圖太大又用不到，已列在 .gitignore。金鑰、.vercel、.agy-staff 也一樣。"},
-  {q:"WORKLOG 的一筆要怎麼寫？",o:["21:40 @帳號 儲蓄島加上連對動畫","fix: update savings.js"],a:0,e:"時間、GitHub 帳號，加上一句給組員看的中文：做了什麼、為什麼。不是照抄 commit 訊息或檔名。"},
-  {q:"改了 css/app.css，推之前要？",o:["本機把每座島、每個遊戲點過一遍","首頁看起來沒問題就好"],a:0,e:"app.css 全站共用（高影響）。推前全測，推完到正式網站確認，並在群組說一聲。"},
-  {q:"正式網站壞了，第一步？",o:["Vercel 把上一版 Promote to Production","馬上改一版推上去"],a:0,e:"先退回，幾秒內恢復；網站好了再慢慢修。邊修邊推，網站會一直壞著。"},
-  {q:"改好的東西要怎麼上線？",o:["直接推 main","發 PR 等合併"],a:0,e:"我們不發 PR。一律直接推 main，約 1 分鐘上線；改到共用核心就推前全測、推後確認。"},
-  {q:"做完一段可以動的功能，下一步？",o:["commit 並 push","等全部做完再一起推"],a:0,e:"改動只留在本機，組員看不到、電腦壞了就沒了。完成一段就推。"}
-];
-var QT=10000,qz={on:false};
-function qStart(){
-  clearTimers();
-  qz={on:true,qs:shuffle(QS).slice(0,5),i:0,score:0,combo:0};
-  $("qIntro").classList.add("hidden");$("qEnd").classList.add("hidden");$("qPlay").classList.remove("hidden");$("qScore").textContent="0";
-  qRender();
-}
-function qRender(){
-  var q=qz.qs[qz.i];qz.lock=false;
-  $("qIdx").textContent=qz.i+1;$("qText").textContent=q.q;$("qWhy").classList.add("hidden");$("qNext").classList.add("hidden");
-  var order=shuffle([0,1]),box=$("qOpts");box.innerHTML="";
-  order.forEach(function(k){var b=document.createElement("button");b.className="qopt";b.textContent=q.o[k];b.setAttribute("data-k",k);b.onclick=function(){qAnswer(k)};box.appendChild(b)});
-  qz.end=performance.now()+QT;
-  timers.push(setInterval(function(){var ms=Math.max(0,qz.end-performance.now());$("qBar").style.transform="scaleX("+(ms/QT)+")";if(ms<=0)qAnswer(-1)},60));
-}
-function qAnswer(k){
-  if(qz.lock||!qz.on) return;qz.lock=true;clearTimers();
-  var q=qz.qs[qz.i],ms=Math.max(0,qz.end-performance.now()),ok=k===q.a,pts=0;
-  $("qOpts").querySelectorAll(".qopt").forEach(function(b){var bk=+b.getAttribute("data-k");b.disabled=true;if(bk===q.a)b.classList.add("right");else if(bk===k)b.classList.add("wrong")});
-  if(ok){qz.combo++;pts=10+Math.ceil(ms/QT*10)+(qz.combo>=3?5:0);qz.score+=pts}else qz.combo=0;
-  $("qScore").textContent=qz.score;
-  var cb=$("qCombo");cb.textContent=qz.combo+" 連對";cb.classList.toggle("on",qz.combo>=2);
-  var w=$("qWhy");w.innerHTML="<b>"+(ok?"答對！+"+pts+" 分":(k<0?"時間到！":"再想想"))+"</b>"+esc(q.e);w.classList.remove("hidden");
-  var nb=$("qNext");nb.textContent=qz.i===4?"看成績 →":"下一題 →";nb.classList.remove("hidden");
-}
-$("qNext").onclick=function(){if(qz.i===4)qEnd();else{qz.i++;qRender()}};
-function qEnd(){
-  qz.on=false;$("qPlay").classList.add("hidden");$("qEnd").classList.remove("hidden");$("qFinal").textContent=qz.score;
-  $("qRank").textContent=qz.score>=110?"反應超快，規則已經變成直覺了。":qz.score>=70?"不錯！再玩一次，題目會換。":"多玩幾次，每次題目都會換。";
-}
-$("qStart").onclick=qStart;$("qAgain").onclick=qStart;
-
-/* ---------- 開場 ---------- */
-var h=(location.hash||"").slice(1);
-if(/^s[0-6]$/.test(h)) go(h); else visited.s0=1;
-})();
-</script>
 </body>
 </html>
