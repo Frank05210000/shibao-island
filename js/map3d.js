@@ -1688,8 +1688,8 @@ function setupScene() {
   water.position.y = SEA;
   scene.add(water);
 
-  // 陽光與環境光
-  const sun = new THREE.DirectionalLight(0xfff7ea, 2.2);
+  // 陽光與環境光：照黏土預覽的明亮打光（天空光為主、太陽偏弱、背面補光），陰影淡
+  const sun = new THREE.DirectionalLight(0xfff2e9, 1.48);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
   Object.assign(sun.shadow.camera, { left: -36, right: 36, top: 36, bottom: -36, near: 1, far: 180 });
@@ -1699,8 +1699,11 @@ function setupScene() {
   sun.shadow.normalBias = 0.04;
   scene.add(sun, sun.target);
 
-  const hemi = new THREE.HemisphereLight(0xfff8f0, 0x8c6b53, 1.0);
-  scene.add(hemi);
+  sun.shadow.radius = 3.5;
+  const hemi = new THREE.HemisphereLight(0xfff9ef, 0xc7a28a, 2.25);
+  const fill = new THREE.DirectionalLight(0xfff8ef, 0.36);
+  fill.position.set(-32, 36, -48);
+  scene.add(hemi, fill);
 
   // 群島根結點
   islandRoot = new THREE.Group();
@@ -2238,9 +2241,8 @@ function init(mapWrapEl, hudEl) {
   renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.shadowMap.type = THREE.PCFShadowMap;   // 搭配 shadow.radius 做柔邊
+  renderer.toneMapping = THREE.NoToneMapping;     // 不用 ACES，避免畫面變暗變灰
   renderer.domElement.style.display = 'block';
   renderer.domElement.style.touchAction = 'none';
   renderer.domElement.style.width = '100%';
