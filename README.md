@@ -13,7 +13,7 @@ python3 serve.py 8791
 ## 協作規則
 
 - 開發規格、硬性規則與視覺風格請先讀 [SPEC.md](SPEC.md)。
-- 開工前跑 `python3 tools/impact.py <要改的檔案>` 看影響度：影響小的改動可以直接推 `main`；改到共用核心或跟別人的工作有交集時，開分支（例如 `feat/savings-game`）發 Pull Request。詳見 [AGENTS.md](AGENTS.md)。
+- 改好就直接推 `main`，不用發 PR；只有改到共用核心（`js/core.js`、`css/app.css`、`index.html`、`app.html`）時，才開分支發 Pull Request。開工前可以跑 `python3 tools/impact.py <要改的檔案>` 看影響度。網站壞了的退回方法、比賽前的凍結規則，詳見 [AGENTS.md](AGENTS.md)。
 - 只改自己負責的檔案；需要動共用的 `js/core.js`、`css/app.css`、`index.html` 時先在 PR 或群組說明。
 - 原始大圖（`assets/img/raw/`）不進版控。
 

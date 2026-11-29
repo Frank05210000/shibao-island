@@ -206,10 +206,13 @@ def main(argv):
         wt = "開 worktree：有其他工作在進行，但沒有交集，可以安全並行"
     else:
         wt = "不用 worktree：沒有其他進行中的工作，直接在主目錄做"
-    if conflicts or lv == "高":
-        ship = "發 PR：等 Vercel 預覽網址確認沒壞再合併"
+    core_hit = sorted(changed & CORE)
+    if core_hit:
+        ship = f"發 PR：改到共用核心（{'、'.join(core_hit)}），用 Vercel 預覽網址確認沒壞再合併"
+    elif conflicts:
+        ship = "直接推 main，但先等對方推完、git pull 之後再推"
     else:
-        ship = "可以直接推 main：影響小且沒有衝突（推完約 1 分鐘上線）"
+        ship = "直接推 main（推完約 1 分鐘上線）"
 
     if as_json:
         print(json.dumps({"changed": sorted(planned), "affected": sorted(affected), "level": lv,
