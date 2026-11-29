@@ -23,6 +23,7 @@ h1{font-size:clamp(44px,9vw,64px);margin:8px 0 4px;letter-spacing:.06em;text-sha
 .card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;text-decoration:none;color:inherit;
   background:var(--card);border:3px solid var(--brown);border-radius:22px;box-shadow:0 6px 0 var(--brown);padding:22px 18px 20px;
   transition:transform .15s,box-shadow .15s}
+.card[hidden]{display:none}
 .card:hover,.card:focus-visible{transform:translateY(-3px);box-shadow:0 9px 0 var(--brown);outline:none}
 .card:active{transform:translateY(3px);box-shadow:0 3px 0 var(--brown)}
 .card img{width:120px;height:120px;object-fit:contain}
@@ -47,21 +48,21 @@ h1{font-size:clamp(44px,9vw,64px);margin:8px 0 4px;letter-spacing:.06em;text-sha
   <p class="lead">遊戲式金融學習原型，請選擇要體驗的介面版本</p>
 
   <div class="choices">
-    <a class="card new" href="/app.html">
+    <a class="card new" href="app.html">
       <img src="assets/img/shiba-cheer.png" alt="" decoding="async">
       <span class="tag">新版</span>
       <h2>2.5D 六角島嶼</h2>
       <p>雙軸模型：建築代表持有、環境代表知識，加上財寶大學與示範角色。</p>
       <span class="go">進入新版 →</span>
     </a>
-    <a class="card old" href="/classic/">
+    <a class="card old" href="classic/index.html">
       <img src="classic/assets/img/shiba-wave.png" alt="" decoding="async">
       <span class="tag">舊版</span>
       <h2>原始島嶼地圖</h2>
       <p>最初的原型：六座金融服務島、情境小遊戲與 e財寶 模擬操作。</p>
       <span class="go">進入舊版 →</span>
     </a>
-    <a class="card guide" href="guide/">
+    <a class="card guide" href="guide/index.html">
       <img src="assets/img/shiba-think.png" alt="" decoding="async">
       <span class="tag">組員必看</span>
       <h2>協作指南</h2>
@@ -70,6 +71,15 @@ h1{font-size:clamp(44px,9vw,64px);margin:8px 0 4px;letter-spacing:.06em;text-sha
     </a>
   </div>
 
-  <p class="note">本網站為學生競賽概念原型，<b>非官方網站</b>，與任何金融機構無官方關聯。圖片參考：財寶。</p>
+  <p class="note" id="access-note">本網站為學生競賽概念原型，<b>非官方網站</b>，與任何金融機構無官方關聯。圖片參考：財寶。</p>
+  <script>
+    if (location.protocol === 'file:') {
+      document.querySelector('.card.new').hidden = true;
+      document.querySelector('#access-note').insertAdjacentHTML(
+        'afterbegin',
+        '<b>離線提示：</b>新版 2.5D 地圖需要網路載入 Three.js；離線時請體驗舊版。<br>'
+      );
+    }
+  </script>
 </body>
 </html>

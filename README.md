@@ -8,7 +8,7 @@
 python3 serve.py 8791
 ```
 
-開啟 http://localhost:8791 。也可以直接雙擊 `index.html`（必須支援 file://）。
+開啟 http://localhost:8791 。新版 2.5D 地圖使用 Three.js，需透過本機伺服器並連上網路；直接雙擊 `index.html` 時會提供可離線體驗的舊版入口。
 
 ## 協作規則
 
