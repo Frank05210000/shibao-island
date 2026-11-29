@@ -98,6 +98,7 @@
 | [G05](graphs/G05-service-links.md) | 業務導流決策樹 | 提案 | D009、D010 |
 | [G06](graphs/G06-segmentation.md) | 從島嶼等級到精準行銷 | 提案 | M02、M06 |
 | [G07](graphs/G07-kb-map.md) | 知識庫地圖 | 自動產生 | 全部（執行 `python3 graphs/build_g07.py` 更新） |
+| [G08](graphs/G08-subsystems.md) | 子系統劃分 | 提案 | D008、C05（程式架構，非遊戲規則） |
 
 ### 紀錄
 
@@ -107,6 +108,6 @@
 
 ### 下一個可用編號
 
-C11 · I09 · M07 · L05 · G08 · D017 · Q23
+C11 · I09 · M07 · L05 · G09 · D017 · Q23
 
 （D008 已由「知識＋行動升級機制」子對話使用）

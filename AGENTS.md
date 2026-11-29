@@ -21,6 +21,18 @@ AI 代理與協作者的核心規則。這份每次對話都會載入，**保持
 - SPEC.md 很長：只讀跟這次任務有關的章節（先 `grep -n '^#' SPEC.md` 找標題）。
 - 優先用 `tools/` 裡的腳本，它們只印重點；不要為了確認而重複讀大檔案。
 
-## 4. Worktree
+## 4. 子系統（依影響度排序，細節與圖見 [kb/graphs/G08](kb/graphs/G08-subsystems.md)）
+
+1. **S0 平台核心** `core.js` `app.js` `app.css`：唯一能寫 `SB.state`，規則（升級、幣、徽章）只放這裡
+2. **S7 內容** `data.js`：S2–S5 都會讀
+3. **S1 地圖** `map.js` `map3d.js`
+4. **S2 島嶼頁** `panel.js`：學習與遊戲的入口
+5. **S3 學習** `learn.js` 第 1–3 段／**S4 成長畫面** 第 4–6 段
+6. **S5 小遊戲** `games/*.js`：只呼叫 `ctx.finish`，不寫狀態
+7. **S6 示範** `demo.js`
+
+畫面子系統之間不互相呼叫，只透過 `SB` 狀態與事件溝通；改事件格式前先看 G08 圖二。
+
+## 5. Worktree
 
 只有 `tools/impact.py` 建議時才開。一個 worktree 只做一件事，合併或放棄後立刻刪，最多留 3 天。步驟見 [docs/協作細節.md](docs/協作細節.md)。
