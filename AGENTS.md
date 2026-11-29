@@ -45,6 +45,18 @@ python3 tools/impact.py --graph            # 看整張依賴圖（Mermaid）
 - 不要 commit：`assets/img/raw/`、`.vercel`、金鑰或帳密、`.agy-staff/` 暫存。
 - commit 訊息用繁體中文，一句話說明改了什麼。
 
+### 強制：每次推送都要寫工作紀錄
+
+**沒有寫 [WORKLOG.md](WORKLOG.md) 就不准推。** 人和 AI 代理都一樣。
+
+- 在 WORKLOG.md 最上面（當天日期標題底下）加一行：`- HH:MM @GitHub帳號 做了什麼`。
+  - 台灣時間、24 小時制；帳號是 GitHub 帳號，用 `gh api user -q .login` 查。
+  - 用中文寫給組員看：做了什麼、為什麼。不要只貼檔名或照抄 commit 訊息。
+  - 還沒做完就標 `（進行中）`，做完再補一筆。
+- 紀錄要和改動放在**同一個 commit** 一起推。
+- AI 代理：推送前檢查這次 commit 有沒有包含 WORKLOG.md；沒有就先補上再推。替使用者推送時，帳號寫使用者的 GitHub 帳號。
+- 推不上去、拉下來時 WORKLOG.md 衝突：兩邊的紀錄都保留，依時間排好，不要刪掉別人的。
+
 ### 網站壞了怎麼辦：先退回，再修
 
 1. 到 Vercel 後台 → 專案 shibao-island → **Deployments**。

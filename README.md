@@ -14,6 +14,7 @@ python3 serve.py 8791
 
 - 開發規格、硬性規則與視覺風格請先讀 [SPEC.md](SPEC.md)。
 - 改好就直接推 `main`，不用發 PR；改到共用核心（`js/core.js`、`css/app.css`、`index.html`、`app.html`）時，推之前先在本機測過、推完到正式網站確認。開工前可以跑 `python3 tools/impact.py <要改的檔案>` 看影響度。網站壞了的退回方法、比賽前的凍結規則，詳見 [AGENTS.md](AGENTS.md)。
+- 每次推送都要在 [WORKLOG.md](WORKLOG.md) 記一筆：時間、GitHub 帳號、用中文寫做了什麼。
 - 只改自己負責的檔案；需要動共用的 `js/core.js`、`css/app.css`、`index.html` 時先在群組說明。
 - 原始大圖（`assets/img/raw/`）不進版控。
 
