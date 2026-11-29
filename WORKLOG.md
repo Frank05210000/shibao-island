@@ -1,6 +1,6 @@
 # 工作紀錄 WORKLOG
 
-每個人（包括 AI 代理）每次推上 GitHub 前，都要在這裡記一筆：**誰、什麼時候、做了什麼**。規則見 [AGENTS.md](AGENTS.md) 第 3 節。
+每個人（包括 AI 代理）每次推上 GitHub 前，都要在這裡記一筆：**誰、什麼時候、做了什麼**。最省事的寫法：`python3 tools/log.py "做了什麼"`（時間、帳號自動填）。規則見 [AGENTS.md](AGENTS.md)。
 
 ## 怎麼寫
 
@@ -25,6 +25,7 @@
 
 ## 2026-11-29
 
+- 18:33 @Frank05210000 精簡 AGENTS.md（只留核心規則，細節移到 docs/協作細節.md），新增 tools/start.py 一鍵開工同步、tools/log.py 一鍵寫紀錄，讓 AI 每次對話少讀很多字
 - 18:33 @Frank05210000 拿掉 AGENTS.md「比賽前鎖住 main、改動都發 PR」的規定：我們不發 PR，比賽前也一律直接推 main；README 的 PR 預覽說明改成網站壞了怎麼退回
 - 18:32 @Frank05210000 首頁新增第三張卡「協作指南」：用互動小遊戲教大家怎麼推 main、看影響度、網站壞了怎麼退回、寫 WORKLOG，並介紹我們參考的 TAVA 遊戲設計原則
 - 18:28 @Frank05210000 新增這份工作紀錄 WORKLOG.md，並在 AGENTS.md 規定每次推送都要記一筆
