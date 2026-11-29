@@ -13,133 +13,133 @@
 
   const CSS = `
 .pn{--pn-c:#5cc58a;padding-bottom:12px;user-select:text}
-.pn-hero{position:relative;margin:-6px -16px 0;padding:6px 16px 14px;display:grid;grid-template-columns:118px 1fr;gap:10px;align-items:center;
-  background:linear-gradient(180deg,var(--pn-t) 0,var(--cream) 100%)}
-.pn-art{width:118px;height:118px;object-fit:contain;filter:drop-shadow(0 6px 0 rgba(59,42,32,.12));animation:pnHop 3s ease-in-out infinite}
+.pn-hero{position:relative;margin:-6px -16px 12px;padding:12px 16px 16px;display:grid;grid-template-columns:118px 1fr;gap:12px;align-items:center;
+  background:linear-gradient(180deg,var(--p-card-bg,var(--p-mint,#DCF1F0)) 0%,var(--card,#FFFFFF) 100%);border-radius:0 0 var(--r-card,28px) var(--r-card,28px)}
+.pn-art{width:118px;height:118px;object-fit:contain;filter:drop-shadow(0 4px 12px rgba(0,0,0,.08));animation:pnHop 3s ease-in-out infinite}
 span.pn-art{font-size:76px}
 @keyframes pnHop{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-.pn-chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:4px}
-.pn-chips .sb-chip{font-size:11.5px;padding:2px 9px;background:#fff}
-.pn-chips .pn-route{background:var(--sun)}
-.pn-name{margin:0;font:900 30px/1.15 var(--round);letter-spacing:.04em;color:#fff;paint-order:stroke fill;-webkit-text-stroke:0;
-  text-shadow:0 3px 0 var(--brown),2.5px 0 0 var(--brown),-2.5px 0 0 var(--brown),0 -2.5px 0 var(--brown),2px 2px 0 var(--brown),-2px 2px 0 var(--brown),2px -2px 0 var(--brown),-2px -2px 0 var(--brown),0 6px 0 var(--brown)}
-.pn-tagline{margin:8px 0 0;font:700 13.5px/1.5 var(--round);color:var(--brown-2)}
+.pn-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.pn-chips .sb-chip{font-size:11.5px;font-weight:500;padding:3px 10px;background:var(--card,#fff);border:none;border-radius:var(--r-pill,999px);color:var(--ink-2,#666)}
+.pn-chips .pn-route{background:var(--chb-yellow,#FFC72C);color:var(--ink,#333);font-weight:600}
+.pn-name{margin:0;font:700 24px/1.2 var(--round);letter-spacing:.01em;color:var(--ink,#333);text-shadow:none}
+.pn-tagline{margin:6px 0 0;font:500 13.5px/1.5 var(--round);color:var(--ink-2,#666)}
 
 /* dual axis progress */
-.pn-dual{margin:4px 0 12px;padding:12px;display:flex;flex-direction:column;gap:10px}
-.pn-dual-row{display:flex;flex-direction:column;gap:4px}
-.pn-dual-h{display:flex;align-items:center;justify-content:space-between;font:900 14px var(--round)}
+.pn-dual{margin:4px 0 12px;padding:16px;display:flex;flex-direction:column;gap:12px;background:var(--card,#fff);border:none;border-radius:var(--r-card,28px);box-shadow:var(--shadow-float,0 4px 20px rgba(0,0,0,.08))}
+.pn-dual-row{display:flex;flex-direction:column;gap:6px}
+.pn-dual-h{display:flex;align-items:center;justify-content:space-between;font:600 14px var(--round);color:var(--ink,#333)}
 .pn-dual-h .tag{display:inline-flex;align-items:center;gap:4px}
-.pn-dual-h .lv{font:900 12.5px var(--num);background:var(--cream-2);border:2px solid var(--brown);border-radius:99px;padding:1px 8px}
-.pn-dual-h .lv.full{background:var(--mint);color:#fff}
-.pn-dual-bar{height:10px;border-radius:9px;background:var(--cream-2);border:2px solid var(--brown);overflow:hidden}
-.pn-dual-bar i{display:block;height:100%;border-radius:9px;transition:width .5s cubic-bezier(.34,1.3,.64,1)}
-.pn-dual-bar.hold i{background:linear-gradient(90deg,var(--shiba),#ffc23d)}
-.pn-dual-bar.env i{background:linear-gradient(90deg,var(--mint),#8ae6b0)}
-.pn-dual-explain{margin:2px 0 0;font:700 12px/1.45 var(--round);color:var(--brown-2);background:var(--cream-2);border-radius:10px;padding:6px 10px}
+.pn-dual-h .lv{font:700 12px var(--num);background:var(--pill,#ECECEC);border:none;border-radius:var(--r-pill,999px);padding:2px 9px;color:var(--ink-2,#666)}
+.pn-dual-h .lv.full{background:var(--p-mint,#DCF1F0);color:#1F7A6F}
+.pn-dual-bar{height:8px;border-radius:var(--r-pill,999px);background:var(--pill,#ECECEC);border:none;overflow:hidden}
+.pn-dual-bar i{display:block;height:100%;border-radius:var(--r-pill,999px);transition:width .5s cubic-bezier(.34,1.3,.64,1)}
+.pn-dual-bar.hold i{background:var(--chb-yellow,#FFC72C)}
+.pn-dual-bar.env i{background:var(--chb-red,#D9322B)}
+.pn-dual-explain{margin:2px 0 0;font:400 12px/1.45 var(--round);color:var(--ink-2,#666);background:var(--pill,#ECECEC);border-radius:12px;padding:6px 12px}
 
 /* grey island & service callout */
-.pn-grey-card{margin:4px 0 12px;background:#fdf5eb;border:2.5px dashed var(--brown-3);border-radius:18px;padding:12px;text-align:left}
-.pn-held-card{margin:4px 0 12px;display:flex;align-items:center;justify-content:space-between;background:#fff;border:var(--bw) solid var(--brown);border-radius:16px;padding:10px 12px;box-shadow:0 3px 0 var(--brown)}
+.pn-grey-card{position:relative;overflow:hidden;margin:4px 0 12px;background:var(--pill,#ECECEC);border:1.5px dashed var(--line,#EBEBEB);border-radius:var(--r-card,28px);padding:16px;text-align:left}
+.pn-held-card{position:relative;overflow:hidden;margin:4px 0 12px;display:flex;align-items:center;justify-content:space-between;background:var(--p-mint,#DCF1F0);border:none;border-radius:var(--r-card,28px);padding:14px 16px;box-shadow:var(--shadow-float,0 4px 20px rgba(0,0,0,.08))}
 
 /* conditions section */
 .pn-cond-sec{margin:12px 0 6px}
-.pn-cond-grid{display:grid;gap:10px}
-.pn-cond-group{background:var(--card);border:var(--bw) solid var(--brown);border-radius:18px;padding:12px;box-shadow:0 3px 0 var(--brown)}
-.pn-cond-gh{display:flex;align-items:center;gap:6px;font:900 15px var(--round);margin-bottom:8px}
-.pn-cond-gh .cnt{margin-left:auto;font:900 12px var(--num);background:var(--cream-2);border:1.5px solid var(--brown);border-radius:99px;padding:1px 7px}
+.pn-cond-grid{display:grid;gap:12px}
+.pn-cond-group{position:relative;overflow:hidden;background:var(--p-card-bg,var(--card,#fff));border:none;border-radius:var(--r-card,28px);padding:18px;box-shadow:var(--shadow-float,0 4px 20px rgba(0,0,0,.08))}
+.pn-cond-group::after{content:"";position:absolute;top:0;right:0;width:56px;height:56px;background:var(--p-card-c,var(--p-mint-c,#C6E8E6));border-bottom-left-radius:36px;pointer-events:none;opacity:.7}
+.pn-cond-gh{position:relative;z-index:1;display:flex;align-items:center;gap:6px;font:600 15px var(--round);color:var(--ink,#333);margin-bottom:8px}
+.pn-cond-gh .cnt{margin-left:auto;font:700 12px var(--num);background:var(--pill,#ECECEC);border:none;border-radius:var(--r-pill,999px);padding:2px 9px;color:var(--ink-2,#666)}
 
 .pn-say{display:flex;align-items:flex-end;gap:8px;margin:0 0 6px}
 .pn-say > img,.pn-say > span{width:76px;height:76px;flex:none;object-fit:contain;margin-bottom:-2px}
 .pn-say > span{font-size:52px}
-.pn-say p{position:relative;flex:1;margin:0 0 14px;background:#fff;border:3px solid var(--brown);border-radius:18px;padding:10px 13px;font:700 14.5px/1.6 var(--round);box-shadow:0 4px 0 var(--brown)}
-.pn-say p::before{content:"";position:absolute;left:-11px;bottom:14px;width:15px;height:15px;background:#fff;border-left:3px solid var(--brown);border-bottom:3px solid var(--brown);transform:rotate(45deg)}
+.pn-say p{position:relative;flex:1;margin:0 0 14px;background:var(--card,#fff);border:none;border-radius:18px;padding:12px 14px;font:500 14px/1.6 var(--round);color:var(--ink,#333);box-shadow:var(--shadow-float,0 4px 20px rgba(0,0,0,.08))}
+.pn-say p::before{content:"";position:absolute;left:-6px;bottom:16px;width:14px;height:14px;background:var(--card,#fff);transform:rotate(45deg);border:none}
 
-.pn-sec{display:flex;align-items:center;gap:8px;margin:18px 0 10px;font:900 19px/1.2 var(--round)}
-.pn-sec .sb-chip{background:var(--sun);font-size:11.5px;box-shadow:0 2px 0 var(--brown)}
-.pn-sec small{margin-left:auto;font:700 12px var(--round);color:var(--brown-3)}
+.pn-sec{display:flex;align-items:center;gap:8px;margin:18px 0 10px;font:600 17px/1.2 var(--round);color:var(--ink,#333)}
+.pn-sec .sb-chip{background:var(--pill,#ECECEC);color:var(--ink-2,#666);font-size:11.5px;font-weight:500;border:none;box-shadow:none;border-radius:var(--r-pill,999px);padding:3px 9px}
+.pn-sec small{margin-left:auto;font:400 12px var(--round);color:var(--ink-3,#9A9A9A)}
 
 .pn-car{position:relative;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;margin:0 -16px;padding:4px 16px 12px;
   scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
 .pn-car::-webkit-scrollbar{display:none}
-.pn-step{flex:0 0 84%;scroll-snap-align:center;display:flex;flex-direction:column;background:#fff;border:3px solid var(--brown);border-radius:22px;overflow:hidden;box-shadow:0 5px 0 var(--line)}
+.pn-step{flex:0 0 84%;scroll-snap-align:center;display:flex;flex-direction:column;background:var(--card,#fff);border:none;border-radius:var(--r-card,28px);overflow:hidden;box-shadow:var(--shadow-float,0 4px 20px rgba(0,0,0,.08))}
 .pn-step-art{position:relative;height:128px;display:grid;place-items:center;background:
   radial-gradient(circle at 18% 78%,rgba(255,255,255,.7) 0 16px,transparent 17px),
   radial-gradient(circle at 84% 22%,rgba(255,255,255,.6) 0 26px,transparent 27px),
-  radial-gradient(circle at 70% 85%,rgba(255,255,255,.45) 0 10px,transparent 11px),var(--pn-t);border-bottom:3px solid var(--brown);overflow:hidden}
-.pn-step-ic,.pn-step-pic.sb-emoji{font-size:70px;line-height:1;filter:drop-shadow(0 5px 0 rgba(59,42,32,.15))}
+  radial-gradient(circle at 70% 85%,rgba(255,255,255,.45) 0 10px,transparent 11px),var(--p-card-bg,var(--pn-t));border-bottom:1px solid var(--line,#EBEBEB);overflow:hidden}
+.pn-step-ic,.pn-step-pic.sb-emoji{font-size:70px;line-height:1}
 img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
 .pn-step-art:has(img.pn-step-pic){height:168px}
 .pn-step-art .pn-step-n,.pn-step-art .pn-step-of{z-index:1}
 .pn-step.on .pn-step-pic.sb-emoji,.pn-step.on .pn-step-ic{animation:pnWiggle .7s cubic-bezier(.34,1.56,.64,1)}
 @keyframes pnWiggle{0%{transform:scale(.6) rotate(-12deg)}60%{transform:scale(1.12) rotate(6deg)}100%{transform:none}}
-.pn-step-n{position:absolute;top:10px;left:10px;width:40px;height:40px;border-radius:50%;background:var(--red);color:#fff;border:3px solid var(--brown);
-  display:grid;place-items:center;font:900 20px var(--num);box-shadow:0 3px 0 var(--brown)}
-.pn-step-of{position:absolute;top:14px;right:12px;font:800 12px var(--num);background:rgba(255,255,255,.85);border:2px solid var(--brown);border-radius:99px;padding:1px 8px}
-.pn-step-txt{padding:12px 14px 16px}
-.pn-step h4{margin:0 0 6px;font:900 18px/1.35 var(--round)}
-.pn-step p{margin:0;font:500 14.5px/1.7 var(--round)}
+.pn-step-n{position:absolute;top:10px;left:10px;width:32px;height:32px;border-radius:50%;background:var(--chb-red,#D9322B);color:#fff;border:none;
+  display:grid;place-items:center;font:700 15px var(--num);box-shadow:none}
+.pn-step-of{position:absolute;top:12px;right:12px;font:600 12px var(--num);background:rgba(255,255,255,.9);border:none;border-radius:var(--r-pill,999px);padding:2px 8px;color:var(--ink-2,#666)}
+.pn-step-txt{padding:14px 16px 18px}
+.pn-step h4{margin:0 0 6px;font:600 16px/1.35 var(--round);color:var(--ink,#333)}
+.pn-step p{margin:0;font:400 14px/1.65 var(--round);color:var(--ink-2,#666)}
 
 .pn-nav{display:flex;align-items:center;justify-content:center;gap:12px;margin:2px 0 4px}
-.pn-arrow{width:40px;height:40px;border-radius:50%;background:#fff;border:3px solid var(--brown);box-shadow:0 3px 0 var(--brown);font:900 22px/1 var(--num);padding-bottom:2px;
-  transition:transform .08s,box-shadow .08s,opacity .2s}
-.pn-arrow:active{transform:translateY(3px);box-shadow:0 0 0 var(--brown)}
+.pn-arrow{width:36px;height:36px;border-radius:50%;background:var(--pill,#ECECEC);border:none;box-shadow:none;font:600 20px/1 var(--num);color:var(--ink,#333);padding-bottom:2px;
+  transition:opacity .15s}
+.pn-arrow:active{opacity:.7}
 .pn-arrow[disabled]{opacity:.3;pointer-events:none}
 .pn-dots{display:flex;gap:7px}
-.pn-dots button{width:12px;height:12px;border-radius:99px;background:#e7d6c3;border:2px solid var(--brown);transition:width .3s,background .3s;position:relative}
+.pn-dots button{width:8px;height:8px;border-radius:var(--r-pill,999px);background:var(--line,#EBEBEB);border:none;transition:width .3s,background .3s;position:relative}
 .pn-dots button::before{content:"";position:absolute;inset:-14px -6px}
-.pn-dots button.on{width:28px;background:var(--red)}
-.pn-dots button.seen:not(.on){background:var(--sun)}
+.pn-dots button.on{width:22px;background:var(--chb-red,#D9322B)}
+.pn-dots button.seen:not(.on){background:var(--chb-yellow,#FFC72C)}
 
 .pn-read{display:grid;justify-items:center;gap:6px;margin:10px 0 2px;min-height:0}
 .pn-read .sb-btn{min-width:200px;animation:pnRise .45s cubic-bezier(.34,1.56,.64,1)}
 @keyframes pnRise{from{opacity:0;transform:translateY(14px) scale(.9)}}
-.pn-read-hint{font:700 12.5px var(--round);color:var(--brown-3)}
-.pn-read-done{display:inline-flex;align-items:center;gap:6px;font:900 14px var(--round);color:var(--mint-d);background:#e3f6e9;border:2px solid var(--mint-d);border-radius:99px;padding:6px 14px}
+.pn-read-hint{font:400 12.5px var(--round);color:var(--ink-3,#9A9A9A)}
+.pn-read-done{display:inline-flex;align-items:center;gap:6px;font:600 14px var(--round);color:#1F7A6F;background:var(--p-mint,#DCF1F0);border:none;border-radius:var(--r-pill,999px);padding:6px 16px}
 
 .pn-acts{display:grid;gap:10px}
-.pn-act{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:3px solid var(--brown);border-radius:20px;padding:10px 12px;box-shadow:0 4px 0 var(--brown);
-  transition:transform .08s,box-shadow .08s;min-height:72px}
-.pn-act:active{transform:translateY(3px);box-shadow:0 1px 0 var(--brown)}
-.pn-act-ic{width:50px;height:50px;flex:none;border-radius:15px;border:2.5px solid var(--brown);display:grid;place-items:center;font-size:26px}
-.pn-act.g .pn-act-ic{background:#ffe1d9}.pn-act.q .pn-act-ic{background:#fff0c2}.pn-act.t .pn-act-ic{background:#d9f1fa}
+.pn-act{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card,#fff);border:1.5px solid var(--line,#EBEBEB);border-radius:20px;padding:12px 14px;box-shadow:none;
+  transition:opacity .15s;min-height:72px}
+.pn-act:active{opacity:.85}
+.pn-act-ic{width:46px;height:46px;flex:none;border-radius:14px;border:none;display:grid;place-items:center;font-size:24px}
+.pn-act.g .pn-act-ic{background:var(--p-peach,#FDECE5)}.pn-act.q .pn-act-ic{background:var(--p-yellow,#FFF6DA)}.pn-act.t .pn-act-ic{background:var(--p-sky,#E2EEFA)}
 .pn-act-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.pn-act-t b{font:900 16px/1.3 var(--round)}
-.pn-act-t small{font:600 12.5px/1.45 var(--round);color:var(--brown-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.pn-act-s{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px;font:900 12px var(--num)}
-.pn-stars{font-size:15px;letter-spacing:1px;color:#e6d6c4;-webkit-text-stroke:1.2px var(--brown)}
-.pn-stars .on{color:var(--sun)}
-.pn-badge{border-radius:99px;padding:3px 9px;border:2px solid var(--brown);background:var(--cream-2);white-space:nowrap;font:900 11.5px var(--round)}
-.pn-badge.ok{background:var(--mint);color:#fff}
-.pn-badge.go{background:var(--red);color:#fff}
-.pn-badge.wip{background:#eee;color:var(--brown-2);border-style:dashed}
+.pn-act-t b{font:600 15px/1.3 var(--round);color:var(--ink,#333)}
+.pn-act-t small{font:400 12.5px/1.45 var(--round);color:var(--ink-2,#666);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pn-act-s{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px;font:600 12px var(--num);color:var(--ink-2,#666)}
+.pn-stars{font-size:14px;letter-spacing:1px;color:var(--line,#EBEBEB);-webkit-text-stroke:0}
+.pn-stars .on{color:var(--chb-yellow,#FFC72C)}
+.pn-badge{border-radius:var(--r-pill,999px);padding:3px 10px;border:none;background:var(--pill,#ECECEC);color:var(--ink-2,#666);white-space:nowrap;font:600 11.5px var(--round)}
+.pn-badge.ok{background:var(--p-mint,#DCF1F0);color:#1F7A6F}
+.pn-badge.go{background:var(--chb-red,#D9322B);color:#fff}
+.pn-badge.wip{background:var(--pill,#ECECEC);color:var(--ink-3,#9A9A9A)}
 
 /* apply card */
-.pn-apply-card{background:#fff;border:2.5px solid var(--brown);border-radius:18px;padding:12px;box-shadow:0 3px 0 var(--brown);display:flex;flex-direction:column;gap:8px}
-.pn-apply-q{font:900 14.5px/1.45 var(--round);margin:0 0 4px}
+.pn-apply-card{background:var(--p-yellow,#FFF6DA);border:none;border-radius:20px;padding:16px;box-shadow:none;display:flex;flex-direction:column;gap:8px}
+.pn-apply-q{font:600 14.5px/1.45 var(--round);color:var(--ink,#333);margin:0 0 4px}
 .pn-apply-opts{display:grid;gap:6px}
-.pn-apply-opt{padding:8px 10px;border-radius:12px;border:2px solid var(--brown);background:var(--cream);font:800 13px var(--round);text-align:left;transition:transform .08s}
-.pn-apply-opt:active{transform:translateY(2px)}
-.pn-apply-done{background:#eefbf3;border:2px solid var(--mint-d);border-radius:12px;padding:8px 12px;font:800 13px/1.5 var(--round);color:var(--mint-d)}
+.pn-apply-opt{padding:10px 12px;border-radius:12px;border:1.5px solid var(--line,#EBEBEB);background:var(--card,#fff);color:var(--ink,#333);font:500 13px var(--round);text-align:left;transition:opacity .15s}
+.pn-apply-opt:active{opacity:.8}
+.pn-apply-done{background:var(--p-mint,#DCF1F0);border:none;border-radius:16px;padding:12px 14px;font:600 13px/1.5 var(--round);color:#1F7A6F}
 
 /* setting card */
-.pn-setting-card{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:2.5px solid var(--brown);border-radius:18px;padding:12px;box-shadow:0 3px 0 var(--brown)}
-.pn-setting-t b{display:block;font:900 14.5px var(--round)}
-.pn-setting-t small{display:block;font:700 12px var(--round);color:var(--brown-2);margin-top:2px}
-.pn-switch{position:relative;width:52px;height:30px;border-radius:99px;background:#ddd;border:2.5px solid var(--brown);cursor:pointer;flex:none;transition:background .2s}
-.pn-switch.on{background:var(--mint)}
-.pn-switch i{position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--brown);transition:transform .2s}
-.pn-switch.on i{transform:translateX(22px)}
+.pn-setting-card{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card,#fff);border:1.5px solid var(--line,#EBEBEB);border-radius:18px;padding:12px 14px;box-shadow:none}
+.pn-setting-t b{display:block;font:600 14.5px var(--round);color:var(--ink,#333)}
+.pn-setting-t small{display:block;font:400 12px var(--round);color:var(--ink-2,#666);margin-top:2px}
+.pn-switch{position:relative;width:48px;height:28px;border-radius:99px;background:var(--line,#EBEBEB);border:none;cursor:pointer;flex:none;transition:background .2s}
+.pn-switch.on{background:var(--p-mint,#DCF1F0)}
+.pn-switch i{position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:#fff;border:none;box-shadow:0 2px 6px rgba(0,0,0,.15);transition:transform .2s}
+.pn-switch.on i{transform:translateX(20px);background:#1F7A6F}
 
 .pn-facts{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.pn-facts li{display:flex;gap:9px;align-items:flex-start;font:600 14px/1.65 var(--round)}
-.pn-facts li::before{content:"🐾";flex:none;width:26px;height:26px;border-radius:50%;background:var(--cream-2);border:2px solid var(--brown);display:grid;place-items:center;font-size:12px;margin-top:1px}
+.pn-facts li{display:flex;gap:9px;align-items:flex-start;font:400 14px/1.65 var(--round);color:var(--ink,#333)}
+.pn-facts li::before{content:"🐾";flex:none;width:24px;height:24px;border-radius:50%;background:var(--pill,#ECECEC);border:none;display:grid;place-items:center;font-size:11px;margin-top:1px}
 .pn-fits{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-.pn-fit{border-radius:16px;padding:10px 12px;font:600 13px/1.6 var(--round);border:2.5px solid var(--brown)}
-.pn-fit h4{margin:0 0 4px;font:900 14.5px var(--round)}
-.pn-fit.yes{background:#e3f6e9}
-.pn-fit.no{background:#ffe6df;border-style:dashed}
-@media (max-width:359px){.pn-hero{grid-template-columns:92px 1fr}.pn-art{width:92px;height:92px}.pn-name{font-size:25px}.pn-fits{grid-template-columns:1fr}}
+.pn-fit{border-radius:18px;padding:12px 14px;font:400 13px/1.6 var(--round);border:none}
+.pn-fit h4{margin:0 0 4px;font:600 14.5px var(--round)}
+.pn-fit.yes{background:var(--p-mint,#DCF1F0);color:#1F7A6F}
+.pn-fit.no{background:var(--p-peach,#FDECE5);color:var(--chb-red,#D9322B)}
+@media (max-width:359px){.pn-hero{grid-template-columns:92px 1fr}.pn-art{width:92px;height:92px}.pn-name{font-size:22px}.pn-fits{grid-template-columns:1fr}}
 `;
 
   let cur = null; // { id, root, parts, d, isReached }
@@ -179,17 +179,17 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
 
     if (!isHeld) {
       return h('div', { class: 'pn-grey-card' },
-        h('div', { style: 'display:flex;align-items:center;gap:6px;font-weight:900;font-size:14px;color:var(--brown);margin-bottom:4px;' },
+        h('div', { style: 'display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px;color:var(--ink,#333);margin-bottom:4px;' },
           '🩶 這座島還是灰色的：先學也可以！'),
-        h('p', { style: 'margin:0 0 10px;font-size:12.5px;color:var(--brown-2);line-height:1.5;' },
+        h('p', { style: 'margin:0 0 10px;font-size:12.5px;color:var(--ink-2,#666);line-height:1.5;' },
           '開始使用後會長這樣：開立帳戶或啟用服務後，島上會長出專屬的可愛建築（本人隱私可見），並解鎖更進階的島嶼樣貌！'),
         h('button', { class: 'sb-btn mint block', onclick: () => handleServiceClick(id, d) }, `前往 e財寶 ${d.name} 服務 ›`));
     }
 
     return h('div', { class: 'pn-held-card' },
       h('div', null,
-        h('b', { style: 'font-size:14px;color:var(--cbc);display:block;' }, '🏠 已持有此項金融服務'),
-        h('small', { class: 'sb-muted', style: 'font-size:12px;' }, `持有等級：Lv ${hl} / 3（隱私僅本人可見）`)),
+        h('b', { style: 'font-size:14px;color:#1F7A6F;display:block;' }, '🏠 已持有此項金融服務'),
+        h('small', { class: 'sb-muted', style: 'font-size:12px;color:var(--ink-2,#666);' }, `持有等級：Lv ${hl} / 3（隱私僅本人可見）`)),
       h('button', { class: 'sb-btn alt', style: 'min-height:38px;padding:4px 14px;font-size:13px;', onclick: () => handleServiceClick(id, d) }, '前往服務 ›'));
   }
 
@@ -229,7 +229,7 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
       if (kApply) {
         applyEl = h('div', { class: 'pn-apply-done' },
           '💡 情境應用：已完成！', h('br'),
-          h('small', { style: 'color:var(--brown-2);font-weight:700;' }, d.apply.tip || ''));
+          h('small', { style: 'color:var(--ink-2,#666);font-weight:500;' }, d.apply.tip || ''));
       } else {
         applyEl = h('div', { class: 'pn-apply-card' },
           h('div', { class: 'pn-apply-q' }, '💡 情境應用題：', d.apply.q),
@@ -246,10 +246,10 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
 
     const knowGroup = h('div', { class: 'pn-cond-group' },
       h('div', { class: 'pn-cond-gh' }, '🧠 知識條件（認識與理解）', h('span', { class: 'cnt' }, `完成 ${knowDone} 項`)),
-      h('p', { class: 'sb-muted', style: 'font-size:12px;margin:0 0 10px;font-weight:700;' }, '完成圖解、小測驗或情境應用，累積從小荒地到森林的知識養分：'),
+      h('p', { class: 'sb-muted', style: 'font-size:12px;margin:0 0 10px;font-weight:500;color:var(--ink-2,#666);' }, '完成圖解、小測驗或情境應用，累積從小荒地到森林的知識養分：'),
       quizBtn,
       applyEl || null,
-      kUni ? h('div', { class: 'sb-chip', style: 'margin-top:8px;background:#eefbf3;color:var(--mint-d);border-color:var(--mint-d);' }, '🏛️ 財寶大學學分已入帳 ✓') : null);
+      kUni ? h('div', { class: 'sb-chip', style: 'margin-top:8px;background:var(--p-mint,#DCF1F0);color:#1F7A6F;border:none;' }, '🏛️ 財寶大學學分已入帳 ✓') : null);
 
     // 2. 行動條件群
     const gameBtn = h('button', { class: 'pn-act g', onclick: () => { SB.closeSheet(); SB.startGame(gid); } },
@@ -288,12 +288,12 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
 
     const actGroup = h('div', { class: 'pn-cond-group' },
       h('div', { class: 'pn-cond-gh' }, '⚡ 行動條件（模擬與設定）', h('span', { class: 'cnt' }, `完成 ${actDone} 項`)),
-      h('p', { class: 'sb-muted', style: 'font-size:12px;margin:0 0 10px;font-weight:700;' }, '不需簽契約或真花錢，透過遊戲模擬或提醒設定化知識為行動：'),
+      h('p', { class: 'sb-muted', style: 'font-size:12px;margin:0 0 10px;font-weight:500;color:var(--ink-2,#666);' }, '不需簽契約或真花錢，透過遊戲模擬或提醒設定化知識為行動：'),
       h('div', { class: 'pn-acts' }, gameBtn, taskBtn),
       settingEl ? h('div', { style: 'margin-top:10px;' }, settingEl) : null,
       (aCalc || aAlert) ? h('div', { style: 'margin-top:8px;display:flex;gap:6px;' },
-        aCalc ? h('span', { class: 'sb-chip', style: 'background:#eefbf3;color:var(--mint-d);border-color:var(--mint-d);font-size:11px;' }, '🎯 儲蓄目標已設定') : null,
-        aAlert ? h('span', { class: 'sb-chip', style: 'background:#eefbf3;color:var(--mint-d);border-color:var(--mint-d);font-size:11px;' }, '🔔 防詐通知已開啟') : null) : null);
+        aCalc ? h('span', { class: 'sb-chip', style: 'background:var(--p-mint,#DCF1F0);color:#1F7A6F;border:none;font-size:11px;' }, '🎯 儲蓄目標已設定') : null,
+        aAlert ? h('span', { class: 'sb-chip', style: 'background:var(--p-mint,#DCF1F0);color:#1F7A6F;border:none;font-size:11px;' }, '🔔 防詐通知已開啟') : null) : null);
 
     wrap.append(knowGroup, actGroup);
     return wrap;
@@ -378,7 +378,7 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
     function renderStep1() {
       modalBox.innerHTML = '';
       modalBox.append(
-        h('p', { class: 'sb-muted', style: 'margin:0 0 12px;font-size:14px;font-weight:700;' }, '在前往申請貸款前，請先告訴柴寶您的資金需求來源：'),
+        h('p', { class: 'sb-muted', style: 'margin:0 0 12px;font-size:14px;font-weight:500;color:var(--ink-2,#666);' }, '在前往申請貸款前，請先告訴柴寶您的資金需求來源：'),
         h('div', { style: 'display:grid;gap:8px;' },
           [
             { id: 'house', label: '🏡 購屋成家與房屋修繕', ok: true },
@@ -398,11 +398,11 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
     function renderRedLine() {
       modalBox.innerHTML = '';
       modalBox.append(
-        h('div', { class: 'sb-card', style: 'background:#ffebeb;border:2.5px solid #a32d2d;color:#501313;padding:12px;margin-bottom:12px;' },
-          h('b', { style: 'display:block;font-size:15px;margin-bottom:6px;' }, '🛑 借錢投資紅線警告（不予導流貸款）'),
+        h('div', { class: 'sb-card', style: 'background:var(--p-peach,#FDECE5);border:none;border-radius:var(--r-card,28px);color:var(--chb-red,#D9322B);padding:16px;margin-bottom:12px;' },
+          h('b', { style: 'display:block;font-size:15px;margin-bottom:6px;font-weight:600;' }, '🛑 借錢投資紅線警告（不予導流貸款）'),
           h('p', { style: 'margin:0;font-size:13px;line-height:1.6;' },
             '彰銀嚴格落實公平待客與適合度原則：絕不導流「借錢去投資」。市場投資具有價格波動風險，融資借貸將放大財務槓桿，一旦虧損仍需償還借款本息，極易陷入沉重負債危機！')),
-        h('p', { style: 'font-weight:800;font-size:13.5px;margin:0 0 8px;' }, '柴寶建議您從安全穩健的基礎開始：'),
+        h('p', { style: 'font-weight:600;font-size:13.5px;color:var(--ink,#333);margin:0 0 8px;' }, '柴寶建議您從安全穩健的基礎開始：'),
         h('div', { style: 'display:grid;gap:8px;' },
           h('button', { class: 'sb-btn sun', style: 'font-size:14px;', onclick: () => {
             closeModal();
@@ -416,7 +416,7 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
             SB.emit('nav', { island: 'invest' });
             setTimeout(() => { SB.panel.open('invest'); }, 350);
           } }, '🌲 前往投資森林：學習風險屬性與小額定期定額'),
-          h('button', { class: 'sb-btn', style: 'background:#999;font-size:13px;', onclick: () => closeModal() }, '我明白了，關閉')));
+          h('button', { class: 'sb-btn', style: 'background:var(--pill,#ECECEC);color:var(--ink-2,#666);font-size:13px;', onclick: () => closeModal() }, '我明白了，關閉')));
     }
 
     function renderStep2() {
@@ -433,34 +433,34 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
         if (dsrEl) dsrEl.textContent = dsr + '%';
         if (warnEl) {
           if (dsr > 40) {
-            warnEl.style.background = '#fff3cf';
+            warnEl.style.background = 'var(--p-yellow,#FFF6DA)';
             warnEl.style.color = '#8a5b00';
             warnEl.innerHTML = `⚠️ 負債比為 ${dsr}%，已超過建議門檻 40%！月付負擔偏高，建議拉長還款期數或調低借款金額。`;
           } else {
-            warnEl.style.background = '#eefbf3';
-            warnEl.style.color = '#155724';
+            warnEl.style.background = 'var(--p-mint,#DCF1F0)';
+            warnEl.style.color = '#1F7A6F';
             warnEl.innerHTML = `✓ 負債比為 ${dsr}%，在健康安全負擔門檻（40% 以下）內。`;
           }
         }
       };
 
       modalBox.append(
-        h('p', { class: 'sb-muted', style: 'margin:0 0 10px;font-size:13.5px;font-weight:700;' }, '試算每月還款與負債收入比 (DSR)：'),
+        h('p', { class: 'sb-muted', style: 'margin:0 0 10px;font-size:13.5px;font-weight:500;color:var(--ink-2,#666);' }, '試算每月還款與負債收入比 (DSR)：'),
         h('div', { style: 'display:grid;gap:10px;' },
-          h('label', { style: 'font-weight:900;font-size:13px;display:flex;flex-direction:column;gap:3px;' },
+          h('label', { style: 'font-weight:600;font-size:13px;color:var(--ink,#333);display:flex;flex-direction:column;gap:4px;' },
             '您的月收入（元）：',
-            h('input', { type: 'number', value: '50000', step: '5000', style: 'padding:6px 10px;border:2px solid var(--brown);border-radius:10px;font:900 15px var(--num);', oninput: (e) => { salary = Math.max(1, parseInt(e.target.value, 10) || 1); updateCalc(); } })),
-          h('label', { style: 'font-weight:900;font-size:13px;display:flex;flex-direction:column;gap:3px;' },
+            h('input', { type: 'number', value: '50000', step: '5000', style: 'padding:8px 12px;border:1.5px solid var(--line,#EBEBEB);border-radius:12px;font:600 15px var(--num);background:var(--card,#fff);color:var(--ink,#333);', oninput: (e) => { salary = Math.max(1, parseInt(e.target.value, 10) || 1); updateCalc(); } })),
+          h('label', { style: 'font-weight:600;font-size:13px;color:var(--ink,#333);display:flex;flex-direction:column;gap:4px;' },
             '預計申貸金額（元）：',
-            h('input', { type: 'number', value: '500000', step: '50000', style: 'padding:6px 10px;border:2px solid var(--brown);border-radius:10px;font:900 15px var(--num);', oninput: (e) => { loanAmt = Math.max(10000, parseInt(e.target.value, 10) || 10000); updateCalc(); } })),
-          h('label', { style: 'font-weight:900;font-size:13px;display:flex;flex-direction:column;gap:3px;' },
+            h('input', { type: 'number', value: '500000', step: '50000', style: 'padding:8px 12px;border:1.5px solid var(--line,#EBEBEB);border-radius:12px;font:600 15px var(--num);background:var(--card,#fff);color:var(--ink,#333);', oninput: (e) => { loanAmt = Math.max(10000, parseInt(e.target.value, 10) || 10000); updateCalc(); } })),
+          h('label', { style: 'font-weight:600;font-size:13px;color:var(--ink,#333);display:flex;flex-direction:column;gap:4px;' },
             '預計期數（月）：',
-            h('input', { type: 'number', value: '36', min: '12', max: '84', style: 'padding:6px 10px;border:2px solid var(--brown);border-radius:10px;font:900 15px var(--num);', oninput: (e) => { months = Math.max(6, parseInt(e.target.value, 10) || 6); updateCalc(); } })),
-          h('div', { class: 'sb-card', style: 'background:var(--cream);padding:10px;text-align:center;' },
-            h('div', { style: 'font-size:12px;color:var(--brown-2);font-weight:800;' }, '預估每月還款（本息平均攤還，年利率估算 3.5%）'),
-            h('div', { id: 'dsr-pmt', style: 'font:900 20px var(--num);color:var(--brown);margin:2px 0;' }, 'NT$ 14,653'),
-            h('div', { style: 'font-size:12px;color:var(--brown-2);font-weight:800;' }, '月負債比 (月付金 / 月收入)：', h('b', { id: 'dsr-rate', style: 'font-size:14px;color:var(--cbc);' }, '29%')),
-            h('div', { id: 'dsr-warn', style: 'margin-top:6px;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:800;background:#eefbf3;color:#155724;' }, '✓ 負債比為 29%，在健康安全門檻（40% 以下）內。')),
+            h('input', { type: 'number', value: '36', min: '12', max: '84', style: 'padding:8px 12px;border:1.5px solid var(--line,#EBEBEB);border-radius:12px;font:600 15px var(--num);background:var(--card,#fff);color:var(--ink,#333);', oninput: (e) => { months = Math.max(6, parseInt(e.target.value, 10) || 6); updateCalc(); } })),
+          h('div', { class: 'sb-card', style: 'background:var(--pill,#ECECEC);border-radius:18px;border:none;padding:12px;text-align:center;' },
+            h('div', { style: 'font-size:12px;color:var(--ink-2,#666);font-weight:500;' }, '預估每月還款（本息平均攤還，年利率估算 3.5%）'),
+            h('div', { id: 'dsr-pmt', style: 'font:700 22px var(--num);color:var(--ink,#333);margin:2px 0;' }, 'NT$ 14,653'),
+            h('div', { style: 'font-size:12px;color:var(--ink-2,#666);font-weight:500;' }, '月負債比 (月付金 / 月收入)：', h('b', { id: 'dsr-rate', style: 'font-size:14px;color:var(--chb-red,#D9322B);font-weight:700;' }, '29%')),
+            h('div', { id: 'dsr-warn', style: 'margin-top:6px;padding:6px 10px;border-radius:10px;font-size:12px;font-weight:600;background:var(--p-mint,#DCF1F0);color:#1F7A6F;border:none;' }, '✓ 負債比為 29%，在健康安全門檻（40% 以下）內。')),
           h('div', { style: 'display:flex;gap:8px;justify-content:flex-end;margin-top:6px;' },
             h('button', { class: 'sb-btn alt', style: 'font-size:13px;', onclick: renderStep1 }, '‹ 上一步'),
             h('button', { class: 'sb-btn mint', style: 'font-size:13px;', onclick: renderStep3 }, '下一步：法定警語 ›'))));
@@ -470,11 +470,11 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
     function renderStep3() {
       modalBox.innerHTML = '';
       modalBox.append(
-        h('div', { class: 'sb-card', style: 'background:#fffdf9;border:2.5px solid var(--brown);padding:12px;margin-bottom:12px;' },
-          h('b', { style: 'display:block;font-size:15px;color:var(--brown);margin-bottom:6px;' }, '📋 貸款重要法定揭露與警語'),
-          h('div', { style: 'font-size:12.5px;line-height:1.6;color:var(--brown);' },
+        h('div', { class: 'sb-card', style: 'background:var(--card,#fff);border:1.5px solid var(--line,#EBEBEB);border-radius:var(--r-card,28px);padding:16px;margin-bottom:12px;box-shadow:none;' },
+          h('b', { style: 'display:block;font-size:15px;color:var(--ink,#333);font-weight:600;margin-bottom:6px;' }, '📋 貸款重要法定揭露與警語'),
+          h('div', { style: 'font-size:12.5px;line-height:1.6;color:var(--ink-2,#666);' },
             h('p', { style: 'margin:0 0 6px;' }, h('b', null, '總費用年百分率 (APR)：'), '2.58% ～ 14.88%（依個人信用與各專案而定）。'),
-            h('p', { style: 'margin:0 0 6px;color:var(--red-d);font-weight:900;font-size:14px;' }, '「謹慎理財 信用至上」'),
+            h('p', { style: 'margin:0 0 6px;color:var(--chb-red,#D9322B);font-weight:700;font-size:14px;' }, '「謹慎理財 信用至上」'),
             h('p', { style: 'margin:0 0 6px;' }, '本廣告揭露之年百分率係按主管機關備查之標準計算範例予以計算，實際貸款條件仍以本行核定之條件為準。'),
             h('p', { style: 'margin:0;' }, '借貸前請審慎衡量自身財務與還款能力，按時還款以累積個人優良聯徵信用紀錄。'))),
         h('div', { style: 'display:flex;gap:8px;justify-content:flex-end;' },
@@ -534,8 +534,8 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
     SB.modal({
       title: `${d.name}・30 秒重點`,
       html: `
-        <div style="text-align:left;line-height:1.65;font-size:14px;font-weight:700;">
-          <p style="margin:0 0 8px;color:var(--brown-2);">在開啟 e財寶 服務前，柴寶提醒你注意以下重點：</p>
+        <div style="text-align:left;line-height:1.65;font-size:14px;font-weight:400;color:var(--ink,#333);">
+          <p style="margin:0 0 8px;color:var(--ink-2,#666);">在開啟 e財寶 服務前，柴寶提醒你注意以下重點：</p>
           <ul style="margin:0;padding-left:20px;display:grid;gap:6px;">
             ${pts.map((p) => `<li>${p}</li>`).join('')}
           </ul>
@@ -557,7 +557,18 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
     const color = d.color || '#5cc58a';
     const route = SB.state.route || [];
     const ri = route.indexOf(id);
-    const root = h('div', { class: 'pn', style: `--pn-c:${color};--pn-t:${rgba(color, 0.28)}` });
+    const pastelMap = {
+      savings: { bg: 'var(--p-mint,#DCF1F0)', c: 'var(--p-mint-c,#C6E8E6)' },
+      payment: { bg: 'var(--p-sky,#E2EEFA)', c: 'var(--p-sky-c,#CFE2F6)' },
+      credit: { bg: 'var(--p-peach,#FDECE5)', c: 'var(--p-peach-c,#FADBCF)' },
+      invest: { bg: 'var(--p-mint,#DCF1F0)', c: 'var(--p-mint-c,#C6E8E6)' },
+      loan: { bg: 'var(--p-lav,#E9EBF8)', c: 'var(--p-lav-c,#DADEF3)' },
+      insure: { bg: 'var(--p-peach,#FDECE5)', c: 'var(--p-peach-c,#FADBCF)' },
+      fx: { bg: 'var(--p-sky,#E2EEFA)', c: 'var(--p-sky-c,#CFE2F6)' },
+      trust: { bg: 'var(--p-yellow,#FFF6DA)', c: 'var(--p-yellow-c,#FDEBB5)' },
+    };
+    const pInfo = pastelMap[id] || { bg: 'var(--p-mint,#DCF1F0)', c: 'var(--p-mint-c,#C6E8E6)' };
+    const root = h('div', { class: 'pn', style: `--pn-c:${color};--pn-t:${rgba(color, 0.28)};--p-card-bg:${pInfo.bg};--p-card-c:${pInfo.c}` });
     const parts = {};
 
     root.append(h('header', { class: 'pn-hero' },
@@ -649,10 +660,10 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
       SB.modal({
         title: `🏝️ ${name}（預覽）`,
         html: `
-          <div style="text-align:left;line-height:1.65;font-size:14.5px;font-weight:700;">
-            <p style="color:var(--red-d);margin:0 0 8px;font-weight:900;">【本次 demo 先做預覽・即將開放】</p>
-            <p style="margin:0 0 12px;color:var(--brown);">${desc}</p>
-            <div style="background:var(--cream);border-radius:12px;padding:8px 12px;border:1.5px solid var(--brown);font-size:13px;color:var(--brown-2);">
+          <div style="text-align:left;line-height:1.65;font-size:14.5px;font-weight:400;color:var(--ink,#333);">
+            <p style="color:var(--chb-red,#D9322B);margin:0 0 8px;font-weight:600;">【本次 demo 先做預覽・即將開放】</p>
+            <p style="margin:0 0 12px;color:var(--ink,#333);">${desc}</p>
+            <div style="background:var(--pill,#ECECEC);border-radius:14px;padding:10px 12px;border:none;font-size:13px;color:var(--ink-2,#666);">
               💡 預覽島嶼仍可查看未來學習藍圖，完整互動即將推出！
             </div>
           </div>

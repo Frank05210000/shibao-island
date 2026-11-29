@@ -14,18 +14,18 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  color: var(--brown);
-  font-family: var(--round);
+  color: var(--ink, #333);
+  font-family: inherit;
 }
 .g-invest * { box-sizing: border-box; }
 
 /* Panels */
 .g-invest-panel {
-  background: var(--card);
-  border: var(--bw) solid var(--brown);
-  border-radius: var(--r);
-  box-shadow: var(--shadow);
-  padding: 16px;
+  background: var(--card, #fff);
+  border: none;
+  border-radius: var(--r-card, 24px);
+  box-shadow: var(--shadow-float, 0 4px 20px rgba(0,0,0,.08));
+  padding: 18px 16px;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -39,16 +39,17 @@
 .g-invest-title {
   margin: 0;
   font-size: 17px;
-  font-weight: 900;
+  font-weight: 700;
   display: flex;
   align-items: center;
   gap: 6px;
+  color: var(--ink, #333);
 }
 .g-invest-desc {
   margin: 0;
   font-size: 14px;
   line-height: 1.5;
-  color: var(--brown-2);
+  color: var(--ink-2, #666);
 }
 
 /* Intro */
@@ -64,18 +65,19 @@
 
 /* Quiz & KYC cards */
 .g-invest-qbox {
-  background: var(--cream);
-  border: 2px solid var(--brown);
-  border-radius: 14px;
-  padding: 14px;
+  background: var(--card, #fff);
+  border: 1.5px solid var(--line, #EBEBEB);
+  border-radius: var(--r-card, 20px);
+  padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 .g-invest-q-title {
   font-size: 15px;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.45;
+  color: var(--ink, #333);
 }
 .g-invest-opt-list {
   display: flex;
@@ -84,36 +86,37 @@
 }
 .g-invest-opt-item {
   width: 100%;
-  padding: 10px 12px;
-  border-radius: 12px;
-  border: 2px solid var(--brown);
-  background: #fff;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1.5px solid transparent;
+  background: var(--pill, #ECECEC);
+  color: var(--ink, #333);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 500;
   text-align: left;
   cursor: pointer;
-  box-shadow: 0 3px 0 var(--brown);
-  transition: transform .08s, box-shadow .08s;
+  box-shadow: none;
+  transition: opacity .15s, background .15s;
   display: flex;
   align-items: center;
   gap: 8px;
   line-height: 1.4;
 }
 .g-invest-opt-item:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 var(--brown);
+  opacity: .85;
 }
 .g-invest-opt-item.selected {
-  background: var(--cream-2);
-  border-color: var(--cbc);
+  background: var(--p-mint, #DCF1F0);
+  border-color: #1F7A6F;
+  color: #1F7A6F;
 }
 
 /* Chart Canvas / SVG wrapper */
 .g-invest-chart-card {
-  background: #fff;
-  border: 2px solid var(--brown);
-  border-radius: 16px;
-  padding: 12px;
+  background: var(--card, #fff);
+  border: 1.5px solid var(--line, #EBEBEB);
+  border-radius: var(--r-card, 20px);
+  padding: 14px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -123,7 +126,8 @@
   justify-content: space-between;
   align-items: center;
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 700;
+  color: var(--ink, #333);
 }
 .g-invest-chart-svg {
   width: 100%;
@@ -138,22 +142,22 @@
   gap: 8px;
 }
 .g-invest-strat-card {
-  background: var(--cream);
-  border: 2px solid var(--brown);
-  border-radius: 12px;
+  background: var(--pill, #ECECEC);
+  border: 1.5px solid var(--line, #EBEBEB);
+  border-radius: 14px;
   padding: 10px;
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 .g-invest-strat-card.dca {
-  border-color: var(--mint-d);
-  background: #f0fdf4;
+  border-color: rgba(31, 122, 111, 0.35);
+  background: var(--p-mint, #DCF1F0);
 }
 .g-invest-strat-card .strat-title {
   font-size: 12px;
-  font-weight: 900;
-  color: var(--brown);
+  font-weight: 700;
+  color: var(--ink, #333);
   display: flex;
   align-items: center;
   gap: 4px;
@@ -161,19 +165,20 @@
 .g-invest-strat-card .strat-val {
   font-family: var(--num);
   font-size: 16px;
-  font-weight: 900;
+  font-weight: 700;
+  color: var(--ink, #333);
 }
 .g-invest-strat-card .strat-sub {
   font-size: 11px;
-  color: var(--brown-2);
+  color: var(--ink-2, #666);
 }
 .g-invest-strat-card .strat-ret {
   font-family: var(--num);
   font-size: 13px;
-  font-weight: 900;
+  font-weight: 700;
 }
-.g-invest-strat-card .strat-ret.plus { color: var(--red); }
-.g-invest-strat-card .strat-ret.minus { color: var(--mint-d); }
+.g-invest-strat-card .strat-ret.plus { color: var(--chb-red, #D9322B); }
+.g-invest-strat-card .strat-ret.minus { color: #1F7A6F; }
 
 /* Playback bar */
 .g-invest-controls {
@@ -184,28 +189,29 @@
 }
 .g-invest-progress-bar {
   flex: 1;
-  height: 10px;
-  background: var(--cream);
-  border: 2px solid var(--brown);
+  height: 8px;
+  background: var(--pill, #ECECEC);
+  border: none;
   border-radius: 99px;
   overflow: hidden;
 }
 .g-invest-progress-fill {
   height: 100%;
-  background: var(--sun);
+  background: var(--chb-yellow, #FFC72C);
   width: 0%;
+  border-radius: 99px;
   transition: width .15s ease-out;
 }
 
 /* Crash alert banner */
 .g-invest-crash-alert {
-  background: #fff1f2;
-  border: 2px solid var(--red);
-  border-radius: 14px;
-  padding: 12px;
+  background: var(--p-peach, #FDECE5);
+  border: 1.5px solid var(--chb-red, #D9322B);
+  border-radius: var(--r-card, 20px);
+  padding: 14px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   animation: gInvestShake .35s ease-in-out;
 }
 @keyframes gInvestShake {
@@ -216,15 +222,15 @@
 
 /* Badge card */
 .g-invest-badge-card {
-  background: #fff;
-  border: 2px solid var(--brown);
-  border-radius: 14px;
-  padding: 12px;
+  background: var(--card, #fff);
+  border: 1.5px solid var(--line, #EBEBEB);
+  border-radius: var(--r-card, 20px);
+  padding: 14px;
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 .g-invest-badge-icon {
   font-size: 38px;
@@ -338,12 +344,12 @@ img.g-invest-badge-icon {
           SB.img('shiba-wave', '柴寶', 'g-invest-pup'),
           SB.h('h3', { class: 'sb-h', style: 'margin:0;font-size:20px;' }, '定期定額森林 🌲'),
           SB.h('p', { class: 'sb-muted', style: 'font-size:14px;margin:0;' }, '認識自我風險屬性，親身體驗定期定額「微笑曲線」的致勝魔力！'),
-          SB.h('div', { style: 'background:#fff;border:2px solid var(--brown);border-radius:14px;padding:12px;text-align:left;font-size:13px;line-height:1.6;' },
+          SB.h('div', { style: 'background:var(--p-mint, #DCF1F0);border-radius:var(--r-card, 18px);padding:14px;text-align:left;font-size:13px;line-height:1.6;' },
             SB.h('div', { html: '🌟 <b>遊戲特色與流程：</b>' }),
             SB.h('div', { html: '1. <b>Part A 風險測驗：</b>探索你的投資性格（保守／穩健／積極）。' }),
             SB.h('div', { html: '2. <b>Part B 市場模擬：</b>經歷 24 個月行情波動，在黑天鵝暴跌時做出關鍵抉擇！' }),
             SB.h('div', { html: '3. <b>Part C 觀念問答：</b>掌握平均成本法與分散風險的真實威力。' }),
-            SB.h('div', { style: 'margin-top:6px;font-weight:800;color:var(--red);' },
+            SB.h('div', { style: 'margin-top:6px;font-weight:600;color:var(--chb-red, #D9322B);' },
               '⚠️ 重要叮嚀：投資一定有風險、不保證獲利！用閒錢投資並做好資產配置才是長久之道。'
             )
           ),
@@ -458,13 +464,13 @@ img.g-invest-badge-icon {
           SB.h('h3', { class: 'g-invest-title' }, `✨ 你的專屬風險屬性`),
           SB.h('div', { class: 'g-invest-badge-card' },
             SB.img({ '🦌': 'icons/investor-deer', '🐕': 'shiba-cheer', '🦅': 'icons/investor-eagle' }[profileData.icon] || 'x', '', 'g-invest-badge-icon', profileData.icon),
-            SB.h('h4', { class: 'sb-h', style: 'margin:0;font-size:18px;color:var(--cbc);' }, profileData.title),
+            SB.h('h4', { class: 'sb-h', style: 'margin:0;font-size:18px;color:var(--ink, #333);' }, profileData.title),
             SB.h('p', { style: 'margin:0;font-size:13px;line-height:1.5;' }, profileData.desc),
-            SB.h('div', { style: 'background:var(--cream);border-radius:10px;padding:8px 10px;font-size:12px;color:var(--brown-2);margin-top:4px;' },
+            SB.h('div', { style: 'background:var(--pill, #ECECEC);border-radius:12px;padding:8px 12px;font-size:12px;color:var(--ink-2, #666);margin-top:4px;' },
               `💡 柴寶建議：${profileData.advice}`
             )
           ),
-          SB.h('div', { style: 'font-size:12px;color:var(--brown-3);text-align:center;' },
+          SB.h('div', { style: 'font-size:12px;color:var(--ink-3, #999);text-align:center;' },
             '🔔 法定提醒：本測驗為體驗示意，投資一定有風險，基金投資不保證保本及獲利。'
           ),
           SB.h('button', {
@@ -503,8 +509,8 @@ img.g-invest-badge-icon {
               }
             },
               SB.h('div', null,
-                SB.h('div', { style: 'font-weight:900;' }, '⚡ 單壓單一科技產業基金（高波動）'),
-                SB.h('div', { style: 'font-size:12px;color:var(--brown-2);margin-top:2px;' }, '未進行資產分散，遭遇黑天鵝時淨值跌幅最深')
+                SB.h('div', { style: 'font-weight:600;' }, '⚡ 單壓單一科技產業基金（高波動）'),
+                SB.h('div', { style: 'font-size:12px;color:var(--ink-2, #666);margin-top:2px;' }, '未進行資產分散，遭遇黑天鵝時淨值跌幅最深')
               )
             ),
             SB.h('button', {
@@ -518,8 +524,8 @@ img.g-invest-badge-icon {
               }
             },
               SB.h('div', null,
-                SB.h('div', { style: 'font-weight:900;color:var(--mint-d);' }, '🛡️ 3 檔基金多元分散組合（全球股+債+高股息）'),
-                SB.h('div', { style: 'font-size:12px;color:var(--brown-2);margin-top:2px;' }, '跨市場分散風險，單一市場下跌時衝擊較小（手續費依通路與優惠而定，示意）')
+                SB.h('div', { style: 'font-weight:600;color:#1F7A6F;' }, '🛡️ 3 檔基金多元分散組合（全球股+債+高股息）'),
+                SB.h('div', { style: 'font-size:12px;color:var(--ink-2, #666);margin-top:2px;' }, '跨市場分散風險，單一市場下跌時衝擊較小（手續費依通路與優惠而定，示意）')
               )
             )
           )
@@ -567,7 +573,7 @@ img.g-invest-badge-icon {
           SB.h('div', { class: 'g-invest-chart-card' },
             SB.h('div', { class: 'g-invest-chart-head' },
               SB.h('span', null, `基金淨值 NAV：NT$ ${nav.toFixed(2)}`),
-              SB.h('span', { style: 'color:var(--brown-2);' }, `每月定期定額：NT$ ${SB.fmt(state.dcaMonthly)}`)
+              SB.h('span', { style: 'color:var(--ink-2, #666);' }, `每月定期定額：NT$ ${SB.fmt(state.dcaMonthly)}`)
             ),
             SB.h('div', { html: generateSvgChart(state.currentMonth) })
           ),
@@ -679,8 +685,8 @@ img.g-invest-badge-icon {
         const gridVals = [6, 8, 10, 12];
         const gridSvg = gridVals.map((v) => {
           const y = getY(v);
-          return `<line x1="${padX}" y1="${y}" x2="${width - padX}" y2="${y}" stroke="#f1d9c0" stroke-width="1" stroke-dasharray="3,3"/>
-                  <text x="${padX - 4}" y="${y + 3}" font-size="9" fill="var(--brown-2)" text-anchor="end">${v}</text>`;
+          return `<line x1="${padX}" y1="${y}" x2="${width - padX}" y2="${y}" stroke="var(--line, #EBEBEB)" stroke-width="1" stroke-dasharray="3,3"/>
+                  <text x="${padX - 4}" y="${y + 3}" font-size="9" fill="var(--ink-2, #666)" text-anchor="end">${v}</text>`;
         }).join('');
 
         // Full line curve
@@ -692,7 +698,7 @@ img.g-invest-badge-icon {
         // Smile curve area fill (below 10.0 line between month 6 and 18)
         const smilePoints = navSeries.slice(0, curMonth + 1).map((v, i) => `${getX(i).toFixed(1)},${getY(v).toFixed(1)}`);
         const areaSvg = curMonth > 0 ? `
-          <polyline points="${progPoints} ${getX(curMonth)},${getY(minNav)} ${getX(0)},${getY(minNav)}" fill="rgba(92,197,138,0.15)"/>
+          <polyline points="${progPoints} ${getX(curMonth)},${getY(minNav)} ${getX(0)},${getY(minNav)}" fill="rgba(31,122,111,0.12)"/>
         ` : '';
 
         const curX = getX(curMonth);
@@ -702,19 +708,19 @@ img.g-invest-badge-icon {
           <svg class="g-invest-chart-svg" viewBox="0 0 ${width} ${height}">
             ${gridSvg}
             <!-- baseline 10 -->
-            <line x1="${padX}" y1="${getY(10)}" x2="${width - padX}" y2="${getY(10)}" stroke="var(--brown-3)" stroke-width="1.5"/>
+            <line x1="${padX}" y1="${getY(10)}" x2="${width - padX}" y2="${getY(10)}" stroke="var(--line, #EBEBEB)" stroke-width="1.5"/>
             <!-- background dashed trajectory -->
-            <polyline points="${fullPoints}" fill="none" stroke="#e6d6c4" stroke-width="2" stroke-dasharray="4,4"/>
+            <polyline points="${fullPoints}" fill="none" stroke="var(--pill, #ECECEC)" stroke-width="2" stroke-dasharray="4,4"/>
             <!-- active trajectory -->
             ${areaSvg}
-            <polyline points="${progPoints}" fill="none" stroke="var(--cbc)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="${progPoints}" fill="none" stroke="#1F7A6F" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
             <!-- crash callout marker at mo 11 -->
             ${curMonth >= 11 ? `
-              <circle cx="${getX(11)}" cy="${getY(navSeries[11])}" r="6" fill="var(--red)"/>
-              <text x="${getX(11)}" y="${getY(navSeries[11]) - 10}" font-size="10" font-weight="900" fill="var(--red)" text-anchor="middle">黑天鵝低點</text>
+              <circle cx="${getX(11)}" cy="${getY(navSeries[11])}" r="6" fill="var(--chb-red, #D9322B)"/>
+              <text x="${getX(11)}" y="${getY(navSeries[11]) - 10}" font-size="10" font-weight="700" fill="var(--chb-red, #D9322B)" text-anchor="middle">黑天鵝低點</text>
             ` : ''}
             <!-- current point -->
-            <circle cx="${curX}" cy="${curY}" r="7" fill="var(--sun)" stroke="var(--brown)" stroke-width="2.5"/>
+            <circle cx="${curX}" cy="${curY}" r="7" fill="var(--chb-yellow, #FFC72C)" stroke="#fff" stroke-width="2"/>
           </svg>
         `;
       }
@@ -727,7 +733,7 @@ img.g-invest-badge-icon {
         state.crashHandled = true;
 
         const crashPanel = SB.h('div', { class: 'g-invest-panel g-invest-crash-alert' },
-          SB.h('h3', { class: 'sb-h', style: 'color:var(--red);margin:0;font-size:17px;' },
+          SB.h('h3', { class: 'sb-h', style: 'color:var(--chb-red, #D9322B);margin:0;font-size:17px;' },
             '💥 突發黑天鵝！市場連續重挫，恐慌指數飆升！'
           ),
           SB.h('p', { style: 'margin:0;font-size:13px;line-height:1.5;' },
@@ -739,8 +745,8 @@ img.g-invest-badge-icon {
               onclick: () => resolveCrashChoice('sell')
             },
               SB.h('div', null,
-                SB.h('div', { style: 'font-weight:900;color:var(--red);' }, '😱【恐慌停損】立刻全數贖回賣光'),
-                SB.h('div', { style: 'font-size:11px;color:var(--brown-2);' }, '砍在阿斗底，將帳面浮動虧損變成實質永久虧損')
+                SB.h('div', { style: 'font-weight:700;color:var(--chb-red, #D9322B);' }, '😱【恐慌停損】立刻全數贖回賣光'),
+                SB.h('div', { style: 'font-size:11px;color:var(--ink-2, #666);' }, '砍在阿斗底，將帳面浮動虧損變成實質永久虧損')
               )
             ),
             SB.h('button', {
@@ -748,8 +754,8 @@ img.g-invest-badge-icon {
               onclick: () => resolveCrashChoice('pause')
             },
               SB.h('div', null,
-                SB.h('div', { style: 'font-weight:900;color:#d97706;' }, '⏸️【暫停扣款】害怕繼續跌，先停扣觀望'),
-                SB.h('div', { style: 'font-size:11px;color:var(--brown-2);' }, '暫停扣款，但錯過了在低淨值累積便宜單位的絕佳良機')
+                SB.h('div', { style: 'font-weight:700;color:#d97706;' }, '⏸️【暫停扣款】害怕繼續跌，先停扣觀望'),
+                SB.h('div', { style: 'font-size:11px;color:var(--ink-2, #666);' }, '暫停扣款，但錯過了在低淨值累積便宜單位的絕佳良機')
               )
             ),
             SB.h('button', {
@@ -757,8 +763,8 @@ img.g-invest-badge-icon {
               onclick: () => resolveCrashChoice('keep')
             },
               SB.h('div', null,
-                SB.h('div', { style: 'font-weight:900;color:var(--mint-d);' }, '🧘【維持紀律扣款】照常每月定期定額'),
-                SB.h('div', { style: 'font-size:11px;color:var(--brown-2);' }, '發揮微笑曲線精髓：同樣的錢買到更多單位數！')
+                SB.h('div', { style: 'font-weight:700;color:#1F7A6F;' }, '🧘【維持紀律扣款】照常每月定期定額'),
+                SB.h('div', { style: 'font-size:11px;color:var(--ink-2, #666);' }, '發揮微笑曲線精髓：同樣的錢買到更多單位數！')
               )
             )
           )
@@ -800,7 +806,7 @@ img.g-invest-badge-icon {
         let dcaRet = state.dcaInvested > 0 ? ((dcaVal - state.dcaInvested) / state.dcaInvested) * 100 : 0;
 
         const panel = SB.h('div', { class: 'g-invest-panel' },
-          SB.h('h3', { class: 'sb-h', style: 'margin:0;font-size:19px;color:var(--cbc);' }, '🌈 24個月市場模擬結束：微笑曲線達成！'),
+          SB.h('h3', { class: 'sb-h', style: 'margin:0;font-size:19px;color:var(--ink, #333);' }, '🌈 24個月市場模擬結束：微笑曲線達成！'),
           SB.h('p', { class: 'sb-muted', style: 'margin:0;font-size:13px;' },
             '市場經歷了「上漲 ➜ 暴跌 ➜ 谷底盤整 ➜ 強勁反彈」的完整經濟循環。'
           ),
@@ -820,8 +826,8 @@ img.g-invest-badge-icon {
               SB.h('span', { class: 'strat-sub' }, `買進成本：$10.00`)
             )
           ),
-          SB.h('div', { style: 'background:#fff;border:2px solid var(--brown);border-radius:12px;padding:10px;font-size:12px;line-height:1.6;' },
-            SB.h('div', { style: 'font-weight:800;color:var(--mint-d);' }, '🐾 柴寶投資筆記：'),
+          SB.h('div', { style: 'background:var(--p-mint, #DCF1F0);border-radius:var(--r-card, 16px);padding:12px;font-size:12px;line-height:1.6;' },
+            SB.h('div', { style: 'font-weight:700;color:#1F7A6F;' }, '🐾 柴寶投資筆記：'),
             SB.h('div', { html: '• <b>微笑曲線威力：</b>行情暴跌時不停扣，讓你的平均成本降至低檔，行情回溫便能快速轉虧為盈！' }),
             SB.h('div', { html: '• <b>克服人性弱點：</b>定期定額免去猜測進出場點的煩惱，不因恐慌而追高殺低。' })
           ),
@@ -945,7 +951,7 @@ img.g-invest-badge-icon {
           SB.h('p', { class: 'sb-muted', style: 'margin:0;font-size:13px;' },
             `你的風險屬性：${state.riskProfile === 'conservative' ? '保守型' : state.riskProfile === 'aggressive' ? '積極型' : '穩健型'}`
           ),
-          SB.h('div', { style: 'background:#fff;border:2px solid var(--brown);border-radius:14px;padding:12px;text-align:left;font-size:13px;line-height:1.6;margin-top:6px;' },
+          SB.h('div', { style: 'background:var(--pill, #ECECEC);border-radius:var(--r-card, 16px);padding:14px;text-align:left;font-size:13px;line-height:1.6;margin-top:6px;' },
             SB.h('div', null, `🌲 <b>黑天鵝暴跌決策：</b>${state.crashDecision === 'keep' ? '堅持紀律扣款（滿分）🌟' : state.crashDecision === 'pause' ? '暫停扣款觀望' : '恐慌贖回賣光'}`),
             SB.h('div', null, `📊 <b>觀念小測驗得分：</b>${state.quizScore} 分`),
             SB.h('div', null, `🛡️ <b>分散投資認知：</b>${state.portfolioType === 'diversified' ? '建立多元配置平滑波動' : '單一標的承擔高波動'}`)

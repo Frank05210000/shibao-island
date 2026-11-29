@@ -12,8 +12,8 @@
   flex-direction: column;
   min-height: 100%;
   padding: 12px 14px 24px;
-  background: linear-gradient(180deg, #eaf3f8 0%, var(--cream) 45%, var(--cream-2) 100%);
-  color: var(--brown);
+  background: var(--bg, #F6F6F6);
+  color: var(--ink, #333);
   font-family: var(--round);
   box-sizing: border-box;
   user-select: none;
@@ -38,16 +38,18 @@
 }
 .gp-title {
   font-size: 18px;
-  font-weight: 900;
+  font-weight: 600;
   margin: 0;
+  color: var(--ink, #333);
 }
 .gp-diff-tag {
   font-size: 11px;
-  font-weight: 800;
-  padding: 2px 8px;
-  border-radius: 99px;
-  border: 2px solid var(--brown);
-  background: var(--sun);
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: var(--r-pill, 999px);
+  border: none;
+  background: var(--p-yellow, #FFF6DA);
+  color: #8a5b00;
 }
 .gp-stats {
   display: flex;
@@ -57,12 +59,13 @@
 .gp-score-badge {
   font-family: var(--num);
   font-size: 14px;
-  font-weight: 900;
-  background: #fff;
-  border: 2px solid var(--brown);
-  border-radius: 99px;
-  padding: 2px 8px;
-  color: var(--red);
+  font-weight: 700;
+  background: var(--card, #fff);
+  border: none;
+  border-radius: var(--r-pill, 999px);
+  padding: 3px 10px;
+  color: var(--chb-red, #D9322B);
+  box-shadow: var(--shadow-float, 0 4px 20px rgba(0,0,0,.08));
 }
 .gp-hearts {
   font-size: 16px;
@@ -77,24 +80,25 @@
   display: flex;
   justify-content: space-between;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 500;
   margin-bottom: 3px;
-  color: var(--brown-2);
+  color: var(--ink-2, #666);
 }
 .gp-timer-track {
   height: 8px;
-  background: #e8dccb;
-  border-radius: 6px;
-  border: 1.5px solid var(--brown);
+  background: var(--pill, #ECECEC);
+  border-radius: var(--r-pill, 999px);
+  border: none;
   overflow: hidden;
 }
 .gp-timer-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--mint), var(--sun));
+  background: var(--chb-yellow, #FFC72C);
   transition: width 0.1s linear;
+  border-radius: var(--r-pill, 999px);
 }
 .gp-timer-fill.urgent {
-  background: var(--red);
+  background: var(--chb-red, #D9322B);
   animation: gpPulse 0.5s infinite alternate;
 }
 @keyframes gpPulse {
@@ -120,11 +124,11 @@
   position: relative;
   width: 100%;
   max-width: 360px;
-  background: #ffffff;
-  border: var(--bw) solid var(--brown);
-  border-radius: 20px;
-  box-shadow: 0 8px 0 var(--brown);
-  padding: 16px;
+  background: var(--card, #fff);
+  border: none;
+  border-radius: var(--r-card, 24px);
+  box-shadow: var(--shadow-float, 0 4px 20px rgba(0,0,0,.08));
+  padding: 18px;
   box-sizing: border-box;
   touch-action: pan-y;
   cursor: grab;
@@ -132,7 +136,7 @@
 }
 .gp-card.dragging {
   cursor: grabbing;
-  box-shadow: 0 14px 20px rgba(59,42,32,0.25);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.15);
 }
 
 /* Card Header */
@@ -141,23 +145,23 @@
   align-items: center;
   gap: 10px;
   margin-bottom: 12px;
-  padding-bottom: 8px;
-  border-bottom: 1.5px dashed var(--line);
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line, #EBEBEB);
 }
 .gp-app-icon {
   width: 36px;
   height: 36px;
-  border-radius: 10px;
+  border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 20px;
-  border: 2px solid var(--brown);
+  border: none;
   flex: none;
 }
 .gp-app-icon.sms { background: #5cc58a; color: #fff; }
 .gp-app-icon.line { background: #06c755; color: #fff; }
-.gp-app-icon.push { background: #ffc23d; color: var(--brown); }
+.gp-app-icon.push { background: var(--chb-yellow, #FFC72C); color: var(--ink, #333); }
 .gp-app-icon.gov { background: #4fb6e3; color: #fff; }
 
 .gp-card-meta {
@@ -166,23 +170,24 @@
 }
 .gp-card-sender {
   font-size: 14px;
-  font-weight: 900;
+  font-weight: 600;
+  color: var(--ink, #333);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .gp-card-time {
   font-size: 11px;
-  color: var(--brown-3);
-  font-weight: 700;
+  color: var(--ink-3, #9A9A9A);
+  font-weight: 400;
 }
 
 /* Card Content Bubble */
 .gp-card-body {
   font-size: 14px;
   line-height: 1.6;
-  font-weight: 700;
-  color: #2b231d;
+  font-weight: 400;
+  color: var(--ink, #333);
   word-break: break-all;
 }
 .gp-card-url {
@@ -200,9 +205,9 @@
   top: 14px;
   padding: 4px 12px;
   border-radius: 8px;
-  font-size: 20px;
-  font-weight: 900;
-  border: 3px solid;
+  font-size: 18px;
+  font-weight: 700;
+  border: 2px solid;
   opacity: 0;
   transform: rotate(-12deg) scale(0.8);
   pointer-events: none;
@@ -211,14 +216,14 @@
 }
 .gp-stamp.scam {
   right: 14px;
-  color: var(--red);
-  border-color: var(--red);
+  color: var(--chb-red, #D9322B);
+  border-color: var(--chb-red, #D9322B);
   transform: rotate(14deg) scale(0.9);
 }
 .gp-stamp.safe {
   left: 14px;
-  color: var(--mint-d);
-  border-color: var(--mint-d);
+  color: #1F7A6F;
+  border-color: #1F7A6F;
   transform: rotate(-14deg) scale(0.9);
 }
 
@@ -230,51 +235,49 @@
   margin-top: 4px;
 }
 .gp-btn-scam {
-  background: var(--red);
-  color: #fff;
-  border: var(--bw) solid var(--brown);
-  border-radius: 99px;
+  background: var(--p-peach, #FDECE5);
+  color: var(--chb-red, #D9322B);
+  border: none;
+  border-radius: var(--r-pill, 999px);
   min-height: 52px;
-  font-size: 16px;
-  font-weight: 900;
-  box-shadow: 0 4px 0 var(--brown);
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow: none;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  transition: transform 0.08s, box-shadow 0.08s;
+  transition: opacity 0.15s;
 }
 .gp-btn-scam:active {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 var(--brown);
+  opacity: .8;
 }
 .gp-btn-safe {
-  background: var(--mint);
-  color: #fff;
-  border: var(--bw) solid var(--brown);
-  border-radius: 99px;
+  background: var(--p-mint, #DCF1F0);
+  color: #1F7A6F;
+  border: none;
+  border-radius: var(--r-pill, 999px);
   min-height: 52px;
-  font-size: 16px;
-  font-weight: 900;
-  box-shadow: 0 4px 0 var(--brown);
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow: none;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  transition: transform 0.08s, box-shadow 0.08s;
+  transition: opacity 0.15s;
 }
 .gp-btn-safe:active {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 var(--brown);
+  opacity: .8;
 }
 
 /* Explanation Modal / Popup */
 .gp-feedback-modal {
   position: absolute;
   inset: 0;
-  background: rgba(59,42,32,0.7);
+  background: rgba(0,0,0,0.4);
   border-radius: 20px;
   display: flex;
   flex-direction: column;
@@ -290,11 +293,11 @@
 }
 .gp-fb-card {
   width: 100%;
-  background: #fff;
-  border: var(--bw) solid var(--brown);
-  border-radius: 16px;
-  box-shadow: 0 6px 0 var(--brown);
-  padding: 16px;
+  background: var(--card, #fff);
+  border: none;
+  border-radius: var(--r-card, 24px);
+  box-shadow: var(--shadow-float, 0 4px 20px rgba(0,0,0,.08));
+  padding: 18px;
   text-align: left;
   animation: gpPop 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
@@ -304,23 +307,24 @@
 }
 .gp-fb-title {
   font-size: 16px;
-  font-weight: 900;
+  font-weight: 600;
   margin: 0 0 8px;
   display: flex;
   align-items: center;
   gap: 6px;
 }
-.gp-fb-title.correct { color: #1e5e39; }
-.gp-fb-title.wrong { color: #ba2f18; }
+.gp-fb-title.correct { color: #1F7A6F; }
+.gp-fb-title.wrong { color: var(--chb-red, #D9322B); }
 
 .gp-fb-clue {
-  background: #fff9e6;
-  border: 1.5px solid var(--sun-d);
-  border-radius: 10px;
-  padding: 8px 10px;
+  background: var(--p-yellow, #FFF6DA);
+  border: none;
+  border-radius: 14px;
+  padding: 10px 12px;
   font-size: 13px;
   line-height: 1.5;
-  font-weight: 700;
+  font-weight: 500;
+  color: var(--ink, #333);
   margin-bottom: 10px;
 }
 .gp-fb-callout {
@@ -328,8 +332,8 @@
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  font-weight: 800;
-  color: var(--cbc);
+  font-weight: 600;
+  color: var(--cbc, #0a6e5c);
   margin-bottom: 12px;
 }
 .gp-fb-next-btn {
@@ -338,11 +342,11 @@
 
 /* Intro & Outro */
 .gp-intro-box {
-  background: #fff;
-  border: var(--bw) solid var(--brown);
-  border-radius: var(--r);
-  padding: 16px;
-  box-shadow: var(--shadow);
+  background: var(--card, #fff);
+  border: none;
+  border-radius: var(--r-card, 24px);
+  padding: 18px;
+  box-shadow: var(--shadow-float, 0 4px 20px rgba(0,0,0,.08));
   text-align: center;
   margin-bottom: 16px;
 }
@@ -355,21 +359,24 @@
 .gp-intro-desc {
   font-size: 13px;
   line-height: 1.6;
-  color: var(--brown-2);
+  color: var(--ink-2, #666);
+  font-weight: 400;
   margin-bottom: 14px;
 }
 .gp-tips-list {
   text-align: left;
-  background: var(--cream);
-  border: 2px dashed var(--brown-3);
-  border-radius: 12px;
-  padding: 10px 14px;
+  background: var(--pill, #ECECEC);
+  border: none;
+  border-radius: 16px;
+  padding: 12px 16px;
   font-size: 12.5px;
   line-height: 1.7;
+  color: var(--ink, #333);
   margin-bottom: 14px;
 }
 .gp-tips-list b {
-  color: var(--red);
+  color: var(--chb-red, #D9322B);
+  font-weight: 600;
 }
 
 /* Shaking animation when heart lost */
@@ -702,7 +709,7 @@
             SB.h('div', { html: '1. <b>不點不明連結</b>：認明銀行官方網址 (.com.tw) 與政府網址 (.gov.tw)。' }),
             SB.h('div', { html: '2. <b>不給任何 OTP</b>：動態密碼就是付款密碼，任何人要都不能給！' }),
             SB.h('div', { html: '3. <b>不聽信解除分期</b>：ATM 只有提款與轉帳，無解除設定功能。' }),
-            SB.h('div', null, `4. 共有 3 顆愛心 ❤️，每題限時 <b>${timerText}</b>！遇可疑速撥 <b>165</b>！`)));
+            SB.h('div', null, '4. 共有 3 顆愛心 ❤️，每題限時 ', SB.h('b', null, timerText), '！遇可疑速撥 ', SB.h('b', null, '165'), '！')));
 
         const actions = SB.h('div', { style: 'margin-top:auto;' },
           SB.h('button', {
@@ -897,7 +904,7 @@
           SB.h('div', { class: 'gp-fb-card' },
             SB.h('h4', { class: 'gp-fb-title ' + (isCorrect ? 'correct' : 'wrong') },
               isCorrect ? '🎉 判斷正確！' : isTimeout ? '⏰ 時間截止！' : '⚠️ 判斷失誤！',
-              SB.h('span', { style: 'font-size:12px;color:var(--brown-2);margin-left:auto;' },
+              SB.h('span', { style: 'font-size:12px;color:var(--ink-2,#666);font-weight:400;margin-left:auto;' },
                 `真相：${cardData.isScam ? '【🚨 詐騙訊息】' : '【✅ 安全通知】'}`)),
             SB.h('div', { class: 'gp-fb-clue' },
               SB.h('b', null, '🔍 關鍵破綻與說明：'),

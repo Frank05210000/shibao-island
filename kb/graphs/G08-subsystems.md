@@ -86,6 +86,7 @@ flowchart LR
   subgraph EMIT["發出者"]
     direction TB
     e_app["S0 app.js"]
+    e_bank["S0 bank.js"]
     e_core["S0 core.js"]
     e_demo["S6 demo.js"]
     e_learn["S3/S4 learn.js"]
@@ -104,11 +105,13 @@ flowchart LR
   end
   subgraph LISTEN["聽眾"]
     direction TB
+    l_bank["S0 bank.js"]
     l_core["S0 core.js"]
     l_map3d["S1 map3d.js"]
     l_panel["S2 panel.js"]
   end
   e_app --> ev_nav
+  e_bank --> ev_nav
   e_core --> ev_badge & ev_coins & ev_holding & ev_progress & ev_reset
   e_demo --> ev_account & ev_coins & ev_holding & ev_profile & ev_progress
   e_learn --> ev_coins & ev_nav & ev_profile
@@ -116,12 +119,12 @@ flowchart LR
   ev_account --> l_map3d & l_panel
   ev_badge -.-> none_badge["（沒人聽）"]
   style none_badge fill:none,stroke:none
-  ev_coins --> l_core & l_map3d
+  ev_coins --> l_bank & l_core & l_map3d
   ev_holding --> l_map3d & l_panel
   ev_nav --> l_map3d
   ev_profile --> l_map3d
-  ev_progress --> l_map3d & l_panel
-  ev_reset --> l_map3d & l_panel
+  ev_progress --> l_bank & l_map3d & l_panel
+  ev_reset --> l_bank & l_map3d & l_panel
 ```
 <!-- auto:events end -->
 ## 圖三：一次學習行動怎麼跑完

@@ -409,15 +409,15 @@
     const back = document.querySelector('.sb-sheet-back'); if (back) back.style.background = 'transparent';
   }
   SB.css('lv', `
-.lv-sheet .lv-head{display:flex;gap:8px;align-items:baseline;margin:0 0 6px;font-size:15px}
-.lv-sheet .lv-head .sb-muted{font-size:11.5px}
+.lv-sheet .lv-head{display:flex;gap:8px;align-items:baseline;margin:0 0 6px;font-size:15px;font-weight:600;color:var(--ink,#333)}
+.lv-sheet .lv-head .sb-muted{font-size:11.5px;color:var(--ink-2,#666)}
 .lv-sheet .lv-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
-.lv-sheet .lv-chip{flex:none;min-height:36px;padding:4px 12px;border:2px solid var(--brown);border-radius:99px;background:#fff;font:inherit;font-size:13px;font-weight:700;color:var(--brown)}
-.lv-sheet .lv-chip.on{background:var(--sun)}
+.lv-sheet .lv-chip{flex:none;min-height:36px;padding:4px 14px;border:none;border-radius:var(--r-pill,999px);background:var(--pill,#ECECEC);font:inherit;font-size:13px;font-weight:600;color:var(--ink,#333);cursor:pointer;transition:opacity .15s}
+.lv-sheet .lv-chip.on{background:var(--chb-red,#D9322B);color:#fff}
 .lv-sheet .lv-line{display:flex;align-items:center;gap:8px;min-height:40px}
-.lv-sheet .lv-k{flex:none;font-size:13px;width:58px}
-.lv-sheet .lv-range{flex:1;min-width:0;accent-color:#e9a23b;height:32px}
-.lv-sheet .lv-out{flex:none;width:62px;text-align:right;font-size:13px;font-weight:700}
+.lv-sheet .lv-k{flex:none;font-size:13px;width:58px;color:var(--ink-2,#666);font-weight:500}
+.lv-sheet .lv-range{flex:1;min-width:0;accent-color:var(--chb-red,#D9322B);height:32px}
+.lv-sheet .lv-out{flex:none;width:62px;text-align:right;font-size:13px;font-weight:700;color:var(--ink,#333)}
 `);
 
   // 手機版入口：底部導覽列「更多」→ 示範操作（桌機左側介紹區的同一組功能）

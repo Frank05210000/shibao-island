@@ -14,18 +14,18 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  color: var(--brown);
+  color: var(--ink, #333);
   font-family: var(--round);
 }
 .g-credit * { box-sizing: border-box; }
 
 /* HUD Dashboard */
 .g-credit-hud {
-  background: var(--card);
-  border: var(--bw) solid var(--brown);
-  border-radius: var(--r);
-  box-shadow: var(--shadow);
-  padding: 12px;
+  background: var(--card, #fff);
+  border: none;
+  border-radius: var(--r-card, 24px);
+  box-shadow: var(--shadow-float, 0 4px 20px rgba(0,0,0,.08));
+  padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -36,18 +36,18 @@
   align-items: center;
 }
 .g-credit-month-badge {
-  font-weight: 900;
-  font-size: 14px;
-  background: var(--sun);
-  color: var(--brown);
-  padding: 4px 10px;
-  border-radius: 99px;
-  border: 2px solid var(--brown);
+  font-weight: 600;
+  font-size: 13px;
+  background: var(--p-yellow, #FFF6DA);
+  color: #8a5b00;
+  padding: 4px 12px;
+  border-radius: var(--r-pill, 999px);
+  border: none;
 }
 .g-credit-diff-badge {
   font-size: 12px;
-  font-weight: 800;
-  color: var(--brown-2);
+  font-weight: 500;
+  color: var(--ink-2, #666);
 }
 
 /* Stat Grid */
@@ -57,34 +57,34 @@
   gap: 8px;
 }
 .g-credit-stat {
-  background: var(--cream);
-  border: 2px solid var(--brown);
-  border-radius: 12px;
-  padding: 6px 10px;
+  background: var(--pill, #ECECEC);
+  border: none;
+  border-radius: 14px;
+  padding: 8px 12px;
   display: flex;
   flex-direction: column;
 }
 .g-credit-stat .lbl {
   font-size: 11px;
-  font-weight: 700;
-  color: var(--brown-2);
+  font-weight: 500;
+  color: var(--ink-2, #666);
 }
 .g-credit-stat .val {
   font-family: var(--num);
   font-size: 16px;
-  font-weight: 900;
-  color: var(--brown);
+  font-weight: 700;
+  color: var(--ink, #333);
 }
-.g-credit-stat.danger .val { color: var(--red); }
+.g-credit-stat.danger .val { color: var(--chb-red, #D9322B); }
 .g-credit-stat.warn .val { color: #d97706; }
-.g-credit-stat.good .val { color: var(--mint-d); }
+.g-credit-stat.good .val { color: #1F7A6F; }
 
 /* Credit Score Gauge */
 .g-credit-gauge-box {
-  background: #fff;
-  border: 2px solid var(--brown);
-  border-radius: 14px;
-  padding: 8px 12px;
+  background: var(--pill, #ECECEC);
+  border: none;
+  border-radius: 18px;
+  padding: 10px 14px;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -102,30 +102,30 @@
 }
 .g-credit-gauge-title {
   font-size: 11px;
-  font-weight: 800;
-  color: var(--brown-2);
+  font-weight: 500;
+  color: var(--ink-2, #666);
   display: flex;
   justify-content: space-between;
 }
 .g-credit-gauge-val {
   font-family: var(--num);
   font-size: 20px;
-  font-weight: 900;
-  color: var(--brown);
+  font-weight: 700;
+  color: var(--ink, #333);
   line-height: 1.2;
 }
 .g-credit-gauge-desc {
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* Card sections */
 .g-credit-panel {
-  background: var(--card);
-  border: var(--bw) solid var(--brown);
-  border-radius: var(--r);
-  box-shadow: var(--shadow);
-  padding: 16px;
+  background: var(--card, #fff);
+  border: none;
+  border-radius: var(--r-card, 24px);
+  box-shadow: var(--shadow-float, 0 4px 20px rgba(0,0,0,.08));
+  padding: 18px;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -139,24 +139,26 @@
 .g-credit-title {
   margin: 0;
   font-size: 17px;
-  font-weight: 900;
+  font-weight: 600;
   display: flex;
   align-items: center;
   gap: 6px;
+  color: var(--ink, #333);
 }
 .g-credit-desc {
   margin: 0;
   font-size: 14px;
   line-height: 1.5;
-  color: var(--brown-2);
+  color: var(--ink-2, #666);
+  font-weight: 400;
 }
 
 /* Temptation & Event item */
 .g-credit-item-card {
-  background: var(--cream);
-  border: 2px solid var(--brown);
-  border-radius: 14px;
-  padding: 12px;
+  background: var(--pill, #ECECEC);
+  border: none;
+  border-radius: 16px;
+  padding: 12px 14px;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -175,19 +177,21 @@ img.g-credit-item-icon {
   flex: 1;
 }
 .g-credit-item-name {
-  font-weight: 800;
+  font-weight: 600;
   font-size: 15px;
+  color: var(--ink, #333);
 }
 .g-credit-item-sub {
   font-size: 12px;
-  color: var(--brown-2);
+  color: var(--ink-2, #666);
   margin-top: 2px;
+  font-weight: 400;
 }
 .g-credit-item-price {
   font-family: var(--num);
-  font-weight: 900;
+  font-weight: 700;
   font-size: 16px;
-  color: var(--red);
+  color: var(--chb-red, #D9322B);
   text-align: right;
   flex-shrink: 0;
 }
@@ -201,53 +205,53 @@ img.g-credit-item-icon {
 .g-credit-opt-btn {
   width: 100%;
   padding: 12px 14px;
-  border-radius: 14px;
-  border: 2px solid var(--brown);
-  box-shadow: 0 3px 0 var(--brown);
-  background: #fff;
+  border-radius: 16px;
+  border: 1.5px solid var(--line, #EBEBEB);
+  box-shadow: none;
+  background: var(--card, #fff);
   text-align: left;
   display: flex;
   flex-direction: column;
   gap: 3px;
   cursor: pointer;
-  transition: transform .08s, box-shadow .08s;
+  transition: opacity .15s;
 }
 .g-credit-opt-btn:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 var(--brown);
+  opacity: .8;
 }
 .g-credit-opt-btn .opt-title {
   font-size: 14px;
-  font-weight: 900;
-  color: var(--brown);
+  font-weight: 600;
+  color: var(--ink, #333);
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 .g-credit-opt-btn .opt-desc {
   font-size: 12px;
-  color: var(--brown-2);
+  color: var(--ink-2, #666);
   line-height: 1.4;
+  font-weight: 400;
 }
 .g-credit-opt-btn.rec {
-  border-color: var(--mint-d);
-  background: #f0fdf4;
+  border-color: #1F7A6F;
+  background: var(--p-mint, #DCF1F0);
 }
 .g-credit-opt-btn.warn {
-  border-color: #d97706;
-  background: #fffbeb;
+  border-color: var(--chb-yellow, #FFC72C);
+  background: var(--p-yellow, #FFF6DA);
 }
 .g-credit-opt-btn.danger {
-  border-color: var(--red);
-  background: #fff1f2;
+  border-color: var(--chb-red, #D9322B);
+  background: var(--p-peach, #FDECE5);
 }
 
 /* Bill card style */
 .g-credit-bill-box {
-  background: #fff;
-  border: 2px dashed var(--brown);
-  border-radius: 14px;
-  padding: 14px;
+  background: var(--card, #fff);
+  border: 1.5px dashed var(--line, #EBEBEB);
+  border-radius: 18px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -259,23 +263,24 @@ img.g-credit-item-icon {
   font-size: 13px;
 }
 .g-credit-bill-row.total {
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--line, #EBEBEB);
   padding-top: 8px;
   font-size: 15px;
-  font-weight: 900;
+  font-weight: 600;
 }
 .g-credit-bill-row.total .val {
   font-family: var(--num);
-  color: var(--red);
+  color: var(--chb-red, #D9322B);
   font-size: 18px;
+  font-weight: 700;
 }
 
 /* Month Summary Breakdown */
 .g-credit-summary-list {
-  background: #fff;
-  border: 2px solid var(--brown);
-  border-radius: 14px;
-  padding: 12px;
+  background: var(--pill, #ECECEC);
+  border: none;
+  border-radius: 16px;
+  padding: 14px;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -286,8 +291,8 @@ img.g-credit-item-icon {
   justify-content: space-between;
   align-items: center;
 }
-.g-credit-summary-row.plus { color: var(--mint-d); font-weight: 800; }
-.g-credit-summary-row.minus { color: var(--red); font-weight: 800; }
+.g-credit-summary-row.plus { color: #1F7A6F; font-weight: 600; }
+.g-credit-summary-row.minus { color: var(--chb-red, #D9322B); font-weight: 600; }
 
 /* Intro screen */
 .g-credit-intro {
@@ -305,18 +310,20 @@ img.g-credit-item-icon {
 }
 .g-credit-rules-card {
   text-align: left;
-  background: #fff;
-  border: 2px solid var(--brown);
-  border-radius: 16px;
-  padding: 14px;
+  background: var(--pill, #ECECEC);
+  border: none;
+  border-radius: 18px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 8px;
   font-size: 13px;
   line-height: 1.55;
+  color: var(--ink, #333);
 }
 .g-credit-rules-card b {
-  color: var(--red);
+  color: var(--chb-red, #D9322B);
+  font-weight: 600;
 }
 `;
 
@@ -450,18 +457,18 @@ img.g-credit-item-icon {
 
         return `
           <svg class="g-credit-gauge-svg" viewBox="0 0 90 52">
-            <path d="M 9 46 A 36 36 0 0 1 81 46" fill="none" stroke="#e6d6c4" stroke-width="8" stroke-linecap="round"/>
+            <path d="M 9 46 A 36 36 0 0 1 81 46" fill="none" stroke="var(--line,#EBEBEB)" stroke-width="8" stroke-linecap="round"/>
             <path d="M 9 46 A 36 36 0 0 1 ${nx.toFixed(1)} ${ny.toFixed(1)}" fill="none" stroke="${color}" stroke-width="8" stroke-linecap="round"/>
-            <circle cx="45" cy="46" r="4" fill="var(--brown)"/>
-            <line x1="45" y1="46" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="var(--brown)" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="45" cy="46" r="4" fill="var(--ink,#333)"/>
+            <line x1="45" y1="46" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="var(--ink,#333)" stroke-width="2.5" stroke-linecap="round"/>
           </svg>
           <div class="g-credit-gauge-info">
             <div class="g-credit-gauge-title">
               <span>聯徵信用評分</span>
               <span style="color:${color}">${status}</span>
             </div>
-            <div class="g-credit-gauge-val" style="color:${color}">${Math.round(score)} <span style="font-size:12px;color:var(--brown-2)">/ 800</span></div>
-            <div class="g-credit-gauge-desc" style="color:var(--brown-2)">
+            <div class="g-credit-gauge-val" style="color:${color}">${Math.round(score)} <span style="font-size:12px;color:var(--ink-2,#666)">/ 800</span></div>
+            <div class="g-credit-gauge-desc" style="color:var(--ink-2,#666)">
               ${score >= 650 ? '準時全額繳款是加分關鍵' : '遲繳或只繳最低將衝擊信用！'}
             </div>
           </div>
@@ -514,7 +521,7 @@ img.g-credit-item-icon {
             SB.h('div', { html: '2. 月底收到帳單，決定繳款策略：<b>繳清全額</b>、<b>最低應繳</b>、<b>繳部分</b>或<b>忘記繳</b>。' }),
             SB.h('div', { html: '3. 未繳清款項將計收<b>循環信用利息（法定上限 15% 年利率）</b>！' }),
             SB.h('div', { html: '4. 遲繳會產生<b>違約金</b>並在聯徵中心留下不良信用紀錄！' }),
-            SB.h('div', { style: 'margin-top:4px;color:var(--cbc);font-weight:800;' },
+            SB.h('div', { style: 'margin-top:4px;color:var(--ink, #333);font-weight:600;' },
               difficulty === 1 ? '🌱 入門模式：4 個月體驗，附帶清楚提示。' :
               difficulty === 2 ? '⚡ 進階模式：6 個月考驗，小心分期「0利率」的手續費陷阱！' :
               '🔥 挑戰模式：6 個月考驗，遭遇突發財務衝擊與預借現金誘惑！')
@@ -730,7 +737,7 @@ img.g-credit-item-icon {
               SB.h('span', null, '🛍️ 本期新增消費'),
               SB.h('span', null, `NT$ ${SB.fmt(state.monthPurchases)}`)
             ),
-            state.cardDebt > 0 ? SB.h('div', { class: 'g-credit-bill-row', style: 'color:var(--red);' },
+            state.cardDebt > 0 ? SB.h('div', { class: 'g-credit-bill-row', style: 'color:var(--chb-red, #D9322B);' },
               SB.h('span', null, '⚠️ 上期未繳卡債滾入'),
               SB.h('span', null, `NT$ ${SB.fmt(state.cardDebt)}`)
             ) : null,
@@ -738,13 +745,13 @@ img.g-credit-item-icon {
               SB.h('span', null, '本期應繳總金額'),
               SB.h('span', { class: 'val' }, `NT$ ${SB.fmt(totalDue)}`)
             ),
-            totalDue > 0 ? SB.h('div', { class: 'g-credit-bill-row', style: 'color:var(--brown-2);font-size:12px;' },
+            totalDue > 0 ? SB.h('div', { class: 'g-credit-bill-row', style: 'color:var(--ink-2, #666);font-size:12px;' },
               SB.h('span', null, '📌 最低應繳金額'),
-              SB.h('span', { style: 'font-weight:800;color:var(--brown);' }, `NT$ ${SB.fmt(minDue)}`)
+              SB.h('span', { style: 'font-weight:700;color:var(--ink, #333);' }, `NT$ ${SB.fmt(minDue)}`)
             ) : null
           ),
           totalDue === 0 ? SB.h('div', { style: 'text-align:center;padding:12px;' },
-            SB.h('p', { style: 'font-weight:800;color:var(--mint-d);' }, '🎉 本期無須繳款（消費金額為 $0）！'),
+            SB.h('p', { style: 'font-weight:700;color:#1F7A6F;' }, '🎉 本期無須繳款（消費金額為 $0）！'),
             SB.h('button', {
               class: 'sb-btn block',
               onclick: () => settleMonth('zero', 0, 0, 0, 0)
@@ -884,7 +891,7 @@ img.g-credit-item-icon {
             ) : null,
             SB.h('div', { class: 'g-credit-summary-row' },
               SB.h('span', null, '未繳清卡債餘額'),
-              SB.h('span', { style: `font-weight:900;color:${state.cardDebt > 0 ? 'var(--red)' : 'var(--mint-d)'};` },
+              SB.h('span', { style: `font-weight:700;color:${state.cardDebt > 0 ? 'var(--chb-red, #D9322B)' : '#1F7A6F'};` },
                 `NT$ ${SB.fmt(state.cardDebt)}`
               )
             ),
@@ -955,19 +962,19 @@ img.g-credit-item-icon {
           SB.h('div', { class: 'g-credit-summary-list', style: 'text-align:left;margin-top:6px;' },
             SB.h('div', { class: 'g-credit-summary-row' },
               SB.h('span', null, '💸 總共支付循環利息'),
-              SB.h('span', { style: `font-weight:900;color:${state.accruedInterest > 0 ? 'var(--red)' : 'var(--mint-d)'};` },
+              SB.h('span', { style: `font-weight:700;color:${state.accruedInterest > 0 ? 'var(--chb-red, #D9322B)' : '#1F7A6F'};` },
                 `NT$ ${SB.fmt(state.accruedInterest)}`
               )
             ),
             SB.h('div', { class: 'g-credit-summary-row' },
               SB.h('span', null, '⚠️ 總共支付違約金'),
-              SB.h('span', { style: `font-weight:900;color:${state.accruedLateFees > 0 ? 'var(--red)' : 'var(--mint-d)'};` },
+              SB.h('span', { style: `font-weight:700;color:${state.accruedLateFees > 0 ? 'var(--chb-red, #D9322B)' : '#1F7A6F'};` },
                 `NT$ ${SB.fmt(state.accruedLateFees)}`
               )
             ),
             SB.h('div', { class: 'g-credit-summary-row' },
               SB.h('span', null, '🏛️ 最終聯徵信用評級'),
-              SB.h('span', { style: 'font-weight:900;color:var(--cbc);' },
+              SB.h('span', { style: 'font-weight:700;color:var(--ink, #333);' },
                 state.creditScore >= 700 ? '優良等級 (房貸信貸綠燈)' : state.creditScore >= 600 ? '尚可普通' : '偏低警示 (可能遭銀行拒貸)'
               )
             )

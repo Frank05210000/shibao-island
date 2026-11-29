@@ -23,7 +23,7 @@ G08 = GRAPHS / "G08-subsystems.md"
 
 # 檔案 → 子系統（新增 JS 檔要加在這裡，check 會提醒）
 SUBSYS = {
-    "js/core.js": ("S0", "平台核心"), "js/app.js": ("S0", "平台核心"), "css/app.css": ("S0", "平台核心"),
+    "js/core.js": ("S0", "平台核心"), "js/app.js": ("S0", "平台核心"), "js/bank.js": ("S0", "平台核心"), "css/app.css": ("S0", "平台核心"),
     "js/map.js": ("S1", "群島地圖"), "js/map3d.js": ("S1", "群島地圖"),
     "js/panel.js": ("S2", "島嶼頁"),
     "js/learn.js": ("S3/S4", "學習與適性（1–3 段）／成長畫面（4–6 段）"),

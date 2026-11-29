@@ -1137,14 +1137,14 @@ const easeOutBack = (p) => {
 const easeInOut = (p) => (p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2);
 
 /* ============================================================
-   CSS 樣式（前綴 .m3-，可愛奶油風、粗咖啡外框）
+   CSS 樣式（前綴 .m3-，彰銀 e財寶 風格：白膠囊、無框、浮動陰影）
    ============================================================ */
 const CSS = `
 .m3-hud {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 10px 0;
+  padding: 8px 12px 0;
   pointer-events: none;
 }
 .m3-hud > * {
@@ -1153,20 +1153,20 @@ const CSS = `
 .m3-brand {
   display: flex;
   align-items: center;
-  gap: 7px;
-  background: var(--card, #fffdf9);
-  border: 3px solid var(--brown, #3b2a20);
-  border-radius: 99px;
-  box-shadow: 0 4px 0 var(--brown, #3b2a20);
-  padding: 3px 14px 3px 4px;
+  gap: 8px;
+  background: #ffffff;
+  border: none;
+  border-radius: var(--r-pill, 999px);
+  box-shadow: var(--shadow-float, 0 4px 20px rgba(0,0,0,.08));
+  padding: 4px 14px 4px 4px;
 }
 .m3-brand-pup {
   width: 36px;
   height: 36px;
   flex: none;
   border-radius: 50%;
-  background: var(--sun, #ffc23d);
-  border: 2px solid var(--brown, #3b2a20);
+  background: var(--chb-yellow, #FFC72C);
+  border: none;
   overflow: hidden;
   display: grid;
   place-items: center;
@@ -1178,27 +1178,27 @@ const CSS = `
   object-position: 50% 20%;
 }
 .m3-brand-t {
-  font: 900 17px/1 var(--round, PingFang TC, system-ui, sans-serif);
-  color: var(--brown, #3b2a20);
-  letter-spacing: .06em;
+  font: 600 17px/1 var(--round, PingFang TC, system-ui, sans-serif);
+  color: var(--ink, #333333);
+  letter-spacing: .02em;
 }
 .m3-hud-r {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 .m3-coin {
   display: flex;
   align-items: center;
-  gap: 4px;
-  height: 38px;
-  padding: 0 10px 0 6px;
-  background: var(--card, #fffdf9);
-  border: 3px solid var(--brown, #3b2a20);
-  border-radius: 99px;
-  box-shadow: 0 4px 0 var(--brown, #3b2a20);
-  font: 900 14px var(--num, ui-rounded, system-ui, sans-serif);
-  color: var(--brown, #3b2a20);
+  gap: 5px;
+  height: 40px;
+  padding: 0 12px 0 8px;
+  background: #ffffff;
+  border: none;
+  border-radius: var(--r-pill, 999px);
+  box-shadow: var(--shadow-float, 0 4px 20px rgba(0,0,0,.08));
+  font: 700 14px var(--num, ui-rounded, system-ui, sans-serif);
+  color: var(--ink, #333333);
 }
 .m3-coin-ic {
   font-size: 16px;
@@ -1207,22 +1207,32 @@ const CSS = `
 .m3-grow-btn {
   display: flex;
   align-items: center;
-  gap: 4px;
-  height: 38px;
-  padding: 0 12px 0 8px;
-  border-radius: 99px;
-  background: var(--sun, #ffc23d);
-  border: 3px solid var(--brown, #3b2a20);
-  box-shadow: 0 4px 0 var(--brown, #3b2a20);
-  font: 900 13px var(--round, PingFang TC, system-ui, sans-serif);
-  color: var(--brown, #3b2a20);
+  gap: 6px;
+  height: 40px;
+  padding: 0 14px 0 6px;
+  border-radius: var(--r-pill, 999px);
+  background: #ffffff;
+  border: none;
+  box-shadow: var(--shadow-float, 0 4px 20px rgba(0,0,0,.08));
+  font: 600 13px var(--round, PingFang TC, system-ui, sans-serif);
+  color: var(--ink, #333333);
   cursor: pointer;
   white-space: nowrap;
-  transition: transform .08s, box-shadow .08s;
+  transition: opacity .15s;
+}
+.m3-grow-btn span:first-child {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--chb-yellow, #FFC72C);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex: none;
 }
 .m3-grow-btn:active {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 var(--brown, #3b2a20);
+  opacity: .85;
 }
 
 .m3-labels {
@@ -1236,13 +1246,13 @@ const CSS = `
 .m3-pill {
   position: absolute;
   transform: translate(-50%, -100%);
-  padding: 3px 8px;
-  background: #fffdf9;
-  border: 2px solid var(--brown, #3b2a20);
-  border-radius: 99px;
-  box-shadow: 0 2px 0 var(--brown, #3b2a20);
-  font: 900 11px/1.2 var(--round, PingFang TC, system-ui, sans-serif);
-  color: var(--brown, #3b2a20);
+  padding: 4px 10px;
+  background: #ffffff;
+  border: none;
+  border-radius: var(--r-pill, 999px);
+  box-shadow: var(--shadow-float, 0 4px 20px rgba(0,0,0,.08));
+  font: 600 12px/1.2 var(--round, PingFang TC, system-ui, sans-serif);
+  color: var(--ink, #333333);
   white-space: nowrap;
   pointer-events: auto;
   cursor: pointer;
@@ -1257,8 +1267,8 @@ const CSS = `
   transform: translate(-50%, -105%);
 }
 .m3-pill.m3-pill-dim {
-  opacity: 0.82;
-  background: rgba(255, 253, 249, 0.88);
+  opacity: 0.85;
+  background: rgba(255, 255, 255, 0.9);
 }
 .m3-pill-stat {
   display: inline-flex;
@@ -1266,46 +1276,45 @@ const CSS = `
   font-size: 11px;
 }
 .m3-pill-prev-btn {
-  border: 1.5px solid var(--brown, #3b2a20);
-  border-radius: 99px;
-  background: var(--sun, #ffc23d);
-  font: 900 10px var(--round, PingFang TC, system-ui, sans-serif);
-  padding: 1px 6px;
+  border: none;
+  border-radius: var(--r-pill, 999px);
+  background: var(--chb-yellow, #FFC72C);
+  font: 600 11px var(--round, PingFang TC, system-ui, sans-serif);
+  padding: 2px 8px;
   cursor: pointer;
-  color: var(--brown, #3b2a20);
-  box-shadow: 0 1px 0 var(--brown, #3b2a20);
+  color: var(--ink, #333333);
+  transition: opacity .15s;
 }
 .m3-pill-prev-btn:active {
-  transform: translateY(1px);
+  opacity: .85;
 }
 
 .m3-rot-btns {
   position: absolute;
   right: 12px;
-  bottom: 72px;
+  bottom: calc(var(--tab-h, 88px) + 12px);
   display: flex;
   gap: 8px;
   z-index: 10;
   pointer-events: auto;
 }
 .m3-rot-btn {
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
-  background: #fffdf9;
-  border: 3px solid var(--brown, #3b2a20);
-  box-shadow: 0 3px 0 var(--brown, #3b2a20);
-  font: 900 15px var(--num, ui-rounded, system-ui, sans-serif);
-  color: var(--brown, #3b2a20);
+  background: #ffffff;
+  border: none;
+  box-shadow: var(--shadow-float, 0 4px 20px rgba(0,0,0,.08));
+  font: 700 15px var(--num, ui-rounded, system-ui, sans-serif);
+  color: var(--ink, #333333);
   cursor: pointer;
   display: grid;
   place-items: center;
-  transition: transform .08s, box-shadow .08s;
+  transition: opacity .15s;
   user-select: none;
 }
 .m3-rot-btn:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 var(--brown, #3b2a20);
+  opacity: .85;
 }
 `;
 

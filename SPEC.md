@@ -13,19 +13,22 @@
 - 所有 CSS 加上你的命名前綴（例如 `.g-savings-…`、`.mp-…`），避免互相污染。遊戲的 CSS 用 `SB.css(id, cssText)` 注入。
 - 教學內容須正確（台灣金融制度）。不確定的數字寧可寫概念，不要編造。
 
-## 視覺風格（參考 TAVA 熊群島）
-溫暖奶油色、粗咖啡色外框、圓角、貼紙感、彈跳動畫。CSS 變數已在 `css/app.css` 的 `:root`：
+## 視覺風格（彰化銀行 e財寶 風格，詳見 [docs/CHB-UI規格.md](docs/CHB-UI規格.md)）
+乾淨、扁平、大圓角、粉彩色塊。沒有粗外框、無硬陰影。CSS 變數已在 `css/app.css` 的 `:root`：
 
 ```
---cream:#fff4e6  --cream-2:#ffe9d2  --card:#fffdf9  --line:#f1d9c0
---brown:#3b2a20  --brown-2:#7a5a45  --brown-3:#a88a72
---red:#f05a3c --red-d:#c73f25  --sun:#ffc23d --sun-d:#e09a10
---mint:#5cc58a --mint-d:#3a9e68  --sky:#4fb6e3  --sea:#62c6dd --sea-d:#3aa6c4
---shiba:#e8954a  --cbc:#0a6e5c (彰銀綠，少量點綴用)
+--bg:#F6F6F6  --ink:#333333  --ink-2:#666666  --ink-3:#9A9A9A
+--chb-red:#D9322B  --chb-yellow:#FFC72C  --pill:#ECECEC  --line:#EBEBEB
+--p-yellow:#FFF6DA  --p-yellow-c:#FDEBB5  (粉彩底 / 角標)
+--p-mint:#DCF1F0    --p-mint-c:#C6E8E6
+--p-peach:#FDECE5   --p-peach-c:#FADBCF
+--p-lav:#E9EBF8     --p-lav-c:#DADEF3
+--p-sky:#E2EEFA     --p-sky-c:#CFE2F6
+--r-card:28px  --r-pill:999px  --shadow-float:0 4px 20px rgba(0,0,0,.08)
 --round: "PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif
 --num: ui-rounded,"SF Pro Rounded","PingFang TC",system-ui,sans-serif
 ```
-共用元件 class（app.css 提供）：`.sb-btn`（主按鈕，紅底白字粗框）、`.sb-btn.alt`（白底）、`.sb-btn.sun`、`.sb-btn.mint`、`.sb-card`（白卡片粗框圓角）、`.sb-chip`、`.sb-h`（標題）、`.sb-muted`。按鈕有「按下去」的位移陰影效果。
+共用元件 class（app.css 提供）：`.sb-card`（白卡或粉彩卡大圓角無框）、`.sb-card.tab` + `.sb-tab-corner`（右上角角標含 `›`）、`.sb-btn`（主按鈕，彰銀紅膠囊無框）、`.sb-btn.alt`（淺灰底）、`.sb-btn.sun`、`.sb-pill`（e財寶動作膠囊，左側黃圓黑色線條圖示）、`.sb-chip`、`.sb-h`（標題字重 600）、`.sb-muted`。介面框架不用 emoji，改用線條 SVG。
 
 ## 圖片素材（去背 PNG，可能尚未產生 → 一律要有 onerror 備援）
 - 柴寶：`assets/img/shiba-wave.png` `shiba-cheer.png` `shiba-think.png` `shiba-boat.png` `shiba-head.png` `shiba-oops.png`
