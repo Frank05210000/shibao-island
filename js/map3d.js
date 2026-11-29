@@ -1315,8 +1315,9 @@ const CSS = `
 let wrapEl = null, hudBox = null;
 let renderer = null, scene = null, ortho = null, ctl2 = null;
 let islandRoot = null, islands = [], islandMap = {};
+let islandOutline = null;
 let labelsContainer = null, rotWrapEl = null, hudCoinEl = null;
-let dirty = true, viewIdx = 0, ro = null;
+let dirty = true, ro = null;
 let animRaf = 0, simT = 0, lastTime = nowSec();
 
 function orthoFrame(cw, ch) {
@@ -1335,54 +1336,34 @@ function orthoFrame(cw, ch) {
   ortho.updateProjectionMatrix();
 }
 
-function orthoPos(idx) {
-  const az = idx * 60 * DEG;
-  return new THREE.Vector3(
-    Math.sin(az) * Math.cos(ISO_EL) * ISO_DIST,
-    Math.sin(ISO_EL) * ISO_DIST,
-    Math.cos(az) * Math.cos(ISO_EL) * ISO_DIST
-  ).add(ctl2.target);
-}
-
 function rotateView(dir) {
-  const from = ortho.position.clone().sub(ctl2.target);
-  const fromAz = Math.atan2(from.x, from.z);
-  viewIdx = (viewIdx + dir + 6) % 6;
-  let toAz = viewIdx * 60 * DEG;
-  while (toAz - fromAz > Math.PI) toAz -= Math.PI * 2;
-  while (toAz - fromAz < -Math.PI) toAz += Math.PI * 2;
   cancelTween('view');
+  const offset = ortho.position.clone().sub(ctl2.target);
   tween(0.55, 0, (p) => {
-    const az = fromAz + (toAz - fromAz) * easeInOut(p);
-    ortho.position.set(
-      Math.sin(az) * Math.cos(ISO_EL) * ISO_DIST,
-      Math.sin(ISO_EL) * ISO_DIST,
-      Math.cos(az) * Math.cos(ISO_EL) * ISO_DIST
-    ).add(ctl2.target);
+    ortho.position.copy(offset).applyAxisAngle(AX.y, dir * 60 * DEG * easeInOut(p)).add(ctl2.target);
     ortho.lookAt(ctl2.target);
     dirty = true;
   }, null, 'view');
 }
 
-function flyToOverview() {
+function moveTarget(destTarget, destZoom, duration) {
   cancelTween('cam_target');
   const startTarget = ctl2.target.clone();
-  const destTarget = new THREE.Vector3(0, 1, 0);
   const startZoom = ortho.zoom;
-  const destZoom = 1.0;
-  tween(0.65, 0, (p) => {
+  tween(duration, 0, (p) => {
     const e = easeInOut(p);
+    // 相機和中心點同步平移，保留使用者拖曳後的方向與俯角。
+    ortho.position.sub(ctl2.target);
     ctl2.target.lerpVectors(startTarget, destTarget, e);
-    ortho.position.set(
-      Math.sin(viewIdx * 60 * DEG) * Math.cos(ISO_EL) * ISO_DIST,
-      Math.sin(ISO_EL) * ISO_DIST,
-      Math.cos(viewIdx * 60 * DEG) * Math.cos(ISO_EL) * ISO_DIST
-    ).add(ctl2.target);
+    ortho.position.add(ctl2.target);
     ortho.zoom = startZoom + (destZoom - startZoom) * e;
     ortho.updateProjectionMatrix();
-    ctl2.update();
     dirty = true;
   }, null, 'cam_target');
+}
+
+function flyToOverview() {
+  moveTarget(new THREE.Vector3(0, 1, 0), 1, 0.65);
 }
 
 function focus(id) {
@@ -1391,24 +1372,8 @@ function focus(id) {
     flyToOverview();
     return;
   }
-  cancelTween('cam_target');
-  const startTarget = ctl2.target.clone();
   const destTarget = new THREE.Vector3(s.group.position.x, 1, s.group.position.z);
-  const startZoom = ortho.zoom;
-  const destZoom = Math.max(1.35, startZoom);
-  tween(0.6, 0, (p) => {
-    const e = easeInOut(p);
-    ctl2.target.lerpVectors(startTarget, destTarget, e);
-    ortho.position.set(
-      Math.sin(viewIdx * 60 * DEG) * Math.cos(ISO_EL) * ISO_DIST,
-      Math.sin(ISO_EL) * ISO_DIST,
-      Math.cos(viewIdx * 60 * DEG) * Math.cos(ISO_EL) * ISO_DIST
-    ).add(ctl2.target);
-    ortho.zoom = startZoom + (destZoom - startZoom) * e;
-    ortho.updateProjectionMatrix();
-    ctl2.update();
-    dirty = true;
-  }, null, 'cam_target');
+  moveTarget(destTarget, Math.max(1.35, ortho.zoom), 0.6);
 }
 
 function onIslandClick(id) {
@@ -1680,6 +1645,13 @@ function setupScene() {
   // 群島根結點
   islandRoot = new THREE.Group();
   scene.add(islandRoot);
+  // 一次只標示一座島；與升級光環分開，避免兩種回饋互相蓋掉。
+  islandOutline = new THREE.Mesh(
+    new THREE.RingGeometry(R * 0.95, R * 1.045, 6, 1, Math.PI / 2).rotateX(-Math.PI / 2),
+    new THREE.MeshBasicMaterial({ color: 0xff831d, toneMapped: false })
+  );
+  islandOutline.visible = false;
+  islandRoot.add(islandOutline);
 
   // 建立 9 座島
   islands = DEFS.map((d, i) => {
@@ -1940,6 +1912,7 @@ function loop() {
   const ck = ortho.position.toArray().concat(ctl2.target.toArray(), ortho.zoom).map((v) => v.toFixed(3)).join();
   if (ck !== lastCamKey) {
     dirty = true;
+    hoverNeedsUpdate = true;
     lastCamKey = ck;
   }
 
@@ -1947,6 +1920,10 @@ function loop() {
   updateAnims(simT);
   updateLabels();
 
+  if (hoverPoint && hoverNeedsUpdate) {
+    setOutline(pickIsland(hoverPoint.clientX, hoverPoint.clientY));
+    hoverNeedsUpdate = false;
+  }
   renderer.render(scene, ortho);
   dirty = false;
 }
@@ -1956,37 +1933,81 @@ function loop() {
    ============================================================ */
 const ray = new THREE.Raycaster();
 const ndc = new THREE.Vector2();
-let downXY = null, pointers = 0;
+let hoverPoint = null, hoverNeedsUpdate = false;
+
+function pickIsland(clientX, clientY) {
+  const rect = renderer.domElement.getBoundingClientRect();
+  if (!rect.width || !rect.height || clientX < rect.left || clientX > rect.right ||
+      clientY < rect.top || clientY > rect.bottom) return null;
+  ndc.set((clientX - rect.left) / rect.width * 2 - 1, 1 - (clientY - rect.top) / rect.height * 2);
+  ortho.updateMatrixWorld();
+  ray.setFromCamera(ndc, ortho);
+  const meshes = [];
+  for (const island of islands) {
+    island.group.traverseVisible((obj) => { if (obj.isMesh) meshes.push(obj); });
+  }
+  const [hit] = ray.intersectObjects(meshes, false);
+  if (!hit) return null;
+  let group = hit.object;
+  while (group.userData.islandId === undefined) group = group.parent;
+  return islandMap[group.userData.islandId];
+}
+
+function setOutline(island) {
+  islandOutline.visible = !!island;
+  if (island) {
+    islandOutline.position.copy(island.group.position);
+    islandOutline.position.y = 0.065;
+  }
+}
 
 function bindInteractions() {
   const dom = renderer.domElement;
+  const pointers = new Set();
+  let press = null;
+  dom.style.cursor = 'grab';
+  function clearHover() {
+    hoverPoint = null;
+    setOutline(null);
+  }
+  function movedOffTap(e) {
+    return Math.hypot(e.clientX - press.x, e.clientY - press.y) > 6;
+  }
   dom.addEventListener('pointerdown', (e) => {
-    pointers++;
-    downXY = e.button === 0 && pointers === 1 ? [e.clientX, e.clientY] : null;
+    pointers.add(e.pointerId);
+    clearHover();
+    press = null;
+    dom.style.cursor = 'grabbing';
+    if (e.button !== 0 || pointers.size !== 1 || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const island = pickIsland(e.clientX, e.clientY);
+    press = { x: e.clientX, y: e.clientY, id: e.pointerId, island };
+    setOutline(island);
   });
-  dom.addEventListener('pointercancel', () => {
-    pointers = Math.max(0, pointers - 1);
-    downXY = null;
-  });
-  dom.addEventListener('pointerup', (e) => {
-    pointers = Math.max(0, pointers - 1);
-    if (!downXY || Math.hypot(e.clientX - downXY[0], e.clientY - downXY[1]) > 6) return;
-    const rect = dom.getBoundingClientRect();
-    ndc.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
-    ray.setFromCamera(ndc, ortho);
-    const hits = ray.intersectObjects(islands.map((s) => s.group), true);
-    for (const h of hits) {
-      let o = h.object, vis = true, idx = null;
-      while (o) {
-        if (!o.visible) vis = false;
-        if (o.userData.islandIdx !== undefined) { idx = o.userData.islandIdx; break; }
-        o = o.parent;
-      }
-      if (vis && idx !== null) {
-        onIslandClick(islands[idx].id);
-        break;
-      }
+  dom.addEventListener('pointermove', (e) => {
+    if (press && movedOffTap(e)) {
+      press = null;
+      clearHover();
     }
+    if (e.pointerType === 'mouse' && !e.buttons && !pointers.size) {
+      hoverPoint = { clientX: e.clientX, clientY: e.clientY };
+      hoverNeedsUpdate = true;
+    }
+  });
+  function endPointer(e) {
+    pointers.delete(e.pointerId);
+    press = null;
+    clearHover();
+    dom.style.cursor = pointers.size ? 'grabbing' : 'grab';
+  }
+  dom.addEventListener('pointercancel', endPointer);
+  dom.addEventListener('lostpointercapture', (e) => {
+    if (pointers.has(e.pointerId)) endPointer(e);
+  });
+  dom.addEventListener('pointerleave', clearHover);
+  dom.addEventListener('pointerup', (e) => {
+    const tapped = press && press.id === e.pointerId && !movedOffTap(e) ? press.island : null;
+    endPointer(e);
+    if (tapped && pickIsland(e.clientX, e.clientY) === tapped) onIslandClick(tapped.id);
   });
 
   // 膠囊標籤與預覽按鈕點擊
@@ -2150,21 +2171,25 @@ function init(mapWrapEl, hudEl) {
   // 2.5D 正交相機
   ortho = new THREE.OrthographicCamera(-20, 20, 30, -30, 0.5, 1200);
 
-  // 控制器：固定 2.5D 正交視角、拖曳平移、縮放
+  // 左鍵 / 單指旋轉視角；保留右鍵平移、滾輪與雙指縮放。
   ctl2 = new OrbitControls(ortho, renderer.domElement);
   Object.assign(ctl2, {
-    enableDamping: true,
-    dampingFactor: 0.1,
-    enableRotate: false,
+    rotateSpeed: 0.65,
+    minPolarAngle: 22 * DEG,
+    maxPolarAngle: 70 * DEG,
     minZoom: 0.7,
     maxZoom: 3.0,
     screenSpacePanning: true,
     enabled: true,
   });
+  ctl2.addEventListener('start', () => {
+    cancelTween('view');
+    cancelTween('cam_target');
+  });
   ctl2.target.set(0, 1, 0);
 
   // 初始相機位置
-  ortho.position.copy(orthoPos(0));
+  ortho.position.set(0, Math.sin(ISO_EL) * ISO_DIST, Math.cos(ISO_EL) * ISO_DIST).add(ctl2.target);
   ortho.lookAt(ctl2.target);
 
   // 建立場景物件

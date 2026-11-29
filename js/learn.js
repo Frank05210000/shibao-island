@@ -421,10 +421,8 @@
 .ln-btask-item{display:flex;align-items:center;gap:10px;background:#fff;border:2.5px solid var(--brown);border-radius:16px;padding:10px 12px;box-shadow:0 3px 0 var(--brown)}
 .ln-btask-item.done{background:#eefbf3;border-color:var(--mint-d)}
 .ln-btask-ic{width:40px;height:40px;border-radius:12px;background:var(--cream);border:2px solid var(--brown);display:grid;place-items:center;font-size:22px;flex:none}
-.ln-btask-txt{flex:1;min-width:0}
-.ln-btask-txt b{display:block;font-size:14px;font-weight:900}
-.ln-btask-txt small{font-size:12px;color:var(--brown-2);font-weight:700}
-.ln-btask-btn{flex:none;padding:6px 12px;min-height:38px;font-size:13px;border-radius:99px}
+.ln-btask-txt{flex:1;min-width:0;font-size:14px;font-weight:900}
+.ln-btask-btn{flex:none;width:44px;min-height:44px;padding:0;font-size:20px;border-radius:50%}
 
 /* ---------- ticker ---------- */
 #sb-ticker{position:relative;margin:0 10px 6px;height:30px;border-radius:99px;background:rgba(255,255,255,.94);border:2px solid var(--brown);box-shadow:0 2px 0 var(--brown);
@@ -1225,41 +1223,39 @@
     const t1 = !!sSav.uni, t2 = !!sSav.calc, t3 = !!sSav.alert;
     const curEnv = SB.envLevel('savings');
 
+    function taskButton(label, onclick) {
+      return h('button', { type: 'button', class: 'sb-btn sun ln-btask-btn', 'aria-label': label, onclick }, '→');
+    }
+
     const list = h('div', { class: 'ln-btask-list' },
       // task 1
       h('div', { class: 'ln-btask-item' + (t1 ? ' done' : '') },
         h('div', { class: 'ln-btask-ic' }, '🎓'),
-        h('div', { class: 'ln-btask-txt' },
-          h('b', null, '① 財寶大學第一堂課'),
-          h('small', null, '【知識】存款保險保障什麼')),
+        h('b', { class: 'ln-btask-txt' }, '① 財寶大學第一堂課'),
         t1 ? h('span', { class: 'sb-chip', style: 'background:var(--mint);color:#fff;border-color:var(--mint-d);' }, '✓ 已完成')
-           : h('button', { class: 'sb-btn sun ln-btask-btn', onclick: () => { close(); openUniversity('savings'); } }, '去上課 ›')),
+           : taskButton('前往財寶大學第一堂課', () => { close(); openUniversity('savings'); })),
       // task 2
       h('div', { class: 'ln-btask-item' + (t2 ? ' done' : '') },
         h('div', { class: 'ln-btask-ic' }, '🎯'),
-        h('div', { class: 'ln-btask-txt' },
-          h('b', null, '② 設定一個儲蓄目標'),
-          h('small', null, '【行動】試算每月儲蓄與預期總額')),
+        h('b', { class: 'ln-btask-txt' }, '② 設定儲蓄目標'),
         t2 ? h('span', { class: 'sb-chip', style: 'background:var(--mint);color:#fff;border-color:var(--mint-d);' }, '✓ 已設定')
-           : h('button', { class: 'sb-btn sun ln-btask-btn', onclick: () => { close(); showSavingsGoalModal(); } }, '去試算 ›')),
+           : taskButton('設定儲蓄目標', () => { close(); showSavingsGoalModal(); })),
       // task 3
       h('div', { class: 'ln-btask-item' + (t3 ? ' done' : '') },
         h('div', { class: 'ln-btask-ic' }, '🔔'),
-        h('div', { class: 'ln-btask-txt' },
-          h('b', null, '③ 開啟防詐通知'),
-          h('small', null, '【行動】帳戶異動即時推播防護')),
+        h('b', { class: 'ln-btask-txt' }, '③ 開啟防詐通知'),
         t3 ? h('span', { class: 'sb-chip', style: 'background:var(--mint);color:#fff;border-color:var(--mint-d);' }, '✓ 已開啟')
-           : h('button', { class: 'sb-btn sun ln-btask-btn', onclick: () => {
+           : taskButton('開啟防詐通知', () => {
               SB.markMilestone('savings', 'alert');
               SB.addCoins(10, '開啟防詐通知');
               SB.toast('已開啟防詐即時推播通知！🛡️', '🔔');
               close();
               renderDock();
-            } }, '開啟通知 ›')));
+            })));
 
     const content = h('div', { style: 'text-align:left;' },
       h('p', { class: 'sb-muted', style: 'margin:0 0 8px;font-size:13.5px;font-weight:700;' },
-        '開戶完成！完成任一【知識】＋任一【行動】，存款島環境即可升上 Lv1：'),
+        '上完課，選一項行動升級。'),
       list,
       h('div', { class: 'sb-card', style: 'background:var(--cream);padding:8px 12px;margin-top:10px;' },
         h('div', { style: 'font-weight:900;font-size:13.5px;color:var(--brown);display:flex;align-items:center;gap:6px;' },
