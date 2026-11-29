@@ -78,54 +78,52 @@ S4 的「規則」（環境等級、幣、徽章）在 S0 的 `core.js` 裡；S4
 
 改到某個事件的資料格式時，右邊所有聽眾都要一起檢查。
 
+這張圖由程式碼自動產生，不要手改：`python3 tools/graph.py build`。查單一事件用 `python3 tools/graph.py event progress`。
+
+<!-- auto:events start -->
 ```mermaid
 flowchart LR
   subgraph EMIT["發出者"]
     direction TB
-    core["S0 core.js"]
-    learn["S3/S4 learn.js"]
-    panel["S2 panel.js"]
-    app["S0 app.js"]
-    demo["S6 demo.js"]
+    e_app["S0 app.js"]
+    e_core["S0 core.js"]
+    e_demo["S6 demo.js"]
+    e_learn["S3/S4 learn.js"]
+    e_panel["S2 panel.js"]
   end
-
   subgraph EVT["事件"]
     direction TB
-    progress(["progress<br/>里程碑變動"])
-    holding(["holding<br/>持有變動"])
-    coins(["coins<br/>幣變動"])
-    badge(["badge"])
-    profile(["profile<br/>問卷完成"])
-    account(["account<br/>切示範帳號"])
-    reset(["reset<br/>清空進度"])
-    nav(["nav<br/>移到某島"])
+    ev_account(["account<br/>切示範帳號"])
+    ev_badge(["badge"])
+    ev_coins(["coins<br/>幣變動"])
+    ev_holding(["holding<br/>持有變動"])
+    ev_nav(["nav<br/>移到某島"])
+    ev_profile(["profile<br/>問卷完成"])
+    ev_progress(["progress<br/>里程碑變動"])
+    ev_reset(["reset<br/>清空進度"])
   end
-
   subgraph LISTEN["聽眾"]
     direction TB
-    map["S1 map3d.js"]
-    pnl["S2 panel.js"]
-    hud["S0 core.js（HUD 幣數）"]
+    l_core["S0 core.js"]
+    l_map3d["S1 map3d.js"]
+    l_panel["S2 panel.js"]
   end
-
-  core --> progress & holding & coins & badge & reset
-  demo --> progress & holding & coins & profile & account
-  learn --> coins & profile & nav
-  panel --> nav
-  app --> nav
-
-  progress --> map & pnl
-  holding --> map & pnl
-  account --> map & pnl
-  reset --> map & pnl
-  coins --> map & hud
-  profile --> map
-  nav --> map
-  badge -.->|目前沒人聽| X[" "]
-
-  style X fill:none,stroke:none
+  e_app --> ev_nav
+  e_core --> ev_badge & ev_coins & ev_holding & ev_progress & ev_reset
+  e_demo --> ev_account & ev_coins & ev_holding & ev_profile & ev_progress
+  e_learn --> ev_coins & ev_nav & ev_profile
+  e_panel --> ev_nav
+  ev_account --> l_map3d & l_panel
+  ev_badge -.-> none_badge["（沒人聽）"]
+  style none_badge fill:none,stroke:none
+  ev_coins --> l_core & l_map3d
+  ev_holding --> l_map3d & l_panel
+  ev_nav --> l_map3d
+  ev_profile --> l_map3d
+  ev_progress --> l_map3d & l_panel
+  ev_reset --> l_map3d & l_panel
 ```
-
+<!-- auto:events end -->
 ## 圖三：一次學習行動怎麼跑完
 
 以「在存錢果園做測驗並過關」為例，可以看到各子系統的分工。

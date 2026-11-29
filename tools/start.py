@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
 """開工前同步：一個指令做完 fetch、檢查狀態、安全地 pull、檢查 worktree，只印重點。
 
-用法：python3 tools/start.py
+用法：
+  python3 tools/start.py                  # 手動開工
+  python3 tools/start.py --format agy     # 給 Antigravity hook（輸出 JSON）
+Claude Code、Codex、Antigravity 的 SessionStart hook 都會自動跑這支（見 AGENTS.md）。
 """
+import json
+import os
 import subprocess
 import sys
 import time
@@ -12,13 +17,22 @@ ROOT = Path(__file__).resolve().parent.parent
 MAX_DAYS = 3
 
 
-def git(*args, cwd=ROOT):
-    r = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True)
+def git(*args, cwd=ROOT, timeout=20):
+    env = dict(os.environ, GIT_TERMINAL_PROMPT="0")   # hook 裡不能卡在輸入密碼
+    try:
+        r = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, timeout=timeout, env=env)
+    except subprocess.TimeoutExpired:
+        return "", 124
     return r.stdout.rstrip(), r.returncode   # 不去掉開頭空白：status --porcelain 需要
 
 
 def main():
     out = []
+    # git hooks（pre-push 檢查）放在 repo 的 .githooks/，每個 clone 都要指一次
+    hp, _ = git("config", "core.hooksPath")
+    if hp != ".githooks" and (ROOT / ".githooks").is_dir():
+        git("config", "core.hooksPath", ".githooks")
+        out.append("已啟用 .githooks（推送前會檢查 WORKLOG 與同步狀態）")
     _, rc = git("fetch", "--prune", "-q")
     if rc:
         out.append("⚠ git fetch 失敗（沒網路？），以下是本機狀態")
@@ -59,10 +73,16 @@ def main():
             out.append(f"⚠ worktree {path}（{name}）該清了：{'、'.join(why)}"
                        + ("；裡面有未提交改動，先回報" if wd else "；確認後可刪"))
 
-    print(f"[{branch}] " + ("一切最新，可以開工" if not out else ""))
-    for line in out:
-        print(line)
+    return f"[{branch}] " + ("一切最新，可以開工" if not out else "") + "".join("\n" + l for l in out)
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    fmt = sys.argv[sys.argv.index("--format") + 1] if "--format" in sys.argv[:-1] else "text"
+    try:
+        text = "柴寶島開工檢查（tools/start.py）：\n" + main()
+    except Exception as e:   # hook 不能讓對話開不起來
+        text = f"⚠ tools/start.py 執行失敗：{e}；請手動跑 python3 tools/start.py"
+    if fmt == "agy":
+        print(json.dumps({"injectSteps": [{"systemMessage": text}]}, ensure_ascii=False))
+    else:
+        print(text)

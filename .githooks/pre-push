@@ -1,0 +1,40 @@
+#!/usr/bin/env python3
+"""推送前檢查（git 層，不管是人、Claude Code、Codex 還是 Antigravity 推都會跑）。
+
+擋下：這次推送的 commit 都沒動到 WORKLOG.md（AGENTS.md 規定每次推送要寫紀錄）。
+提醒：kb 規則圖過期（tools/graph.py check）。
+由 tools/start.py 自動設定 core.hooksPath=.githooks。
+"""
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+ZERO = "0" * 40
+
+
+def git(*args):
+    r = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True)
+    return r.stdout.strip()
+
+
+bad = []
+for line in sys.stdin.read().splitlines():
+    local_ref, local_sha, remote_ref, remote_sha = line.split()
+    if local_sha == ZERO:          # 刪除遠端分支，不檢查
+        continue
+    base = remote_sha if remote_sha != ZERO else git("merge-base", local_sha, "origin/main")
+    rng = f"{base}..{local_sha}" if base else local_sha
+    if not git("rev-list", rng):
+        continue
+    if "WORKLOG.md" not in git("diff", "--name-only", rng).splitlines():
+        bad.append(remote_ref.replace("refs/heads/", ""))
+
+if bad:
+    print("✗ 推送被擋下：這次要推的 commit 都沒有寫 WORKLOG.md。\n"
+          '  先跑 python3 tools/log.py "做了什麼"，commit 後再推。', file=sys.stderr)
+    sys.exit(1)
+
+r = subprocess.run([sys.executable, str(ROOT / "tools/graph.py"), "check", "--quiet"], cwd=ROOT)
+if r.returncode:
+    print("⚠ 規則圖有問題（不擋推送），請跑 python3 tools/graph.py check 看細節", file=sys.stderr)

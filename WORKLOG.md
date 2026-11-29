@@ -25,6 +25,7 @@
 
 ## 2026-11-29
 
+- 19:10 @Frank05210000 開工檢查改成自動：Claude Code、Codex、Antigravity 開對話時 hook 自動跑 tools/start.py；新增 .githooks/pre-push，推送沒寫 WORKLOG 會被擋下（start.py 會自動啟用）。新增 tools/graph.py 查詢與檢查規則圖，G08 事件流圖改由程式碼自動產生。Codex 要先用 /hooks 信任一次
 - 19:04 @Frank05210000 修正正式網站舊版地圖空白：Vercel 會把 /classic/index.html 轉成 /classic（少了結尾斜線），相對路徑會讀到新版的 js 和圖片；舊版頁面開頭先補上斜線再載入
 - 18:59 @Frank05210000 舊版 classic/ 改成和新版共用同一份程式與樣式（core、data、panel、learn、app、6 個小遊戲、app.css），只保留舊版自己的平面地圖 map.js 和圖片；以後改一次兩版都會變。兩版進度仍分開存；舊版找不到的圖片會改用外層共用的。另新增 GEMINI.md 指向 AGENTS.md
 - 18:54 @sh1kyu 合併 2.5D 群島視角、新手任務與離線導覽，保留新版協作指南，並修正離線入口顯示。本機確認各島與小遊戲可開啟。

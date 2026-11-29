@@ -1,0 +1,11 @@
+{
+  "shibao-start": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python3 \"$(git rev-parse --show-toplevel)/tools/start.py\" --format agy",
+        "timeout": 40
+      }
+    ]
+  }
+}
