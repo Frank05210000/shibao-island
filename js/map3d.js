@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { makeClayBuilding } from './clay-models.js';
+import { createWalkers } from './walkers.js';
 
 const SB = (window.SB = window.SB || {});
 
@@ -1332,6 +1333,7 @@ let wrapEl = null, hudBox = null;
 let renderer = null, scene = null, ortho = null, ctl2 = null;
 let islandRoot = null, islands = [], islandMap = {};
 let islandOutline = null;
+let walkers = null;
 let labelsContainer = null, rotWrapEl = null, hudCoinEl = null;
 let dirty = true, ro = null;
 let animRaf = 0, simT = 0, lastTime = nowSec();
@@ -1616,6 +1618,16 @@ function updateIslandVisual(s, popAnimation = false) {
 
   s.currentLandIdx = targetLandIdx;
   updatePillContent(s);
+
+  // 依等級設定工作人員走動人數：灰暗未開發或預覽島 0，否則 envLv 0/1/2/3 -> 1/2/4/6
+  const crewTable = [1, 2, 4, 6];
+  const targetCrew = (isPreviewOnly || targetLandIdx === 0) ? 0 : crewTable[Math.min(3, Math.max(0, envLv))];
+  const prevCrew = s.crewCount || 0;
+  s.crewCount = targetCrew;
+  if (walkers) {
+    walkers.setCrew(s.id, targetCrew, { enter: popAnimation && targetCrew > prevCrew });
+  }
+
   dirty = true;
 }
 
@@ -1969,7 +1981,7 @@ function setupScene() {
   })();
 }
 
-function updateAnims(t) {
+function updateAnims(t, dt = 0.016) {
   for (const a of ANIMS) {
     if (a.frozen) continue;
     const o = a.obj;
@@ -1988,6 +2000,7 @@ function updateAnims(t) {
   fallTex.offset.y = -t * 0.9;
   if (waterU) waterU.uTime.value = t;
   if (clouds) clouds.rotation.y = t * 0.004;
+  if (walkers) walkers.update(t, dt, ortho);
 }
 
 function updateLabels() {
@@ -2033,7 +2046,7 @@ function loop() {
   }
 
   simT += dt;
-  updateAnims(simT);
+  updateAnims(simT, dt);
   updateLabels();
 
   if (hoverPoint && hoverNeedsUpdate) {
@@ -2310,6 +2323,13 @@ function init(mapWrapEl, hudEl) {
 
   // 建立場景物件
   setupScene();
+
+  // 建立工作人員走動系統
+  if (walkers) {
+    walkers.dispose();
+    walkers = null;
+  }
+  walkers = createWalkers(THREE, scene, islands);
 
   // 綁定 HUD
   buildHud(hudBox);

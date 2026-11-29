@@ -20,7 +20,7 @@ updated: 2026-11-29
 flowchart TB
   subgraph UI["畫面層（使用者看得到的）"]
     direction LR
-    S1["S1 群島地圖<br/><small>map.js・map3d.js・clay-models.js</small>"]
+    S1["S1 群島地圖<br/><small>map.js・map3d.js・clay-models.js・walkers.js</small>"]
     S2["S2 島嶼頁<br/><small>panel.js</small>"]
     S3["S3 學習與適性<br/><small>learn.js 第 1–3 段</small>"]
     S4["S4 成長與獎勵（畫面）<br/><small>learn.js 第 4–6 段</small>"]
@@ -64,7 +64,7 @@ flowchart TB
 | 編號 | 子系統 | 檔案 | 負責什麼 | 對外提供 |
 |---|---|---|---|---|
 | S0 | 平台核心 | `core.js` `app.js` `app.css` `app.html` | 狀態讀寫、升級與獎勵規則、事件、畫面容器、遊戲註冊、開機 | `SB.*` 全部共用 API |
-| S1 | 群島地圖 | `map.js`（替身）`map3d.js`、`clay-models.js`（黏土建築） | 3D 六角地圖、HUD、柴寶船移動、依等級長出建築與環境 | `SB.map.init / focus / refresh / overview` |
+| S1 | 群島地圖 | `map.js`（替身）`map3d.js`、`clay-models.js`（黏土建築）、`walkers.js`（工作人員） | 3D 六角地圖、HUD、柴寶船移動、依等級長出建築與環境 | `SB.map.init / focus / refresh / overview` |
 | S2 | 島嶼頁 | `panel.js` | 單島圖解、里程碑入口、「前往服務」、外匯/信託預覽 | `SB.panel.open(id)` |
 | S3 | 學習與適性 | `learn.js` 第 1–3 段 | 入島問卷、推薦航線、適性測驗、e財寶 模擬任務 | `SB.learn.onboarding / startQuiz / startTask / buildRoute` |
 | S4 | 成長與獎勵（畫面） | `learn.js` 第 4–6 段 | 財寶大學、新手任務、跑馬燈、今日推薦、我的成長頁 | `SB.learn.init / openGrowth / nextAction / openUniversity / showBeginnerTasks` |
