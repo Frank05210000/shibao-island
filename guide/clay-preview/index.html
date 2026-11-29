@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>柴寶島｜黏土地圖</title>
+  <link rel="icon" href="/classic/assets/img/shiba-head.png">
+  <link rel="stylesheet" href="/guide/clay-preview/preview.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><img src="/classic/assets/img/shiba-head.png" alt="" width="43" height="43"><span>柴寶島<span class="divider"></span><span class="subtitle">黏土地圖</span></span></div>
+    <span class="prototype">概念預覽</span>
+  </header>
+  <main>
+    <div class="intro">
+      <h1>黏土群島</h1>
+      <p>選一座功能島，試試兩種升級。</p>
+    </div>
+    <div class="workspace">
+      <section class="map" id="map" aria-label="黏土群島 2.5D 地圖">
+        <div class="labels" id="labels"></div>
+        <p class="map-error" id="map-error" role="status" hidden></p>
+        <div class="map-controls">
+          <button id="rotate-left" type="button" aria-label="向左切換 60 度" title="向左切換 60 度">◀</button>
+          <button id="rotate-right" type="button" aria-label="向右切換 60 度" title="向右切換 60 度">▶</button>
+          <button id="zoom-out" type="button" aria-label="縮小">−</button>
+          <button id="zoom-in" type="button" aria-label="放大">＋</button>
+          <button id="reset" type="button" aria-label="重設視角" title="重設視角">↺</button>
+        </div>
+      </section>
+      <aside class="inspector" aria-labelledby="island-title">
+        <div class="island-heading" aria-live="polite">
+          <span class="island-service" id="island-service"></span>
+          <h2 id="island-title">柴寶小屋</h2>
+        </div>
+        <div class="levels" id="levels">
+          <fieldset>
+            <legend>知識＋行動</legend>
+            <div class="level-buttons" id="learning"></div>
+            <p class="level-description" id="learning-status" aria-live="polite"></p>
+          </fieldset>
+          <fieldset>
+            <legend>持有</legend>
+            <div class="level-buttons" id="holding"></div>
+            <p class="level-description" id="holding-status" aria-live="polite"></p>
+          </fieldset>
+        </div>
+        <details class="reference">
+          <summary>Classic 原圖</summary>
+          <img id="reference-image" alt="">
+        </details>
+        <nav class="island-list" id="island-list" aria-label="選擇島嶼"></nav>
+      </aside>
+    </div>
+  </main>
+  <script type="importmap">{"imports":{"three":"/guide/clay-preview/vendor/three.module.js"}}</script>
+  <script type="module" src="/guide/clay-preview/preview.js"></script>
+</body>
+</html>

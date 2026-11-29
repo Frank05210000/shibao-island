@@ -25,6 +25,7 @@
 
 ## 2026-11-29
 
+- 20:03 @Frank05210000 在協作指南加入雙軸升級的黏土地圖概念預覽，讓組員能試看六角島、木橋與固定視角，現行地圖不改動
 - 19:11 @Frank05210000 組員不用再手動做任何事：AGENTS.md 規定 AI 開對話沒看到開工檢查就自己跑 start.py；log.py 也會自動啟用推送檢查，所以就算 hook 沒跑，推送前一樣會被檢查
 - 19:10 @Frank05210000 開工檢查改成自動：Claude Code、Codex、Antigravity 開對話時 hook 自動跑 tools/start.py；新增 .githooks/pre-push，推送沒寫 WORKLOG 會被擋下（start.py 會自動啟用）。新增 tools/graph.py 查詢與檢查規則圖，G08 事件流圖改由程式碼自動產生。Codex 要先用 /hooks 信任一次
 - 19:04 @Frank05210000 修正正式網站舊版地圖空白：Vercel 會把 /classic/index.html 轉成 /classic（少了結尾斜線），相對路徑會讀到新版的 js 和圖片；舊版頁面開頭先補上斜線再載入

@@ -106,6 +106,11 @@ th{background:var(--cream-2)}
 .principles div::before{counter-increment:p;content:counter(p);position:absolute;left:10px;top:8px;width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;border:2px solid var(--brown);display:grid;place-items:center;font-family:var(--num);font-weight:900;font-size:13px}
 .toc{display:flex;gap:6px;flex:1;justify-content:flex-end}
 .toc a{display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:12px;border:2.5px solid var(--brown);background:rgba(255,255,255,.7);font-weight:800;font-size:13px;color:var(--brown);text-decoration:none}
+.clay-preview:has(iframe:not([hidden])){position:relative;left:50%;width:min(1100px,calc(100vw - 32px));transform:translateX(-50%)}
+.clay-preview iframe{display:block;width:100%;height:630px;border:1px solid var(--line);border-radius:14px;background:var(--cream)}
+.clay-preview iframe[hidden]{display:none}
+.clay-preview .preview-link{display:inline-block;margin-bottom:8px;color:var(--red-d);font-weight:800}
+@media (max-width:360px){.toc a{padding-inline:6px;font-size:12px}}
 .hero{text-align:center}
 .hero img{display:block;width:120px;height:120px;object-fit:contain;margin:-4px auto 4px}
 [id]{scroll-margin-top:64px}
@@ -117,7 +122,7 @@ th{background:var(--cream-2)}
   <div class="top">
     <div class="toprow">
       <a class="home" href="../index.html" aria-label="回首頁">← 首頁</a>
-      <nav class="toc"><a href="#design">設計參考</a><a href="#rules">協作規則</a></nav>
+      <nav class="toc"><a href="#design">設計參考</a><a href="#clay">黏土地圖</a><a href="#rules">協作規則</a></nav>
     </div>
   </div>
 
@@ -186,6 +191,15 @@ th{background:var(--cream-2)}
       </div>
     </div>
 
+    <section class="card clay-preview" id="clay">
+      <h2>黏土地圖・雙軸升級（概念預覽）</h2>
+      <p class="muted">僅供設計討論。柴寶島現行版本維持原樣。</p>
+      <p><b>知識＋行動</b>讓地景長出草地、花園和森林，主體也會長大。<b>持有</b>決定主體的上色、旗燈與鑲金。</p>
+      <p class="muted">木橋連接相鄰的六角島。拖曳可平移，左右箭頭每次切換 60°，俯角固定。</p>
+      <a class="preview-link" id="clay-preview-link" href="/guide/clay-preview/index.html">在獨立頁面開啟</a>
+      <iframe id="clay-preview-frame" title="黏土群島的雙軸升級互動預覽" loading="lazy" hidden></iframe>
+    </section>
+
     <div class="card" id="rules">
       <span class="kicker">二・協作規則</span>
       <h2>大家怎麼一起改網站</h2>
@@ -211,5 +225,18 @@ th{background:var(--cream-2)}
 
   <p class="foot">學生競賽概念原型，非官方網站。</p>
 </div>
+<script>
+  const clayGuideLink = document.querySelector('#clay-preview-link');
+  const clayFrame = document.querySelector('#clay-preview-frame');
+  clayFrame.addEventListener('load', () => {
+    const content = clayFrame.contentDocument.querySelector('main');
+    if (!content) return;
+    const fit = () => { clayFrame.style.height = Math.ceil(content.getBoundingClientRect().height + 4) + 'px'; };
+    new ResizeObserver(fit).observe(content);
+    fit();
+  }, { once: true });
+  clayFrame.src = clayGuideLink.href + '?embed=1';
+  clayFrame.hidden = false;
+</script>
 </body>
 </html>
