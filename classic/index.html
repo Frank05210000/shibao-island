@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#62c6dd">
 <title>柴寶島 舊版｜遊戲式金融學習（非官方提案）</title>
-<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="../css/app.css">
 </head>
 <body>
 <div id="desk">
@@ -42,17 +42,19 @@
   </div>
 </div>
 
-<script src="js/core.js"></script>
-<script src="js/data.js"></script>
+<!-- 舊版只有地圖（js/map.js）是自己的，其他程式和樣式都共用外層新版那份，改一次兩版都會變 -->
+<script>window.SB_STORE_KEY = 'shibao-classic-v1'; window.SB_SHARED_IMG = '../assets/img/';</script>
+<script src="../js/core.js"></script>
+<script src="../js/data.js"></script>
 <script src="js/map.js"></script>
-<script src="js/panel.js"></script>
-<script src="js/learn.js"></script>
-<script src="js/games/savings.js"></script>
-<script src="js/games/payment.js"></script>
-<script src="js/games/credit.js"></script>
-<script src="js/games/invest.js"></script>
-<script src="js/games/loan.js"></script>
-<script src="js/games/insure.js"></script>
-<script src="js/app.js"></script>
+<script src="../js/panel.js"></script>
+<script src="../js/learn.js"></script>
+<script src="../js/games/savings.js"></script>
+<script src="../js/games/payment.js"></script>
+<script src="../js/games/credit.js"></script>
+<script src="../js/games/invest.js"></script>
+<script src="../js/games/loan.js"></script>
+<script src="../js/games/insure.js"></script>
+<script src="../js/app.js"></script>
 </body>
 </html>

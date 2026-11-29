@@ -30,10 +30,15 @@
   };
   SB.img = function (name, alt = '', cls = '', fallback) {
     const i = SB.h('img', { src: `assets/img/${name}.png`, alt, class: cls, draggable: 'false', decoding: 'async' });
-    i.addEventListener('error', () => {
+    // 舊版 classic/ 先找自己的 assets，找不到再用外層共用的，最後才換成 emoji
+    // （用相對路徑，GitHub Pages 子路徑和 file:// 離線都能用）
+    let triedShared = false;
+    i.addEventListener('error', function onErr() {
+      if (!triedShared && window.SB_SHARED_IMG) { triedShared = true; i.src = `${window.SB_SHARED_IMG}${name}.png`; return; }
+      i.removeEventListener('error', onErr);
       const s = SB.h('span', { class: (cls ? cls + ' ' : '') + 'sb-emoji', role: 'img', 'aria-label': alt }, fallback || FALLBACK[name] || '✨');
       i.replaceWith(s);
-    }, { once: true });
+    });
     return i;
   };
   SB.fmt = (n) => Math.round(n).toLocaleString('zh-TW');
@@ -46,7 +51,8 @@
   SB.emit = (e, d) => (subs[e] || []).slice().forEach((f) => { try { f(d); } catch (err) { console.error(err); } });
 
   /* ---------------- state ---------------- */
-  const KEY = 'shibao-v1';
+  // 舊版 classic/ 也共用這份 core.js，用 window.SB_STORE_KEY 讓兩版進度分開存
+  const KEY = window.SB_STORE_KEY || 'shibao-v1';
   const ISLAND_IDS = ['savings', 'payment', 'credit', 'invest', 'loan', 'insure'];
   SB.ISLAND_IDS = ISLAND_IDS;
   SB.KNOW_KEYS = ['read', 'quiz', 'apply', 'uni'];
