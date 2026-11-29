@@ -21,4 +21,4 @@ python3 serve.py 8791
 ## 線上預覽（自動部署）
 
 - 正式網址：https://shibao-island.vercel.app —— 每次推到 `main`，Vercel 會在約 1 分鐘內自動更新。
-- 每個 Pull Request 會自動產生獨立的預覽網址（Vercel 會留言在 PR 裡），合併前就能看到改動效果。
+- 網站壞了：Vercel 後台 → Deployments → 上一個正常版本 `⋯` → Promote to Production，幾秒內恢復（詳見 AGENTS.md）。

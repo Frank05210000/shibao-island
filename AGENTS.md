@@ -65,14 +65,6 @@ python3 tools/impact.py --graph            # 看整張依賴圖（Mermaid）
 
 每個組員都應該知道這個按鈕在哪裡。
 
-### 比賽前：鎖住 `main`
-
-初賽、決賽前 3 天開始凍結，這段期間網站穩定比更新速度重要：
-
-- 到 GitHub repo → **Settings → Branches → Add branch ruleset**（或 branch protection rule），對 `main` 勾選 **Require a pull request before merging**。
-- 凍結期間所有改動都發 PR，用預覽網址確認後才合併。
-- 比賽結束後取消這條規則，回到直接推 `main`。
-
 ## 4. Worktree：短命、用完即刪
 
 ### 什麼時候需要
