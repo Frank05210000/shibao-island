@@ -4,7 +4,7 @@ AI 代理與協作者的核心規則。這份每次對話都會載入，**保持
 
 ## 1. 開工前
 
-- `python3 tools/start.py`：同步、檢查狀態、清 worktree 提醒，一次完成。Claude Code、Codex、Antigravity 開對話時會由 hook 自動跑（`.claude/` `.codex/` `.agents/`）；沒看到「柴寶島開工檢查」就手動跑。照它印的 ⚠ 處理；有未提交改動或分岔時先問使用者，不要丟棄、stash、rebase、force push。
+- **AI 每次對話的第一個動作**：上下文裡沒有「柴寶島開工檢查」（hook 沒跑成功）就自己跑 `python3 tools/start.py`，不用問使用者。它會同步、檢查狀態、清 worktree 提醒、啟用推送檢查。照它印的 ⚠ 處理；有未提交改動或分岔時先問使用者，不要丟棄、stash、rebase、force push。
 - `python3 tools/impact.py <要改的檔案>`：看影響範圍，以及要不要開 worktree。
 
 ## 2. 改完就推

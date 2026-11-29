@@ -56,6 +56,12 @@ def main(argv):
         body = f"{day}\n\n{line}\n\n" + body
     LOG.write_text(head + sep + "\n" + body, encoding="utf-8")
     print(f"已記錄：{line}")
+    try:   # 推送前一定會跑 log.py，順便確保 pre-push 檢查已啟用
+        from start import ensure_hooks
+        if ensure_hooks():
+            print("已啟用 .githooks（推送前會檢查 WORKLOG）")
+    except Exception:
+        pass
 
 
 if __name__ == "__main__":

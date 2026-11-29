@@ -26,13 +26,20 @@ def git(*args, cwd=ROOT, timeout=20):
     return r.stdout.rstrip(), r.returncode   # 不去掉開頭空白：status --porcelain 需要
 
 
-def main():
-    out = []
-    # git hooks（pre-push 檢查）放在 repo 的 .githooks/，每個 clone 都要指一次
+def ensure_hooks():
+    """git hooks（pre-push 檢查）放在 repo 的 .githooks/，每個 clone 都要指一次。
+    start.py 和 log.py 都會呼叫，所以不用人手動設定。回傳是否剛啟用。"""
     hp, _ = git("config", "core.hooksPath")
     if hp != ".githooks" and (ROOT / ".githooks").is_dir():
         git("config", "core.hooksPath", ".githooks")
-        out.append("已啟用 .githooks（推送前會檢查 WORKLOG 與同步狀態）")
+        return True
+    return False
+
+
+def main():
+    out = []
+    if ensure_hooks():
+        out.append("已啟用 .githooks（推送前會檢查 WORKLOG）")
     _, rc = git("fetch", "--prune", "-q")
     if rc:
         out.append("⚠ git fetch 失敗（沒網路？），以下是本機狀態")
