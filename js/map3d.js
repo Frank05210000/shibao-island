@@ -14,7 +14,7 @@ const R = 5;                      // 六角形外接圓半徑
 const GAP = 3.2;                  // 島與島之間的水道寬
 const D = Math.sqrt(3) * R + GAP; // 相鄰島中心距 (~11.86)
 const DEG = Math.PI / 180;
-const ISO_EL = 34 * DEG;          // 2.5D 正交俯角
+const ISO_EL = 38 * DEG;          // 2.5D 正交俯角（進場動畫結束後停在這個角度）
 const ISO_DIST = 90;              // 相機離中心距離
 const CLAY_SCALE = 1.3;           // 黏土模型縮放（Lv3 主體放大 1.32 倍後仍留在六角島內、不壓到橋）
 
@@ -1373,6 +1373,35 @@ function moveTarget(destTarget, destZoom, duration) {
   }, null, 'cam_target');
 }
 
+// 進場鏡頭：從正上方俯瞰往下降（拉近），再傾斜回 38° 的 2.5D 視角。
+function playIntro() {
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const minPolar = ctl2.minPolarAngle;
+  const endPolar = 90 * DEG - ISO_EL;
+  const startPolar = 0.5 * DEG;               // 幾乎正上方（完全 0° 會讓 lookAt 失去方向）
+  const startZoom = 0.45, endZoom = 1;
+  const setCam = (polar, zoom) => {
+    ortho.position.set(0, Math.cos(polar) * ISO_DIST, Math.sin(polar) * ISO_DIST).add(ctl2.target);
+    ortho.lookAt(ctl2.target);
+    ortho.zoom = zoom;
+    ortho.updateProjectionMatrix();
+    dirty = true;
+  };
+  ctl2.enabled = false;
+  ctl2.minPolarAngle = 0;
+  setCam(startPolar, startZoom);
+  const easeOut = (p) => 1 - Math.pow(1 - p, 3);
+  const seg = (p, a, b) => Math.min(1, Math.max(0, (p - a) / (b - a)));
+  tween(2.4, 0.15, (p) => {
+    const z = easeOut(seg(p, 0, 0.6));           // 前段：俯瞰下降
+    const t = easeInOut(seg(p, 0.45, 1));         // 後段：傾斜到 38°
+    setCam(startPolar + (endPolar - startPolar) * t, startZoom + (endZoom - startZoom) * z);
+  }, () => {
+    ctl2.minPolarAngle = minPolar;
+    ctl2.enabled = true;
+  }, 'intro');
+}
+
 function flyToOverview() {
   moveTarget(new THREE.Vector3(0, 1, 0), 1, 0.65);
 }
@@ -2272,6 +2301,7 @@ function init(mapWrapEl, hudEl) {
   // 初始相機位置
   ortho.position.set(0, Math.sin(ISO_EL) * ISO_DIST, Math.cos(ISO_EL) * ISO_DIST).add(ctl2.target);
   ortho.lookAt(ctl2.target);
+  playIntro();
 
   // 建立場景物件
   setupScene();
