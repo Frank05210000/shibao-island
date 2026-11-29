@@ -131,15 +131,7 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
 .pn-switch i{position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--brown);transition:transform .2s}
 .pn-switch.on i{transform:translateX(22px)}
 
-.pn-facts{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.pn-facts li{display:flex;gap:9px;align-items:flex-start;font:600 14px/1.65 var(--round)}
-.pn-facts li::before{content:"🐾";flex:none;width:26px;height:26px;border-radius:50%;background:var(--cream-2);border:2px solid var(--brown);display:grid;place-items:center;font-size:12px;margin-top:1px}
-.pn-fits{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-.pn-fit{border-radius:16px;padding:10px 12px;font:600 13px/1.6 var(--round);border:2.5px solid var(--brown)}
-.pn-fit h4{margin:0 0 4px;font:900 14.5px var(--round)}
-.pn-fit.yes{background:#e3f6e9}
-.pn-fit.no{background:#ffe6df;border-style:dashed}
-@media (max-width:359px){.pn-hero{grid-template-columns:92px 1fr}.pn-art{width:92px;height:92px}.pn-name{font-size:25px}.pn-fits{grid-template-columns:1fr}}
+@media (max-width:359px){.pn-hero{grid-template-columns:92px 1fr}.pn-art{width:92px;height:92px}.pn-name{font-size:25px}}
 `;
 
   let cur = null; // { id, root, parts, d, isReached }
@@ -594,15 +586,6 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
     root.append(h('div', { class: 'pn-sec pn-cond-sec' }, '島嶼升級條件', h('span', { class: 'sb-chip' }, `Lv ${SB.envLevel(id)} / 3`), h('small', null, '知識與行動各需一項')));
     parts.conditions = conditionsPart(id, d);
     root.append(parts.conditions);
-
-    // notes
-    if ((d.facts && d.facts.length) || d.good || d.care) {
-      root.append(h('div', { class: 'pn-sec' }, '冒險筆記', h('span', { class: 'sb-chip' }, '📒 重點')));
-      if (d.facts && d.facts.length) root.append(h('div', { class: 'sb-card' }, h('ul', { class: 'pn-facts' }, d.facts.map((f) => h('li', null, f)))));
-      if (d.good || d.care) root.append(h('div', { class: 'pn-fits' },
-        d.good ? h('div', { class: 'pn-fit yes' }, h('h4', null, '👍 適合誰'), d.good) : null,
-        d.care ? h('div', { class: 'pn-fit no' }, h('h4', null, '⚠️ 要注意'), d.care) : null));
-    }
 
     return { root, parts, d, isReached: () => reached };
   }

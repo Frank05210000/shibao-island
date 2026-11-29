@@ -10,10 +10,11 @@ const SB = (window.SB = window.SB || {});
    ============================================================ */
 const SEA = -3.2;                 // 海平面高度（島頂 = 0）
 const R = 5;                      // 六角形外接圓半徑
-const GAP = 3.2;                  // 島與島之間的水道寬
-const D = Math.sqrt(3) * R + GAP; // 相鄰島中心距 (~11.86)
+const GAP = 5.0;                  // 島與島之間的水道寬
+const D = Math.sqrt(3) * R + GAP; // 相鄰島中心距
+const COAST_RADIUS = D * Math.sqrt(3) + R * 1.2;
 const DEG = Math.PI / 180;
-const ISO_EL = 34 * DEG;          // 2.5D 正交俯角
+const ISO_EL = 53 * DEG;          // 2.5D 正交俯角
 const ISO_DIST = 90;              // 相機離中心距離
 
 function rng(seed) { // mulberry32
@@ -1200,6 +1201,8 @@ const CSS = `
   font: 900 14px var(--num, ui-rounded, system-ui, sans-serif);
   color: var(--brown, #3b2a20);
 }
+.m3-info { width:44px;height:44px;padding:0;justify-content:center;color:var(--brown);font:bold 24px Georgia,serif;cursor:pointer }
+@media(max-width:359px){.m3-hud{padding-inline:5px}.m3-hud-r{gap:3px}.m3-brand{padding-right:6px;gap:3px}.m3-brand-pup{width:28px;height:28px}.m3-grow-btn{padding-inline:5px}}
 .m3-coin-ic {
   font-size: 16px;
   line-height: 1;
@@ -1321,18 +1324,24 @@ let dirty = true, ro = null;
 let animRaf = 0, simT = 0, lastTime = nowSec();
 
 function orthoFrame(cw, ch) {
-  const asp = cw / ch;
-  const wantHalfW = 18; // 手機上把群島拉近，填滿寬度
-  const wantHalfH = 35;
-  let halfW, halfH;
-  if (wantHalfW / wantHalfH > asp) {
-    halfW = wantHalfW;
-    halfH = halfW / asp;
-  } else {
-    halfH = wantHalfH;
-    halfW = halfH * asp;
+  // 依目前方位投影島心，並留出海岸、最高建築及上下方操作鈕的空間。
+  const yaw = Math.atan2(ortho.position.x - ctl2.target.x, ortho.position.z - ctl2.target.z);
+  let extentX = 0, extentZ = 0;
+  for (const { group } of islands) {
+    const { x, z } = group.position;
+    const coast = 1.25 * R * group.scale.x * (Math.abs(Math.cos(yaw)) + Math.abs(Math.sin(yaw)));
+    extentX = Math.max(extentX, Math.abs(x * Math.cos(yaw) - z * Math.sin(yaw)) + coast);
+    extentZ = Math.max(extentZ, Math.abs(x * Math.sin(yaw) + z * Math.cos(yaw)) + coast);
   }
-  Object.assign(ortho, { left: -halfW, right: halfW, top: halfH, bottom: -halfH });
+  const sky = extentZ * Math.sin(ISO_EL) + 8;
+  const shore = extentZ * Math.sin(ISO_EL) + 3;
+  const topInset = hudBox.offsetTop + hudBox.offsetHeight + 6;
+  const bottomInset = ch - rotWrapEl.offsetTop + 8;
+  const unit = Math.max(2 * extentX / Math.max(1, cw - 16),
+    (sky + shore) / Math.max(ch * 0.4, ch - topInset - bottomInset));
+  const centerY = (sky - shore + (topInset - bottomInset) * unit) / 2;
+  Object.assign(ortho, { left: -cw * unit / 2, right: cw * unit / 2,
+    top: centerY + ch * unit / 2, bottom: centerY - ch * unit / 2 });
   ortho.updateProjectionMatrix();
 }
 
@@ -1342,6 +1351,7 @@ function rotateView(dir) {
   tween(0.55, 0, (p) => {
     ortho.position.copy(offset).applyAxisAngle(AX.y, dir * 60 * DEG * easeInOut(p)).add(ctl2.target);
     ortho.lookAt(ctl2.target);
+    orthoFrame(wrapEl.clientWidth, wrapEl.clientHeight);
     dirty = true;
   }, null, 'view');
 }
@@ -1659,7 +1669,7 @@ function setupScene() {
     const dd = D * (d.r || 1);
     const pos = d.a === null ? new THREE.Vector2(0, 0) : new THREE.Vector2(Math.sin(d.a * DEG) * dd, Math.cos(d.a * DEG) * dd);
     g.position.set(pos.x, 0, pos.y);
-    g.userData.islandIdx = i;
+    if (d.id === 'uni') g.scale.setScalar(1.14);
     g.userData.islandId = d.id;
     islandRoot.add(g);
 
@@ -1795,7 +1805,8 @@ function setupScene() {
     for (const [a, b] of pairs) {
       const A = islands[a].group.position, B = islands[b].group.position;
       const u = new THREE.Vector3().subVectors(B, A).normalize();
-      const p0 = A.clone().addScaledVector(u, 3.95), p1 = B.clone().addScaledVector(u, -3.95);
+      const p0 = A.clone().addScaledVector(u, 3.95 * islands[a].group.scale.x);
+      const p1 = B.clone().addScaledVector(u, -3.95 * islands[b].group.scale.x);
       const len = p0.distanceTo(p1), mid = p0.clone().add(p1).multiplyScalar(0.5), yaw = Math.atan2(u.x, u.z);
       k.push(mid.x, 0, mid.z, yaw);
       const N = 14, H = 0.55;
@@ -1821,7 +1832,7 @@ function setupScene() {
   (() => {
     const k = new Kit();
     for (let i = 0; i < 5; i++) {
-      const r = 24 + i * 2.8, a0 = i * 1.3;
+      const r = COAST_RADIUS + 2 + i * 2.8, a0 = i * 1.3;
       k.anim({ type: 'orbit', r, a0, speed: (i % 2 ? 1 : -1) * (0.035 + i * 0.006) }, 0, SEA, 0, 0, (s) => {
         s.box(0, -0.1, 0, 0.5, 0.3, 1.5, i % 2 ? 0xf2f4f6 : 0x8a5a3b);
         s.add(G.gable, i % 2 ? 0xf2f4f6 : 0x8a5a3b, 0, -0.1, 0.75, 0.5, 0.3, 0.3, 0, Math.PI / 2, 0);
@@ -1836,7 +1847,7 @@ function setupScene() {
   clouds = (() => {
     const k = new Kit(), r = rng(99);
     for (let i = 0; i < 14; i++) {
-      const a = r() * Math.PI * 2, d = 26 + r() * 40, x = Math.sin(a) * d, z = Math.cos(a) * d, y = 9 + r() * 9, s = 1.2 + r() * 1.6;
+      const a = r() * Math.PI * 2, d = COAST_RADIUS + 20 + r() * 30, x = Math.sin(a) * d, z = Math.cos(a) * d, y = 9 + r() * 9, s = 1.2 + r() * 1.6;
       for (let j = 0; j < 5; j++) {
         k.add(G.ico, 0xffffff, x + (j - 2) * s * 0.7, y + (r() - 0.3) * s * 0.4, z + (r() - 0.5) * s, s * (1.2 + r() * 0.6), s * (0.8 + r() * 0.4), s * (1 + r() * 0.5));
       }
@@ -1958,6 +1969,7 @@ function setOutline(island) {
   if (island) {
     islandOutline.position.copy(island.group.position);
     islandOutline.position.y = 0.065;
+    islandOutline.scale.copy(island.group.scale);
   }
 }
 
@@ -1974,6 +1986,7 @@ function bindInteractions() {
     return Math.hypot(e.clientX - press.x, e.clientY - press.y) > 6;
   }
   dom.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
     pointers.add(e.pointerId);
     clearHover();
     press = null;
@@ -2064,7 +2077,9 @@ function buildHud(hudEl) {
 
   const hudWrap = SB.h('div', { class: 'm3-hud' },
     brand,
-    SB.h('div', { class: 'm3-hud-r' }, coinBox, growBtn)
+    SB.h('div', { class: 'm3-hud-r' },
+      SB.h('button', { type: 'button', class: 'm3-coin m3-info', 'aria-label': '遊玩指南', onclick: () => SB.learn.openGuide() }, 'i'),
+      coinBox, growBtn)
   );
 
   hudEl.appendChild(hudWrap);
@@ -2171,15 +2186,16 @@ function init(mapWrapEl, hudEl) {
   // 2.5D 正交相機
   ortho = new THREE.OrthographicCamera(-20, 20, 30, -30, 0.5, 1200);
 
-  // 左鍵 / 單指旋轉視角；保留右鍵平移、滾輪與雙指縮放。
+  // 左鍵和單指都只平移，旋轉由右下按鈕控制。
   ctl2 = new OrbitControls(ortho, renderer.domElement);
   Object.assign(ctl2, {
-    rotateSpeed: 0.65,
-    minPolarAngle: 22 * DEG,
-    maxPolarAngle: 70 * DEG,
+    enableRotate: false,
+    enableZoom: false,
+    mouseButtons: { LEFT: THREE.MOUSE.PAN, MIDDLE: null, RIGHT: null },
+    touches: { ONE: THREE.TOUCH.PAN, TWO: null },
     minZoom: 0.7,
     maxZoom: 3.0,
-    screenSpacePanning: true,
+    screenSpacePanning: false,
     enabled: true,
   });
   ctl2.addEventListener('start', () => {
