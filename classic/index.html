@@ -5,7 +5,7 @@
 <script>
   // Vercel 的 cleanUrls 會把 /classic/index.html 轉成 /classic（沒有結尾斜線），
   // 這樣 js/map.js、assets/ 這些相對路徑會跑去讀新版的檔案。先補上斜線再載入其他東西。
-  if (location.protocol !== 'file:' && !location.pathname.endsWith('/')) {
+  if (location.protocol !== 'file:' && location.pathname.endsWith('/classic')) {
     location.replace(location.pathname + '/' + location.search + location.hash);
   }
 </script>

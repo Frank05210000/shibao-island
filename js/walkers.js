@@ -370,8 +370,9 @@ export function createWalkers(T = THREE, scene, islands = []) {
       const rx = lx * cosR - lz * sinR;
       const rz = lx * sinR + lz * cosR;
 
-      const worldX = islInfo.island.group.position.x + rx;
-      const worldZ = islInfo.island.group.position.z + rz;
+      const ground = islInfo.island.group;
+      const worldX = ground.position.x + rx * ground.scale.x;
+      const worldZ = ground.position.z + rz * ground.scale.z;
 
       // 世界切線與朝向
       const twx = (dlx * cosR - dlz * sinR) * slot.dir;

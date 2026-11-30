@@ -97,10 +97,6 @@
     if (m && m[c]) return typeof m[c] === 'string' ? m[c] : m[c].name || m[c].label || c;
     return CONCEPT_FB[c] || String(c || '綜合').replace(/-/g, ' ');
   }
-  function conceptIsland(c) {
-    const hit = IDS().find((id) => (isl(id).quiz || []).some((q) => q.concept === c));
-    return hit || null;
-  }
   const normOpts = (opts) => (opts || []).map((o, i) => (o && typeof o === 'object' ? o : { label: String(o), value: i }));
   function answerIndex(item, opts) {
     const a = item.answer;
@@ -379,37 +375,40 @@
 .ln-radar text{font-family:var(--round);font-weight:600;fill:var(--ink,#333)}
 .ln-radar .val{font-family:var(--num);font-weight:700;fill:var(--chb-red,#D9322B)}
 .ln-radar-note{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;font-size:13px;font-weight:500;color:var(--ink-2,#666)}
-.ln-irow{display:flex;align-items:center;gap:10px;width:100%;padding:10px 2px;text-align:left;border-bottom:1px solid var(--line,#EBEBEB);min-height:56px}
-.ln-irow:last-child{border-bottom:0}
-.ln-irow .im{flex:none;width:44px;height:44px;object-fit:contain}
-.ln-irow .im.sb-emoji{font-size:28px}
-.ln-irow .mid{flex:1;min-width:0}
-.ln-irow .mid b{font-size:14.5px;font-weight:600;color:var(--ink,#333)}
-.ln-segs{display:flex;gap:3px;margin-top:4px}
-.ln-segs i{flex:1;height:6px;border-radius:var(--r-pill,999px);background:var(--pill,#ECECEC);border:none}
-.ln-segs i.on{background:var(--p-mint,#DCF1F0);border:none}
-.ln-irow .rt{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
-.ln-irow .rt small{font:600 12px var(--num);color:var(--ink-2,#666)}
-.ln-irow .ln-stars{font-size:14px}
-.ln-badges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.ln-badge{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border:none;border-radius:20px;background:var(--p-yellow,#FFF6DA);text-align:center}
-.ln-badge .ic{font-size:30px;line-height:1.1}.ln-badge img.ic{width:56px;height:56px;object-fit:contain}
-.ln-badge b{font-size:12.5px;font-weight:600;line-height:1.3;color:var(--ink,#333)}
-.ln-badge small{font-size:10.5px;color:var(--ink-2,#666);font-weight:400;line-height:1.35}
-.ln-badge.off{background:var(--pill,#ECECEC);border:none}
-.ln-badge.off .ic{filter:grayscale(1);opacity:.35}
-.ln-badge.off b{color:var(--ink-3,#9A9A9A)}
+.ln-island-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ln-irow{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;aspect-ratio:1;width:100%;padding:5px;min-width:0;line-height:1.2;text-align:center}
+.ln-irow .im{width:clamp(54px,15vw,76px);height:clamp(54px,15vw,76px);object-fit:contain}
+.ln-irow .mid{width:100%;display:grid;justify-items:center;gap:2px}
+.ln-irow .mid b{font-size:15px}
+.ln-irow small{font-size:12px;color:var(--brown-2)}
+.ln-segs{display:flex;width:72%;max-width:96px;gap:3px}
+.ln-segs i{flex:1;height:7px;border-radius:5px;background:var(--cream-2);border:1px solid var(--brown-3)}
+.ln-segs i.on{background:var(--mint);border-color:var(--mint-d)}
+.ln-irow .rt{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap}
+.ln-irow .ln-stars{font-size:13px}
+.ln-badges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));justify-items:center;gap:12px}
+.ln-badge{--rim:#a36b25;--metal:#ffda76;--face:#fff1c6;position:relative;isolation:isolate;display:grid;place-items:center;width:min(100%,84px);aspect-ratio:1;border:0;border-radius:50%;background:none}
+.ln-badge::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--rim);clip-path:polygon(50.0% 0.0%,57.6% 6.7%,67.1% 3.0%,72.0% 11.9%,82.1% 11.7%,83.7% 21.7%,93.3% 25.0%,91.3% 35.0%,99.2% 41.3%,94.0% 50.0%,99.2% 58.7%,91.3% 65.0%,93.3% 75.0%,83.7% 78.3%,82.1% 88.3%,72.0% 88.1%,67.1% 97.0%,57.6% 93.3%,50.0% 100.0%,42.4% 93.3%,32.9% 97.0%,28.0% 88.1%,17.9% 88.3%,16.3% 78.3%,6.7% 75.0%,8.7% 65.0%,0.8% 58.7%,6.0% 50.0%,0.8% 41.3%,8.7% 35.0%,6.7% 25.0%,16.3% 21.7%,17.9% 11.7%,28.0% 11.9%,32.9% 3.0%,42.4% 6.7%)}
+.ln-badge::after{content:"";position:absolute;inset:12%;z-index:-1;border-radius:50%;border:3px solid var(--metal);background:var(--face);box-shadow:0 0 0 2px var(--rim),inset 0 0 0 1px var(--rim)}
+.ln-badge .ic{font-size:28px;line-height:1}.ln-badge img.ic{width:58%;height:58%;object-fit:contain}
+.ln-badge.off{--rim:#9b9285;--metal:#d2cabd;--face:#e9e4dc}
+.ln-badge.off .ic{filter:grayscale(1);opacity:.65}
+.ln-dialog{width:min(360px,calc(100% - 32px));max-height:85dvh;padding:18px;color:var(--brown);margin:auto}
+.ln-dialog[open]{display:flex;flex-direction:column;gap:12px}
+.ln-dialog::backdrop{background:rgba(59,42,32,.48)}
+.ln-dialog-body{min-height:0;overflow:auto;overscroll-behavior:contain;line-height:1.6;font-size:14px}
+.ln-dialog-body p,.ln-dialog-body ul,.ln-dialog-body ol{margin:4px 0 10px}
+.ln-dialog-body ul,.ln-dialog-body ol{padding-left:1.5em}
+.ln-dialog-body summary{cursor:pointer;padding:10px 0;font-weight:800}
+.ln-dialog-body details{border-top:1px solid var(--line)}
+.ln-dialog-body h4{margin:12px 0 2px}
+.ln-dialog .sb-btn{align-self:flex-end;flex:none}
 .ln-tl{position:relative;list-style:none;margin:0;padding:0 0 0 36px}
 .ln-tl::before{content:"";position:absolute;left:12px;top:6px;bottom:6px;border-left:2px dashed var(--line,#EBEBEB)}
 .ln-tl li{position:relative;padding:6px 0 10px}
 .ln-tl li .ic{position:absolute;left:-36px;top:4px;width:24px;height:24px;border-radius:50%;background:var(--card,#fff);border:1.5px solid var(--line,#EBEBEB);display:flex;align-items:center;justify-content:center;font-size:11px}
 .ln-tl li b{display:block;font-size:14px;font-weight:600;line-height:1.45;color:var(--ink,#333)}
 .ln-tl li small{font-size:12px;color:var(--ink-2,#666);font-weight:400}
-.ln-weak{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line,#EBEBEB)}
-.ln-weak:last-child{border-bottom:0}
-.ln-weak .nm{flex:1;min-width:0;font-weight:600;font-size:14.5px;color:var(--ink,#333)}
-.ln-weak .nm small{display:block;font-size:12px;color:var(--chb-red,#D9322B);font-weight:600}
-.ln-weak .sb-btn{min-height:40px;padding:6px 14px;font-size:14px}
 .ln-gfoot{display:flex;flex-direction:column;gap:10px;margin-top:4px}
 /* ---------- consent ---------- */
 .ln-consent-card{background:var(--card,#fff);border:none;border-radius:var(--r-card,24px);padding:16px;box-shadow:var(--shadow-float,0 4px 20px rgba(0,0,0,.08));text-align:left;display:flex;flex-direction:column;gap:10px}
@@ -455,7 +454,7 @@
 @media (max-width:350px){
   .ln-title{font-size:20px}.ln-q{font-size:18px}.ln-qcard{font-size:16px}
   .ln-pcard{min-height:118px;padding:10px 6px}.ln-pcard .em{font-size:34px}
-  .ln-stop{width:86%}.ln-badges{grid-template-columns:repeat(2,1fr)}
+  .ln-stop{width:86%}
 }
 @media (prefers-reduced-motion:reduce){.ln-pup,.ln-ptr,.ln-target{animation:none!important}#sb-ticker .track{animation:none!important}}
 `);
@@ -614,7 +613,7 @@
         const d = isl(id);
         if (n) route.append(h('div', { class: 'ln-paw', 'aria-hidden': 'true' }, '🐾🐾'));
         route.append(h('div', { class: 'ln-stop' + (n === 0 ? ' first' : '') + (n % 2 ? ' alt' : ''), style: { animationDelay: n * 0.09 + 's' } },
-          h('span', { class: 'num' }, n + 1), SB.img(d.img, d.name, 'im'),
+          h('span', { class: 'num' }, n + 1), SB.img(d.img, '', 'im'),
           h('div', null, n === 0 ? h('span', { class: 'tag' }, '第一站') : null, h('b', null, d.name), h('small', null, d.service || ''))));
       });
       return h('div', { class: 'ln-wrap' },
@@ -1430,6 +1429,46 @@
     return s + '</svg>';
   }
 
+  function showDialog(title, content) {
+    const dialog = h('dialog', { class: 'ln-dialog sb-card', 'aria-label': title },
+      h('h3', { class: 'sb-h' }, title),
+      h('div', { class: 'ln-dialog-body' }, content),
+      h('button', { class: 'sb-btn alt', type: 'button', onclick: () => dialog.close() }, '關閉'));
+    dialog.addEventListener('close', () => dialog.remove(), { once: true });
+    SB.stage().append(dialog);
+    dialog.showModal();
+  }
+
+  function openGuide({ classic = false } = {}) {
+    const paragraph = (text) => h('p', null, text);
+    const section = (name, ...items) => h('details', null, h('summary', null, name), ...items);
+    const guide = h('div', null,
+      paragraph('每座島代表一種金融服務。讀懂一個觀念，再做一次模擬，看看你的島嶼如何從荒地變成森林。'),
+      h('h4', null, '第一次登島'),
+      h('ol', null,
+        h('li', null, '完成入島問卷，跟著新手任務到財寶大學上第一堂課。'),
+        h('li', null, '設定儲蓄目標或開啟防詐通知，就能讓存錢果園升到 Lv1。'),
+        h('li', null, '跟著今日推薦繼續，或點選想探索的島嶼。灰色的金融服務島也可以學習。')),
+      section('地圖怎麼操作？', paragraph(classic ? '拖曳地圖瀏覽群島，點一下島嶼即可登島。點指南針可回到全景。' : '用單指或滑鼠左鍵拖曳來平移，點右下箭頭可轉動群島。點一下島嶼即可登島。')),
+      section('島嶼怎麼升級？',
+        paragraph('每座島各自累計不同的知識與行動項目。同一項重做不會多算一次。'),
+        paragraph('知識包含讀完圖解、測驗達 70%、完成情境應用，或修完該島的大學課程。行動包含小遊戲獲得至少一星、完成模擬任務、試算或開啟提醒。'),
+        h('ul', null, h('li', null, 'Lv1：1 項知識＋1 項行動'), h('li', null, 'Lv2：2 項知識＋2 項行動'), h('li', null, 'Lv3：3 項知識＋2 項行動')),
+        paragraph('環境等級會讓島嶼更茂盛、建築長大。持有等級另外呈現服務使用狀態，會改變建築的顏色和裝飾。')),
+      section('財寶大學與我的成長', paragraph('從「我的成長」選擇「進入大學」。進入學院、讀完短課後點「我學會了」領取學分。每門課可領 1 學分，累積 4、8、12 學分，分別獲得學士、碩士、博士。'),
+        paragraph('完成任務可獲得柴寶幣。打開「我的成長」可查看學分、能力、各島最佳成績與學習歷程；點徽章可看取得條件。')),
+      h('h4', null, '各島玩法與冒險筆記'));
+    for (const d of SB.DATA.islands) {
+      const game = SB.games[d.game];
+      guide.append(section(d.name + (d.preview ? '（預覽）' : ''),
+        paragraph(d.tagline), game && paragraph('情境遊戲：' + game.title),
+        d.task && paragraph('模擬任務：' + d.task.title),
+        d.facts && h('ul', null, d.facts.map(fact => h('li', null, fact))),
+        d.good && paragraph('適合誰：' + d.good), d.care && paragraph('要注意：' + d.care)));
+    }
+    showDialog('柴寶島遊玩指南', guide);
+  }
+
   function openGrowth() {
     const S = SB.state, pf = S.profile || {};
     const P = personas(), p = P[pf.persona] || {};
@@ -1470,13 +1509,13 @@
 
     // islands
     content.append(h('h3', { class: 'ln-sec' }, '🏝️ 島嶼環境等級'),
-      h('div', { class: 'sb-card', style: 'padding:10px 16px;border-radius:var(--r-card,24px);box-shadow:var(--shadow-float,0 4px 20px rgba(0,0,0,.08));border:none;' }, ids.map((id) => {
+      h('div', { class: 'ln-island-grid' }, ids.map((id) => {
         const d = isl(id), s = SB.island(id), elv = SB.envLevel(id), hlv = SB.holdLevel(id);
-        return h('button', { class: 'ln-irow', onclick: () => { SB.closeOverlay(ov); setTimeout(() => SB.emit('nav', { island: id }), 320); } },
-          SB.img(d.img, d.name, 'im'),
+        return h('button', { class: 'ln-irow sb-card', onclick: () => { SB.closeOverlay(ov); setTimeout(() => SB.emit('nav', { island: id }), 320); } },
+          SB.img(d.img, '', 'im'),
           h('div', { class: 'mid' },
             h('b', null, d.name),
-            h('span', { class: 'sb-muted', style: 'font-size:12px;font-weight:500;margin-left:6px;color:var(--ink-2,#666);' }, `環境 Lv${elv}・持有 Lv${hlv}`),
+            h('small', null, `環境 Lv${elv}・持有 Lv${hlv}`),
             h('div', { class: 'ln-segs', 'aria-label': `環境等級 ${elv}/3` }, [0, 1, 2].map((k) => h('i', { class: k < elv ? 'on' : '' })))),
           h('div', { class: 'rt' }, stars(s.game || 0), h('small', null, s.quiz ? `測驗 ${s.quiz}%` : '測驗 —')));
       })));
@@ -1485,19 +1524,12 @@
     content.append(h('h3', { class: 'ln-sec' }, `🏅 徽章（${S.badges.length}/${Object.keys(SB.BADGES).length}）`),
       h('div', { class: 'ln-badges' }, Object.entries(SB.BADGES).map(([k, b]) => {
         const on = S.badges.includes(k);
-        return h('div', { class: 'ln-badge' + (on ? '' : ' off'), title: b.desc },
-          SB.img('icons/badge-' + k, '', 'ic', b.icon), h('b', null, on ? b.name : '🔒 ' + b.name), h('small', null, b.desc));
+        const status = on ? '已獲得' : '尚未獲得';
+        return h('button', { type: 'button', class: 'ln-badge' + (on ? '' : ' off'),
+          'aria-label': b.name + '，' + status,
+          onclick: () => showDialog(b.name, h('div', null, h('b', null, status), h('p', null, b.desc))) },
+          k === 'first-step' ? SB.img('icons/badge-first-step', '', 'ic', b.icon) : h('span', { class: 'ic', 'aria-hidden': 'true' }, b.icon));
       })));
-
-    // weak concepts
-    const weak = Object.keys(S.concepts || {}).map((c) => [c, SB.conceptAccuracy(c)]).filter(([, a]) => a != null && a < 0.6).sort((a, b) => a[1] - b[1]);
-    content.append(h('h3', { class: 'ln-sec' }, '🎯 弱點概念'),
-      h('div', { class: 'sb-card', style: 'padding:10px 16px;border-radius:var(--r-card,24px);box-shadow:var(--shadow-float,0 4px 20px rgba(0,0,0,.08));border:none;' }, weak.length ? weak.map(([c, a]) => {
-        const iid = conceptIsland(c);
-        return h('div', { class: 'ln-weak' },
-          h('div', { class: 'nm' }, conceptName(c), h('small', null, `正確率 ${Math.round(a * 100)}%${iid ? '・' + isl(iid).name : ''}`)),
-          iid ? h('button', { class: 'sb-btn sun', onclick: () => { SB.closeOverlay(ov); setTimeout(() => startQuiz(iid), 320); } }, '去練習') : null);
-      }) : h('p', { class: 'ln-empty' }, Object.keys(S.concepts || {}).length ? '目前沒有弱點概念，太棒了！✨' : '做完測驗後，柴寶會在這裡標出需要加強的概念。')));
 
     // timeline
     const ICON = { read: '📖', game: '🎮', quiz: '📝', task: '📱', badge: '🏅', uni: '🎓', calc: '🎯', alert: '🔔' };
@@ -1510,7 +1542,6 @@
 
     // footer
     content.append(h('div', { class: 'ln-gfoot' },
-      h('button', { class: 'sb-btn alt block', onclick: () => { SB.closeOverlay(ov); setTimeout(onboarding, 340); } }, '🧭 重新做入島問卷'),
       h('button', { class: 'sb-btn block', onclick: () => SB.modal({
         title: '要清除所有進度嗎？',
         html: '柴寶幣、徽章、島嶼建設和學習歷程都會歸零，而且<b>無法復原</b>喔。',
@@ -1524,6 +1555,7 @@
     startQuiz,
     startTask,
     openGrowth,
+    openGuide,
     nextAction,
     openUniversity,
     showBeginnerTasks,

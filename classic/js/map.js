@@ -169,6 +169,7 @@
 .mp-bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--mint),#8ee0a8);border-radius:9px;transition:width .6s cubic-bezier(.34,1.3,.64,1)}
 .mp-hud-r{display:flex;align-items:center;gap:6px;flex:none}
 .mp-coin{display:flex;align-items:center;gap:4px;height:40px;padding:0 11px 0 7px;background:var(--card);border:3px solid var(--brown);border-radius:99px;box-shadow:0 4px 0 var(--brown);font:900 15px var(--num)}
+.mp-info{flex:none;width:44px;height:44px;justify-content:center;padding:0;font:bold 22px Georgia,serif}
 .mp-coin .ic{font-size:18px;line-height:1}
 .mp-coin.mp-ding{animation:mpDing .5s cubic-bezier(.34,1.56,.64,1)}
 @keyframes mpDing{40%{transform:scale(1.18)}}
@@ -618,6 +619,7 @@
         h('div', { class: 'mp-brand-t' }, h('b', null, '柴寶島'),
           h('span', { class: 'mp-build', 'aria-label': '島嶼建設進度' }, h('span', { class: 'mp-bar' }, hudBar), hudTxt))),
       h('div', { class: 'mp-hud-r' },
+        h('button', { type: 'button', class: 'mp-coin mp-info', 'aria-label': '遊玩指南', onclick: () => SB.learn.openGuide({ classic: true }) }, 'i'),
         hudCoin,
         h('button', { class: 'mp-grow', onclick: () => (SB.learn && SB.learn.openGrowth ? SB.learn.openGrowth() : SB.toast('「我的成長」準備中', '🚧')) },
           h('span', { class: 'ic' }, '📈'), h('span', null, '我的成長'))),
