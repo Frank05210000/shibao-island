@@ -1,0 +1,5 @@
+# ml gitignore
+data/
+__pycache__/
+*.pyc
+.pytest_cache/

@@ -1,0 +1,500 @@
+{
+  "activity": {
+    "clustering_type": "activity",
+    "selected_k": 2,
+    "k_evaluations": [
+      {
+        "k": 2,
+        "silhouette": 0.2455,
+        "davies_bouldin": 2.2617,
+        "stability": 0.9318,
+        "score": 0.725
+      },
+      {
+        "k": 3,
+        "silhouette": 0.2341,
+        "davies_bouldin": 2.6159,
+        "stability": 0.7591,
+        "score": 0.4699
+      },
+      {
+        "k": 4,
+        "silhouette": 0.1664,
+        "davies_bouldin": 2.6008,
+        "stability": 0.6593,
+        "score": 0.3056
+      },
+      {
+        "k": 5,
+        "silhouette": 0.1574,
+        "davies_bouldin": 2.4497,
+        "stability": 0.6455,
+        "score": 0.313
+      },
+      {
+        "k": 6,
+        "silhouette": 0.2,
+        "davies_bouldin": 2.139,
+        "stability": 0.4986,
+        "score": 0.2708
+      },
+      {
+        "k": 7,
+        "silhouette": 0.1581,
+        "davies_bouldin": 2.1846,
+        "stability": 0.5293,
+        "score": 0.2504
+      },
+      {
+        "k": 8,
+        "silhouette": 0.0782,
+        "davies_bouldin": 2.1639,
+        "stability": 0.6493,
+        "score": 0.2946
+      },
+      {
+        "k": 9,
+        "silhouette": 0.0843,
+        "davies_bouldin": 2.037,
+        "stability": 0.6179,
+        "score": 0.2948
+      },
+      {
+        "k": 10,
+        "silhouette": 0.0862,
+        "davies_bouldin": 1.9673,
+        "stability": 0.6395,
+        "score": 0.3322
+      }
+    ],
+    "km_gmm_ari": 0.1995,
+    "gmm_bic": 133153.84,
+    "tree_text": "|--- badges_count <= 0.07\n|   |--- active_days_30d <= 0.68\n|   |   |--- active_days_30d <= 0.39\n|   |   |   |--- class: 0\n|   |   |--- active_days_30d >  0.39\n|   |   |   |--- class: 0\n|   |--- active_days_30d >  0.68\n|   |   |--- active_days_30d <= 1.26\n|   |   |   |--- class: 0\n|   |   |--- active_days_30d >  1.26\n|   |   |   |--- class: 1\n|--- badges_count >  0.07\n|   |--- active_days_30d <= 0.10\n|   |   |--- active_days_30d <= -0.48\n|   |   |   |--- class: 0\n|   |   |--- active_days_30d >  -0.48\n|   |   |   |--- class: 0\n|   |--- active_days_30d >  0.10\n|   |   |--- active_days_30d <= 0.68\n|   |   |   |--- class: 1\n|   |   |--- active_days_30d >  0.68\n|   |   |   |--- class: 1\n",
+    "tree_surrogate_accuracy": 0.9077,
+    "ari_with_latent_persona": -0.0006,
+    "ari_with_dominant_latent_interest": 0.0002,
+    "cluster_centers": {
+      "Cluster_0": {
+        "savings_env_level": 0.163,
+        "payment_env_level": 0.184,
+        "credit_env_level": 0.171,
+        "invest_env_level": 0.139,
+        "loan_env_level": 0.079,
+        "insure_env_level": 0.153,
+        "fx_env_level": 0.079,
+        "trust_env_level": 0.102,
+        "savings_visit_organic_30d": 0.39,
+        "payment_visit_organic_30d": 0.329,
+        "credit_visit_organic_30d": 0.331,
+        "invest_visit_organic_30d": 0.331,
+        "loan_visit_organic_30d": 0.169,
+        "insure_visit_organic_30d": 0.277,
+        "fx_visit_organic_30d": 0.25,
+        "trust_visit_organic_30d": 0.265,
+        "active_days_30d": 3.529,
+        "days_since_onboard": 31.549,
+        "badges_count": 0.169
+      },
+      "Cluster_1": {
+        "savings_env_level": 0.639,
+        "payment_env_level": 0.579,
+        "credit_env_level": 0.62,
+        "invest_env_level": 0.561,
+        "loan_env_level": 0.3,
+        "insure_env_level": 0.518,
+        "fx_env_level": 0.398,
+        "trust_env_level": 0.426,
+        "savings_visit_organic_30d": 1.319,
+        "payment_visit_organic_30d": 1.033,
+        "credit_visit_organic_30d": 1.112,
+        "invest_visit_organic_30d": 1.142,
+        "loan_visit_organic_30d": 0.558,
+        "insure_visit_organic_30d": 0.913,
+        "fx_visit_organic_30d": 0.899,
+        "trust_visit_organic_30d": 0.881,
+        "active_days_30d": 8.55,
+        "days_since_onboard": 34.438,
+        "badges_count": 1.066
+      }
+    },
+    "crosstab_m06": {
+      "S00": {
+        "0": 1452,
+        "1": 4631
+      },
+      "S01": {
+        "0": 1173,
+        "1": 5203
+      },
+      "S02": {
+        "0": 59841,
+        "1": 12354
+      },
+      "S03": {
+        "0": 2744,
+        "1": 6239
+      },
+      "S04": {
+        "0": 0,
+        "1": 2
+      },
+      "S05": {
+        "0": 1651,
+        "1": 2440
+      },
+      "S06": {
+        "0": 60,
+        "1": 171
+      },
+      "S07": {
+        "0": 538,
+        "1": 1497
+      },
+      "S08": {
+        "0": 0,
+        "1": 4
+      }
+    }
+  },
+  "interest": {
+    "clustering_type": "interest",
+    "selected_k": 9,
+    "k_evaluations": [
+      {
+        "k": 2,
+        "silhouette": 0.1263,
+        "davies_bouldin": 3.1725,
+        "stability": 0.0126,
+        "score": -0.4955
+      },
+      {
+        "k": 3,
+        "silhouette": 0.1076,
+        "davies_bouldin": 2.6207,
+        "stability": 0.1788,
+        "score": -0.2378
+      },
+      {
+        "k": 4,
+        "silhouette": 0.1105,
+        "davies_bouldin": 2.4757,
+        "stability": 0.2588,
+        "score": -0.1259
+      },
+      {
+        "k": 5,
+        "silhouette": 0.1297,
+        "davies_bouldin": 2.1622,
+        "stability": 0.3988,
+        "score": 0.096
+      },
+      {
+        "k": 6,
+        "silhouette": 0.1332,
+        "davies_bouldin": 2.0324,
+        "stability": 0.5502,
+        "score": 0.2769
+      },
+      {
+        "k": 7,
+        "silhouette": 0.1387,
+        "davies_bouldin": 1.8769,
+        "stability": 0.4086,
+        "score": 0.1719
+      },
+      {
+        "k": 8,
+        "silhouette": 0.1426,
+        "davies_bouldin": 1.7024,
+        "stability": 0.5649,
+        "score": 0.367
+      },
+      {
+        "k": 9,
+        "silhouette": 0.1293,
+        "davies_bouldin": 1.5602,
+        "stability": 0.6293,
+        "score": 0.4466
+      },
+      {
+        "k": 10,
+        "silhouette": 0.1315,
+        "davies_bouldin": 1.6266,
+        "stability": 0.6306,
+        "score": 0.4368
+      }
+    ],
+    "km_gmm_ari": 0.2183,
+    "gmm_bic": -126318.76,
+    "tree_text": "|--- fx_env_level <= 0.71\n|   |--- prop_visit_fx <= 0.05\n|   |   |--- prop_visit_invest <= 0.97\n|   |   |   |--- class: 5\n|   |   |--- prop_visit_invest >  0.97\n|   |   |   |--- class: 6\n|   |--- prop_visit_fx >  0.05\n|   |   |--- prop_visit_fx <= 0.09\n|   |   |   |--- class: 1\n|   |   |--- prop_visit_fx >  0.09\n|   |   |   |--- class: 1\n|--- fx_env_level >  0.71\n|   |--- prop_visit_fx <= 0.50\n|   |   |--- loan_env_level <= 3.12\n|   |   |   |--- class: 3\n|   |   |--- loan_env_level >  3.12\n|   |   |   |--- class: 2\n|   |--- prop_visit_fx >  0.50\n|   |   |--- loan_env_level <= 3.12\n|   |   |   |--- class: 3\n|   |   |--- loan_env_level >  3.12\n|   |   |   |--- class: 2\n",
+    "tree_surrogate_accuracy": 0.4071,
+    "ari_with_latent_persona": 0.0393,
+    "ari_with_dominant_latent_interest": 0.0538,
+    "cluster_centers": {
+      "Cluster_0": {
+        "prop_visit_savings": 0.113,
+        "prop_visit_payment": 0.072,
+        "prop_visit_credit": 0.571,
+        "prop_visit_invest": 0.069,
+        "prop_visit_loan": 0.026,
+        "prop_visit_insure": 0.047,
+        "prop_visit_fx": 0.048,
+        "prop_visit_trust": 0.054,
+        "savings_env_level": 0.25,
+        "payment_env_level": 0.182,
+        "credit_env_level": 1.079,
+        "invest_env_level": 0.2,
+        "loan_env_level": 0.051,
+        "insure_env_level": 0.123,
+        "fx_env_level": 0.06,
+        "trust_env_level": 0.084
+      },
+      "Cluster_1": {
+        "prop_visit_savings": 0.129,
+        "prop_visit_payment": 0.115,
+        "prop_visit_credit": 0.113,
+        "prop_visit_invest": 0.117,
+        "prop_visit_loan": 0.116,
+        "prop_visit_insure": 0.106,
+        "prop_visit_fx": 0.185,
+        "prop_visit_trust": 0.119,
+        "savings_env_level": 0.051,
+        "payment_env_level": 0.063,
+        "credit_env_level": 0.059,
+        "invest_env_level": 0.036,
+        "loan_env_level": 0.014,
+        "insure_env_level": 0.047,
+        "fx_env_level": 0.006,
+        "trust_env_level": 0.018
+      },
+      "Cluster_2": {
+        "prop_visit_savings": 0.098,
+        "prop_visit_payment": 0.065,
+        "prop_visit_credit": 0.088,
+        "prop_visit_invest": 0.09,
+        "prop_visit_loan": 0.417,
+        "prop_visit_insure": 0.1,
+        "prop_visit_fx": 0.058,
+        "prop_visit_trust": 0.083,
+        "savings_env_level": 0.278,
+        "payment_env_level": 0.195,
+        "credit_env_level": 0.259,
+        "invest_env_level": 0.264,
+        "loan_env_level": 1.218,
+        "insure_env_level": 0.466,
+        "fx_env_level": 0.13,
+        "trust_env_level": 0.251
+      },
+      "Cluster_3": {
+        "prop_visit_savings": 0.129,
+        "prop_visit_payment": 0.098,
+        "prop_visit_credit": 0.11,
+        "prop_visit_invest": 0.11,
+        "prop_visit_loan": 0.036,
+        "prop_visit_insure": 0.071,
+        "prop_visit_fx": 0.382,
+        "prop_visit_trust": 0.065,
+        "savings_env_level": 0.44,
+        "payment_env_level": 0.392,
+        "credit_env_level": 0.47,
+        "invest_env_level": 0.385,
+        "loan_env_level": 0.099,
+        "insure_env_level": 0.267,
+        "fx_env_level": 1.184,
+        "trust_env_level": 0.185
+      },
+      "Cluster_4": {
+        "prop_visit_savings": 0.091,
+        "prop_visit_payment": 0.075,
+        "prop_visit_credit": 0.074,
+        "prop_visit_invest": 0.085,
+        "prop_visit_loan": 0.036,
+        "prop_visit_insure": 0.52,
+        "prop_visit_fx": 0.046,
+        "prop_visit_trust": 0.073,
+        "savings_env_level": 0.189,
+        "payment_env_level": 0.225,
+        "credit_env_level": 0.186,
+        "invest_env_level": 0.172,
+        "loan_env_level": 0.086,
+        "insure_env_level": 1.086,
+        "fx_env_level": 0.069,
+        "trust_env_level": 0.137
+      },
+      "Cluster_5": {
+        "prop_visit_savings": 0.124,
+        "prop_visit_payment": 0.547,
+        "prop_visit_credit": 0.085,
+        "prop_visit_invest": 0.065,
+        "prop_visit_loan": 0.026,
+        "prop_visit_insure": 0.051,
+        "prop_visit_fx": 0.051,
+        "prop_visit_trust": 0.051,
+        "savings_env_level": 0.3,
+        "payment_env_level": 1.186,
+        "credit_env_level": 0.246,
+        "invest_env_level": 0.135,
+        "loan_env_level": 0.045,
+        "insure_env_level": 0.117,
+        "fx_env_level": 0.07,
+        "trust_env_level": 0.088
+      },
+      "Cluster_6": {
+        "prop_visit_savings": 0.11,
+        "prop_visit_payment": 0.076,
+        "prop_visit_credit": 0.092,
+        "prop_visit_invest": 0.547,
+        "prop_visit_loan": 0.025,
+        "prop_visit_insure": 0.046,
+        "prop_visit_fx": 0.048,
+        "prop_visit_trust": 0.056,
+        "savings_env_level": 0.236,
+        "payment_env_level": 0.196,
+        "credit_env_level": 0.292,
+        "invest_env_level": 1.018,
+        "loan_env_level": 0.053,
+        "insure_env_level": 0.135,
+        "fx_env_level": 0.068,
+        "trust_env_level": 0.086
+      },
+      "Cluster_7": {
+        "prop_visit_savings": 0.095,
+        "prop_visit_payment": 0.076,
+        "prop_visit_credit": 0.076,
+        "prop_visit_invest": 0.081,
+        "prop_visit_loan": 0.035,
+        "prop_visit_insure": 0.086,
+        "prop_visit_fx": 0.055,
+        "prop_visit_trust": 0.495,
+        "savings_env_level": 0.244,
+        "payment_env_level": 0.286,
+        "credit_env_level": 0.231,
+        "invest_env_level": 0.223,
+        "loan_env_level": 0.093,
+        "insure_env_level": 0.33,
+        "fx_env_level": 0.096,
+        "trust_env_level": 1.158
+      },
+      "Cluster_8": {
+        "prop_visit_savings": 0.61,
+        "prop_visit_payment": 0.07,
+        "prop_visit_credit": 0.074,
+        "prop_visit_invest": 0.071,
+        "prop_visit_loan": 0.027,
+        "prop_visit_insure": 0.053,
+        "prop_visit_fx": 0.048,
+        "prop_visit_trust": 0.046,
+        "savings_env_level": 1.122,
+        "payment_env_level": 0.242,
+        "credit_env_level": 0.257,
+        "invest_env_level": 0.18,
+        "loan_env_level": 0.054,
+        "insure_env_level": 0.143,
+        "fx_env_level": 0.065,
+        "trust_env_level": 0.089
+      }
+    },
+    "crosstab_m06": {
+      "S00": {
+        "0": 712,
+        "1": 19,
+        "2": 255,
+        "3": 1169,
+        "4": 229,
+        "5": 1137,
+        "6": 1009,
+        "7": 334,
+        "8": 1219
+      },
+      "S01": {
+        "0": 743,
+        "1": 65,
+        "2": 672,
+        "3": 916,
+        "4": 619,
+        "5": 1133,
+        "6": 693,
+        "7": 697,
+        "8": 838
+      },
+      "S02": {
+        "0": 6726,
+        "1": 18580,
+        "2": 4785,
+        "3": 7218,
+        "4": 6882,
+        "5": 6858,
+        "6": 8027,
+        "7": 6456,
+        "8": 6663
+      },
+      "S03": {
+        "0": 410,
+        "1": 20,
+        "2": 2028,
+        "3": 795,
+        "4": 2013,
+        "5": 703,
+        "6": 562,
+        "7": 1909,
+        "8": 543
+      },
+      "S04": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 2,
+        "4": 0,
+        "5": 0,
+        "6": 0,
+        "7": 0,
+        "8": 0
+      },
+      "S05": {
+        "0": 1144,
+        "1": 23,
+        "2": 200,
+        "3": 782,
+        "4": 239,
+        "5": 755,
+        "6": 39,
+        "7": 282,
+        "8": 627
+      },
+      "S06": {
+        "0": 34,
+        "1": 0,
+        "2": 14,
+        "3": 45,
+        "4": 0,
+        "5": 14,
+        "6": 77,
+        "7": 18,
+        "8": 29
+      },
+      "S07": {
+        "0": 198,
+        "1": 5,
+        "2": 109,
+        "3": 435,
+        "4": 87,
+        "5": 157,
+        "6": 904,
+        "7": 114,
+        "8": 26
+      },
+      "S08": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 1,
+        "5": 0,
+        "6": 2,
+        "7": 1,
+        "8": 0
+      }
+    }
+  },
+  "model_version": "2026-11-30-seed42-n50000-b924d86f"
+}
