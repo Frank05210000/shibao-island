@@ -1357,7 +1357,7 @@
         wrap.append(h('button', { class: 'ln-dpill', 'aria-label': '展開新手任務', onclick: () => { setMin(false); renderDock(); } },
           h('span', { class: 'dot' }), `🐾 新手任務 (${bDoneCount}/3)`));
       } else {
-        const nextTitle = !t1Done ? '① 財寶大學：存款保險保障什麼（知識）' : !t2Done ? '② 設定儲蓄目標（行動）' : '③ 開啟防詐通知（行動）';
+        const nextTitle = !t1Done ? '① 財寶大學：認識存款保險' : !t2Done ? '② 設定儲蓄目標' : '③ 開啟防詐通知';
         const card = h('button', {
           class: 'ln-dcard',
           'aria-label': '新手任務：' + nextTitle,
@@ -1366,8 +1366,7 @@
         SB.img('island-savings', '存款島', 'im'),
         h('span', { class: 'tx' },
           h('span', { class: 'k' }, '🐾 新手任務', h('span', { class: 'sb-muted' }, `・${bDoneCount} / 3 完成`)),
-          h('span', { class: 'a' }, nextTitle),
-          h('span', { class: 't' }, SB.envLevel('savings') >= 1 ? '🎉 存款島已達 Lv1！點擊完成剩餘任務 ›' : '💡 完成 1 知識＋1 行動，升級存款島 Lv1 ›')),
+          h('span', { class: 'a' }, nextTitle)),
         h('span', { class: 'go', 'aria-hidden': 'true' }, '›'));
         const min = h('button', { class: 'ln-dmin', 'aria-label': '收合新手任務', onclick: (e) => { e.stopPropagation(); setMin(true); renderDock(); } }, h('i', null, '▾'));
         wrap.append(card, min);
@@ -1449,7 +1448,8 @@
         h('li', null, '完成入島問卷，跟著新手任務到財寶大學上第一堂課。'),
         h('li', null, '設定儲蓄目標或開啟防詐通知，就能讓存錢果園升到 Lv1。'),
         h('li', null, '跟著今日推薦繼續，或點選想探索的島嶼。灰色的金融服務島也可以學習。')),
-      section('地圖怎麼操作？', paragraph(classic ? '拖曳地圖瀏覽群島，點一下島嶼即可登島。點指南針可回到全景。' : '用單指或滑鼠左鍵拖曳來平移，點右下箭頭可轉動群島。點一下島嶼即可登島。')),
+      section('地圖怎麼操作？', paragraph(classic ? '拖曳地圖瀏覽群島，點一下島嶼即可登島。點指南針可回到全景。' : '用單指或滑鼠左鍵拖曳來平移，點右下箭頭切換六個方位，用滑鼠滾輪可放大或縮小。點一下島嶼即可登島。')),
+      section('「經營中！」是什麼？', paragraph('島名旁的綠色標記表示你已在原型中啟用該島對應的金融服務。點標記可查看服務；尚未啟用也可以登島學習。')),
       section('島嶼怎麼升級？',
         paragraph('每座島各自累計不同的知識與行動項目。同一項重做不會多算一次。'),
         paragraph('知識包含讀完圖解、測驗達 70%、完成情境應用，或修完該島的大學課程。行動包含小遊戲獲得至少一星、完成模擬任務、試算或開啟提醒。'),

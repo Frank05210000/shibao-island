@@ -1209,7 +1209,7 @@ const CSS = `
   font: 700 14px var(--num, ui-rounded, system-ui, sans-serif);
   color: var(--ink, #333333);
 }
-.m3-info { width:44px;height:44px;padding:0;justify-content:center;color:var(--brown);font:bold 24px Georgia,serif;cursor:pointer }
+.m3-info { aspect-ratio:1;flex:none;padding:0;justify-content:center;color:var(--brown);font:bold 24px Georgia,serif;cursor:pointer }
 @media(max-width:359px){.m3-hud{padding-inline:5px}.m3-hud-r{gap:3px}.m3-brand{padding-right:6px;gap:3px}.m3-brand-pup{width:28px;height:28px}.m3-grow-btn{padding-inline:5px}}
 .m3-coin-ic {
   font-size: 16px;
@@ -1363,16 +1363,25 @@ function orthoFrame(cw, ch) {
   ortho.updateProjectionMatrix();
 }
 
+const VIEW_COUNT = 6;
+let viewStop = 0;
+
 function rotateView(dir) {
   if (!ctl2.enabled) return;
   cancelTween('view');
-  const offset = ortho.position.clone().sub(ctl2.target);
-  tween(0.55, 0, (p) => {
-    ortho.position.copy(offset).applyAxisAngle(AX.y, dir * 60 * DEG * easeInOut(p)).add(ctl2.target);
+  viewStop = (viewStop + dir + VIEW_COUNT) % VIEW_COUNT;
+  const goal = viewStop * 2 * Math.PI / VIEW_COUNT;
+  const start = Math.atan2(ortho.position.x - ctl2.target.x, ortho.position.z - ctl2.target.z);
+  const delta = Math.atan2(Math.sin(goal - start), Math.cos(goal - start));
+  function place(yaw) {
+    const radius = ISO_DIST * Math.cos(ISO_EL);
+    ortho.position.set(radius * Math.sin(yaw), ISO_DIST * Math.sin(ISO_EL), radius * Math.cos(yaw)).add(ctl2.target);
     ortho.lookAt(ctl2.target);
     orthoFrame(wrapEl.clientWidth, wrapEl.clientHeight);
     dirty = true;
-  }, null, 'view');
+  }
+  if (SB.REDUCED) place(goal);
+  else tween(0.55, 0, p => place(p === 1 ? goal : start + delta * easeInOut(p)), null, 'view');
 }
 
 function moveTarget(destTarget, destZoom, duration) {
@@ -2326,7 +2335,7 @@ function init(mapWrapEl, hudEl) {
   ctl2 = new OrbitControls(ortho, renderer.domElement);
   Object.assign(ctl2, {
     enableRotate: false,
-    enableZoom: false,
+    enableZoom: true,
     mouseButtons: { LEFT: THREE.MOUSE.PAN, MIDDLE: null, RIGHT: null },
     touches: { ONE: THREE.TOUCH.PAN, TWO: null },
     minZoom: 0.7,
@@ -2335,9 +2344,9 @@ function init(mapWrapEl, hudEl) {
     enabled: true,
   });
   ctl2.addEventListener('start', () => {
-    cancelTween('view');
     cancelTween('cam_target');
   });
+  viewStop = 0;
   ctl2.target.set(0, 1, 0);
 
   // 初始相機位置

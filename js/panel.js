@@ -1,4 +1,4 @@
-/* 柴寶島 panel — island page (bottom sheet): dual-axis progress, conditions, service link, notes. See SPEC.md */
+/* 柴寶島 panel — island page (bottom sheet): dual-axis progress, conditions and service access. See SPEC.md */
 (function () {
   'use strict';
   const SB = (window.SB = window.SB || {});
@@ -13,16 +13,20 @@
 
   const CSS = `
 .pn{--pn-c:#5cc58a;padding-bottom:12px;user-select:text}
-.pn-hero{position:relative;margin:-6px -16px 12px;padding:12px 16px 16px;display:grid;grid-template-columns:118px 1fr;gap:12px;align-items:center;
+.pn-hero{position:relative;margin:-6px -16px 12px;padding:12px 16px 16px;display:grid;grid-template-columns:clamp(68px,21vw,108px) minmax(0,1fr);gap:12px;align-items:center;
   background:linear-gradient(180deg,var(--p-card-bg,var(--p-mint,#DCF1F0)) 0%,var(--card,#FFFFFF) 100%);border-radius:0 0 var(--r-card,28px) var(--r-card,28px)}
-.pn-art{width:118px;height:118px;object-fit:contain;filter:drop-shadow(0 4px 12px rgba(0,0,0,.08));animation:pnHop 3s ease-in-out infinite}
+.pn-art{width:100%;height:auto;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 4px 12px rgba(0,0,0,.08));animation:pnHop 3s ease-in-out infinite}
 span.pn-art{font-size:76px}
 @keyframes pnHop{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 .pn-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
 .pn-chips .sb-chip{font-size:11.5px;font-weight:500;padding:3px 10px;background:var(--card,#fff);border:none;border-radius:var(--r-pill,999px);color:var(--ink-2,#666)}
 .pn-chips .pn-route{background:var(--chb-yellow,#FFC72C);color:var(--ink,#333);font-weight:600}
-.pn-name{margin:0;font:700 24px/1.2 var(--round);letter-spacing:.01em;color:var(--ink,#333);text-shadow:none}
-.pn-tagline{margin:6px 0 0;font:500 13.5px/1.5 var(--round);color:var(--ink-2,#666)}
+.pn-chips .pn-services{display:block;line-height:1.5}
+.pn-services span{display:inline-block;white-space:nowrap}
+.pn-title{display:flex;align-items:center;flex-wrap:wrap;column-gap:8px;row-gap:4px;padding-block:4px}
+.pn-service{background:var(--pill);color:var(--ink-2);font:600 13px/1.4 var(--round);padding:6px 10px;border-radius:10px;white-space:nowrap}
+.pn-service.active{color:white;background:#207458}
+.pn-name{margin:0;white-space:nowrap;font:700 24px/1.55 var(--round);letter-spacing:.01em;color:var(--ink,#333);text-shadow:none}
 
 /* dual axis progress */
 .pn-dual{margin:4px 0 12px;padding:16px;display:flex;flex-direction:column;gap:12px;background:var(--card,#fff);border:none;border-radius:var(--r-card,28px);box-shadow:var(--shadow-float,0 4px 20px rgba(0,0,0,.08))}
@@ -35,14 +39,12 @@ span.pn-art{font-size:76px}
 .pn-dual-bar i{display:block;height:100%;border-radius:var(--r-pill,999px);transition:width .5s cubic-bezier(.34,1.3,.64,1)}
 .pn-dual-bar.hold i{background:var(--chb-yellow,#FFC72C)}
 .pn-dual-bar.env i{background:var(--chb-red,#D9322B)}
-.pn-dual-explain{margin:2px 0 0;font:400 12px/1.45 var(--round);color:var(--ink-2,#666);background:var(--pill,#ECECEC);border-radius:12px;padding:6px 12px}
 
-/* grey island & service callout */
-.pn-grey-card{position:relative;overflow:hidden;margin:4px 0 12px;background:var(--pill,#ECECEC);border:1.5px dashed var(--line,#EBEBEB);border-radius:var(--r-card,28px);padding:16px;text-align:left}
-.pn-held-card{position:relative;overflow:hidden;margin:4px 0 12px;display:flex;align-items:center;justify-content:space-between;background:var(--p-mint,#DCF1F0);border:none;border-radius:var(--r-card,28px);padding:14px 16px;box-shadow:var(--shadow-float,0 4px 20px rgba(0,0,0,.08))}
 
 /* conditions section */
 .pn-cond-sec{margin:12px 0 6px}
+.pn-cond-gh,.pn-dual-h,.pn-sec{flex-wrap:wrap;row-gap:6px}
+.pn-cond-gh .cnt,.pn-dual-h .lv,.pn-sec small{white-space:nowrap}
 .pn-cond-grid{display:grid;gap:12px}
 .pn-cond-group{position:relative;overflow:hidden;background:var(--p-card-bg,var(--card,#fff));border:none;border-radius:var(--r-card,28px);padding:18px;box-shadow:var(--shadow-float,0 4px 20px rgba(0,0,0,.08))}
 .pn-cond-group::after{content:"";position:absolute;top:0;right:0;width:56px;height:56px;background:var(--p-card-c,var(--p-mint-c,#C6E8E6));border-bottom-left-radius:36px;pointer-events:none;opacity:.7}
@@ -62,7 +64,7 @@ span.pn-art{font-size:76px}
 .pn-car{position:relative;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;margin:0 -16px;padding:4px 16px 12px;
   scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
 .pn-car::-webkit-scrollbar{display:none}
-.pn-step{flex:0 0 84%;scroll-snap-align:center;display:flex;flex-direction:column;background:var(--card,#fff);border:none;border-radius:var(--r-card,28px);overflow:hidden;box-shadow:var(--shadow-float,0 4px 20px rgba(0,0,0,.08))}
+.pn-step{flex:0 0 90%;scroll-snap-align:center;display:flex;flex-direction:column;background:var(--card,#fff);border:none;border-radius:var(--r-card,28px);overflow:hidden;box-shadow:var(--shadow-float,0 4px 20px rgba(0,0,0,.08))}
 .pn-step-art{position:relative;height:128px;display:grid;place-items:center;background:
   radial-gradient(circle at 18% 78%,rgba(255,255,255,.7) 0 16px,transparent 17px),
   radial-gradient(circle at 84% 22%,rgba(255,255,255,.6) 0 26px,transparent 27px),
@@ -131,7 +133,7 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
 .pn-switch i{position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:#fff;border:none;box-shadow:0 2px 6px rgba(0,0,0,.15);transition:transform .2s}
 .pn-switch.on i{transform:translateX(20px);background:#1F7A6F}
 
-@media (max-width:359px){.pn-hero{grid-template-columns:92px 1fr}.pn-art{width:92px;height:92px}.pn-name{font-size:22px}}
+@media (max-width:359px){.pn-hero{gap:8px}.pn-name{font-size:21px}.pn-cond-group{padding:14px}.pn-act{gap:8px;padding-inline:10px}.pn-step-txt{padding-inline:12px}}
 `;
 
   let cur = null; // { id, root, parts, d, isReached }
@@ -161,28 +163,14 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
           h('span', { class: 'tag' }, '🌿 環境等級（學習）'),
           h('span', { class: 'lv' + (el === 3 ? ' full' : '') }, `Lv ${el}/3・${envLabels[el] || ''}`)),
         h('div', { class: 'pn-dual-bar env', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 3, 'aria-valuenow': el },
-          h('i', { style: { width: (el / 3) * 100 + '%' } }))),
-      h('p', { class: 'pn-dual-explain' }, '💡 建築看你用了哪些服務；環境看你學會、做到多少。兩軸互不干擾！'));
+          h('i', { style: { width: (el / 3) * 100 + '%' } }))));
   }
 
-  function serviceCardPart(id, d) {
-    const isHeld = SB.isHeld(id);
-    const hl = SB.holdLevel(id);
-
-    if (!isHeld) {
-      return h('div', { class: 'pn-grey-card' },
-        h('div', { style: 'display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px;color:var(--ink,#333);margin-bottom:4px;' },
-          '🩶 這座島還是灰色的：先學也可以！'),
-        h('p', { style: 'margin:0 0 10px;font-size:12.5px;color:var(--ink-2,#666);line-height:1.5;' },
-          '開始使用後會長這樣：開立帳戶或啟用服務後，島上會長出專屬的可愛建築（本人隱私可見），並解鎖更進階的島嶼樣貌！'),
-        h('button', { class: 'sb-btn mint block', onclick: () => handleServiceClick(id, d) }, `前往 e財寶 ${d.name} 服務 ›`));
-    }
-
-    return h('div', { class: 'pn-held-card' },
-      h('div', null,
-        h('b', { style: 'font-size:14px;color:#1F7A6F;display:block;' }, '🏠 已持有此項金融服務'),
-        h('small', { class: 'sb-muted', style: 'font-size:12px;color:var(--ink-2,#666);' }, `持有等級：Lv ${hl} / 3（隱私僅本人可見）`)),
-      h('button', { class: 'sb-btn alt', style: 'min-height:38px;padding:4px 14px;font-size:13px;', onclick: () => handleServiceClick(id, d) }, '前往服務 ›'));
+  function updateServiceButton(button, id) {
+    const held = SB.isHeld(id);
+    button.classList.toggle('active', held);
+    button.textContent = held ? '經營中！' : '前往服務 ›';
+    button.setAttribute('aria-label', (held ? '經營中，查看' : '前往') + (SB.islandData(id)?.name || id) + '服務');
   }
 
   function conditionsPart(id, d) {
@@ -238,7 +226,6 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
 
     const knowGroup = h('div', { class: 'pn-cond-group' },
       h('div', { class: 'pn-cond-gh' }, '🧠 知識條件（認識與理解）', h('span', { class: 'cnt' }, `完成 ${knowDone} 項`)),
-      h('p', { class: 'sb-muted', style: 'font-size:12px;margin:0 0 10px;font-weight:500;color:var(--ink-2,#666);' }, '完成圖解、小測驗或情境應用，累積從小荒地到森林的知識養分：'),
       quizBtn,
       applyEl || null,
       kUni ? h('div', { class: 'sb-chip', style: 'margin-top:8px;background:var(--p-mint,#DCF1F0);color:#1F7A6F;border:none;' }, '🏛️ 財寶大學學分已入帳 ✓') : null);
@@ -280,7 +267,6 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
 
     const actGroup = h('div', { class: 'pn-cond-group' },
       h('div', { class: 'pn-cond-gh' }, '⚡ 行動條件（模擬與設定）', h('span', { class: 'cnt' }, `完成 ${actDone} 項`)),
-      h('p', { class: 'sb-muted', style: 'font-size:12px;margin:0 0 10px;font-weight:500;color:var(--ink-2,#666);' }, '不需簽契約或真花錢，透過遊戲模擬或提醒設定化知識為行動：'),
       h('div', { class: 'pn-acts' }, gameBtn, taskBtn),
       settingEl ? h('div', { style: 'margin-top:10px;' }, settingEl) : null,
       (aCalc || aAlert) ? h('div', { style: 'margin-top:8px;display:flex;gap:6px;' },
@@ -569,24 +555,22 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
     };
     const pInfo = pastelMap[id] || { bg: 'var(--p-mint,#DCF1F0)', c: 'var(--p-mint-c,#C6E8E6)' };
     const root = h('div', { class: 'pn', style: `--pn-c:${color};--pn-t:${rgba(color, 0.28)};--p-card-bg:${pInfo.bg};--p-card-c:${pInfo.c}` });
-    const parts = {};
+    const service = h('button', { type: 'button', class: 'pn-service', onclick: () => handleServiceClick(id, d) });
+    updateServiceButton(service, id);
+    const parts = { service };
 
     root.append(h('header', { class: 'pn-hero' },
       SB.img(d.img || 'island-' + id, d.name, 'pn-art'),
       h('div', null,
         h('div', { class: 'pn-chips' },
-          d.service ? h('span', { class: 'sb-chip' }, d.service) : null,
+          d.service ? h('span', { class: 'sb-chip pn-services' }, d.service.split('・').map((word, i) =>
+            h('span', null, (i ? '・' : '') + word))) : null,
           ri >= 0 ? h('span', { class: 'sb-chip pn-route' }, `🧭 航線第 ${ri + 1} 站`) : null),
-        h('h2', { class: 'pn-name' }, d.name || id),
-        d.tagline ? h('p', { class: 'pn-tagline' }, d.tagline) : null)));
+        h('div', { class: 'pn-title' }, h('h2', { class: 'pn-name' }, d.name || id), service))));
 
     // 雙軸進度
     parts.dual = dualBarPart(id);
     root.append(parts.dual);
-
-    // 服務持有狀態卡 / 灰島預覽提示
-    parts.serviceCard = serviceCardPart(id, d);
-    root.append(parts.serviceCard);
 
     if (d.intro) root.append(h('div', { class: 'pn-say' }, SB.img('shiba-wave', '柴寶'), h('p', null, d.intro)));
 
@@ -616,7 +600,7 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
     const { id, parts, d } = cur;
 
     const nd = dualBarPart(id); parts.dual.replaceWith(nd); parts.dual = nd;
-    const ns = serviceCardPart(id, d); parts.serviceCard.replaceWith(ns); parts.serviceCard = ns;
+    updateServiceButton(parts.service, id);
     const nc = conditionsPart(id, d); parts.conditions.replaceWith(nc); parts.conditions = nc;
     const nr = readPart(id, d, cur.isReached()); parts.read.replaceWith(nr); parts.read = nr;
   }
