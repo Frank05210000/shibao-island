@@ -43,6 +43,8 @@ flowchart LR
     M04["M04 聯邦學習"]
     M05["M05 資料應用三階段"]
     M06["M06 內部分群定義表"]
+    M07["M07 八島資料字典與特徵規格"]
+    M08["M08 D015 修訂提案：混合式推薦與機器學習原型"]
   end
   subgraph LG["法遵"]
     L01["L01 公平待客與適合度"]
@@ -100,14 +102,21 @@ flowchart LR
   M02 --> M06
   M03 --> M06
   C02 --> M06
+  M02 --> M07
+  M06 --> M07
+  L02 --> M07
+  C03 --> M07
+  M07 --> M08
+  M02 --> M08
+  M06 --> M08
   classDef done fill:#e1f5ee,stroke:#1d9e75,color:#085041
   classDef prop fill:#e6f1fb,stroke:#378add,color:#0c447c
   classDef draft fill:#f1efe8,stroke:#888780,color:#444441
   classDef hold fill:#faeeda,stroke:#ba7517,color:#633806
   classDef old fill:#fcebeb,stroke:#a32d2d,color:#501313,stroke-dasharray:4 3
   class L02,C01,C03,C06,C07 done
-  class L01,L03,L04,C02,C04,C05,C09,C10,I05,I07,M01,M02,M06 prop
-  class I01,I02,I03,I04,I06,I08 draft
+  class L01,L03,L04,C02,C04,C05,C09,C10,I05,I07,M01,M02,M06,M08 prop
+  class I01,I02,I03,I04,I06,I08,M07 draft
   class M03,M04,M05 hold
   class C08 old
 ```

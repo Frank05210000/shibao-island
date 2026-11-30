@@ -75,6 +75,8 @@
 | [M04](marketing/M04-federated.md) | 聯邦學習 | 暫緩 | 手機端（橫向）＋跨機構（縱向） |
 | [M05](marketing/M05-roadmap.md) | 資料應用三階段 | 暫緩 | 規則 → 集中式 ML → 聯邦學習 |
 | [M06](marketing/M06-segment-table.md) | 內部分群定義表 | 提案 | 先分群再翻成規則；每群寫明禁止事項 |
+| [M07](marketing/M07-data-dictionary.md) | 八島資料字典與特徵規格 | 草案 | 每個欄位的角色、用途層級與禁止用途 |
+| [M08](marketing/M08-ml-proposal.md) | D015 修訂提案：混合式推薦與 ML 原型 | 提案 | 規則管安全、模型管排序；合成資料訓練 |
 
 ### 法遵與風險
 
@@ -99,6 +101,8 @@
 | [G06](graphs/G06-segmentation.md) | 從島嶼等級到精準行銷 | 提案 | M02、M06 |
 | [G07](graphs/G07-kb-map.md) | 知識庫地圖 | 自動產生 | 全部（執行 `python3 graphs/build_g07.py` 更新） |
 | [G08](graphs/G08-subsystems.md) | 子系統劃分 | 提案 | D008、C05（程式架構，非遊戲規則） |
+| [G09](graphs/G09-ai-pipeline.md) | AI 原型資料流程 | 提案 | M07、M08 |
+| [G10](graphs/G10-data-er.md) | 資料 ER 圖 | 提案 | M07、M08 |
 
 ### 紀錄
 
@@ -108,6 +112,6 @@
 
 ### 下一個可用編號
 
-C11 · I09 · M07 · L05 · G09 · D017 · Q23
+C11 · I09 · M09 · L05 · G11 · D017 · Q23
 
 （D008 已由「知識＋行動升級機制」子對話使用）
