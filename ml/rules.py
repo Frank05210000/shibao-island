@@ -200,7 +200,7 @@ def allowed(user, island, action) -> dict:
     return {
         "allowed": True,
         "rule": "OK",
-        "reason": "通過法遵與業務規則檢查，允許推廣"
+        "reason": "通過規則檢查（同意、客群禁止事項、D003、持有狀態）"
     }
 
 def rule_predict_intent_score(user, island) -> float:

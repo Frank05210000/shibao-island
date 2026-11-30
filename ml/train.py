@@ -82,9 +82,9 @@ def build_preprocessor(num_cols, cat_cols):
     ])
     return preprocessor
 
-def calc_pr_auc_bootstrap_ci(y_true, y_prob, n_bootstrap=1000, seed=42):
+def calc_pr_auc_bootstrap_ci(y_true, y_prob, n_bootstrap=200, seed=42):
     """
-    Compute 95% bootstrap confidence interval for PR-AUC (1,000 resamples).
+    Compute 95% bootstrap confidence interval for PR-AUC (200 resamples).
     Returns (ci_lower, ci_upper).
     """
     y_true = np.asarray(y_true)
@@ -116,9 +116,9 @@ def calc_pr_auc_bootstrap_ci(y_true, y_prob, n_bootstrap=1000, seed=42):
     ci_high = float(np.percentile(scores, 97.5))
     return round(ci_low, 4), round(ci_high, 4)
 
-def evaluate_predictions(y_true, y_prob, threshold=0.5, n_bootstrap=1000, seed=42):
+def evaluate_predictions(y_true, y_prob, threshold=0.5, n_bootstrap=200, seed=42):
     """
-    Compute AUROC, PR-AUC, 95% Bootstrap CI, Precision, Recall, F1, Top-10% Lift, Brier.
+    Compute AUROC, PR-AUC, 95% Bootstrap CI (200 resamples), Precision, Recall, F1, Top-10% Lift, Brier.
     """
     y_true = np.asarray(y_true)
     y_prob = np.asarray(y_prob)

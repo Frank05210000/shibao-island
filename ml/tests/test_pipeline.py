@@ -278,7 +278,7 @@ def test_rules_m06_prohibitions_and_d003():
     res_ok = allowed(user_ok, "savings", "product")
     assert res_ok["allowed"] is True
     assert res_ok["rule"] == "OK"
-    assert "允許" in res_ok["reason"]
+    assert "通過規則檢查" in res_ok["reason"]
 
 # ================= 3. 可重現性測試 (Reproducibility Tests) =================
 

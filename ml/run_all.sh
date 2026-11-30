@@ -16,10 +16,10 @@ echo ""
 echo ">>> [Step 1/8] 匯出內容規格 (ml/export_content.mjs)..."
 node ml/export_content.mjs
 
-# 2. 合成行為資料生成 (Python: n=50000, days=90)
+# 2. 合成行為資料生成 (Python: n=5000, days=90)
 echo ""
-echo ">>> [Step 2/8] 生成合成資料 n=50000 (ml/generate.py)..."
-python3 ml/generate.py --n 50000 --days 90 --seed 42 --out ml/data/
+echo ">>> [Step 2/8] 生成合成資料 n=5000 (ml/generate.py)..."
+python3 ml/generate.py --n 5000 --days 90 --seed 42 --out ml/data/
 
 # 3. 特徵快照與標籤產生 (Python)
 echo ""
@@ -44,7 +44,7 @@ python3 ml/train.py --data ml/data/snapshots.parquet --seed 42
 # 7. 模型 artifacts 與 sample profiles 匯出至 assets/ml/ (Python: with decision traces)
 echo ""
 echo ">>> [Step 7/8] 匯出成果至 assets/ml/ (ml/export.py)..."
-python3 ml/export.py --data ml/data/snapshots.parquet --out assets/ml/ --seed 42 --n 50000
+python3 ml/export.py --data ml/data/snapshots.parquet --out assets/ml/ --seed 42 --n 5000
 
 # 8. 產出視覺化圖檔與完整報告 (Python)
 echo ""

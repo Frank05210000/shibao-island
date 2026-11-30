@@ -25,7 +25,7 @@ flowchart TB
     S3["S3 學習與適性<br/><small>learn.js 第 1–3 段</small>"]
     S4["S4 成長與獎勵（畫面）<br/><small>learn.js 第 4–6 段</small>"]
     S5["S5 小遊戲 ×6<br/><small>games/*.js</small>"]
-    S6["S6 示範與銀行端<br/><small>demo.js</small>"]
+    S6["S6 示範與銀行端<br/><small>demo.js、ai/*.js</small>"]
   end
 
   subgraph CORE["S0 平台核心 <small>core.js・app.js・app.css</small>"]
@@ -69,7 +69,7 @@ flowchart TB
 | S3 | 學習與適性 | `learn.js` 第 1–3 段 | 入島問卷、推薦航線、適性測驗、e財寶 模擬任務 | `SB.learn.onboarding / startQuiz / startTask / buildRoute` |
 | S4 | 成長與獎勵（畫面） | `learn.js` 第 4–6 段 | 財寶大學、新手任務、跑馬燈、今日推薦、我的成長頁 | `SB.learn.init / openGrowth / nextAction / openUniversity / showBeginnerTasks` |
 | S5 | 小遊戲 | `games/*.js` | 6 個島各一個遊戲，只回報結果，不寫狀態 | `SB.registerGame({id, start(ctx)})`，結束呼叫 `ctx.finish` |
-| S6 | 示範與銀行端 | `demo.js` | 3 個示範帳號切換、銀行端客群分群畫面（M06） | `SB.demo.*` |
+| S6 | 示範與銀行端 | `demo.js`；`ai/features.js` `ai/score.js` `ai/rules.js` `ai/explain.js`（獨立頁 ai.html，只讀存檔） | 3 個示範帳號切換、銀行端客群分群畫面（M06）；AI 決策解釋（M08 §0） | `SB.demo.*`；`AIFeatures` 等全域物件 |
 | S7 | 內容資料 | `data.js` | 8 島文案、題庫、任務步驟、問卷題目 | `SB.DATA` |
 
 S4 的「規則」（環境等級、幣、徽章）在 S0 的 `core.js` 裡；S4 只負責「畫出來」。這樣規則只有一份，地圖和成長頁看到的數字一定一致。

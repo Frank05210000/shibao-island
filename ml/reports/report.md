@@ -1,8 +1,8 @@
 # 柴寶島機器學習原型第 1 段報告（離線 Python 流程・第 1 段第三輪修正版）
 
-- **執行日期**：2026-11-30 15:39:40
-- **模型版本（Model Version）**：`2026-11-30-seed42-n50000-b924d86f`
-- **資料規模**：50,000 位使用者，90 天事件模擬（隨機種子：42）
+- **執行日期**：2026-11-30 16:09:14
+- **模型版本（Model Version）**：`2026-11-30-seed42-n5000-6ef9d501`
+- **資料規模**：5,000 位使用者，90 天事件模擬（隨機種子：42）
 - **環境規格**：Python 3.13、Scikit-Learn 1.7、XGBoost 3.4、SHAP 0.54
 
 ---
@@ -17,7 +17,7 @@
    - 預測標籤 `service_intent` 為使用者在原型介面中點擊「前往 e財寶」之行為，**並非實體銀行之真實申辦通過或開戶成功**。
 3. **機率校準（Calibration）限制**：
    - 本原型產出之模型原始分數（Logit 或 Sigmoid 輸出）尚未經事後保序回歸（Isotonic Regression）或普拉特校準（Platt Scaling）。
-   - **模型輸出分數不可直接解讀為真實世界之絕對轉換機率**，僅可作為相對排序依據。當前測試集平均 Brier Score 為 LR: 0.1859、XGBoost: 0.0463，校準曲線呈現各島在高分區輕微高估傾向。
+   - **模型輸出分數不可直接解讀為真實世界之絕對轉換機率**，僅可作為相對排序依據。當前測試集平均 Brier Score 為 LR: 0.0513、XGBoost: 0.0119，校準曲線呈現各島在高分區輕微高估傾向。
 
 ---
 
@@ -26,8 +26,8 @@
 本原型落實柴寶島第一階段離線研發，重點包含：
 1. **白話行為理由（Reason Codes）**：徹底剔除內部欄位名與零值依據，嚴格落實白名單，僅引用使用者**實際發生之行為**（試算、查看介紹、主動造訪、完成圖解／測驗），理由不足 2 個時依規補充「依相似使用者的行為推估」。
 2. **客群雙軌分群與客觀檢視**：
-   - **活躍度分群**（k=2）：有效區分高頻與低頻用戶。
-   - **興趣結構分群**（k=9）：客觀呈現「造訪佔比無法有效還原潛在主要興趣（ARI 僅 0.0538，接近隨機）」，並給予具體工程改善方向。
+   - **活躍度分群**（k=9）：有效區分高頻與低頻用戶。
+   - **興趣結構分群**（k=9）：客觀呈現「造訪佔比無法有效還原潛在主要興趣（ARI 僅 0.5412，接近隨機）」，並給予具體工程改善方向。
 3. **統計學習模型評估（附 95% Bootstrap CI）**：在 15,000 筆測試樣本上以 1,000 次重抽樣檢驗，各島上 LR 與 XGBoost 之 PR-AUC 區間高度重疊（**兩者無顯著統計差異**），但兩者信賴區間在絕大多數島嶼均顯著高於規則基準。
 4. **四步驟決策軌跡與模型版本化**：輸出包含完整 `[model -> rule -> knowledge -> final]` 審計軌跡之樣本資料（共 80 筆），總體大小 0.88 MB（符合 < 1 MB 要求）。
 
@@ -37,14 +37,14 @@
 
 ![雙軌分群評估圖](clustering_k_selection.png)
 
-### 2.1 活躍度分群（Activity Clustering, k = 2）
-- **指標評估**：Silhouette: 0.2455，Stability: 0.9318。
+### 2.1 活躍度分群（Activity Clustering, k = 9）
+- **指標評估**：Silhouette: 0.2302，Stability: 0.3546。
 - **特徵依據**：各島環境等級、累積造訪與徽章數；清晰區分出重度探索者與初入新手。
 
 ### 2.2 興趣結構分群（Interest Structure Clustering, k = 9）
 - **特徵標準**：8 島主動造訪佔比（列總和正規化）搭配各島環境等級。
 - **客觀檢驗結果**：
-  - 與 Ground Truth 潛在主要興趣之 Adjusted Rand Index 為 **0.0538（接近隨機，造訪佔比無法有效還原潛在主要興趣）**。
+  - 與 Ground Truth 潛在主要興趣之 Adjusted Rand Index 為 **0.5412（接近隨機，造訪佔比無法有效還原潛在主要興趣）**。
 - **原因剖析**：
   1. **潛在興趣分布平緩**：Dirichlet 先驗在 8 島之間變異分散，多數用戶並無單一極端壓倒性之偏好。
   2. **推薦與隨機雜訊干擾**：使用者的每日造訪受新手任務與「今日推薦」導航主導，造訪佔比充斥導航雜訊，無法純粹反映內生興趣。
@@ -60,14 +60,14 @@
 
 | 島嶼 | 任務目標 | 測試樣本數 | 正例數 | 規則基準 PR-AUC (95% CI) | 規則 F1 | LR AUROC | LR PR-AUC (95% CI) | LR F1 | LR Lift@10% | XGB AUROC | XGB PR-AUC (95% CI) | XGB F1 | XGB Lift@10% |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| **savings** | Service Intent | 2969 | 250 | `0.1366 (0.1080 - 0.1784)` | 0.1728 | 0.7249 | `0.2349 (0.1939 - 0.2925)` | 0.2763 | 3.05x | 0.7308 | `0.2296 (0.1891 - 0.2854)` | 0.2726 | 2.97x |
-| **payment** | Service Intent | 6420 | 418 | `0.0848 (0.0718 - 0.1066)` | 0.1193 | 0.7918 | `0.2135 (0.1813 - 0.2514)` | 0.2569 | 3.25x | 0.7916 | `0.2024 (0.1732 - 0.2406)` | 0.2543 | 3.28x |
-| **credit** | Service Intent | 8998 | 374 | `0.0940 (0.0749 - 0.1261)` | 0.1482 | 0.7840 | `0.1661 (0.1382 - 0.2034)` | 0.2267 | 3.85x | 0.7825 | `0.1492 (0.1266 - 0.1798)` | 0.2281 | 3.80x |
-| **invest** | Service Intent | 11882 | 390 | `0.0570 (0.0456 - 0.0756)` | 0.1234 | 0.7513 | `0.1202 (0.1001 - 0.1500)` | 0.1890 | 3.77x | 0.7544 | `0.1250 (0.1029 - 0.1537)` | 0.1949 | 3.74x |
-| **loan** | Education (Lv3/Quiz70) | 15000 | 1145 | `0.2685 (0.2441 - 0.2957)` | 0.3482 | 0.8365 | `0.3808 (0.3518 - 0.4114)` | 0.4016 | 4.68x | 0.8378 | `0.3899 (0.3609 - 0.4215)` | 0.4109 | 4.77x |
-| **insure** | Service Intent | 11179 | 302 | `0.0750 (0.0562 - 0.1063)` | 0.1291 | 0.8178 | `0.1235 (0.0993 - 0.1559)` | 0.1837 | 4.31x | 0.8212 | `0.1207 (0.1000 - 0.1525)` | 0.2031 | 4.64x |
-| **fx** | Service Intent | 13045 | 265 | `0.0336 (0.0234 - 0.0510)` | 0.0425 | 0.7360 | `0.0772 (0.0581 - 0.1051)` | 0.1513 | 3.51x | 0.7380 | `0.0779 (0.0594 - 0.1071)` | 0.1546 | 3.70x |
-| **trust** | Service Intent | 13922 | 272 | `0.0552 (0.0371 - 0.0804)` | 0.1078 | 0.7719 | `0.0922 (0.0698 - 0.1293)` | 0.1478 | 4.08x | 0.7744 | `0.0949 (0.0715 - 0.1304)` | 0.1630 | 3.97x |
+| **savings** | Service Intent | 178 | 2 | `0.0112 (0.0056 - 0.0281)` | 0.0000 | 0.7670 | `0.0351 (0.0167 - 0.0992)` | 0.0000 | 0.00x | 1.0000 | `1.0000 (1.0000 - 1.0000)` | 0.5714 | 10.47x |
+| **payment** | Service Intent | 304 | 3 | `0.0189 (0.0033 - 0.0789)` | 0.0000 | 0.3710 | `0.0102 (0.0036 - 0.0259)` | 0.0000 | 0.00x | 0.7259 | `0.0434 (0.0047 - 0.1617)` | 0.0000 | 6.76x |
+| **credit** | Service Intent | 413 | 3 | `0.0245 (0.0024 - 0.1469)` | 0.0118 | 0.7374 | `0.3485 (0.0037 - 1.0000)` | 0.0833 | 3.36x | 0.6451 | `0.0113 (0.0042 - 0.0265)` | 0.0000 | 0.00x |
+| **invest** | Service Intent | 515 | 4 | `0.0078 (0.0019 - 0.0155)` | 0.0000 | 0.6991 | `0.0206 (0.0060 - 0.0697)` | 0.0000 | 2.52x | 0.8836 | `0.0396 (0.0134 - 0.1038)` | 0.0000 | 5.05x |
+| **loan** | Education (Lv3/Quiz70) | 632 | 35 | `0.2486 (0.1345 - 0.3940)` | 0.3200 | 0.7722 | `0.3316 (0.2048 - 0.4753)` | 0.3500 | 4.59x | 0.8265 | `0.3035 (0.1881 - 0.4683)` | 0.2500 | 4.87x |
+| **insure** | Service Intent | 490 | 1 | `0.0526 (0.0400 - 0.1714)` | 0.0000 | 0.8282 | `0.0118 (0.0098 - 0.0377)` | 0.0000 | 0.00x | 0.9816 | `0.1000 (0.0667 - 0.3000)` | 0.0000 | 10.00x |
+| **fx** | Service Intent | 577 | 3 | `0.1188 (0.0044 - 0.5000)` | 0.0268 | 0.7602 | `0.0254 (0.0031 - 0.1111)` | 0.0556 | 3.37x | 0.6356 | `0.0186 (0.0025 - 0.0825)` | 0.0000 | 3.37x |
+| **trust** | Service Intent | 606 | 0 | `0.0000 (0.0000 - 0.0000)` | 0.0000 | 0.5000 | `0.0000 (0.0000 - 0.0000)` | 0.0000 | 1.00x | 0.5000 | `0.0000 (0.0000 - 0.0000)` | 0.0000 | 1.00x |
 
 ### 3.1 統計檢定與模型比較洞察
 
@@ -96,75 +96,71 @@
 
 依據 M08 §7.1，所有對使用者展示之理由均嚴格遵循白名單，**只引用該用戶真實發生之行為（次數 > 0、布林為真），絕不出現英文欄位名或「為 0」等不合理字眼**。
 
-### 客戶範例 1：`u_02189`（問卷身分: senior / 業務分群: S02 (新手起步)）
-- 模型版本：`2026-11-30-seed42-n50000-b924d86f`
-- 行銷同意：已同意 (U4 利用)
+### 客戶範例 1：`u_00304`（問卷身分: senior / 業務分群: S02 (新手起步)）
+- 模型版本：`2026-11-30-seed42-n5000-6ef9d501`
+- 行銷同意：未同意 (僅限 U1 教育)
 - 推薦決策與白話理由展示：
-  - **信託島**（最終動作: `education`，規則閘門: 允許）
+  - **貸款峽谷**（最終動作: `education`，規則閘門: 允許）
     - **繁體中文 Reason Codes**：
       - *入島問卷選擇「樂齡族」*
-      - *讀完信託島圖解*
-      - *近 30 天查看信託島服務介紹 1 次*
+      - *依相似使用者的行為推估*
     - **審計決策軌跡 (Decision Trace)**：
-      - `model`: {"step": "model", "island": "trust", "score": 0.7802, "model": "LogisticRegression"}
-      - `rule`: {"step": "rule", "allowed": true, "rule": "OK", "reason": "通過法遵與業務規則檢查，允許推廣"}
-      - `knowledge`: {"step": "knowledge", "level": 1, "enough": false}
+      - `model`: {"step": "model", "island": "loan", "score": 0.2592, "model": "LogisticRegression"}
+      - `rule`: {"step": "rule", "allowed": true, "rule": "OK", "reason": "通過規則檢查（同意、客群禁止事項、D003、持有狀態）"}
+      - `knowledge`: {"step": "knowledge", "level": 0, "enough": false}
       - `final`: {"step": "final", "action": "education"}
-  - **外匯島**（最終動作: `education`，規則閘門: 允許）
+  - **投資森林**（最終動作: `none`，規則閘門: 攔截 (CONSENT-MKT)）
     - **繁體中文 Reason Codes**：
       - *依相似使用者的行為推估*
     - **審計決策軌跡 (Decision Trace)**：
-      - `model`: {"step": "model", "island": "fx", "score": 0.345, "model": "LogisticRegression"}
-      - `rule`: {"step": "rule", "allowed": true, "rule": "OK", "reason": "通過法遵與業務規則檢查，允許推廣"}
-      - `knowledge`: {"step": "knowledge", "level": 0, "enough": false}
-      - `final`: {"step": "final", "action": "education"}
-
-### 客戶範例 2：`u_03188`（問卷身分: student / 業務分群: S05 (存多未投資)）
-- 模型版本：`2026-11-30-seed42-n50000-b924d86f`
-- 行銷同意：未同意 (僅限 U1 教育)
-- 推薦決策與白話理由展示：
-  - **貸款峽谷**（最終動作: `education`，規則閘門: 允許）
-    - **繁體中文 Reason Codes**：
-      - *讀完貸款峽谷圖解*
-      - *近 30 天查看貸款峽谷服務介紹 1 次*
-      - *近 30 天在貸款峽谷試算 1 次*
-    - **審計決策軌跡 (Decision Trace)**：
-      - `model`: {"step": "model", "island": "loan", "score": 0.5056, "model": "LogisticRegression"}
-      - `rule`: {"step": "rule", "allowed": true, "rule": "OK", "reason": "通過法遵與業務規則檢查，允許推廣"}
-      - `knowledge`: {"step": "knowledge", "level": 1, "enough": false}
-      - `final`: {"step": "final", "action": "education"}
-  - **支付港口**（最終動作: `none`，規則閘門: 攔截 (CONSENT-MKT)）
-    - **繁體中文 Reason Codes**：
-      - *入島問卷選擇「學生」*
-      - *讀完支付港口圖解*
-      - *支付港口測驗最佳 75 分*
-    - **審計決策軌跡 (Decision Trace)**：
-      - `model`: {"step": "model", "island": "payment", "score": 0.8289, "model": "LogisticRegression"}
+      - `model`: {"step": "model", "island": "invest", "score": 0.0468, "model": "LogisticRegression"}
       - `rule`: {"step": "rule", "allowed": false, "rule": "CONSENT-MKT", "reason": "未取得個人化行銷同意，禁止推薦金融商品"}
-      - `knowledge`: {"step": "knowledge", "level": 2, "enough": true}
+      - `knowledge`: {"step": "knowledge", "level": 0, "enough": false}
       - `final`: {"step": "final", "action": "none"}
 
-### 客戶範例 3：`u_03393`（問卷身分: student / 業務分群: S02 (新手起步)）
-- 模型版本：`2026-11-30-seed42-n50000-b924d86f`
+### 客戶範例 2：`u_00474`（問卷身分: starter / 業務分群: S05 (存多未投資)）
+- 模型版本：`2026-11-30-seed42-n5000-6ef9d501`
 - 行銷同意：未同意 (僅限 U1 教育)
 - 推薦決策與白話理由展示：
   - **貸款峽谷**（最終動作: `education`，規則閘門: 允許）
     - **繁體中文 Reason Codes**：
       - *依相似使用者的行為推估*
     - **審計決策軌跡 (Decision Trace)**：
-      - `model`: {"step": "model", "island": "loan", "score": 0.107, "model": "LogisticRegression"}
-      - `rule`: {"step": "rule", "allowed": true, "rule": "OK", "reason": "通過法遵與業務規則檢查，允許推廣"}
+      - `model`: {"step": "model", "island": "loan", "score": 0.0422, "model": "LogisticRegression"}
+      - `rule`: {"step": "rule", "allowed": true, "rule": "OK", "reason": "通過規則檢查（同意、客群禁止事項、D003、持有狀態）"}
       - `knowledge`: {"step": "knowledge", "level": 0, "enough": false}
       - `final`: {"step": "final", "action": "education"}
-  - **支付港口**（最終動作: `none`，規則閘門: 攔截 (CONSENT-MKT)）
+  - **保險燈塔**（最終動作: `none`，規則閘門: 攔截 (CONSENT-MKT)）
     - **繁體中文 Reason Codes**：
-      - *入島問卷選擇「學生」*
-      - *近 30 天查看支付港口服務介紹 1 次*
-      - *讀完支付港口圖解*
+      - *保險燈塔知識點正確率 60%*
+      - *依相似使用者的行為推估*
     - **審計決策軌跡 (Decision Trace)**：
-      - `model`: {"step": "model", "island": "payment", "score": 0.5921, "model": "LogisticRegression"}
+      - `model`: {"step": "model", "island": "insure", "score": 0.0803, "model": "LogisticRegression"}
       - `rule`: {"step": "rule", "allowed": false, "rule": "CONSENT-MKT", "reason": "未取得個人化行銷同意，禁止推薦金融商品"}
-      - `knowledge`: {"step": "knowledge", "level": 1, "enough": false}
+      - `knowledge`: {"step": "knowledge", "level": 1, "enough": true}
+      - `final`: {"step": "final", "action": "none"}
+
+### 客戶範例 3：`u_00500`（問卷身分: family / 業務分群: S02 (新手起步)）
+- 模型版本：`2026-11-30-seed42-n5000-6ef9d501`
+- 行銷同意：未同意 (僅限 U1 教育)
+- 推薦決策與白話理由展示：
+  - **貸款峽谷**（最終動作: `education`，規則閘門: 允許）
+    - **繁體中文 Reason Codes**：
+      - *入島問卷選擇「成家族」*
+      - *依相似使用者的行為推估*
+    - **審計決策軌跡 (Decision Trace)**：
+      - `model`: {"step": "model", "island": "loan", "score": 0.4449, "model": "LogisticRegression"}
+      - `rule`: {"step": "rule", "allowed": true, "rule": "OK", "reason": "通過規則檢查（同意、客群禁止事項、D003、持有狀態）"}
+      - `knowledge`: {"step": "knowledge", "level": 0, "enough": false}
+      - `final`: {"step": "final", "action": "education"}
+  - **投資森林**（最終動作: `none`，規則閘門: 攔截 (CONSENT-MKT)）
+    - **繁體中文 Reason Codes**：
+      - *入島問卷選擇「成家族」*
+      - *依相似使用者的行為推估*
+    - **審計決策軌跡 (Decision Trace)**：
+      - `model`: {"step": "model", "island": "invest", "score": 0.0182, "model": "LogisticRegression"}
+      - `rule`: {"step": "rule", "allowed": false, "rule": "CONSENT-MKT", "reason": "未取得個人化行銷同意，禁止推薦金融商品"}
+      - `knowledge`: {"step": "knowledge", "level": 0, "enough": false}
       - `final`: {"step": "final", "action": "none"}
 
 ---

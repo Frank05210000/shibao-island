@@ -20,7 +20,7 @@ from train import run_all_islands_training
 from cluster import run_clustering
 from explain import explain_predictions_lr, explain_predictions_xgb, ISLAND_NAMES
 
-def generate_model_version(data_path, seed=42, n_users=50000):
+def generate_model_version(data_path, seed=42, n_users=5000):
     hasher = hashlib.md5()
     if os.path.exists(data_path):
         hasher.update(str(os.path.getsize(data_path)).encode())
@@ -29,6 +29,314 @@ def generate_model_version(data_path, seed=42, n_users=50000):
     hasher.update(str(n_users).encode())
     short_hash = hasher.hexdigest()[:8]
     return f"2026-11-30-seed{seed}-n{n_users}-{short_hash}"
+
+def get_feature_definition(fname, target_isl):
+    """
+    Generate specification metadata for a given feature name.
+    """
+    for isl in ISLANDS:
+        if fname == f"{isl}_env_level":
+            return {
+                "name": fname,
+                "island": isl,
+                "event_types": ["read", "quiz", "apply", "uni", "game", "task", "setting", "calc", "alert"],
+                "window_days": None,
+                "source_filter": None,
+                "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
+                "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
+                "description": f"{ISLAND_NAMES.get(isl, isl)}建設等級（0..3）"
+            }
+        elif fname == f"{isl}_read":
+            return {
+                "name": fname,
+                "island": isl,
+                "event_types": ["read"],
+                "window_days": None,
+                "source_filter": None,
+                "transform": "歷史是否曾完成閱讀圖解：有為 1，無為 0",
+                "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
+                "description": f"{ISLAND_NAMES.get(isl, isl)}是否讀完圖解"
+            }
+        elif fname == f"{isl}_game_best":
+            return {
+                "name": fname,
+                "island": isl,
+                "event_types": ["game"],
+                "window_days": None,
+                "source_filter": None,
+                "transform": "歷史遊戲結算最佳星數（0..3）",
+                "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
+                "description": f"{ISLAND_NAMES.get(isl, isl)}小遊戲最佳星數"
+            }
+        elif fname == f"{isl}_quiz_best":
+            return {
+                "name": fname,
+                "island": isl,
+                "event_types": ["quiz"],
+                "window_days": None,
+                "source_filter": None,
+                "transform": "歷史測驗最高得分（0..100）",
+                "missing_handling": "未參與測驗為 NaN；模型預處理時以訓練集中位數插補",
+                "description": f"{ISLAND_NAMES.get(isl, isl)}小測驗歷史最佳成績"
+            }
+        elif fname == f"{isl}_quiz_attempted":
+            return {
+                "name": fname,
+                "island": isl,
+                "event_types": ["quiz"],
+                "window_days": None,
+                "source_filter": None,
+                "transform": "是否曾參與過小測驗：有為 1，無為 0",
+                "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
+                "description": f"{ISLAND_NAMES.get(isl, isl)}是否曾考過小測驗（區分未考與考差）"
+            }
+        elif fname == f"{isl}_task":
+            return {
+                "name": fname,
+                "island": isl,
+                "event_types": ["task"],
+                "window_days": None,
+                "source_filter": None,
+                "transform": "歷史是否曾完成 e財寶 模擬任務：有為 1，無為 0",
+                "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
+                "description": f"{ISLAND_NAMES.get(isl, isl)}是否完成模擬任務演練"
+            }
+        elif fname == f"{isl}_apply":
+            return {
+                "name": fname,
+                "island": isl,
+                "event_types": ["apply"],
+                "window_days": None,
+                "source_filter": None,
+                "transform": "歷史是否曾完成情境應用題：有為 1，無為 0",
+                "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
+                "description": f"{ISLAND_NAMES.get(isl, isl)}是否完成情境應用題"
+            }
+        elif fname == f"{isl}_setting":
+            return {
+                "name": fname,
+                "island": isl,
+                "event_types": ["setting"],
+                "window_days": None,
+                "source_filter": None,
+                "transform": "最新設定開關狀態：開為 1，關或未開為 0",
+                "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
+                "description": f"{ISLAND_NAMES.get(isl, isl)}功能設定開啟狀態"
+            }
+        elif fname == f"{isl}_uni_credits":
+            return {
+                "name": fname,
+                "island": isl,
+                "event_types": ["uni"],
+                "window_days": None,
+                "source_filter": None,
+                "transform": "修畢之財寶大學課程數（上限 2 門；fx 與 trust 無課程固定為 0）",
+                "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
+                "description": f"{ISLAND_NAMES.get(isl, isl)}財寶大學修畢課程數"
+            }
+        elif fname == f"{isl}_visit_total":
+            return {
+                "name": fname,
+                "island": isl,
+                "event_types": ["visit"],
+                "window_days": None,
+                "source_filter": None,
+                "transform": "歷史累積造訪該島總次數",
+                "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
+                "description": f"{ISLAND_NAMES.get(isl, isl)}歷史累積總造訪次數"
+            }
+        elif fname == f"{isl}_visit_organic_30d":
+            return {
+                "name": fname,
+                "island": isl,
+                "event_types": ["visit"],
+                "window_days": 30,
+                "source_filter": "organic",
+                "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
+                "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
+                "description": f"{ISLAND_NAMES.get(isl, isl)}近 30 天主動造訪次數"
+            }
+        elif fname == f"{isl}_visit_guided_30d":
+            return {
+                "name": fname,
+                "island": isl,
+                "event_types": ["visit"],
+                "window_days": 30,
+                "source_filter": "recommendation_or_mission",
+                "transform": "近 30 天內導引造訪次數（source in ['recommendation', 'mission']）",
+                "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
+                "description": f"{ISLAND_NAMES.get(isl, isl)}近 30 天由推薦或任務引導之造訪次數"
+            }
+        elif fname == f"{isl}_days_since_organic":
+            return {
+                "name": fname,
+                "island": isl,
+                "event_types": ["visit"],
+                "window_days": None,
+                "source_filter": "organic",
+                "transform": "距最近一次主動造訪的天數 (T - last_organic_t) / 86400000；未曾主動造訪為 999.0",
+                "missing_handling": "未曾造訪時填入哨兵值 999.0；模型預處理時以中位數插補",
+                "description": f"{ISLAND_NAMES.get(isl, isl)}距上次主動造訪天數"
+            }
+        elif fname == f"{isl}_calc_30d":
+            return {
+                "name": fname,
+                "island": isl,
+                "event_types": ["calc"],
+                "window_days": 30,
+                "source_filter": None,
+                "transform": "近 30 天完成試算總次數",
+                "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
+                "description": f"{ISLAND_NAMES.get(isl, isl)}近 30 天試算完成次數"
+            }
+        elif fname == f"{isl}_detail_view_30d":
+            return {
+                "name": fname,
+                "island": isl,
+                "event_types": ["detail_view"],
+                "window_days": 30,
+                "source_filter": None,
+                "transform": "近 30 天查看服務介紹、適合/注意或 APR 揭露次數",
+                "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
+                "description": f"{ISLAND_NAMES.get(isl, isl)}近 30 天服務詳情瀏覽次數"
+            }
+        elif fname == f"{isl}_concept_acc":
+            return {
+                "name": fname,
+                "island": isl,
+                "event_types": ["quiz_item"],
+                "window_days": None,
+                "source_filter": None,
+                "transform": "該島小測驗答對率 sum(value==1) / count(quiz_item)",
+                "missing_handling": "未曾作答題目為 NaN；模型預處理時以訓練集中位數插補",
+                "description": f"{ISLAND_NAMES.get(isl, isl)}小測驗知識點答對率（0.0..1.0）"
+            }
+
+    if fname == "active_days_30d":
+        return {
+            "name": fname,
+            "island": None,
+            "event_types": ["onboard", "visit", "read", "game", "quiz", "task", "apply", "setting", "uni", "calc", "alert", "detail_view", "service_intent", "rec_click", "rec_dismiss"],
+            "window_days": 30,
+            "source_filter": None,
+            "transform": "近 30 天內發生任何事件的不重複活躍天數",
+            "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
+            "description": "全島近 30 天不重複登入活躍天數"
+        }
+    elif fname == "days_since_onboard":
+        return {
+            "name": fname,
+            "island": None,
+            "event_types": ["onboard"],
+            "window_days": None,
+            "source_filter": None,
+            "transform": "距完成入島問卷的天數 (T - onboarded_at) / 86400000",
+            "missing_handling": "預設值 0.0；模型預處理時若為 NaN 則以中位數插補",
+            "description": "完成入島註冊後的天數"
+        }
+    elif fname == "badges_count":
+        return {
+            "name": fname,
+            "island": None,
+            "event_types": ["read", "task", "visit"],
+            "window_days": None,
+            "source_filter": None,
+            "transform": "累積成就徽章數量：reader(閱讀>=3島) + ecaibao(任務>=3島) + builder(任1島lv3) + master(全8島lv3) + fraud-buster(payment lv3) + explorer(全8島造訪)",
+            "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
+            "description": "歷史累積解鎖成就徽章總數（0..6）"
+        }
+    elif fname == "rec_ctr_30d":
+        return {
+            "name": fname,
+            "island": None,
+            "event_types": ["rec_impression", "rec_click"],
+            "window_days": 30,
+            "source_filter": None,
+            "transform": "近 30 天今日推薦點擊率 clicks / impressions；無曝光時為 0.0",
+            "missing_handling": "無推薦曝光時為 0.0；模型預處理時以中位數插補",
+            "description": "近 30 天今日推薦卡片點擊率（0.0..1.0）"
+        }
+    elif fname == "rec_dismiss_30d":
+        return {
+            "name": fname,
+            "island": None,
+            "event_types": ["rec_dismiss"],
+            "window_days": 30,
+            "source_filter": None,
+            "transform": "近 30 天今日推薦卡片點擊收合總次數",
+            "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
+            "description": "近 30 天收合今日推薦次數"
+        }
+    elif fname.startswith("persona_"):
+        cat = fname.replace("persona_", "")
+        persona_map = {"family": "家庭族", "senior": "樂齡族", "starter": "新鮮人", "student": "學生族"}
+        return {
+            "name": fname,
+            "island": None,
+            "event_types": ["onboard"],
+            "window_days": None,
+            "source_filter": None,
+            "transform": f"問卷身份 Persona One-Hot 編碼：若 user.persona == '{cat}' 為 1，否則 0",
+            "missing_handling": "缺值時以眾數 (starter) 補值後 One-Hot 編碼",
+            "description": f"問卷身分是否為{persona_map.get(cat, cat)}"
+        }
+    elif fname.startswith("goal_"):
+        cat = fname.replace("goal_", "")
+        goal_map = {"credit": "信用累積", "invest": "投資體驗", "learn": "金融學習", "save": "儲蓄存錢"}
+        return {
+            "name": fname,
+            "island": None,
+            "event_types": ["onboard"],
+            "window_days": None,
+            "source_filter": None,
+            "transform": f"入島目標 Goal One-Hot 編碼：若 user.goal == '{cat}' 為 1，否則 0",
+            "missing_handling": "缺值時以眾數 (save) 補值後 One-Hot 編碼",
+            "description": f"入島目標是否為{goal_map.get(cat, cat)}"
+        }
+
+    return {
+        "name": fname,
+        "island": None,
+        "event_types": [],
+        "window_days": None,
+        "source_filter": None,
+        "transform": "數值特徵",
+        "missing_handling": "模型預處理時以訓練集中位數插補",
+        "description": fname
+    }
+
+def export_feature_spec(island_results, out_path, model_version):
+    """
+    Export feature specifications for frontend JS parity calculation.
+    """
+    spec_payload = {
+        "version": 1,
+        "model_version": model_version,
+        "doc": "柴寶島八座島預測模型之特徵規格與計算定義。包含特徵順序、來源事件、時間窗口、轉換規則與缺值處理，供前端 JS 與離線特徵完全對齊。",
+        "islands": {}
+    }
+
+    for isl, res in island_results.items():
+        feature_names = res["feature_names"]
+        features_spec = []
+        for idx, fname in enumerate(feature_names):
+            fdef = get_feature_definition(fname, isl)
+            fdef["index"] = idx
+            features_spec.append(fdef)
+
+        spec_payload["islands"][isl] = {
+            "island": isl,
+            "island_name": ISLAND_NAMES.get(isl, isl),
+            "target": res["target_col"],
+            "is_education_label": res["is_education_label"],
+            "feature_count": len(features_spec),
+            "features": features_spec
+        }
+
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    with open(out_path, "w", encoding="utf-8") as f:
+        json.dump(spec_payload, f, indent=2, ensure_ascii=False)
+    print(f"Exported feature specs to {out_path} ({os.path.getsize(out_path) / 1024:.1f} KB)")
 
 def export_model_lr(island_results, out_path, model_version):
     export_dict = {
@@ -130,7 +438,7 @@ def export_sample_profiles(snapshots_df, island_results, out_path, model_version
         if tot_int > 0:
             interest_8d = {k: round(v / tot_int, 4) for k, v in interest_8d.items()}
         else:
-            interest_8d = {k: 0.125 for k in ISLANDS}
+            interest_8d = {k: 0.0 for k in ISLANDS}  # 沒有主動行為＝未測量，不補平均分數
 
         knowledge_8d = {
             isl: {
@@ -243,7 +551,7 @@ def export_sample_profiles(snapshots_df, island_results, out_path, model_version
         json.dump(sample_profiles, f, indent=2, ensure_ascii=False)
     print(f"Exported {len(sample_profiles)} sample profiles to {out_path} ({os.path.getsize(out_path) / 1024:.1f} KB)")
 
-def run_export_pipeline(data_path="ml/data/snapshots.parquet", out_dir="assets/ml/", seed=42, n_users=50000):
+def run_export_pipeline(data_path="ml/data/snapshots.parquet", out_dir="assets/ml/", seed=42, n_users=5000):
     os.makedirs(out_dir, exist_ok=True)
     df = pd.read_parquet(data_path)
     model_version = generate_model_version(data_path, seed=seed, n_users=n_users)
@@ -259,8 +567,9 @@ def run_export_pipeline(data_path="ml/data/snapshots.parquet", out_dir="assets/m
     island_results, summary_df = run_all_islands_training(data_path=data_path, seed=seed)
 
     # 3. Export Models & Metrics
-    print("\n[Export Step 3/4] Exporting models and metrics...")
+    print("\n[Export Step 3/4] Exporting models, feature specs and metrics...")
     export_model_lr(island_results, os.path.join(out_dir, "model_lr.json"), model_version)
+    export_feature_spec(island_results, os.path.join(out_dir, "feature_spec.json"), model_version)
     export_metrics(summary_df, island_results, os.path.join(out_dir, "metrics.json"), model_version)
 
     # 4. Export Sample Profiles
@@ -269,7 +578,7 @@ def run_export_pipeline(data_path="ml/data/snapshots.parquet", out_dir="assets/m
 
     total_size = sum(
         os.path.getsize(os.path.join(out_dir, f))
-        for f in ["clusters.json", "model_lr.json", "metrics.json", "sample_profiles.json"]
+        for f in ["clusters.json", "model_lr.json", "feature_spec.json", "metrics.json", "sample_profiles.json"]
         if os.path.exists(os.path.join(out_dir, f))
     )
     print(f"\nAll artifacts exported to {out_dir}. Total size: {total_size / (1024 * 1024):.2f} MB (< 1.0 MB target).")
@@ -279,7 +588,7 @@ if __name__ == "__main__":
     parser.add_argument("--data", type=str, default="ml/data/snapshots.parquet")
     parser.add_argument("--out", type=str, default="assets/ml/")
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--n", type=int, default=50000)
+    parser.add_argument("--n", type=int, default=5000)
     args = parser.parse_args()
 
     run_export_pipeline(data_path=args.data, out_dir=args.out, seed=args.seed, n_users=args.n)

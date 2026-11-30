@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>柴寶島 AI 決策解釋（銀行端示範・合成資料）</title>
+  <link rel="stylesheet" href="css/ai.css">
+</head>
+<body>
+
+  <!-- 頂部導覽列 -->
+  <header class="ai-header">
+    <div class="ai-header-topbar"></div>
+    <div class="ai-header-inner">
+      <div class="ai-brand">
+        <span class="ai-logo-badge">CHB 彰化銀行</span>
+        <h1>柴寶島 AI 決策解釋（銀行端示範・合成資料）</h1>
+      </div>
+      <div class="ai-header-actions">
+        <a href="/app" class="ai-btn-link">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+          進入柴寶島 (/app)
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主內容區 -->
+  <main class="ai-container">
+
+    <!-- 警示與聲明 -->
+    <div class="ai-notice-banner">
+      <div>
+        <strong>⚖️ 銀行端可解釋 AI 審計示範：</strong>
+        分數未校準、不是機率；合成資料只示範流程。遵循金管會金融科技與公平待客原則，所有推薦皆具備可追溯規則與白話行為理由。
+      </div>
+      <div class="ai-chip" style="background: rgba(0,0,0,0.06); font-size: 11px;">M08 §7.1 決策解釋架構</div>
+    </div>
+
+    <!-- 分頁選單 -->
+    <nav class="ai-nav-tabs">
+      <button class="ai-tab-btn active" id="btn-tab-1" onclick="switchMainTab('tab-synthetic')">
+        分頁 1：單一客戶決策解釋（合成資料）
+      </button>
+      <button class="ai-tab-btn" id="btn-tab-2" onclick="switchMainTab('tab-local')">
+        分頁 2：用我的遊戲資料（端點即時運算）
+      </button>
+    </nav>
+
+    <!-- ========================================== -->
+    <!-- 分頁 1：單一客戶決策解釋（合成資料） -->
+    <!-- ========================================== -->
+    <section id="tab-synthetic" class="ai-tab-panel active">
+
+      <!-- 客戶選擇列 -->
+      <div class="ai-profile-selector">
+        <div class="ai-selector-controls">
+          <label for="profile-select" style="font-weight:600; font-size:14px; color:var(--ink-2);">選擇客戶：</label>
+          <select id="profile-select" class="ai-select" onchange="onSelectProfile(this.value)">
+            <option value="">載入中...</option>
+          </select>
+          <button class="ai-btn-sm" onclick="prevProfile()">‹ 上一位</button>
+          <button class="ai-btn-sm" onclick="nextProfile()">下一位 ›</button>
+        </div>
+        <div class="ai-profile-meta" id="profile-meta-chips">
+          <!-- 動態注入標籤 -->
+        </div>
+      </div>
+
+      <!-- 三個八維雷達區塊 -->
+      <div class="ai-radar-section">
+        <div class="ai-radar-header">
+          <h2>客戶三維輪廓（八維雷達分析）</h2>
+          <div class="ai-radar-modes">
+            <button class="ai-radar-btn active" onclick="setRadarView('all', this)">全部並排</button>
+            <button class="ai-radar-btn" onclick="setRadarView('know', this)">知識雷達</button>
+            <button class="ai-radar-btn" onclick="setRadarView('interest', this)">興趣雷達</button>
+            <button class="ai-radar-btn" onclick="setRadarView('conversion', this)">轉換雷達</button>
+          </div>
+        </div>
+
+        <div class="ai-radars-grid" id="radars-container-1">
+          <!-- 知識雷達 -->
+          <div class="ai-radar-card" id="radar-card-know-1">
+            <div class="ai-radar-title">
+              <span style="color:var(--p-mint-dark);">●</span> 知識輪廓 (Knowledge)
+            </div>
+            <div class="ai-radar-subtitle">測驗最佳成績與島嶼環境等級（懂多少）</div>
+            <div class="ai-radar-svg-wrap" id="svg-wrap-know-1"></div>
+            <div class="ai-radar-legend">
+              <div class="ai-legend-item"><span class="ai-legend-dot" style="background:var(--p-mint-dark);"></span> 測驗 / 等級</div>
+              <div class="ai-legend-item"><span class="ai-legend-dash"></span> 未測量</div>
+            </div>
+          </div>
+
+          <!-- 興趣雷達 -->
+          <div class="ai-radar-card" id="radar-card-interest-1">
+            <div class="ai-radar-title">
+              <span style="color:var(--chb-yellow-d);">●</span> 興趣輪廓 (Interest)
+            </div>
+            <div class="ai-radar-subtitle">近 30 天主動逛島、試算、查看介紹（對什麼有興趣）</div>
+            <div class="ai-radar-svg-wrap" id="svg-wrap-interest-1"></div>
+            <div class="ai-radar-legend">
+              <div class="ai-legend-item"><span class="ai-legend-dot" style="background:var(--chb-yellow-d);"></span> 主動意向</div>
+              <div class="ai-legend-item"><span class="ai-legend-dash"></span> 未測量</div>
+            </div>
+          </div>
+
+          <!-- 轉換雷達 -->
+          <div class="ai-radar-card" id="radar-card-conversion-1">
+            <div class="ai-radar-title">
+              <span style="color:var(--chb-red);">●</span> 轉換輪廓 (Conversion)
+            </div>
+            <div class="ai-radar-subtitle">Logistic Regression 模型預測傾向分數（轉換只用模型分數）</div>
+            <div class="ai-radar-svg-wrap" id="svg-wrap-conversion-1"></div>
+            <div class="ai-radar-legend">
+              <div class="ai-legend-item"><span class="ai-legend-dot" style="background:var(--chb-red);"></span> 模型分數</div>
+              <div class="ai-legend-item"><span class="ai-legend-dash"></span> 未測量 / 已持有</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 推薦清單與決策軌跡 -->
+      <div class="ai-recs-section">
+        <div class="ai-recs-header">
+          <h2>服務與教育推薦清單（含可解釋決策軌跡）</h2>
+          <div class="ai-recs-meta">依「合規放行狀態」與「模型分數」嚴格排序</div>
+        </div>
+        <div id="recs-list-1">
+          <!-- 動態注入推薦項目卡片 -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 分頁 2：用我的遊戲資料 -->
+    <!-- ========================================== -->
+    <section id="tab-local" class="ai-tab-panel">
+
+      <!-- 本地計算隱私聲明 -->
+      <div class="ai-notice-banner privacy">
+        <div>
+          <strong>🔒 只在你的瀏覽器計算，不會上傳：</strong>
+          直接讀取同網域 <code>localStorage.shibao-v1</code>（只讀不寫）。特徵工程與 Logistic Regression 模型評分完全在端點 JavaScript 執行，保護隱私。
+        </div>
+        <button class="ai-btn-sm" onclick="refreshLocalData()">重新整理本機數據 ⟳</button>
+      </div>
+
+      <!-- 尚未有資料的狀態 -->
+      <div id="local-empty-state" class="ai-empty-state" style="display:none;">
+        <div class="ai-empty-icon">🏝️</div>
+        <h3>先去柴寶島玩一下！</h3>
+        <p>目前在你的瀏覽器中尚未偵測到足夠的柴寶島遊戲歷程。請先進入柴寶島完成入島問卷、參觀島嶼、閱讀圖解或進行測驗，再來查看 AI 如何分析你的專屬軌跡！</p>
+        <a href="/app" class="ai-btn-primary">前往柴寶島開始體驗</a>
+      </div>
+
+      <!-- 有資料時的內容區 -->
+      <div id="local-content-section" style="display:none;">
+
+        <!-- 本地客戶資訊卡 -->
+        <div class="ai-profile-selector">
+          <div style="font-weight:600; font-size:15px; color:var(--ink);">
+            我的遊戲輪廓：<span id="local-uid" style="color:var(--chb-red); font-family:monospace;"></span>
+          </div>
+          <div class="ai-profile-meta" id="local-meta-chips"></div>
+        </div>
+
+        <!-- 本地三維雷達 -->
+        <div class="ai-radar-section">
+          <div class="ai-radar-header">
+            <h2>我的三維金融輪廓（端點即時計算）</h2>
+            <div class="ai-radar-modes">
+              <button class="ai-radar-btn active" onclick="setRadarViewLocal('all', this)">全部並排</button>
+              <button class="ai-radar-btn" onclick="setRadarViewLocal('know', this)">知識雷達</button>
+              <button class="ai-radar-btn" onclick="setRadarViewLocal('interest', this)">興趣雷達</button>
+              <button class="ai-radar-btn" onclick="setRadarViewLocal('conversion', this)">轉換雷達</button>
+            </div>
+          </div>
+
+          <div class="ai-radars-grid" id="radars-container-2">
+            <!-- 知識雷達 -->
+            <div class="ai-radar-card" id="radar-card-know-2">
+              <div class="ai-radar-title"><span style="color:var(--p-mint-dark);">●</span> 知識輪廓 (Knowledge)</div>
+              <div class="ai-radar-subtitle">我的測驗最佳表現與環境等級</div>
+              <div class="ai-radar-svg-wrap" id="svg-wrap-know-2"></div>
+              <div class="ai-radar-legend">
+                <div class="ai-legend-item"><span class="ai-legend-dot" style="background:var(--p-mint-dark);"></span> 測驗 / 等級</div>
+                <div class="ai-legend-item"><span class="ai-legend-dash"></span> 未測量</div>
+              </div>
+            </div>
+
+            <!-- 興趣雷達 -->
+            <div class="ai-radar-card" id="radar-card-interest-2">
+              <div class="ai-radar-title"><span style="color:var(--chb-yellow-d);">●</span> 興趣輪廓 (Interest)</div>
+              <div class="ai-radar-subtitle">近 30 天主動逛島與試算行為</div>
+              <div class="ai-radar-svg-wrap" id="svg-wrap-interest-2"></div>
+              <div class="ai-radar-legend">
+                <div class="ai-legend-item"><span class="ai-legend-dot" style="background:var(--chb-yellow-d);"></span> 主動意向</div>
+                <div class="ai-legend-item"><span class="ai-legend-dash"></span> 未測量</div>
+              </div>
+            </div>
+
+            <!-- 轉換雷達 -->
+            <div class="ai-radar-card" id="radar-card-conversion-2">
+              <div class="ai-radar-title"><span style="color:var(--chb-red);">●</span> 轉換輪廓 (Conversion)</div>
+              <div class="ai-radar-subtitle">瀏覽器本地 LR 模型計算分數</div>
+              <div class="ai-radar-svg-wrap" id="svg-wrap-conversion-2"></div>
+              <div class="ai-radar-legend">
+                <div class="ai-legend-item"><span class="ai-legend-dot" style="background:var(--chb-red);"></span> 模型分數</div>
+                <div class="ai-legend-item"><span class="ai-legend-dash"></span> 未測量 / 已持有</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 本地推薦清單與決策軌跡 -->
+        <div class="ai-recs-section">
+          <div class="ai-recs-header">
+            <h2>為你生成的推薦與審計軌跡</h2>
+            <div class="ai-recs-meta">依你的遊戲歷程即時審計與歸因</div>
+          </div>
+          <div id="recs-list-2"></div>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- 引入 JS 核心模組 -->
+  <script src="js/ai/features.js"></script>
+  <script src="js/ai/rules.js"></script>
+  <script src="js/ai/score.js"></script>
+  <script src="js/ai/explain.js"></script>
+
+  <script>
+    'use strict';
+
+    var ISLANDS = ['savings', 'payment', 'credit', 'invest', 'loan', 'insure', 'fx', 'trust'];
+    var ISLAND_NAMES = {
+      savings: '存錢果園',
+      payment: '支付港口',
+      credit: '信用卡山',
+      invest: '投資森林',
+      loan: '貸款峽谷',
+      insure: '保險燈塔',
+      fx: '外匯島',
+      trust: '信託島'
+    };
+
+    var PERSONA_NAMES = {
+      student: '學生',
+      starter: '社會新鮮人',
+      family: '成家族',
+      senior: '樂齡族'
+    };
+
+    var sampleProfiles = [];
+    var currentProfileIndex = 0;
+    var modelLrData = null;
+
+    // 頁面初始化
+    document.addEventListener('DOMContentLoaded', function () {
+      loadData();
+    });
+
+    function switchMainTab(tabId) {
+      document.querySelectorAll('.ai-tab-panel').forEach(function (p) {
+        p.classList.remove('active');
+      });
+      document.querySelectorAll('.ai-nav-tabs .ai-tab-btn').forEach(function (b) {
+        b.classList.remove('active');
+      });
+
+      var target = document.getElementById(tabId);
+      if (target) target.classList.add('active');
+
+      if (tabId === 'tab-synthetic') {
+        document.getElementById('btn-tab-1').classList.add('active');
+      } else {
+        document.getElementById('btn-tab-2').classList.add('active');
+        refreshLocalData();
+      }
+    }
+
+    // 載入模型參數與合成資料
+    function loadData() {
+      Promise.all([
+        fetch('assets/ml/sample_profiles.json').then(function (r) { return r.json(); }),
+        fetch('assets/ml/model_lr.json').then(function (r) { return r.json(); })
+      ]).then(function (res) {
+        sampleProfiles = res[0];
+        modelLrData = res[1];
+
+        initProfileSelect();
+        if (sampleProfiles.length > 0) {
+          renderSyntheticProfile(sampleProfiles[0]);
+        }
+      }).catch(function (err) {
+        console.error('Failed to load JSON assets:', err);
+      });
+    }
+
+    function initProfileSelect() {
+      var sel = document.getElementById('profile-select');
+      sel.innerHTML = '';
+      for (var i = 0; i < sampleProfiles.length; i++) {
+        var p = sampleProfiles[i];
+        var opt = document.createElement('option');
+        opt.value = i;
+        var pName = PERSONA_NAMES[p.persona] || p.persona;
+        opt.textContent = (i + 1) + '. ' + p.uid + ' (' + pName + '・' + p.segment + ')';
+        sel.appendChild(opt);
+      }
+    }
+
+    function onSelectProfile(idxStr) {
+      var idx = parseInt(idxStr, 10);
+      if (!isNaN(idx) && sampleProfiles[idx]) {
+        currentProfileIndex = idx;
+        renderSyntheticProfile(sampleProfiles[idx]);
+      }
+    }
+
+    function prevProfile() {
+      if (currentProfileIndex > 0) {
+        currentProfileIndex--;
+        document.getElementById('profile-select').value = currentProfileIndex;
+        renderSyntheticProfile(sampleProfiles[currentProfileIndex]);
+      }
+    }
+
+    function nextProfile() {
+      if (currentProfileIndex < sampleProfiles.length - 1) {
+        currentProfileIndex++;
+        document.getElementById('profile-select').value = currentProfileIndex;
+        renderSyntheticProfile(sampleProfiles[currentProfileIndex]);
+      }
+    }
+
+    // 渲染合成客戶資料
+    function renderSyntheticProfile(profile) {
+      if (!profile) return;
+
+      // 1. Meta chips
+      var metaContainer = document.getElementById('profile-meta-chips');
+      metaContainer.innerHTML = '';
+
+      var pName = PERSONA_NAMES[profile.persona] || profile.persona;
+      var cPersona = createChip('persona', '身分: ' + pName);
+      var cSegment = createChip('segment', '客群: ' + profile.segment);
+      var cConsent = createChip(
+        profile.consent_marketing ? 'consent-yes' : 'consent-no',
+        profile.consent_marketing ? '✓ 已同意個人化行銷' : '✕ 未同意行銷'
+      );
+      metaContainer.appendChild(cPersona);
+      metaContainer.appendChild(cSegment);
+      metaContainer.appendChild(cConsent);
+
+      var holdings = profile.profiles ? profile.profiles.holding_8d : {};
+      var heldList = [];
+      for (var isl in holdings) {
+        if (holdings[isl] === 1) {
+          heldList.push(ISLAND_NAMES[isl] || isl);
+        }
+      }
+      if (heldList.length > 0) {
+        var cHeld = createChip('', '已持有: ' + heldList.join(', '));
+        metaContainer.appendChild(cHeld);
+      }
+
+      // 2. Render Radars
+      var profiles = profile.profiles || {};
+      renderRadarsFor(profiles, profile.recommendations, '1');
+
+      // 3. Render Recommendations & Decision Traces
+      renderRecommendationsList(profile.recommendations, 'recs-list-1');
+    }
+
+    function createChip(cls, text) {
+      var s = document.createElement('span');
+      s.className = 'ai-chip ' + cls;
+      s.textContent = text;
+      return s;
+    }
+
+    // 渲染三個八維雷達
+    function renderRadarsFor(profiles, recs, suffix) {
+      profiles = profiles || {};
+      var knowData = profiles.knowledge_8d || {};
+      var interestData = profiles.interest_8d || {};
+      var holdingData = profiles.holding_8d || {};
+
+      var recMap = {};
+      if (Array.isArray(recs)) {
+        for (var r = 0; r < recs.length; r++) {
+          recMap[recs[r].island] = recs[r];
+        }
+      }
+
+      // A. Knowledge Radar Data
+      var kAxes = {};
+      for (var i = 0; i < ISLANDS.length; i++) {
+        var isl = ISLANDS[i];
+        if (holdingData[isl] === 1) {
+          kAxes[isl] = { status: 'held', val: null };
+        } else {
+          var kObj = knowData[isl] || {};
+          if (kObj.quiz_best !== null && kObj.quiz_best !== undefined) {
+            kAxes[isl] = { status: 'measured', val: Number(kObj.quiz_best) };
+          } else if (kObj.env_level > 0) {
+            kAxes[isl] = { status: 'measured', val: Math.round(kObj.env_level / 3.0 * 100) };
+          } else {
+            kAxes[isl] = { status: 'unmeasured', val: null };
+          }
+        }
+      }
+      var svgKnow = buildRadarSvg(kAxes, 100, '#2FA59B', 'rgba(47, 165, 155, 0.22)', false);
+      document.getElementById('svg-wrap-know-' + suffix).innerHTML = svgKnow;
+
+      // B. Interest Radar Data
+      var intAxes = {};
+      var maxInt = 0;
+      for (var j = 0; j < ISLANDS.length; j++) {
+        var islJ = ISLANDS[j];
+        var rawVal = interestData[islJ] || 0;
+        if (rawVal > maxInt) maxInt = rawVal;
+      }
+      if (maxInt <= 0) maxInt = 1.0;
+
+      for (var m = 0; m < ISLANDS.length; m++) {
+        var islM = ISLANDS[m];
+        if (holdingData[islM] === 1) {
+          intAxes[islM] = { status: 'held', val: null };
+        } else {
+          var v = interestData[islM] || 0;
+          if (v > 0) {
+            intAxes[islM] = { status: 'measured', val: v };
+          } else {
+            intAxes[islM] = { status: 'unmeasured', val: null };
+          }
+        }
+      }
+      var svgInt = buildRadarSvg(intAxes, maxInt, '#E5A800', 'rgba(255, 199, 44, 0.25)', true);
+      document.getElementById('svg-wrap-interest-' + suffix).innerHTML = svgInt;
+
+      // C. Conversion Radar Data (Model Scores only)
+      var convAxes = {};
+      for (var n = 0; n < ISLANDS.length; n++) {
+        var islN = ISLANDS[n];
+        if (holdingData[islN] === 1) {
+          convAxes[islN] = { status: 'held', val: null };
+        } else {
+          var rec = recMap[islN];
+          if (rec && typeof rec.score === 'number') {
+            convAxes[islN] = { status: 'measured', val: rec.score };
+          } else {
+            convAxes[islN] = { status: 'unmeasured', val: null };
+          }
+        }
+      }
+      var svgConv = buildRadarSvg(convAxes, 1.0, '#D9322B', 'rgba(217, 50, 43, 0.20)', true);
+      document.getElementById('svg-wrap-conversion-' + suffix).innerHTML = svgConv;
+    }
+
+    // 純 SVG 產生器（無外部依賴）
+    function buildRadarSvg(axesData, maxVal, strokeColor, fillColor, isRatio) {
+      var size = 320;
+      var cx = size / 2;
+      var cy = size / 2;
+      var R = 85;
+
+      var svg = [];
+      svg.push('<svg viewBox="0 0 ' + size + ' ' + size + '" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">');
+
+      // 背景網格 (4 個同心八邊形)
+      var levels = [0.25, 0.5, 0.75, 1.0];
+      for (var l = 0; l < levels.length; l++) {
+        var factor = levels[l];
+        var polyPoints = [];
+        for (var a = 0; a < 8; a++) {
+          var ang = a * (Math.PI / 4) - Math.PI / 2;
+          var x = cx + R * factor * Math.cos(ang);
+          var y = cy + R * factor * Math.sin(ang);
+          polyPoints.push(x.toFixed(1) + ',' + y.toFixed(1));
+        }
+        svg.push('<polygon points="' + polyPoints.join(' ') + '" fill="none" stroke="#E5E5E5" stroke-width="1" />');
+      }
+
+      // 輻射軸與未測量虛線、文字標籤
+      var measuredPoints = [];
+
+      for (var i = 0; i < 8; i++) {
+        var isl = ISLANDS[i];
+        var angle = i * (Math.PI / 4) - Math.PI / 2;
+        var cos = Math.cos(angle);
+        var sin = Math.sin(angle);
+
+        var tipX = cx + R * cos;
+        var tipY = cy + R * sin;
+
+        var d = axesData[isl] || { status: 'unmeasured', val: null };
+        var isUnmeasured = (d.status === 'unmeasured');
+        var isHeld = (d.status === 'held');
+
+        // Spoke line
+        if (isUnmeasured) {
+          svg.push('<line x1="' + cx + '" y1="' + cy + '" x2="' + tipX.toFixed(1) + '" y2="' + tipY.toFixed(1) + '" stroke="#9A9A9A" stroke-width="1.2" stroke-dasharray="3,3" />');
+        } else {
+          svg.push('<line x1="' + cx + '" y1="' + cy + '" x2="' + tipX.toFixed(1) + '" y2="' + tipY.toFixed(1) + '" stroke="#E0E0E0" stroke-width="1" />');
+        }
+
+        // Data point if measured
+        if (d.status === 'measured' && d.val !== null) {
+          var normVal = Math.max(0, Math.min(1.0, d.val / maxVal));
+          var rVal = R * normVal;
+          var px = cx + rVal * cos;
+          var py = cy + rVal * sin;
+          measuredPoints.push({ x: px, y: py, val: d.val });
+        }
+
+        // Label positioning
+        var labelR = R + 26;
+        var lx = cx + labelR * cos;
+        var ly = cy + labelR * sin;
+
+        var anchor = 'middle';
+        if (cos > 0.35) anchor = 'start';
+        else if (cos < -0.35) anchor = 'end';
+
+        var tagText = '';
+        var tagColor = '#9A9A9A';
+        if (isHeld) {
+          tagText = '已持有';
+          tagColor = '#D9322B';
+        } else if (isUnmeasured) {
+          tagText = '未測量';
+          tagColor = '#9A9A9A';
+        } else if (d.status === 'measured' && d.val !== null) {
+          tagText = isRatio ? (Math.round(d.val * 100) + '%') : (Math.round(d.val) + '分');
+          tagColor = strokeColor;
+        }
+
+        var islName = ISLAND_NAMES[isl] || isl;
+        svg.push('<text x="' + lx.toFixed(1) + '" y="' + (ly - 3).toFixed(1) + '" font-size="11" font-weight="600" fill="#333" text-anchor="' + anchor + '">');
+        svg.push(islName);
+        svg.push('<tspan x="' + lx.toFixed(1) + '" dy="12" font-size="10" font-weight="600" fill="' + tagColor + '">[' + tagText + ']</tspan>');
+        svg.push('</text>');
+      }
+
+      // 繪製資料多邊形
+      if (measuredPoints.length >= 2) {
+        var ptsStr = measuredPoints.map(function (p) {
+          return p.x.toFixed(1) + ',' + p.y.toFixed(1);
+        }).join(' ');
+        svg.push('<polygon points="' + ptsStr + '" fill="' + fillColor + '" stroke="' + strokeColor + '" stroke-width="2" />');
+
+        for (var pIdx = 0; pIdx < measuredPoints.length; pIdx++) {
+          var mp = measuredPoints[pIdx];
+          svg.push('<circle cx="' + mp.x.toFixed(1) + '" cy="' + mp.y.toFixed(1) + '" r="3.5" fill="' + strokeColor + '" stroke="#fff" stroke-width="1.5" />');
+        }
+      }
+
+      svg.push('</svg>');
+      return svg.join('');
+    }
+
+    // 渲染推薦清單卡片
+    function renderRecommendationsList(recs, containerId) {
+      var container = document.getElementById(containerId);
+      if (!container) return;
+      container.innerHTML = '';
+
+      if (!Array.isArray(recs) || recs.length === 0) {
+        container.innerHTML = '<div style="color:var(--ink-3); text-align:center; padding:24px;">無推薦項目</div>';
+        return;
+      }
+
+      for (var i = 0; i < recs.length; i++) {
+        var rec = recs[i];
+        var card = document.createElement('div');
+        card.className = 'ai-rec-card';
+
+        // Header
+        var header = document.createElement('div');
+        header.className = 'ai-rec-header';
+
+        var titleBox = document.createElement('div');
+        titleBox.className = 'ai-rec-island-title';
+        titleBox.innerHTML = '<span class="ai-island-badge">' + rec.island_name + '</span>' +
+          '<span style="font-size:13px; color:var(--ink-2);">傾向分數: <strong style="color:var(--ink);">' + (Math.round(rec.score * 1000) / 10) + '%</strong></span>';
+
+        var actionBadge = document.createElement('span');
+        var actionLabel = '不推薦';
+        if (rec.action === 'service_info') actionLabel = '★ 推服務資訊';
+        else if (rec.action === 'education') actionLabel = '✎ 改推教育內容';
+        actionBadge.className = 'ai-action-badge ' + (rec.action || 'none');
+        actionBadge.textContent = actionLabel;
+
+        header.appendChild(titleBox);
+        header.appendChild(actionBadge);
+        card.appendChild(header);
+
+        // 決策軌跡步驟條 (Trace Step Bar)
+        var trace = rec.trace || [];
+        var traceBar = document.createElement('div');
+        traceBar.className = 'ai-trace-bar';
+
+        // 步驟 1: 模型分數
+        var tModel = trace.find(function (t) { return t.step === 'model'; }) || { score: rec.score };
+        var step1 = document.createElement('div');
+        step1.className = 'ai-trace-step';
+        step1.innerHTML = '<div class="ai-step-label">步驟 1：模型分數</div>' +
+          '<div class="ai-step-val">' + (Math.round(tModel.score * 1000) / 10) + '% <span class="ai-step-badge warn">LR 模型</span></div>' +
+          '<div class="ai-step-desc">二元分類器預測</div>';
+        traceBar.appendChild(step1);
+
+        // 步驟 2: 規則關卡
+        var tRule = trace.find(function (t) { return t.step === 'rule'; }) || { allowed: rec.allowed, rule: rec.rule, reason: rec.reason };
+        var step2 = document.createElement('div');
+        step2.className = 'ai-trace-step';
+        var ruleBadgeCls = tRule.allowed ? 'pass' : 'blocked';
+        var ruleBadgeText = tRule.allowed ? '通過 (' + tRule.rule + ')' : '擋下 (' + tRule.rule + ')';
+        step2.innerHTML = '<div class="ai-step-label">步驟 2：規則關卡</div>' +
+          '<div class="ai-step-val"><span class="ai-step-badge ' + ruleBadgeCls + '">' + ruleBadgeText + '</span></div>' +
+          '<div class="ai-step-desc">' + (tRule.reason || '') + '</div>';
+        traceBar.appendChild(step2);
+
+        // 步驟 3: 知識是否足夠
+        var tKnow = trace.find(function (t) { return t.step === 'knowledge'; }) || { level: 0, enough: false };
+        var step3 = document.createElement('div');
+        step3.className = 'ai-trace-step';
+        var knowBadgeCls = tKnow.enough ? 'pass' : 'warn';
+        var knowBadgeText = tKnow.enough ? '充足' : '不足';
+        var knowBasis = '島嶼等級 Lv.' + tKnow.level + (tKnow.quiz_best != null ? '、測驗最佳 ' + Math.round(tKnow.quiz_best) + ' 分' : '');
+        step3.innerHTML = '<div class="ai-step-label">步驟 3：知識門檻</div>' +
+          '<div class="ai-step-val"><span class="ai-step-badge ' + knowBadgeCls + '">' + knowBadgeText + '</span></div>' +
+          '<div class="ai-step-desc">' + knowBasis + (tKnow.enough ? '' : '；未達門檻，優先教育') + '</div>';
+        traceBar.appendChild(step3);
+
+        // 步驟 4: 最終動作
+        var step4 = document.createElement('div');
+        step4.className = 'ai-trace-step';
+        step4.innerHTML = '<div class="ai-step-label">步驟 4：最終動作</div>' +
+          '<div class="ai-step-val">' + actionLabel + '</div>' +
+          '<div class="ai-step-desc">' + (rec.action === 'service_info' ? '引導至商品詳細與開辦' : (rec.action === 'education' ? '引導至圖解與互動測驗' : '依法遵或狀態不推播')) + '</div>';
+        traceBar.appendChild(step4);
+
+        card.appendChild(traceBar);
+
+        // 白話理由 (Reason Codes)
+        var reasonsBox = document.createElement('div');
+        reasonsBox.className = 'ai-reasons-box';
+        var reasonsTitle = document.createElement('div');
+        reasonsTitle.className = 'ai-reasons-title';
+        reasonsTitle.innerHTML = '<span>🔍</span> 白話理由（基於使用者真實行為或推估）：';
+        reasonsBox.appendChild(reasonsTitle);
+
+        var reasonsList = document.createElement('div');
+        reasonsList.className = 'ai-reasons-list';
+        var reasonCodes = rec.reason_codes || ['依相似使用者的行為推估'];
+        for (var rc = 0; rc < reasonCodes.length; rc++) {
+          var pill = document.createElement('span');
+          pill.className = 'ai-reason-pill';
+          pill.textContent = '• ' + reasonCodes[rc];
+          reasonsList.appendChild(pill);
+        }
+        reasonsBox.appendChild(reasonsList);
+        card.appendChild(reasonsBox);
+
+        // Footer: 模型版本
+        var footer = document.createElement('div');
+        footer.className = 'ai-rec-footer';
+        footer.innerHTML = '<span>稽核追溯代碼: <code>' + rec.island + '-' + (tRule.rule || 'OK') + '</code></span>' +
+          '<span>模型版本: <code>' + (rec.model_version || '2026-11-30') + '</code></span>';
+        card.appendChild(footer);
+
+        container.appendChild(card);
+      }
+    }
+
+    // 雷達切換檢視（分頁 1）
+    function setRadarView(view, btn) {
+      var btns = btn.parentNode.querySelectorAll('.ai-radar-btn');
+      btns.forEach(function (b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+
+      var cKnow = document.getElementById('radar-card-know-1');
+      var cInt = document.getElementById('radar-card-interest-1');
+      var cConv = document.getElementById('radar-card-conversion-1');
+
+      if (view === 'all') {
+        cKnow.style.display = 'block';
+        cInt.style.display = 'block';
+        cConv.style.display = 'block';
+      } else if (view === 'know') {
+        cKnow.style.display = 'block';
+        cInt.style.display = 'none';
+        cConv.style.display = 'none';
+      } else if (view === 'interest') {
+        cKnow.style.display = 'none';
+        cInt.style.display = 'block';
+        cConv.style.display = 'none';
+      } else if (view === 'conversion') {
+        cKnow.style.display = 'none';
+        cInt.style.display = 'none';
+        cConv.style.display = 'block';
+      }
+    }
+
+    // 雷達切換檢視（分頁 2）
+    function setRadarViewLocal(view, btn) {
+      var btns = btn.parentNode.querySelectorAll('.ai-radar-btn');
+      btns.forEach(function (b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+
+      var cKnow = document.getElementById('radar-card-know-2');
+      var cInt = document.getElementById('radar-card-interest-2');
+      var cConv = document.getElementById('radar-card-conversion-2');
+
+      if (view === 'all') {
+        cKnow.style.display = 'block';
+        cInt.style.display = 'block';
+        cConv.style.display = 'block';
+      } else if (view === 'know') {
+        cKnow.style.display = 'block';
+        cInt.style.display = 'none';
+        cConv.style.display = 'none';
+      } else if (view === 'interest') {
+        cKnow.style.display = 'none';
+        cInt.style.display = 'block';
+        cConv.style.display = 'none';
+      } else if (view === 'conversion') {
+        cKnow.style.display = 'none';
+        cInt.style.display = 'none';
+        cConv.style.display = 'block';
+      }
+    }
+
+    // ====================================================
+    // 分頁 2：讀取同網域 localStorage.shibao-v1 並在本地即時計算
+    // ====================================================
+    function refreshLocalData() {
+      var raw = localStorage.getItem('shibao-v1');
+      var emptyEl = document.getElementById('local-empty-state');
+      var contentEl = document.getElementById('local-content-section');
+
+      if (!raw) {
+        emptyEl.style.display = 'block';
+        contentEl.style.display = 'none';
+        return;
+      }
+
+      var state;
+      try {
+        state = JSON.parse(raw);
+      } catch (e) {
+        console.warn('Cannot parse shibao-v1 localStorage', e);
+        emptyEl.style.display = 'block';
+        contentEl.style.display = 'none';
+        return;
+      }
+
+      if (!state || !Array.isArray(state.events) || state.events.length === 0) {
+        emptyEl.style.display = 'block';
+        contentEl.style.display = 'none';
+        return;
+      }
+
+      // 有事件，開始本地端點計算
+      emptyEl.style.display = 'none';
+      contentEl.style.display = 'block';
+
+      var profile = state.profile || {};
+      var user = {
+        uid: state.uid || 'u_local',
+        persona: profile.persona || 'starter',
+        goal: profile.goal || 'save',
+        level: profile.level || 1,
+        consent_data: state.consent ? state.consent.data : true,
+        consent_marketing: state.consent ? state.consent.marketing : false,
+        holdings: state.holdings || {}
+      };
+
+      for (var islK in ISLANDS) {
+        var iName = ISLANDS[islK];
+        user['initial_holding_' + iName] = (user.holdings && user.holdings[iName]) ? 1 : 0;
+      }
+
+      var nowT = Date.now();
+      // 使用 js/ai/features.js 計算特徵
+      var snapshot = AIFeatures.computeUserSnapshot(user, state.events, nowT, 30);
+
+      // 顯示 UID 與標籤
+      document.getElementById('local-uid').textContent = user.uid;
+      var metaChips = document.getElementById('local-meta-chips');
+      metaChips.innerHTML = '';
+      var seg = AIRules.getM06Segment(snapshot);
+      var pName = PERSONA_NAMES[user.persona] || user.persona;
+
+      metaChips.appendChild(createChip('persona', '身分: ' + pName));
+      metaChips.appendChild(createChip('segment', '客群: ' + seg[0] + ' (' + seg[1] + ')'));
+      metaChips.appendChild(createChip(
+        user.consent_marketing ? 'consent-yes' : 'consent-no',
+        user.consent_marketing ? '✓ 已同意個人化行銷' : '✕ 未同意行銷'
+      ));
+
+      var heldList = [];
+      for (var h in user.holdings) {
+        if (user.holdings[h]) heldList.push(ISLAND_NAMES[h] || h);
+      }
+      if (heldList.length > 0) {
+        metaChips.appendChild(createChip('', '已持有: ' + heldList.join(', ')));
+      }
+
+      // 產生三輪廓
+      var interest8d = {};
+      var knowledge8d = {};
+      var holding8d = {};
+
+      for (var k = 0; k < ISLANDS.length; k++) {
+        var isl = ISLANDS[k];
+        var visits = snapshot[isl + '_visit_organic_30d'] || 0;
+        var calcs = snapshot[isl + '_calc_30d'] || 0;
+        var views = snapshot[isl + '_detail_view_30d'] || 0;
+        interest8d[isl] = visits * 1.0 + calcs * 2.0 + views * 1.5;
+      }
+      // 和 ml/export.py 一致：興趣輪廓是各島佔比（總和為 1）；完全沒有主動行為時全部為 0（未測量），不補假分數
+      var intTotal = 0;
+      for (var it = 0; it < ISLANDS.length; it++) intTotal += interest8d[ISLANDS[it]];
+      for (var iu = 0; iu < ISLANDS.length; iu++) {
+        interest8d[ISLANDS[iu]] = intTotal > 0 ? Math.round(interest8d[ISLANDS[iu]] / intTotal * 10000) / 10000 : 0;
+      }
+      for (var k2 = 0; k2 < ISLANDS.length; k2++) {
+        var isl = ISLANDS[k2];
+
+        knowledge8d[isl] = {
+          env_level: snapshot[isl + '_env_level'] || 0,
+          quiz_best: snapshot[isl + '_quiz_best']
+        };
+
+        holding8d[isl] = (user.holdings && user.holdings[isl]) ? 1 : 0;
+      }
+
+      // 計分與產生推薦項目
+      var recs = [];
+      for (var m = 0; m < ISLANDS.length; m++) {
+        var islM = ISLANDS[m];
+        var scoreObj = null;
+        if (modelLrData) {
+          scoreObj = AIScore.scoreIsland(snapshot, islM, modelLrData);
+        }
+        var recItem = AIExplain.buildRecommendation(
+          snapshot,
+          islM,
+          scoreObj,
+          modelLrData ? modelLrData.model_version : '2026-11-30-local'
+        );
+        recs.push(recItem);
+      }
+
+      recs.sort(function (a, b) {
+        if (a.allowed !== b.allowed) return a.allowed ? -1 : 1;
+        return b.score - a.score;
+      });
+
+      var localProfiles = {
+        knowledge_8d: knowledge8d,
+        interest_8d: interest8d,
+        holding_8d: holding8d
+      };
+
+      renderRadarsFor(localProfiles, recs, '2');
+      renderRecommendationsList(recs, 'recs-list-2');
+    }
+  </script>
+</body>
+</html>

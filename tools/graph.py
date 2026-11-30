@@ -28,7 +28,7 @@ SUBSYS = {
     "js/panel.js": ("S2", "島嶼頁"),
     "js/learn.js": ("S3/S4", "學習與適性（1–3 段）／成長畫面（4–6 段）"),
     "js/games/": ("S5", "小遊戲"),
-    "js/demo.js": ("S6", "示範與銀行端"),
+    "js/demo.js": ("S6", "示範與銀行端"), "js/ai/": ("S6", "示範與銀行端"),
     "js/data.js": ("S7", "內容資料"),
 }
 EVENT_DESC = {
