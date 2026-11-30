@@ -504,7 +504,7 @@
 
     function consentStep() {
       const reqCb = h('input', { type: 'checkbox', id: 'ob-c-req', checked: true });
-      const mktCb = h('input', { type: 'checkbox', id: 'ob-c-mkt', checked: SB.state.consent ? !!SB.state.consent.marketing : true });
+      const mktCb = h('input', { type: 'checkbox', id: 'ob-c-mkt', checked: SB.state.consent ? !!SB.state.consent.marketing : false });
       const errTxt = h('p', { class: 'sb-muted', style: 'color:var(--chb-red,#D9322B);font-weight:600;display:none;margin:4px 0 0;' }, '⚠️ 請先勾選必要同意以開啟柴寶島');
 
       const onConfirm = () => {
@@ -512,8 +512,7 @@
           errTxt.style.display = 'block';
           return;
         }
-        SB.state.consent = { data: true, marketing: !!mktCb.checked };
-        SB.save();
+        SB.setConsent({ data: true, marketing: !!mktCb.checked });
         go(1);
       };
 
@@ -651,6 +650,7 @@
       SB.giveBadge('first-step');
       SB.emit('profile');
       if (firstTime) SB.addCoins(50, '入島禮');
+      SB.track('onboard', null);
       SB.confetti();
       ov.close();
       afterOnboard(r.route[0]);
@@ -782,7 +782,7 @@
         const ok = j === q.ans;
         const fromLv = st.level;
         st.asked.push({ q, ok, pick: j, lv: fromLv });
-        SB.recordConcept(q.concept, ok);
+        SB.recordConcept(q.concept, ok, id);
         const seen = (SB.state.lnSeen = SB.state.lnSeen || {});
         const arr = (seen[id] = seen[id] || []);
         if (!arr.includes(q._i)) arr.push(q._i);
@@ -1169,9 +1169,7 @@
         buttons: done
           ? [{ label: '已修畢此課程 ✓', cls: 'alt' }]
           : [{ label: '我學會了！取得學分 🎓', cls: 'mint', onClick: () => {
-              S.uniCourses[course.id] = true;
-              SB.save();
-              SB.markMilestone(col.id, 'uni');
+              SB.completeCourse(course.id, col.id);
               SB.addCoins(10, '大學學分');
               SB.toast(`獲得 1 學分・修畢「${course.title}」`, '🎓');
               SB.confetti && SB.confetti();
@@ -1361,7 +1359,10 @@
         const card = h('button', {
           class: 'ln-dcard',
           'aria-label': '新手任務：' + nextTitle,
-          onclick: () => showBeginnerTasks(),
+          onclick: () => {
+            SB.visit('savings', { source: 'mission' });
+            showBeginnerTasks();
+          },
         },
         SB.img('island-savings', '存款島', 'im'),
         h('span', { class: 'tx' },
@@ -1377,11 +1378,34 @@
       if (getMin()) {
         wrap.append(h('button', { class: 'ln-dpill', 'aria-label': '展開今日推薦', onclick: () => { setMin(false); renderDock(); } }, h('span', { class: 'dot' }), '🧭 今日推薦'));
       } else {
+        let rec_id = null;
+        if (a) {
+          rec_id = 'rec-' + Date.now();
+          const isSameDay = (t1, t2) => {
+            const d1 = new Date(t1), d2 = new Date(t2);
+            return d1.getFullYear() === d2.getFullYear() && d1.getMonth() === d2.getMonth() && d1.getDate() === d2.getDate();
+          };
+          const now = Date.now();
+          const prevImp = (SB.state.events || []).find((ev) =>
+            ev.type === 'rec_impression' &&
+            ev.island === a.id &&
+            ev.meta && ev.meta.key === a.key &&
+            isSameDay(ev.t, now)
+          );
+          if (prevImp) {
+            rec_id = prevImp.ref || rec_id;
+          } else {
+            SB.track('rec_impression', a.id, null, { ref: rec_id, meta: { key: a.key } });
+          }
+        }
+
         const d = a ? isl(a.id) : null;
         const card = h('button', {
           class: 'ln-dcard', 'aria-label': '今日推薦：' + (a ? actionText(a) : '查看我的成長'),
           onclick: () => {
             if (!a) return openGrowth();
+            SB.track('rec_click', a.id, null, { ref: rec_id });
+            SB.visit(a.id, { source: 'recommendation', ref: rec_id });
             SB.emit('nav', { island: a.id });
             setTimeout(() => { if (!SB.sheetBody() && SB.panel && typeof SB.panel.open === 'function') SB.panel.open(a.id); }, 450);
           },
@@ -1392,7 +1416,12 @@
           h('span', { class: 'a' }, a ? actionText(a) : '所有島嶼全部建設完成！🎉'),
           h('span', { class: 't' }, '💡 ' + todayTip())),
         h('span', { class: 'go', 'aria-hidden': 'true' }, '›'));
-        const min = h('button', { class: 'ln-dmin', 'aria-label': '收合今日推薦', onclick: (e) => { e.stopPropagation(); setMin(true); renderDock(); } }, h('i', null, '▾'));
+        const min = h('button', { class: 'ln-dmin', 'aria-label': '收合今日推薦', onclick: (e) => {
+          e.stopPropagation();
+          if (a) SB.track('rec_dismiss', a.id, null, { ref: rec_id });
+          setMin(true);
+          renderDock();
+        } }, h('i', null, '▾'));
         wrap.append(card, min);
       }
     }

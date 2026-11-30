@@ -58,8 +58,17 @@
   SB.KNOW_KEYS = ['read', 'quiz', 'apply', 'uni'];
   SB.ACT_KEYS  = ['game', 'task', 'setting', 'calc', 'alert'];
 
+  function genUid() {
+    const chars = '0123456789abcdefghijklmnopqrstuvwxyz';
+    let s = '';
+    for (let i = 0; i < 12; i++) s += chars[(Math.random() * chars.length) | 0];
+    return 'u-' + s;
+  }
+
   const fresh = () => ({
-    v: 1, onboarded: false,
+    v: 1,
+    uid: genUid(),
+    onboarded: false,
     profile: { name: '', persona: 'starter', goal: 'basic', level: 1 },
     coins: 0, badges: [],
     skill: { save: 0, pay: 0, credit: 0, invest: 0, protect: 0 },
@@ -68,12 +77,17 @@
     consent: { data: false, marketing: false },
     account: null,
     uniCourses: {},
+    events: [],
+    session: { source: 'unknown', ref: null },
   });
   function load() {
     try {
       const s = JSON.parse(localStorage.getItem(KEY));
       if (s && s.v === 1) {
         const res = Object.assign(fresh(), s);
+        res.uid = s.uid || res.uid || genUid();
+        res.events = Array.isArray(s.events) ? s.events : [];
+        res.session = Object.assign({ source: 'unknown', ref: null }, s.session || {});
         res.holdings = Object.assign({ savings: 0, payment: 0, credit: 0, invest: 0, loan: 0, insure: 0, fx: 0, trust: 0 }, s.holdings || {});
         res.consent = Object.assign({ data: false, marketing: false }, s.consent || {});
         res.account = s.account !== undefined ? s.account : null;
@@ -86,6 +100,70 @@
   SB.state = load();
   SB.save = () => { try { localStorage.setItem(KEY, JSON.stringify(SB.state)); } catch (e) { /* ignore */ } };
   SB.reset = () => { SB.state = fresh(); SB.save(); SB.emit('reset'); SB.emit('progress', {}); SB.emit('coins', { total: 0 }); };
+
+  const EVENT_TYPES = [
+    'onboard', 'consent_change', 'visit', 'read', 'game', 'quiz', 'quiz_item',
+    'task', 'apply', 'setting', 'uni', 'calc', 'alert', 'detail_view',
+    'service_intent', 'rec_impression', 'rec_click', 'rec_dismiss'
+  ];
+
+  SB.track = function (type, island, value = null, opts = {}) {
+    if (!EVENT_TYPES.includes(type)) {
+      console.warn(`[SB.track] Unknown event type: ${type}`);
+      return null;
+    }
+    const now = Date.now();
+    const isGlobal = (type === 'onboard' || type === 'consent_change');
+    const evIsland = isGlobal ? null : ((island && ISLAND_IDS.includes(island)) ? island : null);
+    const evValue = value !== undefined ? value : null;
+    const sess = SB.state.session || { source: 'unknown', ref: null };
+    const source = opts.source || sess.source || 'unknown';
+    const ref = (opts.ref !== undefined) ? opts.ref : (sess.ref || null);
+    const concept = opts.concept || null;
+
+    // 去重：同 type＋island＋value 在 1 秒內重複只記一筆
+    SB.state.events = SB.state.events || [];
+    const len = SB.state.events.length;
+    for (let i = len - 1; i >= 0; i--) {
+      const prev = SB.state.events[i];
+      if (now - prev.t > 1000) break;
+      if (prev.type === type && prev.island === evIsland && prev.value === evValue && (!concept || prev.concept === concept)) {
+        return null;
+      }
+    }
+
+    const ev = {
+      t: now,
+      island: evIsland,
+      type,
+      value: evValue,
+      source,
+      ref,
+      concept
+    };
+    if (opts.meta !== undefined) {
+      ev.meta = opts.meta;
+    }
+
+    SB.state.events.push(ev);
+
+    // 超過 90 天或超過 5000 筆時從最舊的刪
+    const cutoff = now - 90 * 24 * 60 * 60 * 1000;
+    let expireIdx = 0;
+    while (expireIdx < SB.state.events.length && SB.state.events[expireIdx].t < cutoff) {
+      expireIdx++;
+    }
+    if (expireIdx > 0) {
+      SB.state.events.splice(0, expireIdx);
+    }
+    if (SB.state.events.length > 5000) {
+      SB.state.events.splice(0, SB.state.events.length - 5000);
+    }
+
+    SB.save();
+    SB.emit('track', ev);
+    return ev;
+  };
 
   SB.island = (id) => (SB.state.islands[id] = SB.state.islands[id] || {
     read: false, game: 0, quiz: 0, task: false, visits: 0,
@@ -156,6 +234,11 @@
     else if (['apply', 'uni', 'setting', 'calc', 'alert'].includes(key)) {
       s[key] = value === undefined ? true : !!value;
     }
+    let trackVal = null;
+    if (key === 'game' || key === 'quiz') trackVal = value | 0;
+    else if (key === 'setting' || key === 'alert') trackVal = (value === undefined || value) ? 1 : 0;
+    SB.track(key, id, trackVal);
+
     const after = SB.envLevel(id), d = SB.islandData(id);
     const nm = d ? d.name : id;
     if (after > before) {
@@ -171,7 +254,9 @@
     if (ISLAND_IDS.every((i) => SB.envLevel(i) === 3)) SB.giveBadge('master');
     SB.emit('progress', { island: id, key, level: after, leveledUp: after > before });
   };
-  SB.visit = function (id) {
+  SB.visit = function (id, opts = {}) {
+    SB.state.session = { source: opts.source || 'organic', ref: opts.ref || null };
+    SB.track('visit', id);
     const s = SB.island(id); s.visits++; SB.state.current = id; SB.save();
     if (ISLAND_IDS.every((i) => SB.island(i).visits > 0)) SB.giveBadge('explorer');
   };
@@ -179,10 +264,35 @@
     if (!(dim in SB.state.skill)) return;
     SB.state.skill[dim] = Math.max(0, Math.min(100, SB.state.skill[dim] + delta)); SB.save();
   };
-  SB.recordConcept = function (c, ok) {
+  SB.recordConcept = function (c, ok, island) {
     if (!c) return;
     const r = (SB.state.concepts[c] = SB.state.concepts[c] || { r: 0, w: 0 });
     ok ? r.r++ : r.w++; SB.save();
+    if (island) {
+      SB.track('quiz_item', island, ok ? 1 : 0, { concept: c });
+    }
+  };
+  SB.completeCourse = function (courseId, islandId) {
+    SB.state.uniCourses = SB.state.uniCourses || {};
+    SB.state.uniCourses[courseId] = true;
+    SB.track('uni', islandId, null, { meta: { course: courseId } });
+    SB.markMilestone(islandId, 'uni');
+  };
+  SB.setConsent = function ({ data, marketing } = {}) {
+    SB.state.consent = {
+      data: !!data,
+      marketing: !!marketing
+    };
+    SB.save();
+    SB.track('consent_change', null, null, { meta: { data: SB.state.consent.data, marketing: SB.state.consent.marketing } });
+  };
+  SB.exportEvents = function () {
+    return {
+      schema: 1,
+      uid: SB.state.uid,
+      exported_at: Date.now(),
+      events: (SB.state.events || []).slice()
+    };
   };
   SB.conceptAccuracy = (c) => { const r = SB.state.concepts[c]; return r && r.r + r.w ? r.r / (r.r + r.w) : null; };
   /** 1..3 based on profile level + island performance */
@@ -331,7 +441,7 @@
   function showResult(ov, g, islandId, res) {
     const stars = Math.max(0, Math.min(3, res.stars | 0));
     const d = SB.islandData(islandId);
-    Object.entries(res.concepts || {}).forEach(([c, ok]) => SB.recordConcept(c, !!ok));
+    Object.entries(res.concepts || {}).forEach(([c, ok]) => SB.recordConcept(c, !!ok, islandId));
     if (d) SB.addSkill(d.dim, stars * 6 + 2);
     const prevBest = SB.island(islandId).game;
     log('game', islandId, `${g.title}・${stars} 星`);

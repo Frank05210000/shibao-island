@@ -346,6 +346,18 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
     return { car, nav };
   }
 
+  function trackDetail(blockId, islandId = (cur ? cur.id : null)) {
+    if (!islandId) return;
+    if (!cur) {
+      SB.track('detail_view', islandId, null, { meta: { section: blockId } });
+      return;
+    }
+    cur.detailsViewed = cur.detailsViewed || new Set();
+    if (cur.detailsViewed.has(blockId)) return;
+    cur.detailsViewed.add(blockId);
+    SB.track('detail_view', islandId, null, { meta: { section: blockId } });
+  }
+
   /* ---------------- G05 業務導流決策樹 ---------------- */
   function openLoanFlow() {
     let purpose = null;
@@ -374,6 +386,7 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
     }
 
     function renderRedLine() {
+      trackDetail('suitability', 'loan');
       modalBox.innerHTML = '';
       modalBox.append(
         h('div', { class: 'sb-card', style: 'background:var(--p-peach,#FDECE5);border:none;border-radius:var(--r-card,28px);color:var(--chb-red,#D9322B);padding:16px;margin-bottom:12px;' },
@@ -398,6 +411,7 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
     }
 
     function renderStep2() {
+      SB.track('calc', 'loan');
       modalBox.innerHTML = '';
       const updateCalc = () => {
         const rate = 0.035;
@@ -446,6 +460,7 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
     }
 
     function renderStep3() {
+      trackDetail('apr', 'loan');
       modalBox.innerHTML = '';
       modalBox.append(
         h('div', { class: 'sb-card', style: 'background:var(--card,#fff);border:1.5px solid var(--line,#EBEBEB);border-radius:var(--r-card,28px);padding:16px;margin-bottom:12px;box-shadow:none;' },
@@ -459,6 +474,7 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
           h('button', { class: 'sb-btn alt', style: 'font-size:13px;', onclick: renderStep2 }, '‹ 重算'),
           h('button', { class: 'sb-btn mint', style: 'font-size:14px;', onclick: () => {
             closeModal();
+            SB.track('service_intent', 'loan');
             SB.setHolding('loan', Math.max(1, SB.holdLevel('loan')));
             SB.toast('原型示意：將開啟 e財寶 貸款申辦服務', '📱');
             rerender();
@@ -475,6 +491,7 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
   }
 
   function handleServiceClick(id, d) {
+    trackDetail('service_intro', id);
     if (id === 'loan') {
       return openLoanFlow();
     }
@@ -530,6 +547,7 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
       buttons: [
         { label: '取消', cls: 'alt' },
         { label: '了解，前往 e財寶', cls: 'mint', onClick: () => {
+          SB.track('service_intent', id);
           SB.setHolding(id, Math.max(1, SB.holdLevel(id)));
           SB.toast(`原型示意：將開啟 e財寶 ${d.name} 服務`, '📱');
           rerender();
@@ -614,12 +632,13 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
       const body = SB.sheetBody && SB.sheetBody();
       if (cur && cur.id === id && body && body.contains(cur.root)) return; // already showing
       const r = render(id);
-      const me = { id, root: r.root, parts: r.parts, d: r.d, isReached: r.isReached };
+      const me = { id, root: r.root, parts: r.parts, d: r.d, isReached: r.isReached, detailsViewed: new Set() };
       SB.openSheet(r.root, { onClose: () => { if (cur === me) cur = null; } });
       cur = me;
       if (body !== SB.sheetBody()) { const b = SB.sheetBody(); if (b) b.scrollTop = 0; }
     },
     openPreview(id) {
+      SB.track('detail_view', id, null, { meta: { section: 'preview' } });
       const titles = {
         fx: '外匯島',
         trust: '信託島'

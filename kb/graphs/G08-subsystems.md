@@ -102,6 +102,7 @@ flowchart LR
     ev_profile(["profile<br/>問卷完成"])
     ev_progress(["progress<br/>里程碑變動"])
     ev_reset(["reset<br/>清空進度"])
+    ev_track(["track"])
   end
   subgraph LISTEN["聽眾"]
     direction TB
@@ -112,7 +113,7 @@ flowchart LR
   end
   e_app --> ev_nav
   e_bank --> ev_nav
-  e_core --> ev_badge & ev_coins & ev_holding & ev_progress & ev_reset
+  e_core --> ev_badge & ev_coins & ev_holding & ev_progress & ev_reset & ev_track
   e_demo --> ev_account & ev_coins & ev_holding & ev_profile & ev_progress
   e_learn --> ev_coins & ev_nav & ev_profile
   e_panel --> ev_nav
@@ -125,6 +126,8 @@ flowchart LR
   ev_profile --> l_map3d
   ev_progress --> l_bank & l_map3d & l_panel
   ev_reset --> l_bank & l_map3d & l_panel
+  ev_track -.-> none_track["（沒人聽）"]
+  style none_track fill:none,stroke:none
 ```
 <!-- auto:events end -->
 ## 圖三：一次學習行動怎麼跑完

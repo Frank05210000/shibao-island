@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "doc": "柴寶島事件格式的唯一定義（kb/marketing/M07 §5、kb/graphs/G10）。js/core.js 的 SB.track 與 ml/ 的 Python 都照這份；改這份要同時改兩邊並跑一致性測試。",
+  "islands": ["savings", "payment", "credit", "invest", "loan", "insure", "fx", "trust"],
+  "sources": ["organic", "recommendation", "mission", "unknown"],
+  "event": {
+    "t": "int，毫秒時間戳記",
+    "island": "islands 之一，全域事件為 null",
+    "type": "event_types 之一",
+    "value": "number 或 null，意義見 event_types",
+    "source": "sources 之一；島嶼頁開著期間的事件沿用進島時的 source",
+    "ref": "string 或 null；推薦事件的 rec_id，或由推薦帶來的後續事件所沿用的 rec_id",
+    "concept": "string 或 null；只有 quiz_item 使用"
+  },
+  "event_types": {
+    "onboard": { "island": false, "value": "null；完成入島問卷" },
+    "consent_change": { "island": false, "value": "null；meta 另存 {data, marketing}" },
+    "visit": { "island": true, "value": "null" },
+    "read": { "island": true, "value": "null；讀完圖解" },
+    "game": { "island": true, "value": "星數 0..3（每次結算都記，不只最佳）" },
+    "quiz": { "island": true, "value": "百分比 0..100（每次交卷都記）" },
+    "quiz_item": { "island": true, "value": "1 答對 / 0 答錯；concept 欄位必填" },
+    "task": { "island": true, "value": "null；完成 e財寶 模擬任務" },
+    "apply": { "island": true, "value": "null；完成情境應用題" },
+    "setting": { "island": true, "value": "1 開 / 0 關" },
+    "uni": { "island": true, "value": "null；meta.course 為課程 id" },
+    "calc": { "island": true, "value": "null；完成一次試算（含貸款峽谷）" },
+    "alert": { "island": true, "value": "1 開 / 0 關" },
+    "detail_view": { "island": true, "value": "null；打開服務介紹、適合／注意、APR 揭露" },
+    "service_intent": { "island": true, "value": "null；按「前往 e財寶」。原型裡的申辦代理標籤" },
+    "rec_impression": { "island": true, "value": "null；今日推薦卡片出現，ref 必填" },
+    "rec_click": { "island": true, "value": "null；ref 必填" },
+    "rec_dismiss": { "island": true, "value": "null；收合推薦卡，ref 必填" }
+  },
+  "retention_days": 90,
+  "max_events": 5000,
+  "label_window_days": 30,
+  "feature_window_days": [30]
+}

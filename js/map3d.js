@@ -1462,7 +1462,7 @@ function onIslandClick(id) {
     }
   } else {
     focus(id);
-    if (typeof SB.visit === 'function') SB.visit(id);
+    if (typeof SB.visit === 'function') SB.visit(id, { source: 'organic' });
     if (SB.panel && typeof SB.panel.open === 'function') SB.panel.open(id);
   }
 }
