@@ -91,6 +91,7 @@ flowchart LR
     e_home_hub["S4 home-hub.js"]
     e_learn["S3/S4 learn.js"]
     e_panel["S2 panel.js"]
+    e_planning_cards["S4 planning-cards.js"]
   end
   subgraph EVT["事件"]
     direction TB
@@ -100,6 +101,7 @@ flowchart LR
     ev_consent(["consent"])
     ev_holding(["holding<br/>持有變動"])
     ev_nav(["nav<br/>移到某島"])
+    ev_planner(["planner<br/>規劃卡片變動"])
     ev_profile(["profile<br/>問卷完成"])
     ev_progress(["progress<br/>里程碑變動"])
     ev_reset(["reset<br/>清空進度"])
@@ -113,11 +115,12 @@ flowchart LR
     l_panel["S2 panel.js"]
   end
   e_app --> ev_nav
-  e_core --> ev_badge & ev_coins & ev_consent & ev_holding & ev_profile & ev_progress & ev_reset & ev_track
+  e_core --> ev_badge & ev_coins & ev_consent & ev_holding & ev_planner & ev_profile & ev_progress & ev_reset & ev_track
   e_demo --> ev_account & ev_coins & ev_holding & ev_profile & ev_progress
   e_home_hub --> ev_nav
   e_learn --> ev_coins & ev_nav & ev_profile
   e_panel --> ev_nav
+  e_planning_cards --> ev_planner
   ev_account --> l_map3d & l_panel
   ev_badge -.-> none_badge["（沒人聽）"]
   style none_badge fill:none,stroke:none
@@ -126,6 +129,8 @@ flowchart LR
   style none_consent fill:none,stroke:none
   ev_holding --> l_map3d & l_panel
   ev_nav --> l_map3d
+  ev_planner -.-> none_planner["（沒人聽）"]
+  style none_planner fill:none,stroke:none
   ev_profile --> l_map3d
   ev_progress --> l_bank & l_map3d & l_panel
   ev_reset --> l_bank & l_map3d & l_panel

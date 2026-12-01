@@ -1,25 +1,113 @@
-/* 柴寶島 S4 — 個人化金融主頁（Dashboard-first）＋ AI 柴寶學習夥伴（AI-first）＋ 3D 群島入口 */
+/* 柴寶島 S4 — 個人化理財主頁（以彰銀理財馬拉松為主軸 × 財寶大學推薦課程 × 3D 群島入口） */
 (function () {
   'use strict';
   const SB = (window.SB = window.SB || {});
   const h = (...a) => SB.h(...a);
 
-  const ISLAND_META = {
-    savings: { name: '存款島', sub: '複利與緊急預備金', icon: '🌳', tone: 'var(--p-mint)' },
-    payment: { name: '支付島', sub: '防詐雷達與安全轉帳', icon: '⚓', tone: 'var(--p-sky)' },
-    credit:  { name: '卡片島', sub: '帳單全額與信用累積', icon: '⛰️', tone: 'var(--p-peach)' },
-    invest:  { name: '投資島', sub: '定期定額與風險配置', icon: '🌲', tone: 'var(--p-mint)' },
-    loan:    { name: '貸款島', sub: 'APR 試算與還款紀律', icon: '🌉', tone: 'var(--p-yellow)' },
-    insure:  { name: '保險島', sub: '醫療意外與風險轉嫁', icon: '🗼', tone: 'var(--p-lav)' },
-    fx:      { name: '外匯島', sub: '匯率價差與分批換匯', icon: '✈️', tone: 'var(--p-sky)' },
-    trust:   { name: '信託島', sub: '安養防詐與教育信託', icon: '🏛️', tone: 'var(--p-lav)' },
+  const STORIES_PREVIEW = [
+    {
+      id: 'xiaoming',
+      badge: '學生篇',
+      icon: '🎓',
+      name: '小明・2年存 30 萬',
+      sub: '30 天記帳抓漏起跑',
+      img: 'assets/img/marathon/xiaoming/ch6-finish-line.jpg?v=2',
+    },
+    {
+      id: 'xiaomei',
+      badge: '出國篇',
+      icon: '✈️',
+      name: '小美・半年存 6 萬',
+      sub: '日本自由行專戶',
+      img: 'assets/img/marathon/xiaomei/japan-dream.png',
+    },
+    {
+      id: 'xiaoya',
+      badge: '上班族',
+      icon: '💼',
+      name: '小雅・2年買車夢',
+      sub: '薪轉分帳＋養車試算',
+      img: 'assets/img/marathon/xiaoya/ch1-rainy-commute.jpg',
+    },
+  ];
+
+  const COURSE_CATALOG = {
+    savings_1: { id: 'savings_1', college: 'savings', collegeName: '存錢學院', icon: '🛡️', title: '存款保險保障什麼', desc: '了解 300 萬存保上限與分帳存放原則' },
+    savings_2: { id: 'savings_2', college: 'savings', collegeName: '存錢學院', icon: '🌱', title: '複利與定期存款', desc: '用時間放大儲蓄成果，幫目標設專款' },
+    payment_1: { id: 'payment_1', college: 'payment', collegeName: '支付學院', icon: '🚨', title: '防詐三不與 165', desc: '守住辛苦存下的每一塊理財基金' },
+    credit_1:  { id: 'credit_1',  college: 'credit',  collegeName: '信用學院', icon: '🧾', title: '看懂信用卡帳單', desc: '掌握結帳日與全額繳清，拒絕循環息' },
+    invest_1:  { id: 'invest_1',  college: 'invest',  collegeName: '投資學院', icon: '📈', title: '定期定額微笑曲線', desc: '小額紀律投入，分散進場時點風險' },
+    invest_2:  { id: 'invest_2',  college: 'invest',  collegeName: '投資學院', icon: '🧺', title: 'KYC 風險與資產配置', desc: '先認識風險屬性，再規劃長期配置' },
+    loan_1:    { id: 'loan_1',    college: 'loan',    collegeName: '貸款學院', icon: '🧮', title: '總費用年百分率 (APR)', desc: '看懂真實借款成本，不被低利率誤導' },
+    loan_2:    { id: 'loan_2',    college: 'loan',    collegeName: '貸款學院', icon: '⚖️', title: '負債收入比與還款試算', desc: '月付不超收支比 35%，穩健還款紀律' },
+    insure_1:  { id: 'insure_1',  college: 'insure',  collegeName: '保障學院', icon: '🗼', title: '先保障再求儲蓄', desc: '轉嫁突發大額風險，避免計畫被迫中斷' },
+    insure_2:  { id: 'insure_2',  college: 'insure',  collegeName: '保障學院', icon: '🛡️', title: '人生三大基礎險種', desc: '建立醫療、意外與責任防護網' },
+    fx_1:      { id: 'fx_1',      college: 'fx',      collegeName: '外匯學院', icon: '💱', title: '即期與現金匯率價差', desc: '出國前看懂網銀即期換匯省匯差' },
+    fx_2:      { id: 'fx_2',      college: 'fx',      collegeName: '外匯學院', icon: '🌊', title: '分批換匯與匯率風險', desc: '設定到價提醒、分批換匯不猜高低點' },
+    trust_2:   { id: 'trust_2',   college: 'trust',   collegeName: '信託學院', icon: '🎓', title: '子女教育與預開型信託', desc: '提早規劃長期專款專用與資產守護' },
   };
 
-  const CONF_LABEL = {
-    unmeasured: '尚未探索',
-    low: '剛起步',
-    medium: '持續累積',
-    high: '資料充分',
+  const PLAN_BUNDLES = {
+    'student-first-pot': {
+      tag: '學生第一桶金路線',
+      summary: '先抓出日常隱形開銷、養成每月固定儲蓄，再循序建立投資觀念。',
+      reward: '最高領 70 柴寶幣',
+      actions: [
+        { icon: '📝', title: '30 天記帳與月存目標', sub: '檢視本月儲蓄進度與享樂預算', island: 'savings', kind: 'marathon-student' },
+        { icon: '💳', title: '帳單全額繳清檢核', sub: '避免循環利率吃掉你的第一桶金', island: 'credit' },
+        { icon: '📈', title: '小額定期定額試算', sub: '認識複利與微笑曲線（教育試算）', island: 'invest' },
+      ],
+      courses: ['savings_2', 'credit_1', 'invest_1'],
+      courseReason: '針對「第一桶金」路線精選：先存錢、管好帳單，再學定期定額',
+    },
+    'travel-japan': {
+      tag: '半年日本旅行路線',
+      summary: '拆解旅費專戶、分批換匯分散波動，出發前順手檢查海外保障。',
+      reward: '半年達標獎勵',
+      actions: [
+        { icon: '🐷', title: '旅行專戶儲蓄試算', sub: '把目標拆成每月自動轉存金額', island: 'savings' },
+        { icon: '💱', title: '外匯分批換匯練習', sub: '看懂即期與現金匯差、設定換匯節奏', island: 'fx' },
+        { icon: '🛡️', title: '海外旅平險保障檢核', sub: '確認班機延誤與突發醫療防護', island: 'insure' },
+      ],
+      courses: ['fx_1', 'fx_2', 'insure_2'],
+      courseReason: '針對「日本自由行」路線精選：換匯價差、分批換匯與基礎保障',
+    },
+    'office-car-downpayment': {
+      tag: '2 年買車頭期款路線',
+      summary: '用薪轉自動分帳累積頭期款，提早試算養車、保險與合理分期負擔。',
+      reward: '最高領 100 柴寶幣',
+      actions: [
+        { icon: '🏦', title: '薪轉分帳與複利試算', sub: '切出購車專戶，專款專用不挪用', island: 'savings' },
+        { icon: '🛡️', title: '行車與醫療保障檢視', sub: '先保大再保小，守住家庭現金流', island: 'insure' },
+        { icon: '🧮', title: 'APR 與月付負擔試算', sub: '僅供透明試算，確認收支比健康', island: 'loan' },
+      ],
+      courses: ['savings_2', 'insure_1', 'loan_1'],
+      courseReason: '針對「購車頭期款」路線精選：專款儲蓄、保障觀念與 APR 試算',
+    },
+    'engineer-home-downpayment': {
+      tag: '5 年買房長跑路線',
+      summary: '長期紀律累積自備款、做好資產風險配置，並提前搞懂房貸收支比。',
+      reward: '5 年長跑里程碑',
+      actions: [
+        { icon: '🧺', title: 'KYC 風險與長期配置', sub: '平衡成長與波動，穩健累積頭期款', island: 'invest' },
+        { icon: '⚖️', title: '房貸收支比 (DSR) 試算', sub: '評估每月合理還款水位（責任金融）', island: 'loan' },
+        { icon: '🏛️', title: '長期專款與信託認識', sub: '了解資產保全與家庭中長期規劃', island: 'trust' },
+      ],
+      courses: ['invest_2', 'loan_2', 'trust_2'],
+      courseReason: '針對「買房長跑」路線精選：資產配置、負債比與長期專款守護',
+    },
+    default: {
+      tag: '理財馬拉松新手起跑',
+      summary: '還沒選定路線沒關係，先從緊急預備金、防詐與小額紀律投資開始暖身。',
+      reward: '最高領 100 柴寶幣',
+      actions: [
+        { icon: '🌳', title: '緊急預備金與複利試算', sub: '1 分鐘算出自己的安全預備金水位', island: 'savings' },
+        { icon: '⚓', title: '防詐雷達與安全轉帳', sub: '守住理財第一步，遠離投資詐騙', island: 'payment' },
+        { icon: '📈', title: '定期定額微笑曲線', sub: '零持有也能先學懂長期紀律投資', island: 'invest' },
+      ],
+      courses: ['savings_2', 'payment_1', 'invest_1'],
+      courseReason: '新手起跑必備 3 堂課：複利儲蓄、防詐保護與定期定額入門',
+    },
   };
 
   function injectCSS() {
@@ -34,6 +122,7 @@
       }
       #hub-wrap * { box-sizing: border-box; min-width: 0; }
       #hub-wrap[hidden] { display: none !important; }
+
       .hb-mode-bar {
         position: absolute; top: 58px; left: 50%; transform: translateX(-50%);
         z-index: 26; display: inline-flex; gap: 4px;
@@ -51,268 +140,728 @@
         background: var(--chb-red, #C82B24); color: #fff;
         box-shadow: 0 2px 8px rgba(200,43,36,.28);
       }
+
+      /* 1. Compact Header */
       .hb-top {
         display: flex; align-items: center; justify-content: space-between;
-        margin: 34px 0 14px; gap: 10px;
+        margin: 34px 0 10px; gap: 8px;
       }
-      .hb-greet h2 { font-size: 20px; font-weight: 900; color: var(--ink-1); margin: 0; }
-      .hb-greet p { font-size: 12.5px; color: var(--ink-3); margin: 2px 0 0; }
+      .hb-greet h2 { font-size: 19px; font-weight: 900; color: var(--ink-1); margin: 0; line-height: 1.2; }
+      .hb-greet p { font-size: 11.5px; color: var(--ink-3); margin: 3px 0 0; }
+      .hb-top-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
       .hb-coins {
-        display: inline-flex; align-items: center; gap: 6px;
+        display: inline-flex; align-items: center; gap: 5px;
         background: var(--surface-0); border: 1px solid var(--border-1);
-        padding: 7px 12px; border-radius: 999px; font-weight: 800; font-size: 13px;
+        padding: 6px 10px; border-radius: 999px; font-weight: 800; font-size: 12.5px;
         box-shadow: var(--shadow-sm); white-space: nowrap;
       }
-      .hb-consent-pill {
-        display: flex; align-items: center; justify-content: space-between; gap: 8px;
-        padding: 10px 14px; border-radius: 14px; margin-bottom: 14px;
-        font-size: 12px; line-height: 1.45;
+      .hb-privacy-chip {
+        border: 1px solid #BCE5D6; background: var(--ok-soft, #E6F7F0); color: #0B5E44;
+        font: 800 11px/1 var(--font-sans); padding: 7px 9px; border-radius: 999px;
+        cursor: pointer; white-space: nowrap;
       }
-      .hb-consent-pill.edu-only { background: var(--ok-soft); color: #0B5E44; border: 1px solid #BCE5D6; }
-      .hb-consent-pill.mkt-on { background: var(--info-soft); color: #1E40AF; border: 1px solid #C7DBFE; }
-      .hb-consent-pill button {
-        border: 0; background: rgba(255,255,255,.85); color: inherit;
-        font-weight: 800; font-size: 11.5px; padding: 6px 10px; border-radius: 999px;
-        cursor: pointer; flex-shrink: 0;
+      .hb-privacy-chip.mkt-on {
+        border-color: #C7DBFE; background: var(--info-soft, #EAF2FF); color: #1E40AF;
       }
-      .hb-ai-card {
-        background: linear-gradient(135deg, #FFFFFF 0%, #FFFBF0 100%);
-        border: 1px solid #F3DFB0; border-radius: 22px; padding: 16px;
-        box-shadow: var(--shadow-sm); margin-bottom: 14px;
+
+      /* 1.5 Top Dynamic Marquee Banner */
+      .hb-marquee {
+        position: relative;
+        border-radius: 18px;
+        padding: 11px 13px 10px;
+        margin-bottom: 12px;
+        color: #ffffff;
+        background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%);
+        box-shadow: 0 8px 20px rgba(30, 58, 138, 0.22);
+        overflow: hidden;
+        transition: background .35s ease;
       }
-      .hb-ai-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
-      .hb-ai-head img { width: 48px; height: 48px; object-fit: contain; flex-shrink: 0; }
-      .hb-ai-tag {
-        display: inline-block; font-size: 10.5px; font-weight: 800;
-        color: #9A5B00; background: var(--p-yellow); padding: 3px 8px; border-radius: 999px;
-        margin-bottom: 3px;
+      .hb-marquee--fx { background: linear-gradient(135deg, #0369A1 0%, #0EA5E9 100%); box-shadow: 0 8px 20px rgba(3, 105, 161, 0.22); }
+      .hb-marquee--insure { background: linear-gradient(135deg, #0F766E 0%, #14B8A6 100%); box-shadow: 0 8px 20px rgba(15, 118, 110, 0.22); }
+      .hb-marquee--credit { background: linear-gradient(135deg, #B45309 0%, #F59E0B 100%); box-shadow: 0 8px 20px rgba(180, 83, 9, 0.22); }
+      .hb-marquee--invest { background: linear-gradient(135deg, #4338CA 0%, #6366F1 100%); box-shadow: 0 8px 20px rgba(67, 56, 202, 0.22); }
+      .hb-marquee--loan { background: linear-gradient(135deg, #9F1239 0%, #E11D48 100%); box-shadow: 0 8px 20px rgba(159, 18, 57, 0.22); }
+      .hb-marquee--savings { background: linear-gradient(135deg, #166534 0%, #22C55E 100%); box-shadow: 0 8px 20px rgba(22, 101, 52, 0.22); }
+      .hb-mq-top {
+        display: flex; align-items: center; justify-content: space-between; gap: 6px;
+        margin-bottom: 6px;
       }
-      .hb-ai-title { font-size: 15.5px; font-weight: 900; color: var(--ink-1); }
-      .hb-ai-msg { font-size: 13px; color: var(--ink-2); line-height: 1.55; margin-bottom: 12px; }
-      .hb-ai-reason {
-        font-size: 11.5px; color: var(--ink-3); background: rgba(15,23,42,.03);
-        padding: 8px 10px; border-radius: 10px; margin-bottom: 12px;
+      .hb-mq-trigger {
+        display: inline-flex; align-items: center; gap: 4px;
+        font-size: 10.5px; font-weight: 800; letter-spacing: .02em;
+        padding: 3px 8px; border-radius: 999px;
+        background: rgba(255, 255, 255, 0.22);
+        color: #ffffff;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       }
-      .hb-ai-actions { display: flex; gap: 8px; }
+      .hb-mq-nav {
+        display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;
+      }
+      .hb-mq-dot {
+        width: 6px; height: 6px; border-radius: 999px; border: 0; padding: 0;
+        background: rgba(255, 255, 255, 0.38); cursor: pointer;
+        transition: width .2s ease, background .2s ease;
+      }
+      .hb-mq-dot.is-on { width: 16px; background: #ffffff; }
+      .hb-mq-arrow {
+        width: 22px; height: 22px; border-radius: 50%; border: 0;
+        background: rgba(255, 255, 255, 0.2); color: #ffffff;
+        font-size: 12px; font-weight: 900; line-height: 1;
+        display: inline-flex; align-items: center; justify-content: center;
+        cursor: pointer; margin-left: 2px;
+      }
+      .hb-mq-body {
+        display: flex; align-items: center; gap: 10px;
+        animation: hbMqFade .28s ease;
+      }
+      @keyframes hbMqFade {
+        from { opacity: 0; transform: translateX(8px); }
+        to { opacity: 1; transform: translateX(0); }
+      }
+      .hb-mq-ico {
+        width: 40px; height: 40px; border-radius: 13px; flex-shrink: 0;
+        background: rgba(255, 255, 255, 0.2);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 21px;
+      }
+      .hb-mq-copy { flex: 1; min-width: 0; }
+      .hb-mq-copy b {
+        display: block; font-size: 13.5px; font-weight: 900; line-height: 1.3;
+        color: #ffffff; margin-bottom: 2px;
+      }
+      .hb-mq-copy span {
+        display: block; font-size: 11px; line-height: 1.4;
+        color: rgba(255, 255, 255, 0.9);
+      }
+      .hb-mq-actions {
+        display: flex; gap: 6px; margin-top: 8px;
+      }
+      .hb-mq-btn {
+        border: 0; border-radius: 999px;
+        padding: 5px 11px; font: 800 11px/1.2 var(--font-sans);
+        cursor: pointer; white-space: nowrap;
+      }
+      .hb-mq-btn--solid { background: #ffffff; color: #142238; }
+      .hb-mq-btn--ghost { background: rgba(255, 255, 255, 0.2); color: #ffffff; }
+
+      /* 2. Marathon Main Stage */
+      .hb-mr-hero {
+        background: #FFFDF8; border: 1.5px solid #F2D48C;
+        border-radius: 22px; overflow: hidden;
+        box-shadow: 0 10px 26px rgba(180, 120, 20, .14);
+        margin-bottom: 16px;
+      }
+      .hb-mr-banner {
+        position: relative; width: 100%; height: 146px;
+        background: linear-gradient(145deg, #FFF4D4 0%, #FFE399 100%);
+        overflow: hidden; cursor: pointer;
+      }
+      .hb-mr-banner img {
+        width: 100%; height: 100%; object-fit: cover; object-position: center 42%;
+        display: block;
+      }
+      .hb-mr-badges {
+        position: absolute; top: 10px; left: 10px; right: 10px;
+        display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      }
+      .hb-mr-badge {
+        font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+        background: rgba(255,255,255,.94); color: #9A4E00;
+        box-shadow: 0 2px 8px rgba(15,23,42,.12);
+      }
+      .hb-mr-reward {
+        font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+        background: linear-gradient(135deg, #FF5146 0%, #D9322B 100%); color: #fff;
+        box-shadow: 0 2px 8px rgba(217,50,43,.28);
+      }
+      .hb-mr-content { padding: 14px 15px 15px; }
+      .hb-mr-title { font-size: 17px; font-weight: 900; color: var(--ink-1); margin: 0 0 4px; line-height: 1.25; }
+      .hb-mr-desc { font-size: 12.5px; color: var(--ink-2); margin: 0 0 12px; line-height: 1.5; }
+      .hb-mr-prog-box {
+        background: #FFF7E4; border: 1px solid #F6E0AD; border-radius: 14px;
+        padding: 10px 12px; margin-bottom: 12px;
+      }
+      .hb-mr-prog-head {
+        display: flex; justify-content: space-between; align-items: center;
+        font-size: 11.5px; font-weight: 800; color: #8A4A00; margin-bottom: 6px;
+      }
+      .hb-mr-bar { height: 7px; background: rgba(180,120,20,.16); border-radius: 999px; overflow: hidden; }
+      .hb-mr-bar i { display: block; height: 100%; background: linear-gradient(90deg, #FF9F1C, #D9322B); border-radius: 999px; }
+      .hb-mr-meta {
+        margin-top: 6px; font-size: 11px; color: #7C5220;
+        display: flex; flex-wrap: wrap; gap: 6px;
+      }
+      .hb-mr-actions { display: flex; gap: 8px; }
       .hb-btn {
-        flex: 1; border: 0; border-radius: 12px; padding: 11px 12px;
+        flex: 1; border: 0; border-radius: 13px; padding: 11px 12px;
         font: 800 13px/1 var(--font-sans); cursor: pointer; min-height: 42px;
       }
-      .hb-btn.primary { background: var(--chb-red); color: #fff; }
-      .hb-btn.ghost { background: var(--surface-2); color: var(--ink-1); }
-
-      .hb-quick {
-        display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px;
+      .hb-btn.primary {
+        background: linear-gradient(135deg, #E23B32 0%, #C82B24 100%); color: #fff;
+        box-shadow: 0 4px 12px rgba(200,43,36,.24);
       }
-      .hb-qbtn {
-        border: 1px solid var(--border-1); background: var(--surface-0);
-        border-radius: 16px; padding: 12px 8px; text-align: center; cursor: pointer;
-        box-shadow: var(--shadow-sm);
-      }
-      .hb-qbtn span { display: block; font-size: 20px; margin-bottom: 4px; }
-      .hb-qbtn b { display: block; font-size: 12px; color: var(--ink-1); }
-      .hb-qbtn small { display: block; font-size: 10.5px; color: var(--ink-3); margin-top: 2px; }
+      .hb-btn.ghost { background: #F2ECE0; color: #5A3A12; }
 
+      /* Runner Stories Horizontal Strip inside Marathon section */
+      .hb-stories-label {
+        font-size: 11.5px; font-weight: 800; color: var(--ink-3);
+        margin: 12px 0 8px; display: flex; justify-content: space-between; align-items: center;
+      }
+      .hb-stories-row {
+        display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px;
+        scrollbar-width: none;
+      }
+      .hb-stories-row::-webkit-scrollbar { display: none; }
+      .hb-story-chip {
+        flex: 0 0 156px; display: flex; align-items: center; gap: 8px;
+        padding: 7px 8px; border-radius: 14px;
+        border: 1px solid #EFE2C4; background: #fff; cursor: pointer; text-align: left;
+      }
+      .hb-story-chip img {
+        width: 38px; height: 38px; border-radius: 10px; object-fit: cover; flex-shrink: 0;
+        background: #FFF4D4;
+      }
+      .hb-story-chip b { display: block; font-size: 11.5px; color: var(--ink-1); line-height: 1.25; }
+      .hb-story-chip small { display: block; font-size: 10px; color: var(--ink-3); margin-top: 2px; }
+
+      /* Section Header */
       .hb-sec-head {
         display: flex; align-items: baseline; justify-content: space-between;
-        margin: 4px 2px 10px;
+        margin: 4px 2px 9px; gap: 8px;
       }
       .hb-sec-head h3 { font-size: 14.5px; font-weight: 900; color: var(--ink-1); margin: 0; }
-      .hb-sec-head span { font-size: 11.5px; color: var(--ink-3); }
+      .hb-sec-link {
+        border: 0; background: transparent; padding: 0;
+        font: 800 12px/1 var(--font-sans); color: var(--chb-red, #C82B24); cursor: pointer;
+      }
+      .hb-sec-sub { font-size: 11.5px; color: var(--ink-3); margin: -4px 2px 10px; line-height: 1.4; }
 
-      .hb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
-      .hb-isl {
+      /* 3. Monthly Finance Actions */
+      .hb-action-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+      .hb-action-card {
+        display: flex; align-items: center; gap: 11px; width: 100%;
         background: var(--surface-0); border: 1px solid var(--border-1);
-        border-radius: 18px; padding: 12px; text-align: left; cursor: pointer;
-        box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 6px;
+        border-radius: 16px; padding: 11px 12px; text-align: left; cursor: pointer;
+        box-shadow: var(--shadow-sm);
       }
-      .hb-isl-top { display: flex; align-items: center; justify-content: space-between; }
-      .hb-isl-ic {
-        width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
-        font-size: 18px;
+      .hb-action-ic {
+        width: 38px; height: 38px; border-radius: 12px; background: #FFF5DE;
+        display: grid; place-items: center; font-size: 19px; flex-shrink: 0;
       }
-      .hb-isl-lv {
-        font-size: 10.5px; font-weight: 800; padding: 3px 7px; border-radius: 999px;
-        background: var(--surface-2); color: var(--ink-2);
-      }
-      .hb-isl-lv.done { background: var(--ok-soft); color: var(--ok); }
-      .hb-isl-name { font-size: 14px; font-weight: 900; color: var(--ink-1); }
-      .hb-isl-sub { font-size: 11px; color: var(--ink-3); line-height: 1.35; }
-      .hb-bar { height: 5px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-top: 2px; }
-      .hb-bar i { display: block; height: 100%; background: var(--ok); border-radius: 999px; }
-      .hb-isl-foot { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--ink-3); }
+      .hb-action-copy { flex: 1; min-width: 0; }
+      .hb-action-copy b { display: block; font-size: 13.5px; color: var(--ink-1); margin-bottom: 2px; }
+      .hb-action-copy span { display: block; font-size: 11.5px; color: var(--ink-3); line-height: 1.35; }
+      .hb-action-arr { font-size: 16px; color: var(--ink-3); font-weight: 800; flex-shrink: 0; }
 
+      /* 4. Courses (財寶大學) */
+      .hb-uni-box {
+        background: var(--surface-0); border: 1px solid var(--border-1);
+        border-radius: 20px; padding: 14px; box-shadow: var(--shadow-sm);
+        margin-bottom: 16px;
+      }
+      .hb-uni-top {
+        display: flex; align-items: center; justify-content: space-between;
+        margin-bottom: 8px; gap: 8px;
+      }
+      .hb-uni-credit {
+        display: inline-flex; align-items: center; gap: 5px;
+        font-size: 11.5px; font-weight: 800; color: #16529A;
+        background: #E8F3FF; padding: 4px 10px; border-radius: 999px;
+      }
+      .hb-uni-reason {
+        font-size: 11.5px; color: var(--ink-2); background: #F5F7FA;
+        padding: 8px 10px; border-radius: 10px; margin-bottom: 10px; line-height: 1.4;
+      }
+      .hb-course-list { display: flex; flex-direction: column; gap: 8px; }
+      .hb-course-item {
+        display: flex; align-items: center; gap: 10px; width: 100%;
+        padding: 10px 11px; border-radius: 14px;
+        border: 1px solid var(--border-1); background: #FCFDFF;
+        text-align: left; cursor: pointer;
+      }
+      .hb-course-item.done { background: #F2FBF7; border-color: #C7EBD9; }
+      .hb-course-ic { font-size: 20px; flex-shrink: 0; }
+      .hb-course-copy { flex: 1; min-width: 0; }
+      .hb-course-copy b { display: block; font-size: 13px; color: var(--ink-1); }
+      .hb-course-copy small { display: block; font-size: 11px; color: var(--ink-3); margin-top: 2px; line-height: 1.35; }
+      .hb-course-pill {
+        font-size: 10.5px; font-weight: 800; padding: 4px 8px; border-radius: 999px;
+        background: #FFF3D6; color: #9A5B00; white-space: nowrap; flex-shrink: 0;
+      }
+      .hb-course-item.done .hb-course-pill { background: #D9F5E8; color: #0E6B4B; }
+
+      /* 5. Bottom Compact World & Passport Bar */
+      .hb-foot-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 8px; }
       .hb-world-cta {
         background: linear-gradient(135deg, #0E4A66 0%, #17789E 100%);
-        color: #fff; border-radius: 20px; padding: 16px;
-        display: flex; align-items: center; justify-content: space-between; gap: 12px;
-        cursor: pointer; border: 0; width: 100%; text-align: left;
-        box-shadow: 0 8px 20px rgba(14,74,102,.24);
+        color: #fff; border-radius: 18px; padding: 13px 14px;
+        display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+        cursor: pointer; border: 0; text-align: left;
+        box-shadow: 0 6px 16px rgba(14,74,102,.20);
       }
-      .hb-world-cta b { display: block; font-size: 15px; margin-bottom: 3px; }
-      .hb-world-cta span { font-size: 12px; opacity: .9; }
-      .hb-world-cta .go {
-        background: #fff; color: #0E4A66; font-weight: 900; font-size: 12.5px;
-        padding: 9px 14px; border-radius: 999px; white-space: nowrap; flex-shrink: 0;
+      .hb-world-cta b { font-size: 13.5px; }
+      .hb-world-cta span { font-size: 11px; opacity: .9; line-height: 1.35; }
+      .hb-pass-cta {
+        background: var(--surface-0); border: 1px solid var(--border-1);
+        color: var(--ink-1); border-radius: 18px; padding: 13px 12px;
+        display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+        cursor: pointer; text-align: left; box-shadow: var(--shadow-sm);
       }
+      .hb-pass-cta b { font-size: 13px; }
+      .hb-pass-cta span { font-size: 11px; color: var(--ink-3); line-height: 1.35; }
     `);
   }
 
-  function pickRecommendation(profiles) {
-    const S = SB.state;
-    const mkt = !!(S.consent && S.consent.marketing);
-    const route = (S.route && S.route.length) ? S.route : SB.ISLAND_IDS;
-
-    // 1. If not onboarded yet, offer gentle optional 30-sec setup + starter island
-    if (!S.onboarded) {
-      return {
-        tag: 'AI 柴寶・新手輕鬆起步',
-        title: '花 30 秒告訴柴寶你的理財目標，或直接開始探索',
-        msg: '不用購買任何金融商品也能升到滿級。先從「存款島」1 分鐘複利圖解或小遊戲開始吧！',
-        reason: '依據：首次造訪（證據狀態：尚未測量），採零門檻教育優先路徑。',
-        primaryLabel: '🎯 30 秒設定目標',
-        primaryAction: () => SB.learn && SB.learn.onboarding && SB.learn.onboarding(),
-        secondaryLabel: '🌳 先玩存款島',
-        secondaryAction: () => SB.panel && SB.panel.open('savings'),
-      };
-    }
-
-    // 2. Find highest-priority knowledge gap along user's route
-    const byId = Object.fromEntries(profiles.map((p) => [p.id, p]));
-    const targetId = route.find((id) => byId[id] && byId[id].env < 2) || route[0] || 'savings';
-    const p = byId[targetId] || profiles[0];
-    const meta = ISLAND_META[targetId] || { name: targetId, sub: '' };
-
-    if (targetId === 'loan') {
-      return {
-        tag: 'AI 柴寶・責任金融學習建議',
-        title: `先認識「${meta.name}」的 APR 與負債比`,
-        msg: '貸款前先看懂總費用年百分率與還款紀律，柴寶只提供教育與試算，絕不推銷借錢投資。',
-        reason: `依據：${meta.name}目前等級 Lv${p.env}（${CONF_LABEL[p.confidence]}），依 D003/D009 原則優先教育。`,
-        primaryLabel: `前往${meta.name}學習`,
-        primaryAction: () => { SB.track('rec_click', targetId, 1, { source: 'recommendation' }); SB.panel && SB.panel.open(targetId); },
-        secondaryLabel: '🏫 去財寶大學',
-        secondaryAction: () => SB.learn && SB.learn.openUniversity && SB.learn.openUniversity(targetId),
-      };
-    }
-
-    return {
-      tag: mkt ? 'AI 柴寶・個人化下一步' : 'AI 柴寶・純金融教育模式',
-      title: `今天推薦探索：${meta.icon} ${meta.name}`,
-      msg: p.evidence === 0
-        ? `你還沒逛過${meta.name}（${meta.sub}），讀完 4 張黏土圖解就能解鎖第一個知識里程碑！`
-        : `${meta.name}目前 Lv${p.env}，再完成一次小遊戲或測驗就能讓島嶼建築繼續升級。`,
-      reason: mkt
-        ? `依據：你的目標航線＋${meta.name}知識缺口（${CONF_LABEL[p.confidence]}），符合公平待客規則。`
-        : `依據：你已關閉個人化行銷，柴寶僅依學習進度推薦教育內容（U1），絕不推銷金融商品。`,
-      primaryLabel: `開啟${meta.name}`,
-      primaryAction: () => { SB.track('rec_click', targetId, 1, { source: 'recommendation' }); SB.panel && SB.panel.open(targetId); },
-      secondaryLabel: '🏝️ 進 3D 世界看島',
-      secondaryAction: () => SB.homeHub.setMode('world'),
-    };
+  function getActivePlan() {
+    const plan = SB.marathon && SB.marathon.selectedPlan;
+    const m1 = SB.marathon && SB.marathon.studentPlanMonth1;
+    const planId = plan && plan.id ? plan.id : null;
+    const bundle = (planId && PLAN_BUNDLES[planId]) || PLAN_BUNDLES.default;
+    return { plan, planId, m1, bundle };
   }
 
-  let mode = 'hub'; // 'hub' (Dashboard+AI) | 'world' (3D Map)
+  function openPlanDetail(planId) {
+    if (!SB.marathon || typeof SB.marathon.open !== 'function') return;
+    SB.marathon.open();
+    if (planId === 'student-first-pot' && typeof SB.marathon.openPlanOverview === 'function') {
+      SB.marathon.openPlanOverview();
+    } else if (planId && planId !== 'ai-custom' && typeof SB.marathon.openGoalPlan === 'function') {
+      SB.marathon.openGoalPlan(planId);
+    }
+  }
+
+  let mode = 'hub'; // 'hub' (Marathon Finance Hub) | 'world' (3D Map)
   let hubEl = null;
   let modeBar = null;
+  let marqueeTimer = null;
+  let marqueeIdx = 0;
+
+  function buildMarqueeItems() {
+    const savedMap = (SB.marathon && SB.marathon.savedPlans) || {};
+    const plans = Object.values(savedMap);
+    const sel = SB.marathon && SB.marathon.selectedPlan;
+    const m1 = SB.marathon && SB.marathon.studentPlanMonth1;
+
+    const allModules = new Set();
+    let hasTravel = false;
+    let hasBookkeeping = false;
+    let hasDca = false;
+    let hasLoan = false;
+    let hasEmergency = false;
+
+    const travelRe = /出國|日本|旅遊|旅行|留學|機票|歐洲|韓國|旅遊金/;
+    const loanRe = /買車|購車|買房|購屋|頭期|貸款|學貸|房貸|車貸|分期|裝潢/;
+    if (sel && (sel.id === 'travel-japan' || travelRe.test(sel.title || ''))) hasTravel = true;
+    if (sel && (sel.id === 'office-car-downpayment' || sel.id === 'engineer-home-downpayment' || loanRe.test(sel.title || ''))) hasLoan = true;
+
+    if (m1) {
+      if (m1.dailyReminder || m1.thirtyDayChallenge) hasBookkeeping = true;
+      if (Array.isArray(m1.activeModules)) m1.activeModules.forEach((k) => allModules.add(k));
+    }
+
+    plans.forEach((p) => {
+      if (!p) return;
+      if (p.baseId === 'travel-japan' || travelRe.test(p.title || '')) hasTravel = true;
+      if (p.baseId === 'office-car-downpayment' || p.baseId === 'engineer-home-downpayment' || loanRe.test(p.title || '')) hasLoan = true;
+      if (p.dailyReminder || p.thirtyDayChallenge) hasBookkeeping = true;
+      if (Array.isArray(p.activeModules)) p.activeModules.forEach((k) => allModules.add(k));
+    });
+
+    if (allModules.has('fx')) hasTravel = true;
+    if (allModules.has('dca')) hasDca = true;
+    if (allModules.has('loan')) hasLoan = true;
+    if (allModules.has('emergency')) hasEmergency = true;
+
+    const items = [];
+    if (hasTravel) {
+      items.push({
+        theme: 'fx',
+        trigger: '✈️ 偵測到：出國存錢馬拉松',
+        icon: '💱',
+        title: '準備出國？來外匯島上「分批換匯」課程',
+        desc: '看懂即期與現金匯差、設定匯率提醒，出國前分批換匯更省心。',
+        island: 'fx',
+        college: 'fx',
+        ctaCourse: '去外匯學院上課 →',
+        ctaIsland: '逛外匯島'
+      });
+      items.push({
+        theme: 'insure',
+        trigger: '✈️ 偵測到：出國存錢馬拉松',
+        icon: '🛡️',
+        title: '海外行程守護：來保險島看旅平險與保障課',
+        desc: '出發前先認識海外突發疾病、班機延誤與基礎險種觀念。',
+        island: 'insure',
+        college: 'insure',
+        ctaCourse: '去保障學院上課 →',
+        ctaIsland: '逛保險島'
+      });
+    }
+    if (hasBookkeeping) {
+      items.push({
+        theme: 'credit',
+        trigger: '📝 偵測到：已開啟每日記帳',
+        icon: '💳',
+        title: '開始記帳了！來卡片／支付島看懂信用卡帳單與回饋',
+        desc: '整合日常消費與全額繳清紀律，邊記帳邊累積信用分數與回饋。',
+        island: 'credit',
+        college: 'credit',
+        ctaCourse: '去信用學院上課 →',
+        ctaIsland: '逛卡片島'
+      });
+    }
+    if (hasDca) {
+      items.push({
+        theme: 'invest',
+        trigger: '📈 偵測到：開啟定期定額積木',
+        icon: '🌱',
+        title: '開啟定期定額模組！來投資島學微笑曲線與配置',
+        desc: '零門檻先學懂長期紀律投入與風險屬性（教育資訊，不保證獲利）。',
+        island: 'invest',
+        college: 'invest',
+        ctaCourse: '去投資學院上課 →',
+        ctaIsland: '逛投資島'
+      });
+    }
+    if (hasLoan) {
+      items.push({
+        theme: 'loan',
+        trigger: '🧮 偵測到：購車／購屋與貸款試算',
+        icon: '⚖️',
+        title: '規劃大額目標？來貸款島學 APR 與負債比',
+        desc: '先算清楚總費用年百分率與收支比 35% 紅線（純責任金融試算）。',
+        island: 'loan',
+        college: 'loan',
+        ctaCourse: '去貸款學院上課 →',
+        ctaIsland: '逛貸款島'
+      });
+    }
+    if (hasEmergency) {
+      items.push({
+        theme: 'savings',
+        trigger: '🛡️ 偵測到：緊急預備金積木',
+        icon: '🐷',
+        title: '打造安全緩衝金：來存款島學分帳與階梯定存',
+        desc: '把預備金與日常開銷分開存放，兼顧緊急動用彈性與複利累積。',
+        island: 'savings',
+        college: 'savings',
+        ctaCourse: '去存錢學院上課 →',
+        ctaIsland: '逛存款島'
+      });
+    }
+
+    if (items.length === 0) {
+      items.push(
+        {
+          theme: 'fx',
+          trigger: '📢 柴寶島個人化跑馬燈',
+          icon: '🏃',
+          title: '設定你的存錢馬拉松，即時解鎖專屬島嶼課程推薦',
+          desc: '開啟出國、記帳或定期定額積木，這裡會自動推播對應島嶼攻略。',
+          actionKind: 'marathon',
+          ctaCourse: '去設定存錢計畫 →',
+          ctaIsland: '逛財寶大學'
+        },
+        {
+          theme: 'credit',
+          trigger: '📢 熱門必看課程',
+          icon: '💳',
+          title: '記帳新手必修：看懂信用卡帳單與全額繳清',
+          desc: '遠離循環利率陷阱，把日常消費變成累積信用的起點。',
+          island: 'credit',
+          college: 'credit',
+          ctaCourse: '去信用學院上課 →',
+          ctaIsland: '逛卡片島'
+        },
+        {
+          theme: 'invest',
+          trigger: '📢 財寶大學精選',
+          icon: '📈',
+          title: '定期定額微笑曲線：3 分鐘懂紀律投資',
+          desc: '不用猜高低點，先搞懂複利與風險分散再出發。',
+          island: 'invest',
+          college: 'invest',
+          ctaCourse: '去投資學院上課 →',
+          ctaIsland: '逛投資島'
+        },
+        {
+          theme: 'loan',
+          trigger: '📢 責任金融必學',
+          icon: '⚖️',
+          title: '買車買房先修：看懂貸款 APR 與收支比試算',
+          desc: '不被低月付誤導，先算清總費用年百分率與合理還款水位。',
+          island: 'loan',
+          college: 'loan',
+          ctaCourse: '去貸款學院上課 →',
+          ctaIsland: '逛貸款島'
+        }
+      );
+    }
+    return items;
+  }
+
+  function createMarqueeSection() {
+    if (marqueeTimer) { clearInterval(marqueeTimer); marqueeTimer = null; }
+    const items = buildMarqueeItems();
+    if (marqueeIdx >= items.length) marqueeIdx = 0;
+
+    const wrap = h('section', { class: 'hb-marquee', 'aria-label': '依存錢馬拉松動態推薦跑馬燈' });
+    let paused = false;
+
+    function paint() {
+      const item = items[marqueeIdx % items.length];
+      wrap.className = 'hb-marquee' + (item.theme ? ` hb-marquee--${item.theme}` : '');
+      wrap.innerHTML = '';
+
+      const nav = h('div', { class: 'hb-mq-nav' },
+        items.map((_, idx) => h('button', {
+          type: 'button',
+          class: 'hb-mq-dot' + (idx === marqueeIdx ? ' is-on' : ''),
+          'aria-label': `切換至第 ${idx + 1} 則推薦`,
+          onclick: () => { marqueeIdx = idx; paint(); }
+        })),
+        items.length > 1 ? h('button', {
+          type: 'button',
+          class: 'hb-mq-arrow',
+          'aria-label': '下一則推薦',
+          onclick: () => { marqueeIdx = (marqueeIdx + 1) % items.length; paint(); }
+        }, '›') : null
+      );
+
+      wrap.append(
+        h('div', { class: 'hb-mq-top' },
+          h('span', { class: 'hb-mq-trigger' }, item.trigger),
+          nav),
+        h('div', { class: 'hb-mq-body' },
+          h('div', { class: 'hb-mq-ico' }, item.icon),
+          h('div', { class: 'hb-mq-copy' },
+            h('b', null, item.title),
+            h('span', null, item.desc),
+            h('div', { class: 'hb-mq-actions' },
+              h('button', {
+                type: 'button',
+                class: 'hb-mq-btn hb-mq-btn--solid',
+                onclick: () => {
+                  if (item.actionKind === 'marathon' && SB.marathon && SB.marathon.open) {
+                    SB.marathon.open();
+                    if (typeof SB.marathon.openPlanner === 'function') SB.marathon.openPlanner();
+                    return;
+                  }
+                  if (item.college && SB.learn && SB.learn.openUniversity) {
+                    SB.learn.openUniversity(item.college);
+                  }
+                }
+              }, item.ctaCourse),
+              h('button', {
+                type: 'button',
+                class: 'hb-mq-btn hb-mq-btn--ghost',
+                onclick: () => {
+                  if (item.actionKind === 'marathon') {
+                    if (SB.learn && SB.learn.openUniversity) SB.learn.openUniversity();
+                    return;
+                  }
+                  if (item.island) {
+                    SB.track('visit', item.island, null, { source: 'home_marquee' });
+                    SB.panel && SB.panel.open(item.island);
+                  }
+                }
+              }, item.ctaIsland))))
+      );
+    }
+
+    wrap.addEventListener('mouseenter', () => { paused = true; });
+    wrap.addEventListener('mouseleave', () => { paused = false; });
+    paint();
+
+    if (items.length > 1) {
+      marqueeTimer = setInterval(() => {
+        if (!paused && mode === 'hub' && document.body.contains(wrap)) {
+          marqueeIdx = (marqueeIdx + 1) % items.length;
+          paint();
+        }
+      }, 4200);
+    }
+    return wrap;
+  }
 
   function render() {
     if (!hubEl) return;
     const S = SB.state;
-    const profiles = SB.getProfile8D();
-    const totalLv = profiles.reduce((s, p) => s + p.env, 0);
     const credits = Object.values(S.uniCourses || {}).filter(Boolean).length;
     const mkt = !!(S.consent && S.consent.marketing);
-    const rec = pickRecommendation(profiles);
     const name = (S.profile && S.profile.name) ? S.profile.name : '探索者';
+    const { plan, planId, m1, bundle } = getActivePlan();
+
+    const matchedCourses = bundle.courses.map((cid) => COURSE_CATALOG[cid]).filter(Boolean);
+    const doneMatched = matchedCourses.filter((c) => !!(S.uniCourses && S.uniCourses[c.id])).length;
+    const progressPct = plan
+      ? Math.min(100, Math.round(((1 + doneMatched + (m1 ? 1 : 0)) / (2 + matchedCourses.length)) * 100))
+      : 0;
 
     hubEl.innerHTML = '';
 
-    // 1. Top Greeting
+    // 1. Compact Header + Privacy Switch
     hubEl.append(
       h('div', { class: 'hb-top' },
         h('div', { class: 'hb-greet' },
           h('h2', null, `嗨，${name}`),
-          h('p', null, `八島總等級 ${totalLv} / 24・財寶大學 ${credits} / 16 學分`)),
-        h('div', { class: 'hb-coins', 'aria-label': '柴寶幣' }, '🪙 ', h('span', { class: 'sb-coin-num' }, SB.fmt(S.coins))))
+          h('p', null, plan ? `理財馬拉松進行中・${credits}/16 學分` : `理財馬拉松主頁・${credits}/16 學分`)),
+        h('div', { class: 'hb-top-right' },
+          h('button', {
+            type: 'button',
+            class: 'hb-privacy-chip' + (mkt ? ' mkt-on' : ''),
+            title: mkt ? '已開啟個人化推薦，點擊可改回純教育模式' : '純教育模式，點擊可開啟個人化推薦',
+            onclick: () => {
+              SB.setMarketingConsent(!mkt);
+              SB.toast(!mkt ? '已開啟個人化推薦（可隨時關閉）' : '已切換為純金融教育模式', '🛡️');
+              render();
+            }
+          }, mkt ? '🔐 個人化' : '🛡️ 純教育'),
+          h('div', { class: 'hb-coins', 'aria-label': '柴寶幣' }, '🪙 ', h('span', { class: 'sb-coin-num' }, SB.fmt(S.coins)))))
     );
 
-    // 2. Privacy / Consent Autonomy Banner
-    hubEl.append(
-      h('div', { class: 'hb-consent-pill ' + (mkt ? 'mkt-on' : 'edu-only') },
-        h('span', null, mkt
-          ? '🔐 個人化行銷推薦：已開啟（僅推適合且可解釋之服務）'
-          : '🛡️ 純金融教育模式：未開啟行銷推薦，所有課程與升級完全免費保留'),
-        h('button', {
-          type: 'button',
-          onclick: () => {
-            SB.setMarketingConsent(!mkt);
-            SB.toast(!mkt ? '已開啟個人化推薦（可隨時關閉）' : '已切換為純金融教育模式', '🛡️');
-            render();
-          }
-        }, mkt ? '改為純教育' : '開啟推薦'))
-    );
+    // 1.5 Top Dynamic Marquee Banner (reacts to Marathon goals & active modules)
+    hubEl.append(createMarqueeSection());
 
-    // 3. AI Shiba Companion Card
-    hubEl.append(
-      h('section', { class: 'hb-ai-card', 'aria-label': 'AI 柴寶學習夥伴' },
-        h('div', { class: 'hb-ai-head' },
-          SB.img('shiba-cheer', '柴寶'),
-          h('div', null,
-            h('span', { class: 'hb-ai-tag' }, rec.tag),
-            h('div', { class: 'hb-ai-title' }, rec.title))),
-        h('p', { class: 'hb-ai-msg' }, rec.msg),
-        h('div', { class: 'hb-ai-reason' }, '💡 ', rec.reason),
-        h('div', { class: 'hb-ai-actions' },
-          h('button', { type: 'button', class: 'hb-btn primary', onclick: rec.primaryAction }, rec.primaryLabel),
-          h('button', { type: 'button', class: 'hb-btn ghost', onclick: rec.secondaryAction }, rec.secondaryLabel)))
+    // 2. Main Stage: Marathon Finance Hub (Not Started vs Active)
+    const heroCard = h('section', { class: 'hb-mr-hero', 'aria-label': '彰銀理財馬拉松' },
+      h('div', {
+        class: 'hb-mr-banner',
+        role: 'button',
+        tabindex: '0',
+        onclick: () => plan ? openPlanDetail(planId) : (SB.marathon && SB.marathon.open && SB.marathon.open())
+      },
+        h('img', {
+          src: 'assets/img/banner-marathon.png',
+          alt: '彰銀理財馬拉松',
+          onerror: function () { this.style.display = 'none'; }
+        }),
+        h('div', { class: 'hb-mr-badges' },
+          h('span', { class: 'hb-mr-badge' }, plan ? `🏃 ${bundle.tag}` : '🔥 彰銀青年理財計畫'),
+          h('span', { class: 'hb-mr-reward' }, bundle.reward))),
+      h('div', { class: 'hb-mr-content' },
+        h('h3', { class: 'hb-mr-title' }, plan ? `我的計畫：${plan.title}` : '彰銀理財馬拉松開跑'),
+        h('p', { class: 'hb-mr-desc' }, plan ? bundle.summary : '先定一個想達成的理財目標，讓 AI 陪你拆成每個月做得到的開源節流路線，層層達標領柴寶幣！'),
+        plan ? h('div', { class: 'hb-mr-prog-box' },
+          h('div', { class: 'hb-mr-prog-head' },
+            h('span', null, '目前路線暖身進度'),
+            h('span', null, `${progressPct}%`)),
+          h('div', { class: 'hb-mr-bar' }, h('i', { style: { width: Math.max(18, progressPct) + '%' } })),
+          h('div', { class: 'hb-mr-meta' },
+            h('span', null, `🎓 配對課程 ${doneMatched}/${matchedCourses.length} 堂`),
+            m1 && m1.monthlySavingsTarget ? h('span', null, `・💰 月存目標 $${SB.fmt(m1.monthlySavingsTarget)}`) : h('span', null, '・點下方查看完整月計畫'))) : null,
+        h('div', { class: 'hb-mr-actions' },
+          h('button', {
+            type: 'button',
+            class: 'hb-btn primary',
+            onclick: () => {
+              if (plan) openPlanDetail(planId);
+              else if (SB.marathon && SB.marathon.open) {
+                SB.marathon.open();
+                if (typeof SB.marathon.openPlanner === 'function') SB.marathon.openPlanner();
+              }
+            }
+          }, plan ? '查看我的路線 →' : '立即規劃我的路線 →'),
+          h('button', {
+            type: 'button',
+            class: 'hb-btn ghost',
+            onclick: () => {
+              if (SB.marathon && SB.marathon.open) {
+                SB.marathon.open();
+                if (plan && typeof SB.marathon.openPlanner === 'function') SB.marathon.openPlanner();
+              }
+            }
+          }, plan ? '切換目標' : '看活動總覽')),
+        h('div', { class: 'hb-stories-label' },
+          h('span', null, '🏃 看看別人的理財馬拉松故事'),
+          h('span', null, '左右滑動')),
+        h('div', { class: 'hb-stories-row' }, STORIES_PREVIEW.map((st) =>
+          h('button', {
+            type: 'button',
+            class: 'hb-story-chip',
+            onclick: () => {
+              if (SB.marathon && typeof SB.marathon.open === 'function') {
+                SB.marathon.open();
+                if (typeof SB.marathon.openStory === 'function') SB.marathon.openStory(st.id);
+              }
+            }
+          },
+            h('img', {
+              src: st.img,
+              alt: st.name,
+              onerror: function () { this.style.display = 'none'; }
+            }),
+            h('div', null,
+              h('b', null, `${st.icon} ${st.name}`),
+              h('small', null, st.sub))))))
     );
+    hubEl.append(heroCard);
 
-    // 4. Quick Shortcuts
-    hubEl.append(
-      h('div', { class: 'hb-quick' },
-        h('button', { type: 'button', class: 'hb-qbtn', onclick: () => SB.learn && SB.learn.openUniversity && SB.learn.openUniversity() },
-          h('span', null, '🏛️'), h('b', null, '財寶大學'), h('small', null, `${credits}/16 學分`)),
-        h('button', { type: 'button', class: 'hb-qbtn', onclick: () => SB.learn && SB.learn.openGrowth && SB.learn.openGrowth() },
-          h('span', null, '📊'), h('b', null, '8 島護照'), h('small', null, '知識與隱私')),
-        h('button', { type: 'button', class: 'hb-qbtn', onclick: () => { window.open('ai.html', '_blank', 'noopener'); } },
-          h('span', null, '🏦'), h('b', null, '銀行 AI 視角'), h('small', null, '查看評分邏輯')))
-    );
-
-    // 5. 8-Island Accessible Grid
+    // 3. Monthly Finance Actions (Matched to Marathon Plan)
     hubEl.append(
       h('div', { class: 'hb-sec-head' },
-        h('h3', null, '八大金融主題（全面不鎖島）'),
-        h('span', null, '點選直接學／玩／試算')),
-      h('div', { class: 'hb-grid' }, profiles.map((p) => {
-        const m = ISLAND_META[p.id];
-        return h('button', {
+        h('h3', null, plan ? '本月理財行動清單' : '理財馬拉松暖身行動'),
+        h('span', { style: { fontSize: '11px', color: 'var(--ink-3)' } }, '零持有皆可免費試算')),
+      h('div', { class: 'hb-action-list' }, bundle.actions.map((act) =>
+        h('button', {
           type: 'button',
-          class: 'hb-isl',
+          class: 'hb-action-card',
           onclick: () => {
-            SB.track('visit', p.id, null, { source: 'organic' });
-            SB.panel && SB.panel.open(p.id);
+            if (act.kind === 'marathon-student' && SB.marathon && typeof SB.marathon.openStudentPlan === 'function') {
+              SB.marathon.open();
+              SB.marathon.openStudentPlan('month1');
+              return;
+            }
+            if (act.island) {
+              SB.track('visit', act.island, null, { source: 'marathon_hub' });
+              SB.panel && SB.panel.open(act.island);
+            }
           }
         },
-          h('div', { class: 'hb-isl-top' },
-            h('span', { class: 'hb-isl-ic', style: { background: m.tone } }, m.icon),
-            h('span', { class: 'hb-isl-lv' + (p.env >= 2 ? ' done' : '') }, p.env === 0 ? '探索中' : `Lv ${p.env}`)),
-          h('div', { class: 'hb-isl-name' }, m.name),
-          h('div', { class: 'hb-isl-sub' }, m.sub),
-          h('div', { class: 'hb-bar' }, h('i', { style: { width: Math.max(4, p.knowPct) + '%' } })),
-          h('div', { class: 'hb-isl-foot' },
-            h('span', null, CONF_LABEL[p.confidence]),
-            h('span', null, p.hold > 0 ? `質感★${p.hold}` : '零持有可學')));
-      }))
+          h('span', { class: 'hb-action-ic' }, act.icon),
+          h('div', { class: 'hb-action-copy' },
+            h('b', null, act.title),
+            h('span', null, act.sub)),
+          h('span', { class: 'hb-action-arr' }, '›'))))
     );
 
-    // 6. Enter 3D Immersive World Banner
+    // 4. 財寶大學 — Recommended Courses Matched to Marathon Goal
     hubEl.append(
-      h('button', { type: 'button', class: 'hb-world-cta', onclick: () => SB.homeHub.setMode('world') },
-        h('div', null,
-          h('b', null, '🏝️ 進入 3D 柴寶群島世界'),
-          h('span', null, '旋轉觀察你的黏土建築、植被成長與漫步小人')),
-        h('span', { class: 'go' }, '立即登島 →'))
+      h('section', { class: 'hb-uni-box', 'aria-label': '財寶大學推薦課程' },
+        h('div', { class: 'hb-uni-top' },
+          h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
+            h('h3', { style: { margin: 0, fontSize: '14.5px', fontWeight: 900, color: 'var(--ink-1)' } }, '🏛️ 財寶大學・推薦課程'),
+            h('span', { class: 'hb-uni-credit' }, `${credits} / 16 學分`)),
+          h('button', {
+            type: 'button',
+            class: 'hb-sec-link',
+            onclick: () => SB.learn && SB.learn.openUniversity && SB.learn.openUniversity()
+          }, '全部課程 →')),
+        h('div', { class: 'hb-uni-reason' }, `💡 ${bundle.courseReason}`),
+        h('div', { class: 'hb-course-list' }, matchedCourses.map((c) => {
+          const done = !!(S.uniCourses && S.uniCourses[c.id]);
+          return h('button', {
+            type: 'button',
+            class: 'hb-course-item' + (done ? ' done' : ''),
+            onclick: () => SB.learn && SB.learn.openUniversity && SB.learn.openUniversity(c.college)
+          },
+            h('span', { class: 'hb-course-ic' }, c.icon),
+            h('div', { class: 'hb-course-copy' },
+              h('b', null, c.title),
+              h('small', null, `${c.collegeName}・${c.desc}`)),
+            h('span', { class: 'hb-course-pill' }, done ? '✓ 已修畢' : '+1 學分'));
+        })))
+    );
+
+    // 5. Compact Footer: 3D World + 8-Island Passport
+    hubEl.append(
+      h('div', { class: 'hb-foot-grid' },
+        h('button', { type: 'button', class: 'hb-world-cta', onclick: () => SB.homeHub.setMode('world') },
+          h('b', null, '🏝️ 進入 3D 群島'),
+          h('span', null, '逛 8 座金融島、看黏土建築成長 →')),
+        h('button', { type: 'button', class: 'hb-pass-cta', onclick: () => SB.learn && SB.learn.openGrowth && SB.learn.openGrowth() },
+          h('b', null, '📊 8 島護照'),
+          h('span', null, '檢視知識進度與隱私管理')))
     );
   }
 
@@ -360,7 +909,7 @@
 
       hubEl = SB.$('#hub-wrap');
       if (!hubEl) {
-        hubEl = h('main', { id: 'hub-wrap', 'aria-label': '我的柴寶個人化主頁' });
+        hubEl = h('main', { id: 'hub-wrap', 'aria-label': '我的柴寶個人化理財主頁' });
         stage.append(hubEl);
       }
 
@@ -370,8 +919,12 @@
       );
       stage.append(modeBar);
 
-      ['progress', 'holding', 'coins', 'profile', 'account', 'reset', 'consent'].forEach((ev) => {
+      ['progress', 'holding', 'coins', 'profile', 'account', 'reset', 'consent', 'planner'].forEach((ev) => {
         SB.on(ev, () => { if (mode === 'hub') render(); });
+      });
+      window.addEventListener('sb:marathon-updated', () => {
+        marqueeIdx = 0;
+        if (mode === 'hub') render();
       });
 
       const q = new URLSearchParams(location.search);

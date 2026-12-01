@@ -65,6 +65,14 @@
     return 'u-' + s;
   }
 
+  const defaultPlanner = () => ({
+    goals: [],
+    cards: { bookkeeping: false, dca: false },
+    bookkeeping: { income: '', expense: '', note: '' },
+    dca: { amount: 3000, horizon: '3y' },
+    dismissed: {},
+  });
+
   const fresh = () => ({
     v: 2,
     uid: genUid(),
@@ -77,6 +85,7 @@
     consent: { data: false, marketing: false },
     account: null,
     uniCourses: {},
+    planner: defaultPlanner(),
     events: [],
     session: { source: 'unknown', ref: null },
   });
@@ -90,6 +99,15 @@
     res.consent = Object.assign({ data: false, marketing: false }, s.consent || {});
     res.account = s.account !== undefined ? s.account : null;
     res.uniCourses = s.uniCourses || {};
+    const dp = defaultPlanner();
+    const sp = (s && s.planner && typeof s.planner === 'object') ? s.planner : {};
+    res.planner = {
+      goals: Array.isArray(sp.goals) ? sp.goals.slice() : dp.goals,
+      cards: Object.assign({}, dp.cards, sp.cards || {}),
+      bookkeeping: Object.assign({}, dp.bookkeeping, sp.bookkeeping || {}),
+      dca: Object.assign({}, dp.dca, sp.dca || {}),
+      dismissed: Object.assign({}, sp.dismissed || {}),
+    };
     res.route = Array.isArray(s.route) && s.route.length ? [...new Set([...s.route, ...ISLAND_IDS])] : ISLAND_IDS.slice();
     return res;
   }
@@ -119,10 +137,57 @@
     SB.save();
   };
   SB.setMarketingConsent = (allowed) => {
-    SB.state.consent = Object.assign({ data: true, marketing: false }, SB.state.consent, { marketing: !!allowed });
-    SB.track('consent_change', null, allowed ? 1 : 0, { meta: { layer: 'marketing' } });
+    const nextMkt = !!allowed;
+    SB.state.consent = Object.assign(
+      { data: false, marketing: false },
+      SB.state.consent,
+      nextMkt ? { data: true, marketing: true } : { marketing: false }
+    );
+    SB.track('consent_change', null, nextMkt ? 1 : 0, { meta: { layer: 'marketing' } });
     SB.save();
     SB.emit('consent', SB.state.consent);
+  };
+  function ensurePlanner() {
+    if (!SB.state.planner || typeof SB.state.planner !== 'object') {
+      SB.state.planner = defaultPlanner();
+    }
+    return SB.state.planner;
+  }
+  SB.togglePlannerGoal = (goalId) => {
+    const pl = ensurePlanner();
+    const idx = pl.goals.indexOf(goalId);
+    if (idx === -1) pl.goals.push(goalId);
+    else pl.goals.splice(idx, 1);
+    SB.save();
+    SB.emit('planner', pl);
+    return pl.goals.includes(goalId);
+  };
+  SB.togglePlannerCard = (cardId, enabled) => {
+    const pl = ensurePlanner();
+    const next = (enabled !== undefined) ? !!enabled : !pl.cards[cardId];
+    pl.cards[cardId] = next;
+    SB.save();
+    SB.emit('planner', pl);
+    return next;
+  };
+  SB.updatePlannerData = (cardId, patch) => {
+    const pl = ensurePlanner();
+    if (!pl[cardId] || typeof pl[cardId] !== 'object') pl[cardId] = {};
+    Object.assign(pl[cardId], patch || {});
+    SB.save();
+  };
+  SB.dismissPlannerRec = (recId, island) => {
+    const pl = ensurePlanner();
+    pl.dismissed[recId] = Date.now();
+    if (island) SB.track('rec_dismiss', island, 1, { source: 'planner_card', ref: recId });
+    SB.save();
+    SB.emit('planner', pl);
+  };
+  SB.resetPlannerDismissed = () => {
+    const pl = ensurePlanner();
+    pl.dismissed = {};
+    SB.save();
+    SB.emit('planner', pl);
   };
   SB.deleteAllData = () => {
     try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }

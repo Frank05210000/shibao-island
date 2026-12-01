@@ -29,13 +29,14 @@ SUBSYS = {
     "js/panel.js": ("S2", "島嶼頁"),
     "js/learn.js": ("S3/S4", "學習與適性（1–3 段）／成長畫面（4–6 段）"),
     "js/home-hub.js": ("S4", "個人化金融主頁與 AI 柴寶夥伴"),
+    "js/planning-cards.js": ("S4", "個人化金融主頁與 AI 柴寶夥伴"),
     "js/games/": ("S5", "小遊戲"),
     "js/demo.js": ("S6", "示範與銀行端"), "js/ai/": ("S6", "示範與銀行端"),
     "js/data.js": ("S7", "內容資料"),
 }
 EVENT_DESC = {
     "progress": "里程碑變動", "holding": "持有變動", "coins": "幣變動", "profile": "問卷完成",
-    "account": "切示範帳號", "reset": "清空進度", "nav": "移到某島",
+    "account": "切示範帳號", "reset": "清空進度", "nav": "移到某島", "planner": "規劃卡片變動",
 }
 EV_RE = re.compile(r"""\bSB\.(emit|on)\(\s*['"]([\w-]+)['"]""")
 MERMAID_RE = re.compile(r"```mermaid\n(.*?)```", re.S)

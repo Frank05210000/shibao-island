@@ -1,0 +1,208 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 960" width="540" height="960">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2D8CF0"/>
+      <stop offset="46%" stop-color="#6EC1FF"/>
+      <stop offset="76%" stop-color="#C8EBFF"/>
+      <stop offset="100%" stop-color="#EAF7FF"/>
+    </linearGradient>
+    <linearGradient id="road" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#69B3F2"/>
+      <stop offset="40%" stop-color="#4A6B8A"/>
+      <stop offset="100%" stop-color="#354F6B"/>
+    </linearGradient>
+    <linearGradient id="lane" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFE082"/>
+      <stop offset="100%" stop-color="#FFB74D"/>
+    </linearGradient>
+    <linearGradient id="grassL" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7CD992"/>
+      <stop offset="100%" stop-color="#47B872"/>
+    </linearGradient>
+    <linearGradient id="grassR" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8AE09E"/>
+      <stop offset="100%" stop-color="#4EBF7A"/>
+    </linearGradient>
+    <linearGradient id="bldg1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#D8EEFF"/>
+      <stop offset="100%" stop-color="#A6D1F7"/>
+    </linearGradient>
+    <linearGradient id="bldg2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#EEF7FF"/>
+      <stop offset="100%" stop-color="#BEDDF7"/>
+    </linearGradient>
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#1B3B5C" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+
+  <!-- Sky -->
+  <rect width="540" height="960" fill="url(#sky)"/>
+
+  <!-- Sun glow -->
+  <circle cx="430" cy="140" r="95" fill="#FFF8D6" opacity="0.28"/>
+  <circle cx="430" cy="140" r="46" fill="#FFF7CC" opacity="0.72"/>
+
+  <!-- Fluffy Clouds -->
+  <g fill="#FFFFFF" opacity="0.92">
+    <ellipse cx="98" cy="175" rx="52" ry="20"/>
+    <circle cx="78" cy="166" r="22"/>
+    <circle cx="110" cy="162" r="26"/>
+    <ellipse cx="420" cy="240" rx="64" ry="22" opacity="0.88"/>
+    <circle cx="395" cy="228" r="24" opacity="0.88"/>
+    <circle cx="432" cy="226" r="28" opacity="0.88"/>
+    <ellipse cx="220" cy="285" rx="44" ry="15" opacity="0.7"/>
+    <circle cx="206" cy="278" r="18" opacity="0.7"/>
+  </g>
+
+  <!-- Distant City Skyline (upper-mid horizon, framing center cleanly) -->
+  <g opacity="0.85">
+    <!-- Far layer -->
+    <rect x="18" y="340" width="54" height="220" rx="8" fill="url(#bldg1)"/>
+    <rect x="80" y="370" width="46" height="190" rx="6" fill="url(#bldg2)"/>
+    <rect x="134" y="325" width="42" height="235" rx="6" fill="url(#bldg1)"/>
+    <rect x="372" y="335" width="46" height="225" rx="6" fill="url(#bldg1)"/>
+    <rect x="424" y="300" width="52" height="260" rx="8" fill="url(#bldg2)"/>
+    <rect x="482" y="355" width="48" height="205" rx="8" fill="url(#bldg1)"/>
+    <!-- Taipei-inspired spire subtle silhouette on far right -->
+    <polygon points="450,248 456,300 444,300" fill="#B5D8F8"/>
+    <!-- Subtle windows -->
+    <g fill="#FFFFFF" opacity="0.55">
+      <rect x="28" y="358" width="12" height="10" rx="2"/><rect x="48" y="358" width="12" height="10" rx="2"/>
+      <rect x="28" y="378" width="12" height="10" rx="2"/><rect x="48" y="378" width="12" height="10" rx="2"/>
+      <rect x="28" y="398" width="12" height="10" rx="2"/><rect x="48" y="398" width="12" height="10" rx="2"/>
+      <rect x="436" y="322" width="12" height="10" rx="2"/><rect x="454" y="322" width="12" height="10" rx="2"/>
+      <rect x="436" y="342" width="12" height="10" rx="2"/><rect x="454" y="342" width="12" height="10" rx="2"/>
+      <rect x="436" y="362" width="12" height="10" rx="2"/><rect x="454" y="362" width="12" height="10" rx="2"/>
+      <rect x="384" y="356" width="10" height="10" rx="2"/><rect x="398" y="356" width="10" height="10" rx="2"/>
+    </g>
+  </g>
+
+  <!-- Rolling City Park Hills -->
+  <path d="M0 545 Q135 505 270 538 Q405 505 540 542 L540 960 L0 960 Z" fill="url(#grassL)"/>
+  <path d="M0 590 Q170 548 310 578 Q440 550 540 582 L540 960 L0 960 Z" fill="url(#grassR)"/>
+
+  <!-- Park Trees -->
+  <g>
+    <rect x="42" y="556" width="8" height="24" rx="3" fill="#8C5B3C"/>
+    <circle cx="46" cy="544" r="22" fill="#41A864"/>
+    <circle cx="38" cy="536" r="14" fill="#5DC97E"/>
+
+    <rect x="486" y="550" width="8" height="24" rx="3" fill="#8C5B3C"/>
+    <circle cx="490" cy="538" r="24" fill="#41A864"/>
+    <circle cx="498" cy="530" r="14" fill="#5DC97E"/>
+
+    <rect x="448" y="582" width="6" height="18" rx="3" fill="#8C5B3C"/>
+    <circle cx="451" cy="574" r="16" fill="#4EBC72"/>
+  </g>
+
+  <!-- Winding Marathon Track / Road -->
+  <path d="M250 530 C285 570, 210 615, 195 685 C175 770, 80 850, 12 960 L528 960 C465 845, 365 765, 338 680 C318 615, 295 570, 286 530 Z" fill="#FFFFFF" opacity="0.9"/>
+  <path d="M256 530 C288 570, 218 615, 204 685 C186 770, 96 850, 32 960 L508 960 C448 845, 355 765, 328 680 C310 615, 290 570, 282 530 Z" fill="url(#road)"/>
+
+  <!-- Dashed Golden Center Line -->
+  <path d="M269 538 C280 575, 255 625, 266 690 C276 760, 270 845, 270 950" fill="none" stroke="url(#lane)" stroke-width="6" stroke-linecap="round" stroke-dasharray="16 18"/>
+
+  <!-- Checkered Marathon Finish / Milestone Arch in Distance -->
+  <g transform="translate(232, 492)">
+    <rect x="0" y="14" width="6" height="36" rx="3" fill="#FFFFFF"/>
+    <rect x="68" y="14" width="6" height="36" rx="3" fill="#FFFFFF"/>
+    <rect x="-2" y="6" width="78" height="14" rx="7" fill="#D9322B"/>
+    <rect x="8" y="10" width="8" height="6" fill="#FFFFFF"/>
+    <rect x="24" y="10" width="8" height="6" fill="#FFFFFF"/>
+    <rect x="40" y="10" width="8" height="6" fill="#FFFFFF"/>
+    <rect x="56" y="10" width="8" height="6" fill="#FFFFFF"/>
+  </g>
+
+  <!-- Runner 1 (Left-Mid): Student Shiba with Backpack -->
+  <g transform="translate(154, 648)" filter="url(#softShadow)">
+    <ellipse cx="0" cy="64" rx="28" ry="8" fill="#1D3552" opacity="0.28"/>
+    <!-- Backpack -->
+    <rect x="-28" y="12" width="18" height="28" rx="7" fill="#3B82F6"/>
+    <!-- Legs -->
+    <path d="M-8 44 L-16 60" stroke="#E5984B" stroke-width="8" stroke-linecap="round"/>
+    <path d="M10 44 L22 56" stroke="#E5984B" stroke-width="8" stroke-linecap="round"/>
+    <!-- Body (Student shirt + tie) -->
+    <rect x="-18" y="10" width="36" height="36" rx="14" fill="#FFFFFF"/>
+    <polygon points="0,14 5,22 0,34 -5,22" fill="#2563EB"/>
+    <!-- Arms -->
+    <path d="M-16 20 L-28 28" stroke="#F4B266" stroke-width="7" stroke-linecap="round"/>
+    <path d="M16 20 L28 12" stroke="#F4B266" stroke-width="7" stroke-linecap="round"/>
+    <!-- Shiba Head -->
+    <polygon points="-22,-18 -14,-42 -2,-24" fill="#E5984B"/>
+    <polygon points="22,-18 14,-42 2,-24" fill="#E5984B"/>
+    <circle cx="0" cy="-12" r="24" fill="#F4B266"/>
+    <ellipse cx="0" cy="-4" rx="17" ry="13" fill="#FFF6E8"/>
+    <!-- Eyes & Smile -->
+    <circle cx="-8" cy="-14" r="3" fill="#2D1E12"/>
+    <circle cx="8" cy="-14" r="3" fill="#2D1E12"/>
+    <ellipse cx="0" cy="-8" rx="3.2" ry="2.2" fill="#2D1E12"/>
+    <path d="M-5 -4 Q0 1 5 -4" fill="none" stroke="#2D1E12" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="-13" cy="-8" r="4" fill="#FF9E9E" opacity="0.5"/>
+    <circle cx="13" cy="-8" r="4" fill="#FF9E9E" opacity="0.5"/>
+  </g>
+
+  <!-- Runner 2 (Right-Mid): Construction Hard Hat Shiba -->
+  <g transform="translate(378, 654)" filter="url(#softShadow)">
+    <ellipse cx="0" cy="64" rx="28" ry="8" fill="#1D3552" opacity="0.28"/>
+    <!-- Legs -->
+    <path d="M-10 44 L-22 58" stroke="#E5984B" stroke-width="8" stroke-linecap="round"/>
+    <path d="M10 44 L18 60" stroke="#E5984B" stroke-width="8" stroke-linecap="round"/>
+    <!-- Body (Safety vest) -->
+    <rect x="-19" y="10" width="38" height="36" rx="14" fill="#F97316"/>
+    <rect x="-19" y="24" width="38" height="6" fill="#FDE047"/>
+    <rect x="-12" y="10" width="5" height="36" fill="#FDE047"/>
+    <rect x="7" y="10" width="5" height="36" fill="#FDE047"/>
+    <!-- Arms -->
+    <path d="M-18 20 L-30 12" stroke="#F4B266" stroke-width="7" stroke-linecap="round"/>
+    <path d="M18 20 L30 28" stroke="#F4B266" stroke-width="7" stroke-linecap="round"/>
+    <!-- Shiba Head -->
+    <circle cx="0" cy="-12" r="24" fill="#F4B266"/>
+    <ellipse cx="0" cy="-4" rx="17" ry="13" fill="#FFF6E8"/>
+    <!-- Yellow Construction Hard Hat -->
+    <path d="M-24,-18 C-24,-39 24,-39 24,-18 Z" fill="#FACC15"/>
+    <rect x="-28" y="-21" width="56" height="6" rx="3" fill="#EAB308"/>
+    <rect x="-5" y="-36" width="10" height="14" rx="4" fill="#FEF08A"/>
+    <!-- Eyes & Smile -->
+    <circle cx="-8" cy="-11" r="3" fill="#2D1E12"/>
+    <circle cx="8" cy="-11" r="3" fill="#2D1E12"/>
+    <ellipse cx="0" cy="-6" rx="3.2" ry="2.2" fill="#2D1E12"/>
+    <path d="M-5 -2 Q0 3 5 -2" fill="none" stroke="#2D1E12" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="-13" cy="-6" r="4" fill="#FF9E9E" opacity="0.5"/>
+    <circle cx="13" cy="-6" r="4" fill="#FF9E9E" opacity="0.5"/>
+  </g>
+
+  <!-- Runner 3 (Center-Foreground): Office Worker Shiba with Red Tie & Headband -->
+  <g transform="translate(268, 720)" filter="url(#softShadow)">
+    <ellipse cx="0" cy="86" rx="38" ry="11" fill="#1D3552" opacity="0.32"/>
+    <!-- Legs (Running stride) -->
+    <path d="M-12 58 L-28 78" stroke="#E5984B" stroke-width="10" stroke-linecap="round"/>
+    <path d="M14 58 L30 74" stroke="#E5984B" stroke-width="10" stroke-linecap="round"/>
+    <!-- Sneakers -->
+    <ellipse cx="-30" cy="80" rx="11" ry="6" fill="#D9322B"/>
+    <ellipse cx="32" cy="76" rx="11" ry="6" fill="#D9322B"/>
+    <!-- Office Suit / Shirt -->
+    <rect x="-24" y="14" width="48" height="48" rx="18" fill="#1E3A5F"/>
+    <polygon points="0,14 10,14 0,44 -10,14" fill="#FFFFFF"/>
+    <polygon points="0,16 5,24 0,42 -5,24" fill="#D9322B"/>
+    <!-- Arms -->
+    <path d="M-22 26 L-40 16" stroke="#F4B266" stroke-width="9" stroke-linecap="round"/>
+    <path d="M22 26 L40 36" stroke="#F4B266" stroke-width="9" stroke-linecap="round"/>
+    <!-- Shiba Head -->
+    <polygon points="-28,-24 -18,-56 -4,-30" fill="#E5984B"/>
+    <polygon points="28,-24 18,-56 4,-30" fill="#E5984B"/>
+    <circle cx="0" cy="-16" r="32" fill="#F4B266"/>
+    <ellipse cx="0" cy="-6" rx="23" ry="17" fill="#FFF6E8"/>
+    <!-- Sporty Red Headband -->
+    <path d="M-30,-25 Q0,-34 30,-25 L29,-17 Q0,-26 -29,-17 Z" fill="#D9322B"/>
+    <!-- Eyes & Happy Determined Smile -->
+    <circle cx="-11" cy="-14" r="4" fill="#2D1E12"/>
+    <circle cx="11" cy="-14" r="4" fill="#2D1E12"/>
+    <circle cx="-12.2" cy="-15.5" r="1.3" fill="#FFFFFF"/>
+    <circle cx="9.8" cy="-15.5" r="1.3" fill="#FFFFFF"/>
+    <ellipse cx="0" cy="-7" rx="4.2" ry="3" fill="#2D1E12"/>
+    <path d="M-7 -2 Q0 5 7 -2" fill="none" stroke="#2D1E12" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="-18" cy="-6" r="5" fill="#FF8F8F" opacity="0.5"/>
+    <circle cx="18" cy="-6" r="5" fill="#FF8F8F" opacity="0.5"/>
+  </g>
+</svg>

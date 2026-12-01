@@ -33,7 +33,7 @@
   justify-content: space-between;
   background:
     linear-gradient(180deg, rgba(16, 78, 152, 0.34) 0%, rgba(16, 78, 152, 0.06) 28%, rgba(15, 36, 68, 0.04) 72%, rgba(12, 28, 54, 0.62) 100%),
-    url(assets/img/marathon-hero-bg.png) center / cover no-repeat,
+    url(assets/img/marathon-hero-bg.png?v=dreams-20261202) center bottom / cover no-repeat,
     linear-gradient(180deg, #4EA9F8 0%, #8FD4FF 48%, #DCEEFF 100%);
   padding: calc(var(--status-h, 0px) + 14px) 20px 26px;
   color: #ffffff;
@@ -95,15 +95,79 @@
   max-width: 300px;
 }
 
-/* Central Horizontal Oval CTA */
+/* CTA 放在海報上半部的天空區，下半部留給人物 */
 .mr-center-cta {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  margin: auto 0;
-  padding: 0 0 118px;
+  justify-content: flex-start;
+  gap: 12px;
+  margin: 16px 0 auto;
+  padding: 0 0 24px;
   z-index: 3;
+}
+.mr-promo-card {
+  width: 100%;
+  max-width: 326px;
+  padding: 12px 15px 11px;
+  border-radius: 18px;
+  background: rgba(12, 36, 74, 0.44);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 26px rgba(10, 28, 58, 0.24);
+  text-align: center;
+}
+.mr-promo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .02em;
+  color: #7A3E00;
+  background: linear-gradient(135deg, #FFF3B0 0%, #FFD666 100%);
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 7px;
+  box-shadow: 0 2px 8px rgba(10, 28, 58, 0.18);
+}
+.mr-promo-main {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.45;
+  color: #ffffff;
+  text-shadow: 0 1px 6px rgba(10, 24, 46, 0.35);
+}
+.mr-promo-hl {
+  color: #FFE47A;
+  font-weight: 900;
+}
+.mr-promo-more {
+  margin-top: 6px;
+  text-align: center;
+}
+.mr-promo-more > summary {
+  display: inline-block;
+  list-style: none;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: rgba(240, 248, 255, 0.9);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.mr-promo-more > summary::-webkit-details-marker { display: none; }
+.mr-promo-note {
+  margin: 8px 0 0;
+  padding-top: 7px;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: rgba(240, 248, 255, 0.88);
+  text-align: left;
 }
 .mr-oval-btn {
   display: inline-flex;
@@ -547,6 +611,58 @@
   object-position: 50% 24%;
   transform: scale(1.9);
 }
+.mrs-avatar--xy img {
+  object-position: 51% 23%;
+  transform: scale(2.05);
+}
+.mrs-panel--art-slot {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px;
+  color: #ffffff;
+}
+.mrs-panel--office-warm {
+  background: radial-gradient(circle at 78% 22%, rgba(255, 224, 150, 0.36), transparent 46%),
+              linear-gradient(135deg, #0F766E 0%, #14B8A6 55%, #F59E0B 100%);
+}
+.mrs-panel--office-gold {
+  background: radial-gradient(circle at 24% 22%, rgba(255, 241, 180, 0.48), transparent 48%),
+              linear-gradient(135deg, #1E5F8A 0%, #2D9CDB 52%, #F6C26B 100%);
+}
+.mrs-panel--eng-night {
+  background: radial-gradient(circle at 80% 24%, rgba(251, 191, 36, 0.34), transparent 44%),
+              linear-gradient(145deg, #172554 0%, #1E3A8A 55%, #3B5998 100%);
+}
+.mrs-panel--eng-warm {
+  background: radial-gradient(circle at 75% 25%, rgba(254, 240, 138, 0.42), transparent 48%),
+              linear-gradient(135deg, #9A3412 0%, #EA580C 56%, #FBBF24 100%);
+}
+.mrs-slot-tag {
+  align-self: flex-start;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(4px);
+}
+.mrs-slot-mid {
+  text-align: center;
+  margin: auto 0;
+  padding: 4px 8px;
+}
+.mrs-slot-ico { font-size: 28px; line-height: 1; margin-bottom: 6px; }
+.mrs-slot-txt { font-size: 12px; font-weight: 800; line-height: 1.45; text-shadow: 0 2px 8px rgba(15, 23, 42, 0.35); }
+.mrs-slot-foot { font-size: 10px; opacity: .82; text-align: right; }
+.mr-story-read-btn--office {
+  background: linear-gradient(135deg, #0D9488 0%, #0F766E 100%);
+  box-shadow: 0 6px 14px rgba(13, 148, 136, 0.24);
+}
+.mr-story-read-btn--engineer {
+  background: linear-gradient(135deg, #EA580C 0%, #C2410C 100%);
+  box-shadow: 0 6px 14px rgba(234, 88, 12, 0.24);
+}
 
 /* Layer 02: Comic Speech Bubbles */
 .mrs-chat {
@@ -913,6 +1029,76 @@
 .mrp-role-badge--student { background: #E7F1FF; color: #1D5BB8; }
 .mrp-role-badge--office { background: #E3F7F0; color: #0F766E; }
 .mrp-role-badge--engineer { background: #FEF0D7; color: #B45309; }
+.mrp-avatar--travel { background: linear-gradient(135deg, #FFE4E6 0%, #E0F2FE 100%); }
+.mrp-role-badge--travel { background: #FFF1F2; color: #BE123C; }
+.mrp-custom-card {
+  background: linear-gradient(145deg, #F8FAFF 0%, #EEF2FF 100%);
+  border: 2px dashed #818CF8;
+  border-radius: 22px;
+  padding: 18px 16px;
+  box-shadow: 0 8px 22px rgba(67, 56, 202, 0.08);
+}
+.mrp-custom-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.mrp-custom-ico {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #4F46E5 0%, #6366F1 100%);
+  color: #ffffff;
+  font-size: 26px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  box-shadow: 0 6px 14px rgba(79, 70, 229, 0.25);
+}
+.mrp-custom-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #E0E7FF;
+  color: #3730A3;
+  margin-bottom: 4px;
+}
+.mrp-custom-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 900;
+  color: #1E1B4B;
+}
+.mrp-custom-desc {
+  margin: 0 0 12px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #475569;
+}
+.mrp-custom-btn {
+  width: 100%;
+  height: 44px;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #4338CA 0%, #6366F1 100%);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(67, 56, 202, 0.24);
+}
+.mrp-custom-btn:active { transform: scale(.985); }
+.mrp-my-card button { cursor: pointer; }
 .mrp-term {
   font-size: 11px;
   font-weight: 700;
@@ -1200,6 +1386,253 @@
   padding: 16px;
   margin-bottom: 16px;
   box-shadow: 0 10px 24px rgba(30, 106, 208, 0.22);
+}
+.mrd-hero-banner--travel {
+  background: linear-gradient(135deg, #BE123C 0%, #F43F5E 100%);
+  box-shadow: 0 10px 24px rgba(190, 18, 60, 0.22);
+}
+.mrd-hero-banner--office {
+  background: linear-gradient(135deg, #0F766E 0%, #14B8A6 100%);
+  box-shadow: 0 10px 24px rgba(15, 118, 110, 0.22);
+}
+.mrd-hero-banner--engineer {
+  background: linear-gradient(135deg, #B45309 0%, #F59E0B 100%);
+  box-shadow: 0 10px 24px rgba(180, 83, 9, 0.22);
+}
+.mrd-hero-banner--custom {
+  background: linear-gradient(135deg, #4338CA 0%, #6366F1 100%);
+  box-shadow: 0 10px 24px rgba(67, 56, 202, 0.24);
+}
+.mrd-custom-meta {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 12px;
+  padding: 11px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+.mrd-custom-name-input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #142238;
+  font-size: 14.5px;
+  font-weight: 800;
+  padding: 9px 11px;
+}
+.mrd-custom-meta-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.mrd-custom-mini {
+  display: grid;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.92);
+}
+.mrd-custom-mini input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #142238;
+  font-size: 13.5px;
+  font-weight: 800;
+  padding: 7px 9px;
+}
+.mrd-check-list {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.mrd-check-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  font-size: 12.5px;
+  color: #1E293B;
+}
+.mrd-check-item.is-done {
+  background: #F0FDF4;
+  border-color: #BBF7D0;
+  color: #166534;
+}
+.mrd-check-item.is-done span {
+  text-decoration: line-through;
+  opacity: 0.75;
+}
+.mrd-check-item input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: #16A34A;
+  flex: none;
+}
+.mrd-check-item span { flex: 1; line-height: 1.45; }
+.mrd-check-add {
+  display: flex;
+  gap: 8px;
+}
+.mrd-check-add input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid #CBD5E1;
+  border-radius: 11px;
+  padding: 8px 10px;
+  font-size: 12.5px;
+  color: #142238;
+  background: #ffffff;
+}
+.mrd-check-add button {
+  flex: none;
+  border: none;
+  border-radius: 11px;
+  padding: 0 13px;
+  background: #1D63B8;
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.mrd-split-bar {
+  display: flex;
+  width: 100%;
+  height: 14px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #E2E8F0;
+  margin: 10px 0 12px;
+}
+.mrd-split-seg {
+  height: 100%;
+  transition: width .2s ease;
+}
+.mrd-split-grid {
+  display: grid;
+  gap: 8px;
+}
+.mrd-split-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: #F8FAFC;
+  border: 1px solid #E5EEF8;
+  font-size: 12.5px;
+}
+.mrd-split-row strong {
+  font-size: 13.5px;
+  color: #142238;
+}
+.mrd-ad-section {
+  margin: 14px 0 6px;
+}
+.mrd-ad-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  padding: 0 2px;
+}
+.mrd-ad-head-t {
+  font-size: 12px;
+  font-weight: 900;
+  color: #475569;
+  letter-spacing: .02em;
+}
+.mrd-ad-head-tag {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #64748B;
+  background: #E2E8F0;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.mrd-ad-list {
+  display: grid;
+  gap: 10px;
+}
+.mrd-ad-card {
+  border-radius: 18px;
+  padding: 13px 14px;
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+}
+.mrd-ad-card--fx { background: linear-gradient(135deg, #0369A1 0%, #0EA5E9 100%); }
+.mrd-ad-card--insure { background: linear-gradient(135deg, #0F766E 0%, #14B8A6 100%); }
+.mrd-ad-card--loan { background: linear-gradient(135deg, #9F1239 0%, #E11D48 100%); }
+.mrd-ad-card--invest { background: linear-gradient(135deg, #4338CA 0%, #6366F1 100%); }
+.mrd-ad-card--savings { background: linear-gradient(135deg, #166534 0%, #22C55E 100%); }
+.mrd-ad-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.mrd-ad-ico {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex: none;
+}
+.mrd-ad-copy { flex: 1; min-width: 0; }
+.mrd-ad-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  margin-bottom: 4px;
+}
+.mrd-ad-title {
+  margin: 0 0 3px;
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1.3;
+  color: #ffffff;
+}
+.mrd-ad-desc {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.92);
+}
+.mrd-ad-actions {
+  display: flex;
+  gap: 7px;
+  margin-top: 10px;
+}
+.mrd-ad-btn {
+  border: 0;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.mrd-ad-btn--solid { background: #ffffff; color: #142238; }
+.mrd-ad-btn--ghost { background: rgba(255, 255, 255, 0.22); color: #ffffff; }
+.mrd-ad-note {
+  margin: 7px 0 0;
+  font-size: 10px;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.84);
 }
 .mrd-hero-kicker {
   display: inline-block;
@@ -2577,32 +3010,68 @@
     {
       id: 'xiaoming',
       featured: true,
+      theme: 'student',
       ep: 'EP.01｜學生篇',
       ico: '🎓',
       name: '大三生・小明',
       title: '畢業前的第一桶金：小明的 2 年理財馬拉松',
       role: '目標：畢業前存到 $300,000（2 年路線）',
       reward: '🪙 最高 70 點',
+      thumbImg: 'assets/img/marathon/xiaoming/ch6-finish-line.jpg?v=2',
+      thumbAlt: '大三生小明穿畢業袍衝過理財馬拉松終點線',
+      ctaText: '🎧 聽聽小明的理財故事',
       goal: '從「月收兩萬五卻月光」出發，和 AI 柴寶一起靠 30 天記帳抓出隱形開銷，保留享樂預算也能穩穩達標。',
       steps: ['① 30 天記帳抓漏', '② 月儲蓄 $3,000 → $6,000', '③ 定期定額小額起跑']
     },
     {
+      id: 'xiaomei',
+      featured: true,
+      theme: 'travel',
+      ep: 'EP.02｜出國篇',
+      ico: '✈️',
+      name: '社會新鮮人・小美',
+      title: '把收藏清單變成登機證：小美的半年日本旅行計畫',
+      role: '目標：日本自由行旅費 $60,000（半年路線）',
+      reward: '✈️ 半年目標',
+      thumbImg: 'assets/img/marathon/xiaomei/japan-dream.png',
+      thumbAlt: '小美帶著行李與護照，開心走進晨光中的京都街道',
+      ctaText: '看看小美的出國故事',
+      goal: '不再只把景點加入收藏。從已有的 $12,000 起步，每月存下 $8,000，連同換匯、支付與行前準備，一起把半年後的旅行排進生活。',
+      steps: ['① 拆解 $60,000 旅費', '② 半年旅行專戶', '③ 換匯與行前檢查']
+    },
+    {
       id: 'xiaoya',
+      featured: true,
+      theme: 'office',
+      ep: 'EP.03｜上班族篇',
       ico: '💼',
       name: '上班族・小雅',
-      role: '目標：3 年資產成長計畫（3 年長跑）',
+      title: '告別雨天擠公車：小雅的 2 年買車頭期款計畫',
+      role: '目標：存到購車頭期款 $250,000（2 年路線）',
       reward: '🪙 最高 100 點',
-      goal: '把年終獎金與每月薪水拆成三桶金，層層完成儲蓄與穩健投資里程碑，領取長跑完賽大獎。',
-      steps: ['① 薪轉自動分帳', '② 數位活存打底', '③ 基金＋股票穩健配置']
+      thumbImg: 'assets/img/marathon/xiaoya/ch1-rainy-commute.jpg',
+      thumbAlt: '雨天在公車站等車的白領上班族小雅望著車流萌生買車夢',
+      ctaText: '🎧 聽聽小雅的買車故事',
+      goal: '把月薪與年終獎金透過「薪轉自動分帳」切出購車專戶，同時預留保險與保養預算，2 年穩穩牽到人生第一台車。',
+      steps: ['① 薪轉自動分帳', '② 每年獎金提撥 $25,000', '③ 養車與保險預先試算']
     },
     {
       id: 'ahao',
+      featured: true,
+      theme: 'engineer',
+      ep: 'EP.04｜工程師篇',
       ico: '👷',
       name: '工程師・阿豪',
-      role: '目標：3 個月無痛儲蓄挑戰（短期衝刺）',
-      reward: '🪙 完賽 10 點',
-      goal: '先從低門檻的 90 天短期路線開始，建立儲蓄習慣，確認節奏後再挑戰一年期進階路線。',
-      steps: ['① 每週小額存錢', '② 減少衝動消費', '③ 完成 90 天打卡']
+      title: '從租屋到擁有自己的家：阿豪的 5 年買房長跑',
+      role: '目標：存到買房頭期款 $1,500,000（5 年長跑）',
+      reward: '🪙 最高 120 點',
+      thumbImg: '',
+      thumbClass: 'mrs-panel--eng-night',
+      thumbIco: '🌃🏠🔑',
+      thumbHint: '日系彩漫插畫待額度重置後補上（工程師阿豪夜望城市燈火）',
+      ctaText: '🎧 聽聽阿豪的買房故事',
+      goal: '把每月結餘與工程獎金分層存入購屋專戶，先留 6 個月緊急預備金再算清裝潢與代書成本，踏實迎來新家鑰匙。',
+      steps: ['① 購屋頭期專戶', '② 獎金分層累積', '③ 隱藏成本與房貸試算']
     }
   ];
 
@@ -2635,17 +3104,50 @@
         </svg>`
     },
     {
+      id: 'travel-japan',
+      theme: 'travel',
+      badge: '方向 02｜出國旅行',
+      term: '半年路線',
+      title: '把想去日本，變成真的出發',
+      desc: '適合想在半年內存出旅遊基金的小資族，從旅費拆解與專戶提撥開始，連同分批換匯與行前清單一起排進生活。',
+      targetLabel: '參考目標',
+      targetValue: 'NT$60,000',
+      paceLabel: '起步節奏',
+      paceValue: '月存 $8,000 × 6 個月',
+      chips: ['① 旅費明細拆解', '② 分批換匯提醒', '③ 行前檢核清單'],
+      cta: '參考這個計畫',
+      avatarSvg: `
+        <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <circle cx="30" cy="30" r="12.5" fill="#FDE1C8"/>
+          <path d="M17.5 28c1.2-8.2 6.2-12.5 12.5-12.5S41.3 19.8 42.5 28c-2.6-2.8-6.6-4.2-12.5-4.2S20.1 25.2 17.5 28z" fill="#7C2D12"/>
+          <circle cx="25.8" cy="30.5" r="1.6" fill="#1E293B"/>
+          <circle cx="34.2" cy="30.5" r="1.6" fill="#1E293B"/>
+          <path d="M27 35.5c1.8 1.6 4.2 1.6 6 0" stroke="#9A5B3A" stroke-width="1.7" stroke-linecap="round"/>
+          <path d="M16 58c1.5-9 6.8-13.5 14-13.5S42.5 49 44 58" fill="#E11D48"/>
+          <path d="M25 44.5l5 5.5 5-5.5" fill="#FFE4E6"/>
+          <!-- Travel Hat -->
+          <ellipse cx="30" cy="18.5" rx="16" ry="3.6" fill="#FDE68A"/>
+          <path d="M21 18.5c0-4.8 4-8 9-8s9 3.2 9 8H21z" fill="#F59E0B"/>
+          <!-- Luggage & Plane badge -->
+          <g transform="translate(40 39)">
+            <rect x="2" y="5" width="16" height="17" rx="3.5" fill="#0284C7"/>
+            <rect x="6.5" y="1" width="7" height="4.5" rx="1.5" stroke="#0369A1" stroke-width="2"/>
+            <path d="M6 12h8M6 16h8" stroke="#BAE6FD" stroke-width="1.8" stroke-linecap="round"/>
+          </g>
+        </svg>`
+    },
+    {
       id: 'office-car-downpayment',
       theme: 'office',
-      badge: '方向 02｜上班族',
-      term: '1.5～2 年路線',
+      badge: '方向 03｜上班族',
+      term: '2 年路線',
       title: '存到買車的第一筆頭期款',
       desc: '適合想擁有第一台車的上班族，透過薪轉自動分帳專款專用，穩穩存下購車頭期款，同時預先試算保險、稅金與養車預算。',
       targetLabel: '參考目標',
-      targetValue: '購車頭期款 $25 萬',
+      targetValue: 'NT$250,000',
       paceLabel: '起步節奏',
-      paceValue: '薪轉自動分帳',
-      chips: ['① 購車頭期專戶', '② 年終獎金加速存', '③ 養車與保險試算'],
+      paceValue: '月存 $8,500＋年終提撥',
+      chips: ['① 購車頭期專戶', '② 年終獎金加速存', '③ 養車與車貸試算'],
       cta: '參考這個計畫',
       avatarSvg: `
         <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
@@ -2668,16 +3170,16 @@
     {
       id: 'engineer-home-downpayment',
       theme: 'engineer',
-      badge: '方向 03｜現場工程師',
-      term: '3～5 年長跑',
+      badge: '方向 04｜現場工程師',
+      term: '5 年長跑',
       title: '規劃買房頭期款・建立持續理財',
       desc: '適合戴著工程帽打拚的現場工程師與技術夥伴，把每月薪資與工程獎金有紀律地分層累積，存下買房第一筆頭期款並建立長期持續的理財計畫。',
       targetLabel: '參考目標',
-      targetValue: '買房第一筆頭期款',
-      paceLabel: '核心策略',
-      paceValue: '儲蓄＋長期紀律配置',
-      chips: ['① 購屋頭期專戶', '② 工程獎金分層存', '③ 建立持續理財計畫'],
-      cta: '參考這個案例',
+      targetValue: 'NT$1,500,000',
+      paceLabel: '起步節奏',
+      paceValue: '月存 $20,000＋年度獎金',
+      chips: ['① 購屋頭期專戶', '② 工程獎金分層存', '③ 隱藏成本與房貸試算'],
+      cta: '參考這個計畫',
       avatarSvg: `
         <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
           <circle cx="30" cy="33" r="12.5" fill="#FDE1C8"/>
@@ -2893,10 +3395,439 @@
     `;
   }
 
+  function buildXiaomeiStoryHTML() {
+    return `
+      <div class="mrs-topbar">
+        <button class="mrs-back" id="mrs-close-btn" type="button"><span>‹</span><span>返回活動</span></button>
+        <div class="mrs-top-title">EP.02 小美的出國故事</div>
+        <span class="mrs-top-step" id="mrs-step-label">1 / 6</span>
+        <div class="mrs-progress-track"><div class="mrs-progress-fill" id="mrs-progress-fill"></div></div>
+      </div>
+      <div class="mrs-scroll" id="mrs-scroll">
+        <section class="mrs-ch is-visible" data-ch="1">
+          <span class="mrs-ch-kicker">CHAPTER 01｜想去的地方</span>
+          <h2 class="mrs-ch-h">收藏了 99 個景點，還沒收藏一張登機證</h2>
+          <div class="mrs-panel mrs-panel--16x9"><img src="assets/img/marathon/xiaomei/japan-dream.png" alt="小美想像自己帶著行李走進京都的夢想畫面"></div>
+          <p class="mrs-narration">24 歲的小美剛工作一年。午休時，朋友傳來京都的旅行照片，她又默默按下收藏。「下次一定去」說了好多次，卻一直不知道要存多少、從哪裡開始。</p>
+          <div class="mrs-chat"><div class="mrs-bubble-row mrs-bubble-row--me"><div class="mrs-avatar">✈️</div><div class="mrs-bubble mrs-bubble--me">「我不想靠刷卡分期才出得去，也不想旅行回來就吃土。」</div></div></div>
+          <p class="mr-disclaimer">人物、收支與費用均為虛構情境示範，並非即時旅遊報價。</p>
+        </section>
+        <section class="mrs-ch" data-ch="2">
+          <span class="mrs-ch-kicker">CHAPTER 02｜把夢想寫成數字</span>
+          <h2 class="mrs-ch-h">機票之外，還有哪些錢要準備？</h2>
+          <p class="mrs-narration">AI 柴寶陪她把「想去日本」縮成「半年後，7 天自由行」。先訂總預算，再決定住哪裡、玩多久。</p>
+          <div class="mrs-data-card">
+            <div class="mrs-data-title"><span>7 天旅行預算草稿</span><span>新臺幣・示範估算</span></div>
+            <div class="mrs-kv"><span>來回機票</span><strong>$12,000</strong></div>
+            <div class="mrs-kv"><span>住宿</span><strong>$15,000</strong></div>
+            <div class="mrs-kv"><span>餐飲與當地交通</span><strong>$18,000</strong></div>
+            <div class="mrs-kv"><span>景點門票</span><strong>$3,000</strong></div>
+            <div class="mrs-kv"><span>保險與上網</span><strong>$2,000</strong></div>
+            <div class="mrs-kv"><span>購物上限</span><strong>$4,000</strong></div>
+            <div class="mrs-kv"><span>旅程緩衝金</span><strong>$6,000</strong></div>
+            <div class="mrs-kv mrs-kv--divider mrs-kv--good"><span>合計</span><strong>$60,000</strong></div>
+          </div>
+        </section>
+        <section class="mrs-ch" data-ch="3">
+          <span class="mrs-ch-kicker">CHAPTER 03｜留住生活，也留住旅行</span>
+          <h2 class="mrs-ch-h">每次發薪，都離出發更近一點</h2>
+          <p class="mrs-narration">小美已有可用旅行存款 $12,000，另留生活緊急預備金。實領月薪 $40,000，固定支出 $20,000、日常與娛樂 $12,000，剩下 $8,000 放進旅行專戶。這份計畫先用儲蓄累積，不把投資報酬算成旅費。</p>
+          <div class="mrs-data-card">
+            <div class="mrs-data-title"><label for="mrs-xm-slider">試試每月能存多少</label><span id="mrs-xm-monthly">$8,000 / 月</span></div>
+            <input class="mrs-slider" id="mrs-xm-slider" type="range" min="3000" max="10000" step="500" value="8000" aria-label="每月旅行儲蓄金額">
+            <div class="mrs-kv"><span>已有 $12,000 ＋ 6 個月儲蓄</span><strong id="mrs-xm-total">$60,000</strong></div>
+            <div class="mrs-cal-status is-win" id="mrs-xm-status" role="status">半年後剛好達標 $60,000！</div>
+          </div>
+          <p class="mrs-narration">如果一個月只能存 $5,000，也能改成晚一點出發、縮短天數或調整住宿。計畫要配合生活。</p>
+        </section>
+        <section class="mrs-ch" data-ch="4">
+          <span class="mrs-ch-kicker">CHAPTER 04｜先付的錢也要排時間</span>
+          <h2 class="mrs-ch-h">不是出發前一天存夠，就什麼都來得及</h2>
+          <p class="mrs-narration">第 3 個月，小美累積到 $36,000。她用其中 $27,000 預訂機票與住宿，專戶還剩 $9,000；再存 3 個月 $24,000，出發時就有 $33,000 支應當地花費。已支付與待支付分開記，才不會重複計算。</p>
+          <div class="mrs-data-card"><div class="mrs-data-title"><span>旅行付款時間線</span><span>示範排程</span></div>
+            <div class="mrs-kv"><span>第 3 個月：累積</span><strong>$36,000</strong></div>
+            <div class="mrs-kv"><span>預付機票與住宿</span><strong>−$27,000</strong></div>
+            <div class="mrs-kv"><span>剩餘 3 個月繼續存</span><strong>＋$24,000</strong></div>
+            <div class="mrs-kv mrs-kv--good"><span>出發時可用旅費</span><strong>$33,000</strong></div>
+          </div>
+        </section>
+        <section class="mrs-ch" data-ch="5">
+          <span class="mrs-ch-kicker">CHAPTER 05｜把不確定也放進行李</span>
+          <h2 class="mrs-ch-h">換匯、支付、保障，一次想清楚</h2>
+          <div class="mrs-data-card">
+            <div class="mrs-kv"><span>💱 換匯</span><strong>按付款需求安排</strong></div><p class="mrs-narration">記錄要支付的幣別、金額與日期；換匯前確認實際匯率和費用，不把猜中最低點當作出發條件。</p>
+            <div class="mrs-kv"><span>💳 海外支付</span><strong>現金與卡片各有準備</strong></div><p class="mrs-narration">確認海外支付設定、手續費、帳單結算方式與可用額度。把刷卡支出同步扣回旅費額度。</p>
+            <div class="mrs-kv"><span>🧳 行前保障</span><strong>看懂承保與除外項目</strong></div><p class="mrs-narration">核對保險期間、保障內容、緊急聯絡方式與證件效期，並保留旅程緩衝金。</p>
+          </div>
+        </section>
+        <section class="mrs-ch" data-ch="6">
+          <span class="mrs-ch-kicker">CHAPTER 06｜這次，真的出發了</span>
+          <h2 class="mrs-ch-h">走進照片裡的風景，也帶著安心回家</h2>
+          <div class="mrs-panel mrs-panel--16x9"><img src="assets/img/marathon/xiaomei/japan-dream.png" loading="lazy" alt="半年後，小美靠規律儲蓄完成第一次日本自由行"></div>
+          <p class="mrs-narration">拉著行李走過京都街道，小美終於拍下自己的旅行照片。回國後，她把未使用的緩衝金留給下一次旅行，也保留了每月分帳的習慣。原來，夢想可以從下一次發薪開始。</p>
+          <button class="mrs-final-cta" id="mrs-use-plan-btn" type="button">參考小美的半年旅行計畫 →</button>
+          <p class="mr-disclaimer">可以依你的收支調整金額與日期。此為規劃示範，不會實際扣款、換匯或申辦金融服務。</p>
+        </section>
+      </div>`;
+  }
+
+  function buildXiaoyaStoryHTML() {
+    return `
+      <div class="mrs-topbar">
+        <button class="mrs-back" id="mrs-close-btn" type="button">
+          <span>‹</span><span>返回活動</span>
+        </button>
+        <div class="mrs-top-title">EP.03 小雅的買車故事</div>
+        <span class="mrs-top-step" id="mrs-step-label">1 / 6</span>
+        <div class="mrs-progress-track">
+          <div class="mrs-progress-fill" id="mrs-progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="mrs-scroll" id="mrs-scroll">
+        <!-- Chapter 1 -->
+        <section class="mrs-ch is-visible" data-ch="1">
+          <span class="mrs-ch-kicker">CHAPTER 01｜起點</span>
+          <h2 class="mrs-ch-h">又是一個下雨的加班夜，好想有台自己的車</h2>
+          <div class="mrs-panel mrs-panel--16x9">
+            <img src="assets/img/marathon/xiaoya/ch1-rainy-commute.jpg" alt="雨天站在公車站等車的白領上班族小雅望著車流">
+          </div>
+          <p class="mrs-narration">27 歲的小雅在市區當上班族，月薪 $48,000 加上年終約 2 個月。每逢大雨通勤、提著大包小包轉車，她總想著：「好想靠自己存到買車頭期款！」但薪水全混在同一個帳戶裡，年底總是留不下多少。</p>
+          <div class="mrs-chat">
+            <div class="mrs-bubble-row mrs-bubble-row--me">
+              <div class="mrs-avatar mrs-avatar--xy"><img src="assets/img/marathon/xiaoya/ch1-rainy-commute.jpg" alt="小雅"></div>
+              <div class="mrs-bubble mrs-bubble--me">「薪水不算太低，為什麼存了兩年還是離買車好遠？」</div>
+            </div>
+          </div>
+          <div class="mrs-data-card">
+            <div class="mrs-data-title"><span>小雅原本的現金流現況</span><span>單一帳戶混花</span></div>
+            <div class="mrs-kv"><span>每月薪資（實領）</span><strong>$48,000</strong></div>
+            <div class="mrs-kv"><span>房租、交通與孝親</span><strong>−$22,000</strong></div>
+            <div class="mrs-kv"><span>餐費、聚餐與網購</span><strong>−$23,000</strong></div>
+            <div class="mrs-kv mrs-kv--divider mrs-kv--alert"><span>月底剩餘存款</span><strong>不穩定（約 $3,000）</strong></div>
+          </div>
+        </section>
+
+        <!-- Chapter 2 -->
+        <section class="mrs-ch" data-ch="2">
+          <span class="mrs-ch-kicker">CHAPTER 02｜遇見 AI 柴寶</span>
+          <h2 class="mrs-ch-h">別靠意志力存錢，讓「薪轉自動分帳」幫你跑</h2>
+          <p class="mrs-narration">小雅打開彰銀理財馬拉松，和 AI 柴寶設定「2 年存下 $250,000 購車頭期款」的目標。AI 柴寶沒有叫她縮衣節食，而是先幫她切出「三桶金」。</p>
+          <div class="mrs-chat">
+            <div class="mrs-bubble-row mrs-bubble-row--me">
+              <div class="mrs-avatar mrs-avatar--xy"><img src="assets/img/marathon/xiaoya/ch1-rainy-commute.jpg" alt="小雅"></div>
+              <div class="mrs-bubble mrs-bubble--me">「我平常工作很忙，常常忘記記帳，這樣也能跑完馬拉松嗎？」</div>
+            </div>
+            <div class="mrs-bubble-row">
+              <div class="mrs-avatar"><img src="assets/img/shiba-head.png" alt="AI 柴寶"></div>
+              <div class="mrs-bubble mrs-bubble--ai">「當然可以！發薪日當天就自動把 $8,500 轉進『購車頭期專戶』，剩下的再安心花，完全不用每天緊盯！」</div>
+            </div>
+          </div>
+          <div class="mrs-data-card">
+            <div class="mrs-data-title"><span>AI 柴寶的薪轉三桶金配置</span><span>發薪日自動執行</span></div>
+            <div class="mrs-kv"><span>🏠 生活與固定開銷</span><strong>$34,500</strong></div>
+            <div class="mrs-kv"><span>🛡️ 緊急預備金帳戶</span><strong>$5,000</strong></div>
+            <div class="mrs-kv mrs-kv--divider mrs-kv--good"><span>🚗 購車頭期專戶（自動轉入）</span><strong>$8,500 / 月</strong></div>
+          </div>
+        </section>
+
+        <!-- Chapter 3 -->
+        <section class="mrs-ch" data-ch="3">
+          <span class="mrs-ch-kicker">CHAPTER 03｜自動累積</span>
+          <h2 class="mrs-ch-h">發薪日自動分帳，讓買車進度自己長大</h2>
+          <div class="mrs-panel mrs-panel--4x3 mrs-panel--art-slot mrs-panel--office-warm">
+            <span class="mrs-slot-tag">日系彩漫插畫位 2 / 4（待額度重置後補上）</span>
+            <div class="mrs-slot-mid">
+              <div class="mrs-slot-ico">☕📱🚗</div>
+              <div class="mrs-slot-txt">午後陽光灑進辦公室咖啡角，小雅微笑著用手機設定「發薪日自動分帳」</div>
+            </div>
+            <span class="mrs-slot-foot">下方滑桿可直接試算 24 個月累積進度</span>
+          </div>
+          <div class="mrs-data-card">
+            <div class="mrs-data-title">
+              <span>自動分帳試算（拖動每月提撥金額）</span>
+              <span id="mrs-xy-monthly">$8,500 / 月</span>
+            </div>
+            <div class="mrs-slider-row">
+              <span style="font-size:11px;font-weight:700;color:#64748B;">$6,000</span>
+              <input class="mrs-slider" id="mrs-xy-slider" type="range" min="6000" max="14000" step="500" value="8500" aria-label="模擬每月購車提撥金額">
+              <span style="font-size:11px;font-weight:700;color:#64748B;">$14,000</span>
+            </div>
+            <div class="mrs-kv"><span>24 個月自動提撥累積</span><strong id="mrs-xy-24m">$204,000</strong></div>
+            <div class="mrs-kv"><span>加上 2 次年終各提撥 $25,000</span><strong>+$50,000</strong></div>
+            <div class="mrs-cal-status is-win" id="mrs-xy-status">🎉 2 年合計 $254,000，順利達標 $25 萬購車頭期款！</div>
+          </div>
+        </section>
+
+        <!-- Chapter 4 -->
+        <section class="mrs-ch" data-ch="4">
+          <span class="mrs-ch-kicker">CHAPTER 04｜年終抉擇</span>
+          <h2 class="mrs-ch-h">年終獎金入帳！全拿去犒賞還是加速交車？</h2>
+          <div class="mrs-panel mrs-panel--16x9 mrs-panel--art-slot mrs-panel--office-gold">
+            <span class="mrs-slot-tag">日系彩漫插畫位 3 / 4（待額度重置後補上）</span>
+            <div class="mrs-slot-mid">
+              <div class="mrs-slot-ico">✨✈️👜 vs 🚗</div>
+              <div class="mrs-slot-txt">年終入帳的驚喜瞬間，小雅在「出國血拚」與「加速牽新車」間露出會心一笑</div>
+            </div>
+            <span class="mrs-slot-foot">試著切換下方兩種年終分配方式</span>
+          </div>
+          <div class="mrs-chat">
+            <div class="mrs-bubble-row">
+              <div class="mrs-avatar"><img src="assets/img/shiba-head.png" alt="AI 柴寶"></div>
+              <div class="mrs-bubble mrs-bubble--ai">「辛苦一整年，也留一點犒賞自己的預算。小雅這次選擇每年提撥 $25,000 給購車專戶，其餘依生活需要安排。」</div>
+            </div>
+          </div>
+          <div class="mrs-data-card">
+            <div class="mrs-data-title"><span>兩年獎金投入比較</span><span>以月存 $8,500 示範</span></div>
+            <div class="mrs-toggle-row">
+              <button class="mrs-toggle-btn" type="button" data-xy-bonus="spend">不投入年終</button>
+              <button class="mrs-toggle-btn is-active" type="button" data-xy-bonus="split">每年提撥 $25,000 ✨</button>
+            </div>
+            <div class="mrs-kv mrs-kv--good" id="mrs-xy-bonus-summary">
+              <span>月存累積 $204,000＋兩次年終 $50,000</span>
+              <strong>合計 $254,000</strong>
+            </div>
+          </div>
+        </section>
+
+        <!-- Chapter 5 -->
+        <section class="mrs-ch" data-ch="5">
+          <span class="mrs-ch-kicker">CHAPTER 05｜養車不踩雷</span>
+          <h2 class="mrs-ch-h">除了頭期款，先把車險與保養也算清楚</h2>
+          <p class="mrs-narration">2 年內要動用的購車資金以「穩健與流動性」為主，AI 柴寶也陪小雅把買車後的固定花費先列成三張提醒卡（左右滑動）：</p>
+          <div class="mrs-hscroll">
+            <article class="mrs-kcard">
+              <div class="mrs-kcard-ico">🏦</div>
+              <div class="mrs-kcard-t">01｜數位高利活存與定存</div>
+              <p class="mrs-kcard-p">1～2 年內要動用的頭期款，首重本金安全與隨時可動用，避免短期市場劇烈波動影響交車。</p>
+              <span class="mrs-kcard-tag">短期目標首選</span>
+            </article>
+            <article class="mrs-kcard">
+              <div class="mrs-kcard-ico">🛡️</div>
+              <div class="mrs-kcard-t">02｜車險與稅金預留</div>
+              <p class="mrs-kcard-p">交車時須同步準備強制險、乙／丙式車體險、牌照燃料稅與領牌規費，建議額外預留 $4～6 萬。</p>
+              <span class="mrs-kcard-tag">養車必備預算</span>
+            </article>
+            <article class="mrs-kcard">
+              <div class="mrs-kcard-ico">📊</div>
+              <div class="mrs-kcard-t">03｜車貸月付檢核</div>
+              <p class="mrs-kcard-p">建議車貸月付金＋停車油錢控制在月薪 25% 以內，才不會買車後壓縮生活品質與後續理財。</p>
+              <span class="mrs-kcard-tag">量力而為原則</span>
+            </article>
+          </div>
+          <p class="mr-disclaimer" style="text-align:left;margin-top:8px;">※ 本範例為理財規劃試算參考，實際利率、保險費率與車貸條件仍須依銀行與保險公司正式核定為準。</p>
+        </section>
+
+        <!-- Chapter 6 -->
+        <section class="mrs-ch" data-ch="6">
+          <span class="mrs-ch-kicker">CHAPTER 06｜衝過終點</span>
+          <h2 class="mrs-ch-h">晴空下的第一把車鑰匙，自己存出來的自由！</h2>
+          <div class="mrs-panel mrs-panel--16x9 mrs-panel--art-slot mrs-panel--office-gold">
+            <span class="mrs-slot-tag">日系彩漫插畫位 4 / 4（待額度重置後補上）</span>
+            <div class="mrs-slot-mid">
+              <div class="mrs-slot-ico">☀️🔑🚙🎉</div>
+              <div class="mrs-slot-txt">陽光灑落的林蔭大道旁，小雅站在白色休旅車前高舉新車鑰匙露出燦爛笑容</div>
+            </div>
+            <span class="mrs-slot-foot">完賽解鎖 +100 柴寶幣</span>
+          </div>
+          <p class="mrs-narration">兩年後的週末，小雅開著自己的新車帶家人去海邊兜風。不用再怕突如其來的大雨，也因為養成了自動分帳習慣，她決定繼續跑下一段資產成長馬拉松。</p>
+          <div class="mrs-finish-card">
+            <img class="mrs-finish-shiba" src="assets/img/shiba-cheer.png" alt="柴寶祝賀">
+            <div class="mrs-finish-amt">NT$250,000+</div>
+            <div class="mrs-finish-sub">購車頭期款達標・累計獲得 +100 柴寶幣</div>
+          </div>
+          <button class="mrs-final-cta" id="mrs-use-plan-btn" type="button">
+            <span>參考她的計畫</span>
+            <span aria-hidden="true">→</span>
+          </button>
+          <p class="mr-disclaimer">點擊將以小雅的「上班族 2 年購車頭期款」路線作為起點，並由 AI 柴寶依你的薪資與目標客製。</p>
+        </section>
+      </div>
+    `;
+  }
+
+  function buildAhaoStoryHTML() {
+    return `
+      <div class="mrs-topbar">
+        <button class="mrs-back" id="mrs-close-btn" type="button">
+          <span>‹</span><span>返回活動</span>
+        </button>
+        <div class="mrs-top-title">EP.04 阿豪的買房故事</div>
+        <span class="mrs-top-step" id="mrs-step-label">1 / 6</span>
+        <div class="mrs-progress-track">
+          <div class="mrs-progress-fill" id="mrs-progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="mrs-scroll" id="mrs-scroll">
+        <!-- Chapter 1 -->
+        <section class="mrs-ch is-visible" data-ch="1">
+          <span class="mrs-ch-kicker">CHAPTER 01｜起點</span>
+          <h2 class="mrs-ch-h">看著窗外萬家燈火，哪一盞會是我的家？</h2>
+          <div class="mrs-panel mrs-panel--16x9 mrs-panel--art-slot mrs-panel--eng-night">
+            <span class="mrs-slot-tag">日系彩漫插畫位 1 / 4（待額度重置後補上）</span>
+            <div class="mrs-slot-mid">
+              <div class="mrs-slot-ico">🌃☕🏠</div>
+              <div class="mrs-slot-txt">夜晚租屋處陽台旁，戴著眼鏡的工程師阿豪端著熱茶望向城市萬家燈火</div>
+            </div>
+            <span class="mrs-slot-foot">5 年買房頭期款長跑起點</span>
+          </div>
+          <p class="mrs-narration">30 歲的工程師阿豪工作穩定、月薪 $75,000 加上年終與專案獎金，每月雖有結餘卻一直擺在一般活存裡。看著每年上漲的房租，他決定給自己 5 年時間，系統化存出 $150 萬買房頭期款。</p>
+          <div class="mrs-chat">
+            <div class="mrs-bubble-row mrs-bubble-row--me">
+              <div class="mrs-avatar">👷</div>
+              <div class="mrs-bubble mrs-bubble--me">「買房頭期款動輒一百多萬，靠存錢真的跑得到終點嗎？」</div>
+            </div>
+          </div>
+          <div class="mrs-data-card">
+            <div class="mrs-data-title"><span>阿豪起步財務盤點</span><span>5 年目標 $1,500,000</span></div>
+            <div class="mrs-kv"><span>每月薪資（實領）</span><strong>$75,000</strong></div>
+            <div class="mrs-kv"><span>房租與日常支出</span><strong>−$38,000</strong></div>
+            <div class="mrs-kv"><span>既有活存起點（保留作預備金）</span><strong>$250,000</strong></div>
+            <div class="mrs-kv mrs-kv--divider mrs-kv--good"><span>每月可規劃理財結餘</span><strong>$37,000</strong></div>
+          </div>
+        </section>
+
+        <!-- Chapter 2 -->
+        <section class="mrs-ch" data-ch="2">
+          <span class="mrs-ch-kicker">CHAPTER 02｜遇見 AI 柴寶</span>
+          <h2 class="mrs-ch-h">把 150 萬拆成 5 個年度補給站，一步步來</h2>
+          <p class="mrs-narration">AI 柴寶沒有要阿豪把所有錢拿去冒險，而是先確認他已留妥 6 個月緊急預備金，再把 5 年買房長跑分成「穩健儲蓄專戶＋年度獎金加速」兩條軌道。</p>
+          <div class="mrs-chat">
+            <div class="mrs-bubble-row">
+              <div class="mrs-avatar"><img src="assets/img/shiba-head.png" alt="AI 柴寶"></div>
+              <div class="mrs-bubble mrs-bubble--ai">「150 萬聽起來很大，但拆成每月 $20,000 加上每年工程／年終獎金存 $60,000，每年就能穩穩前進 $30 萬喔！」</div>
+            </div>
+            <div class="mrs-bubble-row mrs-bubble-row--me">
+              <div class="mrs-avatar">👷</div>
+              <div class="mrs-bubble mrs-bubble--me">「這樣算下來，每年都看得到具體進度，心裡踏實多了！」</div>
+            </div>
+          </div>
+          <div class="mrs-data-card">
+            <div class="mrs-data-title"><span>5 年買房頭期款配速表</span><span>每年累積 $300,000</span></div>
+            <div class="mrs-kv"><span>每月購屋專戶提撥</span><strong>$20,000 × 12 ＝ $240,000</strong></div>
+            <div class="mrs-kv"><span>年度獎金專款存入</span><strong>$60,000 / 年</strong></div>
+            <div class="mrs-kv mrs-kv--divider mrs-kv--good"><span>5 年本金紀律累積</span><strong>$1,500,000</strong></div>
+          </div>
+        </section>
+
+        <!-- Chapter 3 -->
+        <section class="mrs-ch" data-ch="3">
+          <span class="mrs-ch-kicker">CHAPTER 03｜五年配速</span>
+          <h2 class="mrs-ch-h">一年解鎖一座里程碑，見證頭期款長大</h2>
+          <div class="mrs-panel mrs-panel--4x3 mrs-panel--art-slot mrs-panel--eng-warm">
+            <span class="mrs-slot-tag">日系彩漫插畫位 2 / 4（待額度重置後補上）</span>
+            <div class="mrs-slot-mid">
+              <div class="mrs-slot-ico">💻📓☕</div>
+              <div class="mrs-slot-txt">週末陽光咖啡廳，阿豪邊喝黑咖啡邊核對購屋頭期進度與看房筆記</div>
+            </div>
+            <span class="mrs-slot-foot">拖動下方拉桿模擬 5 年累積進度</span>
+          </div>
+          <div class="mrs-data-card">
+            <div class="mrs-data-title">
+              <span>5 年買房頭期款進度（拖動年份）</span>
+              <span id="mrs-ah-year">第 3 年 / 5 年</span>
+            </div>
+            <div class="mrs-slider-row">
+              <span style="font-size:11px;font-weight:700;color:#64748B;">第 1 年</span>
+              <input class="mrs-slider" id="mrs-ah-slider" type="range" min="1" max="5" step="1" value="3" aria-label="模擬買房存錢年份">
+              <span style="font-size:11px;font-weight:700;color:#64748B;">第 5 年</span>
+            </div>
+            <div class="mrs-bar-item" style="margin-top:6px;">
+              <div class="mrs-bar-head"><span>購屋專戶累計本金</span><strong id="mrs-ah-amt">$900,000</strong></div>
+              <div class="mrs-bar-track"><div class="mrs-bar-fill" id="mrs-ah-bar" style="width:60%;background:#EA580C;"></div></div>
+            </div>
+            <div class="mrs-cal-status" id="mrs-ah-status">已完成 60%！解鎖中程補給獎勵 +60 柴寶幣</div>
+          </div>
+        </section>
+
+        <!-- Chapter 4 -->
+        <section class="mrs-ch" data-ch="4">
+          <span class="mrs-ch-kicker">CHAPTER 04｜看房做功課</span>
+          <h2 class="mrs-ch-h">別只存頭期款！裝潢、代書與家電也先算進去</h2>
+          <div class="mrs-panel mrs-panel--16x9 mrs-panel--art-slot mrs-panel--eng-warm">
+            <span class="mrs-slot-tag">日系彩漫插畫位 3 / 4（待額度重置後補上）</span>
+            <div class="mrs-slot-mid">
+              <div class="mrs-slot-ico">📐🏡✨</div>
+              <div class="mrs-slot-txt">明亮採光的樣品屋客廳裡，阿豪拿著筆記本認真記錄格局與裝潢預算</div>
+            </div>
+            <span class="mrs-slot-foot">切換下方檢核，比較買房前後資金安全感</span>
+          </div>
+          <div class="mrs-data-card">
+            <div class="mrs-data-title"><span>交屋前隱藏成本檢核</span><span>避免交屋變月光</span></div>
+            <div class="mrs-toggle-row">
+              <button class="mrs-toggle-btn" type="button" data-ah-cost="only">只存頭期款</button>
+              <button class="mrs-toggle-btn is-active" type="button" data-ah-cost="full">另列交屋與裝潢成本</button>
+            </div>
+            <div class="mrs-kv mrs-kv--good" id="mrs-ah-cost-summary">
+              <span>頭期 $150 萬＋示範額外成本 $25 萬，生活備用金另留</span>
+              <strong>總目標 $175 萬・尚差 $25 萬</strong>
+            </div>
+          </div>
+        </section>
+
+        <!-- Chapter 5 -->
+        <section class="mrs-ch" data-ch="5">
+          <span class="mrs-ch-kicker">CHAPTER 05｜認識房貸與配置</span>
+          <h2 class="mrs-ch-h">長期紀律配置，再認識房貸三堂必修課</h2>
+          <p class="mrs-narration">進入第 4 年開始看房前，AI 柴寶帶阿豪透過三張卡片認識買房前必懂的財務觀念（左右滑動）：</p>
+          <div class="mrs-hscroll">
+            <article class="mrs-kcard">
+              <div class="mrs-kcard-ico">🏦</div>
+              <div class="mrs-kcard-t">01｜分層資金配置</div>
+              <p class="mrs-kcard-p">近 1～2 年預計交屋的頭期款逐步轉回高流動性定存／活存，降低交屋前市場波動風險。</p>
+              <span class="mrs-kcard-tag">交屋前降波動</span>
+            </article>
+            <article class="mrs-kcard">
+              <div class="mrs-kcard-ico">🧮</div>
+              <div class="mrs-kcard-t">02｜房貸收支比</div>
+              <p class="mrs-kcard-p">每月房貸本息建議控制在家庭月收入 30%～35% 內，並以升息情境試算自身承受度。</p>
+              <span class="mrs-kcard-tag">健康負債管理</span>
+            </article>
+            <article class="mrs-kcard">
+              <div class="mrs-kcard-ico">🔑</div>
+              <div class="mrs-kcard-t">03｜寬限期與信用紀錄</div>
+              <p class="mrs-kcard-p">維持穩定薪轉與準時繳清信用卡帳單，建立良好信用紀錄，絕不以借款去進行高風險投資。</p>
+              <span class="mrs-kcard-tag">信用與合規紀律</span>
+            </article>
+          </div>
+          <p class="mr-disclaimer" style="text-align:left;margin-top:8px;">※ 本範例僅供購屋儲蓄與教育試算參考，不鼓勵借錢投資；實際房貸額度、成數與利率均須依銀行正式授信及 KYC 評估為準。</p>
+        </section>
+
+        <!-- Chapter 6 -->
+        <section class="mrs-ch" data-ch="6">
+          <span class="mrs-ch-kicker">CHAPTER 06｜衝過終點</span>
+          <h2 class="mrs-ch-h">晨光灑進客廳，終於拿到屬於自己的家門鑰匙！</h2>
+          <div class="mrs-panel mrs-panel--16x9 mrs-panel--art-slot mrs-panel--eng-warm">
+            <span class="mrs-slot-tag">日系彩漫插畫位 4 / 4（待額度重置後補上）</span>
+            <div class="mrs-slot-mid">
+              <div class="mrs-slot-ico">🌅🔑🏡🎉</div>
+              <div class="mrs-slot-txt">溫暖晨光灑進寬敞新家客廳，阿豪站在落地窗前舉著新家鑰匙露出踏實微笑</div>
+            </div>
+            <span class="mrs-slot-foot">完賽解鎖 +120 柴寶幣</span>
+          </div>
+          <p class="mrs-narration">五年後，阿豪先完成 $150 萬頭期款。確認另有 $25 萬交屋與裝潢缺口後，他調整購屋日期、繼續儲蓄，等相關費用備妥才交屋。真正打開新家大門的那一刻，他知道這套理財節奏會陪他走得更遠。</p>
+          <div class="mrs-finish-card">
+            <img class="mrs-finish-shiba" src="assets/img/shiba-cheer.png" alt="柴寶祝賀">
+            <div class="mrs-finish-amt">NT$1,500,000</div>
+            <div class="mrs-finish-sub">買房頭期款達標・累計獲得 +120 柴寶幣</div>
+          </div>
+          <button class="mrs-final-cta" id="mrs-use-plan-btn" type="button">
+            <span>參考他的計畫</span>
+            <span aria-hidden="true">→</span>
+          </button>
+          <p class="mr-disclaimer">點擊將以阿豪的「工程師 5 年買房頭期款」路線作為起點，並由 AI 柴寶依你的收支重新客製。</p>
+        </section>
+      </div>
+    `;
+  }
+
   let initialized = false;
   let storyObserver = null;
+  let currentStoryId = null;
 
-  function openStory() {
+  function openStory(storyId) {
+    const id = typeof storyId === 'string' && storyId ? storyId : 'xiaoming';
     const host = document.getElementById('bk-marathon');
     if (!host) return;
     let overlay = host.querySelector('#mr-story-viewer');
@@ -2904,9 +3835,20 @@
       overlay = document.createElement('div');
       overlay.id = 'mr-story-viewer';
       overlay.className = 'mrs-overlay';
-      overlay.innerHTML = buildXiaomingStoryHTML();
       host.appendChild(overlay);
-      bindStoryEvents(overlay);
+    }
+    if (currentStoryId !== id) {
+      currentStoryId = id;
+      if (id === 'xiaomei') {
+        overlay.innerHTML = buildXiaomeiStoryHTML();
+      } else if (id === 'xiaoya') {
+        overlay.innerHTML = buildXiaoyaStoryHTML();
+      } else if (id === 'ahao') {
+        overlay.innerHTML = buildAhaoStoryHTML();
+      } else {
+        overlay.innerHTML = buildXiaomingStoryHTML();
+      }
+      bindStoryEvents(overlay, id);
     }
     overlay.hidden = false;
     const scroller = overlay.querySelector('#mrs-scroll');
@@ -2920,7 +3862,7 @@
     if (overlay) overlay.hidden = true;
   }
 
-  function bindStoryEvents(overlay) {
+  function bindStoryEvents(overlay, storyId) {
     const closeBtn = overlay.querySelector('#mrs-close-btn');
     if (closeBtn) closeBtn.addEventListener('click', closeStory);
 
@@ -2953,7 +3895,7 @@
       chapters.forEach((c) => c.classList.add('is-visible'));
     }
 
-    // Interactive 30-day calendar slider
+    // Xiaoming: Interactive 30-day calendar slider
     const slider = overlay.querySelector('#mrs-cal-slider');
     const calCount = overlay.querySelector('#mrs-cal-count');
     const calStatus = overlay.querySelector('#mrs-cal-status');
@@ -2978,8 +3920,8 @@
       });
     }
 
-    // Before / After savings toggle
-    const toggleBtns = Array.from(overlay.querySelectorAll('.mrs-toggle-btn'));
+    // Xiaoming: Before / After savings toggle
+    const toggleBtns = Array.from(overlay.querySelectorAll('.mrs-toggle-btn[data-plan]'));
     const planSummary = overlay.querySelector('#mrs-plan-summary');
     toggleBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -2997,13 +3939,133 @@
       });
     });
 
-    // Bottom CTA: 參考他的計畫
+    // Xiaoya: Auto-split monthly slider
+    const xySlider = overlay.querySelector('#mrs-xy-slider');
+    const xyMonthly = overlay.querySelector('#mrs-xy-monthly');
+    const xy24m = overlay.querySelector('#mrs-xy-24m');
+    const xyStatus = overlay.querySelector('#mrs-xy-status');
+    if (xySlider) {
+      xySlider.addEventListener('input', () => {
+        const m = Number(xySlider.value);
+        const sum24 = m * 24;
+        const total = sum24 + 50000;
+        if (xyMonthly) xyMonthly.textContent = `$${m.toLocaleString()} / 月`;
+        if (xy24m) xy24m.textContent = `$${sum24.toLocaleString()}`;
+        if (xyStatus) {
+          if (total >= 250000) {
+            xyStatus.textContent = `🎉 2 年合計 $${total.toLocaleString()}，順利達標 $25 萬購車頭期款！`;
+            xyStatus.classList.add('is-win');
+          } else {
+            xyStatus.textContent = `2 年合計 $${total.toLocaleString()}（還差 $${(250000 - total).toLocaleString()}，可搭配年終加速）`;
+            xyStatus.classList.remove('is-win');
+          }
+        }
+      });
+    }
+
+    // Xiaoya: Year-end bonus toggle
+    const xyBonusBtns = Array.from(overlay.querySelectorAll('.mrs-toggle-btn[data-xy-bonus]'));
+    const xyBonusSummary = overlay.querySelector('#mrs-xy-bonus-summary');
+    xyBonusBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-xy-bonus');
+        xyBonusBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+        if (xyBonusSummary) {
+          if (mode === 'spend') {
+            xyBonusSummary.className = 'mrs-kv mrs-kv--alert';
+            xyBonusSummary.innerHTML = '<span>兩年月存 $204,000・未投入年終</span><strong>距離頭期款尚差 $46,000</strong>';
+          } else {
+            xyBonusSummary.className = 'mrs-kv mrs-kv--good';
+            xyBonusSummary.innerHTML = '<span>月存累積 $204,000＋兩次年終 $50,000</span><strong>合計 $254,000</strong>';
+          }
+        }
+      });
+    });
+
+    // Ahao: 5-year progress slider
+    const ahSlider = overlay.querySelector('#mrs-ah-slider');
+    const ahYear = overlay.querySelector('#mrs-ah-year');
+    const ahAmt = overlay.querySelector('#mrs-ah-amt');
+    const ahBar = overlay.querySelector('#mrs-ah-bar');
+    const ahStatus = overlay.querySelector('#mrs-ah-status');
+    if (ahSlider) {
+      ahSlider.addEventListener('input', () => {
+        const y = Number(ahSlider.value);
+        const amt = y * 300000;
+        const pct = y * 20;
+        if (ahYear) ahYear.textContent = `第 ${y} 年 / 5 年`;
+        if (ahAmt) ahAmt.textContent = `$${amt.toLocaleString()}`;
+        if (ahBar) ahBar.style.width = `${pct}%`;
+        if (ahStatus) {
+          if (y >= 5) {
+            ahStatus.textContent = '🎉 5 年累計 $1,500,000 達標！解鎖完賽 +120 柴寶幣';
+            ahStatus.classList.add('is-win');
+          } else {
+            ahStatus.textContent = `已完成 ${pct}%！累計解鎖階段獎勵 +${y * 20} 柴寶幣`;
+            ahStatus.classList.remove('is-win');
+          }
+        }
+      });
+    }
+
+    // Ahao: Hidden home-buying cost toggle
+    const ahCostBtns = Array.from(overlay.querySelectorAll('.mrs-toggle-btn[data-ah-cost]'));
+    const ahCostSummary = overlay.querySelector('#mrs-ah-cost-summary');
+    ahCostBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-ah-cost');
+        ahCostBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+        if (ahCostSummary) {
+          if (mode === 'only') {
+            ahCostSummary.className = 'mrs-kv mrs-kv--alert';
+            ahCostSummary.innerHTML = '<span>忽略契稅、代書與基本裝潢家電</span><strong>交屋後恐面臨資金吃緊</strong>';
+          } else {
+            ahCostSummary.className = 'mrs-kv mrs-kv--good';
+            ahCostSummary.innerHTML = '<span>頭期 $150 萬＋示範額外成本 $25 萬，生活備用金另留</span><strong>總目標 $175 萬・尚差 $25 萬</strong>';
+          }
+        }
+      });
+    });
+
+    const xmSlider = overlay.querySelector('#mrs-xm-slider');
+    if (xmSlider) {
+      xmSlider.addEventListener('input', () => {
+        const monthly = Number(xmSlider.value);
+        const total = 12000 + monthly * 6;
+        overlay.querySelector('#mrs-xm-monthly').textContent = formatGoalMoney(monthly) + ' / 月';
+        overlay.querySelector('#mrs-xm-total').textContent = formatGoalMoney(total);
+        const status = overlay.querySelector('#mrs-xm-status');
+        status.classList.toggle('is-win', total >= 60000);
+        status.textContent = total >= 60000
+          ? `半年後達標！另有 ${formatGoalMoney(total - 60000)} 餘裕。`
+          : `距離目標還差 ${formatGoalMoney(60000 - total)}，可以調整出發日或旅程預算。`;
+      });
+    }
+
+    // Bottom CTA: 參考他／她的計畫
     const usePlanBtn = overlay.querySelector('#mrs-use-plan-btn');
     if (usePlanBtn) {
       usePlanBtn.addEventListener('click', () => {
         closeStory();
+        const storyPlanMap = {
+          xiaomei: 'travel-japan',
+          xiaoya: 'office-car-downpayment',
+          ahao: 'engineer-home-downpayment'
+        };
+        if (storyPlanMap[storyId]) {
+          openPlanner(storyPlanMap[storyId]);
+          return;
+        }
+        const labelMap = {
+          xiaoming: '大三生・小明 2 年路線',
+          xiaoya: '上班族・小雅 2 年購車路線',
+          ahao: '工程師・阿豪 5 年買房路線'
+        };
+        if (typeof openPlanner === 'function') {
+          openPlanner();
+        }
         if (typeof SB.toast === 'function') {
-          SB.toast('已帶入「大三生・小明 2 年路線」範本，準備與 AI 柴寶客製你的計畫！', '🏃');
+          SB.toast(`已帶入「${labelMap[storyId] || labelMap.xiaoming}」範本，準備與 AI 柴寶客製你的計畫！`, '🏃');
         }
       });
     }
@@ -3028,6 +4090,14 @@
         </header>
 
         <div class="mr-center-cta">
+          <div class="mr-promo-card" role="note" aria-label="活動獎勵說明">
+            <span class="mr-promo-badge">🎁 限時加碼・名額有限，申請完為止</span>
+            <p class="mr-promo-main">設定規劃並持續半年，即可得到 <strong class="mr-promo-hl">300 點財寶 Point</strong>！</p>
+            <details class="mr-promo-more">
+              <summary>點數怎麼領？</summary>
+              <p class="mr-promo-note">※ 完成半年最終目標合計可獲得 300 點財寶 Point。活動期間達成指定指標，即可依月分階段提前領取其中 1/3（共 100 點），完成最終目標後再領取其餘 2/3（200 點）。</p>
+            </details>
+          </div>
           <button class="mr-oval-btn" id="mr-start-btn" type="button">
             <span>立即開始規劃</span>
             <span aria-hidden="true">→</span>
@@ -3040,16 +4110,19 @@
         </button>
       </section>
 
-      <section class="mr-stories" id="mr-stories-sec" aria-label="真實使用範例">
+      <section class="mr-stories" id="mr-stories-sec" aria-label="情境故事範例">
         <span class="mr-sec-kicker">跑者故事範例</span>
         <h2 class="mr-sec-h">看看大家怎麼規劃自己的理財路線</h2>
         <p class="mr-sec-p">路線越長、層層達標，終點能領到的柴寶幣越豐厚；也可以先從短期 10 點路線輕鬆試跑。</p>
 
         <div class="mr-story-list">
-          ${STORIES.map((st) => st.featured ? `
-            <article class="mr-story-card mr-story-card--featured" id="mr-open-xiaoming" role="button" tabindex="0" aria-label="聽聽小明的理財故事">
-              <div class="mr-story-thumb">
-                <img class="mr-story-thumb-img" src="assets/img/marathon/xiaoming/ch6-finish-line.jpg?v=2" alt="大三生小明穿畢業袍衝過理財馬拉松終點線">
+          ${STORIES.map((st) => `
+            <article class="mr-story-card mr-story-card--featured" data-story-id="${st.id}" role="button" tabindex="0" aria-label="${st.ctaText}">
+              <div class="mr-story-thumb${st.thumbImg ? '' : ' ' + (st.thumbClass || '')}">
+                ${st.thumbImg
+                  ? `<img class="mr-story-thumb-img" src="${st.thumbImg}" alt="${st.thumbAlt || st.title}">`
+                  : `<div class="mrs-slot-mid" style="position:relative;z-index:2;"><div class="mrs-slot-ico">${st.thumbIco || st.ico}</div><div class="mrs-slot-txt">${st.thumbHint || ''}</div></div>`
+                }
                 <div class="mr-thumb-top">
                   <span class="mr-thumb-ep">${st.ep}</span>
                   <span class="mr-reward-pill">${st.reward}</span>
@@ -3067,28 +4140,11 @@
                   ${st.steps.map((s) => `<span class="mr-step-chip">${s}</span>`).join('')}
                 </div>
                 <div class="mr-story-cta-row">
-                  <button class="mr-story-read-btn" type="button">
-                    <span>🎧 聽聽小明的理財故事</span>
+                  <button class="mr-story-read-btn${st.theme === 'office' ? ' mr-story-read-btn--office' : st.theme === 'engineer' ? ' mr-story-read-btn--engineer' : ''}" type="button">
+                    <span>${st.ctaText}</span>
                     <span aria-hidden="true">→</span>
                   </button>
                 </div>
-              </div>
-            </article>
-          ` : `
-            <article class="mr-story-card">
-              <div class="mr-story-top">
-                <div class="mr-story-who">
-                  <div class="mr-story-ico">${st.ico}</div>
-                  <div>
-                    <div class="mr-story-name">${st.name}</div>
-                    <div class="mr-story-role">${st.role}</div>
-                  </div>
-                </div>
-                <span class="mr-reward-pill">${st.reward}</span>
-              </div>
-              <p class="mr-story-goal">${st.goal}</p>
-              <div class="mr-route-steps">
-                ${st.steps.map((s) => `<span class="mr-step-chip">${s}</span>`).join('')}
               </div>
             </article>
           `).join('')}
@@ -3099,7 +4155,7 @@
             <span>立即開始規劃我的路線</span>
             <span aria-hidden="true">→</span>
           </button>
-          <p class="mr-disclaimer">本活動為理財規劃與互動體驗，投資路線僅供試算與教育引導，不保證獲利，正式申辦仍須依銀行 KYC 與商品適合度評估辦理。</p>
+          <p class="mr-disclaimer">※ 本活動名額有限，申請完為止；完成半年最終目標合計可獲得 300 點財寶 Point（期間達成指定指標可按月分階段提前領取其中 1/3，完賽後領取其餘 2/3）。本活動為理財規劃與互動體驗，投資路線僅供試算與教育引導，不保證獲利，正式申辦仍須依銀行 KYC 與商品適合度評估辦理。</p>
         </div>
       </section>
       </div>
@@ -3116,16 +4172,17 @@
       });
     }
 
-    const xiaomingCard = el.querySelector('#mr-open-xiaoming');
-    if (xiaomingCard) {
-      xiaomingCard.addEventListener('click', openStory);
-      xiaomingCard.addEventListener('keydown', (e) => {
+    const storyCards = Array.from(el.querySelectorAll('.mr-story-card--featured[data-story-id]'));
+    storyCards.forEach((card) => {
+      const id = card.getAttribute('data-story-id');
+      card.addEventListener('click', () => openStory(id));
+      card.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          openStory();
+          openStory(id);
         }
       });
-    }
+    });
 
     const onStart = () => {
       openPlanner();
@@ -3319,6 +4376,21 @@
                 </div>
               </div>
             </article>
+
+            <!-- Bottom Card: Create Your Own Custom Plan -->
+            <article class="mrp-custom-card" id="mrp-custom-plan-card">
+              <div class="mrp-custom-top">
+                <div class="mrp-custom-ico" aria-hidden="true">＋</div>
+                <div>
+                  <span class="mrp-custom-badge">🧩 從零打造｜自由組裝</span>
+                  <h3 class="mrp-custom-title">新增自己的計畫</h3>
+                </div>
+              </div>
+              <p class="mrp-custom-desc">想存留學基金、結婚基金、換新設備或任何專屬目標？直接輸入你的計畫名稱，自由勾選 9 種理財積木建立自己的工作流。</p>
+              <button class="mrp-custom-btn" id="mrp-create-custom-plan" type="button">
+                <span>＋</span><span>新增自己的計畫</span><span aria-hidden="true">→</span>
+              </button>
+            </article>
           </div>
         </div>
 
@@ -3327,7 +4399,375 @@
     `;
   }
 
-  function openPlanner() {
+  // Unified workflow configurations for all 4 reference plans + custom user plans.
+  const PLAN_WORKFLOW_CONFIGS = {
+    'student-first-pot': {
+      id: 'student-first-pot',
+      theme: 'student',
+      icon: '🎓',
+      topTitle: '學生計畫・畢業前第一桶金',
+      kicker: '🎓 學生族理財馬拉松',
+      title: '畢業前存到第一桶金',
+      targetAmount: 300000,
+      baseSaved: 100000,
+      totalMonths: 24,
+      stageLabelLT: '第 2～24 月',
+      ltTabLabel: 'AI 複盤後（第 2～24 個月）',
+      snackLabel: '🧋 每月零食／飲料預留金（先扣掉）',
+      snackSub: '先留一筆固定享樂額度，計畫才跑得久',
+      defaultSnack: 1500,
+      defaultSave: 3000,
+      incomes: [
+        { name: '父母生活費', amount: 10000 },
+        { name: '打工收入', amount: 15000 }
+      ],
+      expenses: [
+        { name: '房租', amount: 8000 },
+        { name: '手機網路費', amount: 599 },
+        { name: '軟體訂閱費（Spotify / iCloud 等）', amount: 290 }
+      ],
+      quickExpenses: [
+        ['通勤月票', 1200], ['學貸／分期', 2000], ['健身房', 988], ['水電瓦斯', 800], ['保險費', 1500]
+      ],
+      defaultModules: ['emergency', 'ratio', 'dca', 'autosplit'],
+      efBase: 15000,
+      efMonths: 3,
+      dcaAmt: 3000,
+      dcaYrs: 2,
+      breakdownTitle: '畢業前目標費用拆解',
+      breakdownItems: [
+        { name: '緊急預備金（3 個月）', amount: 45000 },
+        { name: '求職／租屋押金準備', amount: 55000 },
+        { name: '長期投資與成長本金', amount: 200000 }
+      ],
+      bonusDefault: 20000,
+      bonusPct: 50,
+      loanDefault: { principal: 200000, rate: 2.2, term: 60, ongoing: 0, label: '學貸／分期參考' },
+      checks: [
+        '每月先留固定享樂額度，不靠極端節省硬撐',
+        '完成 30 天記帳，抓出隱形小額訂閱與外送開銷',
+        '先存滿 3 個月緊急預備金再嘗試小額投資'
+      ],
+      fxDefault: { currency: 'JPY', foreignAmt: 100000, rate: 0.215, batches: 3 },
+      payday: 5,
+      ltSummary: '月存 $6,000・享樂金 $1,500・目標 NT$300,000',
+      ltRoutine: [
+        '生活費／打工薪資入帳自動轉存 <strong>$6,000</strong> 至目標專戶',
+        '固定保留 <strong>$1,500</strong> 零食與飲料享樂預算，維持零壓力',
+        '每月指定日由 AI 柴寶自動檢視進度並提醒是否微調'
+      ],
+      ltStages: [
+        { step: '階段 1｜第 2～6 個月（習慣穩固期）', badge: '🪙 +20 柴寶幣', desc: '先存滿 3 個月緊急預備金，維持每週記帳檢視，確認每月 $6,000 儲蓄節奏可長期負擔。' },
+        { step: '階段 2｜第 7～18 個月（認識工具期）', badge: '🪙 +30 柴寶幣', desc: '完成風險屬性與工具認識後，以部分閒置資金嘗試小額定期定額累積（投資具波動風險，不保證獲利）。' },
+        { step: '階段 3｜第 19～24 個月（畢業衝刺期）', badge: '🏁 目標 $300,000', desc: '搭配寒暑假打工與獎學金加成，檢視總進度並穩步衝過畢業前第一桶金終點線。' }
+      ]
+    },
+    'travel-japan': {
+      id: 'travel-japan',
+      theme: 'travel',
+      icon: '✈️',
+      topTitle: '出國計畫・半年日本自由行',
+      kicker: '✈️ 小美的出國旅行馬拉松',
+      title: '把想去日本，變成真的出發',
+      targetAmount: 60000,
+      baseSaved: 12000,
+      totalMonths: 6,
+      stageLabelLT: '第 2～6 月',
+      ltTabLabel: 'AI 複盤後（第 2～6 個月）',
+      snackLabel: '☕ 每月日常享樂／聚餐預留金',
+      snackSub: '出國前依然保有日常生活品質，不壓縮備用金',
+      defaultSnack: 2000,
+      defaultSave: 8000,
+      incomes: [
+        { name: '每月實領薪資', amount: 38000 }
+      ],
+      expenses: [
+        { name: '房租與水電', amount: 11000 },
+        { name: '通勤與電信費', amount: 2200 },
+        { name: '緊急預備金另存', amount: 4000 }
+      ],
+      quickExpenses: [
+        ['健身房', 1000], ['保險費', 2000], ['串流訂閱', 390], ['孝親費', 3000], ['交通月票', 1200]
+      ],
+      defaultModules: ['breakdown', 'fx', 'checklist', 'ratio'],
+      efBase: 22000,
+      efMonths: 3,
+      dcaAmt: 3000,
+      dcaYrs: 1,
+      breakdownTitle: '日本自由行旅費拆解（小美示範）',
+      breakdownItems: [
+        { name: '機票', amount: 12000 },
+        { name: '住宿', amount: 15000 },
+        { name: '餐飲與交通', amount: 18000 },
+        { name: '景點門票與上網保險', amount: 5000 },
+        { name: '購物與旅程緩衝金', amount: 10000 }
+      ],
+      bonusDefault: 15000,
+      bonusPct: 40,
+      loanDefault: { principal: 0, rate: 0, term: 12, ongoing: 0, label: '旅行不建議借貸' },
+      checks: [
+        '旅行專戶與生活緊急預備金完全分開',
+        '機票與住宿付款日期已排進月份行事曆',
+        '護照效期、旅平險與海外支付設定已確認',
+        '旅程緩衝金獨立留存，不提前挪作購物'
+      ],
+      fxDefault: { currency: 'JPY', foreignAmt: 200000, rate: 0.215, batches: 3 },
+      payday: 5,
+      ltSummary: '已有 $12,000・月存 $8,000・目標 NT$60,000',
+      ltRoutine: [
+        '發薪日自動轉存 <strong>$8,000</strong> 至獨立日本旅行專戶',
+        '第 3 個月累積達標後先鎖定機票與住宿，避免匯率與票價波動',
+        '依匯率提醒分 3 批換匯，保留 $6,000 旅程緩衝金'
+      ],
+      ltStages: [
+        { step: '階段 1｜第 1～2 個月（拆解預算期）', badge: '🪙 +15 柴寶幣', desc: '確認目的地天數與 7 項旅費明細，並與生活緊急預備金分帳存放。' },
+        { step: '階段 2｜第 3～4 個月（鎖定機酒期）', badge: '✈️ 預訂里程碑', desc: '累積約 $36,000，先支付機票與住宿並開始分批換匯日圓。' },
+        { step: '階段 3｜第 5～6 個月（行前整備期）', badge: '🏁 目標 $60,000', desc: '完成旅平險、海外刷卡通知與行前清單，帶著安心出發。' }
+      ]
+    },
+    'office-car-downpayment': {
+      id: 'office-car-downpayment',
+      theme: 'office',
+      icon: '🚗',
+      topTitle: '上班族計畫・2 年購車頭期款',
+      kicker: '💼 小雅的上班族買車馬拉松',
+      title: '存到買車的第一筆頭期款',
+      targetAmount: 250000,
+      baseSaved: 0,
+      totalMonths: 24,
+      stageLabelLT: '第 2～24 月',
+      ltTabLabel: 'AI 複盤後（第 2～24 個月）',
+      snackLabel: '🍽️ 每月聚餐／休閒享樂預留金',
+      snackSub: '保留社交與放鬆額度，2 年存頭期款更穩健',
+      defaultSnack: 3000,
+      defaultSave: 8500,
+      incomes: [
+        { name: '月薪實領', amount: 48000 }
+      ],
+      expenses: [
+        { name: '房租與水電', amount: 14000 },
+        { name: '日常固定支出與保險', amount: 11500 },
+        { name: '緊急預備金另存', amount: 5000 }
+      ],
+      quickExpenses: [
+        ['停車費預估', 3500], ['通勤月票', 1200], ['孝親費', 5000], ['健身房', 1288], ['保險費', 2500]
+      ],
+      defaultModules: ['breakdown', 'bonus', 'loan', 'checklist', 'autosplit'],
+      efBase: 30000,
+      efMonths: 6,
+      dcaAmt: 5000,
+      dcaYrs: 2,
+      breakdownTitle: '購車頭期與交車成本拆解',
+      breakdownItems: [
+        { name: '購車頭期款（車價 80 萬示範）', amount: 250000 },
+        { name: '領牌稅費與首年車險', amount: 20000 },
+        { name: '隔熱紙／行車紀錄器等必要配備', amount: 10000 }
+      ],
+      bonusDefault: 50000,
+      bonusPct: 50,
+      loanDefault: { principal: 550000, rate: 3.0, term: 60, ongoing: 6000, label: '示範車貸與養車壓力測試' },
+      checks: [
+        '頭期款與交車費用（領牌／保險／配備）分開估算',
+        '比較車貸總還款金額（APR）與提前清償條款，不只看月付',
+        '把油電、停車、牌照燃料稅與保養折算成每月預留費',
+        '生活緊急預備金獨立保留，不拿來補頭期款'
+      ],
+      fxDefault: { currency: 'USD', foreignAmt: 3000, rate: 32.5, batches: 3 },
+      payday: 5,
+      ltSummary: '月存 $8,500＋年終提撥 $25,000・目標 NT$250,000',
+      ltRoutine: [
+        '發薪日自動分帳轉存 <strong>$8,500</strong> 至購車頭期專戶',
+        '每年年終獎金固定提撥 <strong>$25,000</strong> 加速推進進度',
+        '買車前先試跑 1 個月「車貸月付＋養車費」壓力測試'
+      ],
+      ltStages: [
+        { step: '階段 1｜第 1～6 個月（分帳建置期）', badge: '🪙 +25 柴寶幣', desc: '建立薪轉自動分帳，穩定同時累積購車專戶與生活預備金。' },
+        { step: '階段 2｜第 7～18 個月（獎金加速期）', badge: '🚗 達標 50%+', desc: '納入第一筆年終提撥，並提前試算車貸 APR 與每月養車持有成本。' },
+        { step: '階段 3｜第 19～24 個月（交車檢核期）', badge: '🏁 目標 $250,000', desc: '確認頭期款與 $30,000 交車雜費到位，從容牽回人生第一台車。' }
+      ]
+    },
+    'engineer-home-downpayment': {
+      id: 'engineer-home-downpayment',
+      theme: 'engineer',
+      icon: '🏠',
+      topTitle: '工程師計畫・5 年買房頭期款',
+      kicker: '👷 阿豪的工程師買房長跑',
+      title: '規劃買房頭期款・建立持續理財',
+      targetAmount: 1500000,
+      baseSaved: 0,
+      totalMonths: 60,
+      stageLabelLT: '第 2～60 月',
+      ltTabLabel: 'AI 複盤後（第 2～60 個月）',
+      snackLabel: '🍻 每月休閒／進修與聚餐預算',
+      snackSub: '5 年長跑需要可持續的節奏，保留生活喘息空間',
+      defaultSnack: 4000,
+      defaultSave: 20000,
+      incomes: [
+        { name: '月薪實領', amount: 75000 }
+      ],
+      expenses: [
+        { name: '房租與水電管理', amount: 18000 },
+        { name: '生活固定支出與孝親', amount: 22000 },
+        { name: '既有保險與通勤', amount: 6000 }
+      ],
+      quickExpenses: [
+        ['停車／油資', 4500], ['進修證照費', 3000], ['健檢／保險', 3500], ['孝親費', 8000], ['儲蓄險', 5000]
+      ],
+      defaultModules: ['breakdown', 'bonus', 'loan', 'emergency', 'checklist'],
+      efBase: 45000,
+      efMonths: 6,
+      dcaAmt: 10000,
+      dcaYrs: 5,
+      breakdownTitle: '購屋頭期與交屋隱藏成本拆解',
+      breakdownItems: [
+        { name: '購屋頭期款（總價 750 萬示範）', amount: 1500000 },
+        { name: '契稅／代書／仲介與登記規費', amount: 100000 },
+        { name: '基本裝潢、家電與搬家預備', amount: 150000 }
+      ],
+      bonusDefault: 120000,
+      bonusPct: 50,
+      loanDefault: { principal: 6000000, rate: 2.5, term: 360, ongoing: 3000, label: '示範房貸與管理費壓力測試' },
+      checks: [
+        '頭期款之外，契稅、代書、裝潢與搬家成本已逐項列計',
+        '6 個月生活緊急預備金獨立保留，並依購屋後支出重估',
+        '已盤點既有債務，並用升息情境測試房貸月付承受度',
+        '實際核貸成數、利率與寬限期後月付已向銀行確認'
+      ],
+      fxDefault: { currency: 'USD', foreignAmt: 5000, rate: 32.5, batches: 6 },
+      payday: 5,
+      ltSummary: '月存 $20,000＋年度獎金 $60,000・目標 NT$1,500,000',
+      ltRoutine: [
+        '每月薪資自動轉存 <strong>$20,000</strong> 至購屋專戶，維持紀律長跑',
+        '年度工程／績效獎金提撥 <strong>$60,000</strong>（50%）補強交屋與裝潢金',
+        '每年檢視房貸利率情境與 6 個月緊急預備金水位'
+      ],
+      ltStages: [
+        { step: '階段 1｜第 1 年（專戶奠基期）', badge: '🪙 +30 柴寶幣', desc: '建立購屋專戶與 6 個月生活備用金防線，首年累積 $300,000。' },
+        { step: '階段 2｜第 2～3 年（中段檢視期）', badge: '🏠 累積 $900,000', desc: '重新檢視目標區域房價、貸款成數與寬限期後月付承受度。' },
+        { step: '階段 3｜第 4～5 年（交屋衝刺期）', badge: '🏁 目標 $1,500,000', desc: '頭期款達標並補足裝潢與代書規費，穩健迎接新家鑰匙。' }
+      ]
+    },
+    'custom': {
+      id: 'custom',
+      isCustom: true,
+      theme: 'custom',
+      icon: '🧩',
+      topTitle: '自訂存錢計畫・自由組裝工作流',
+      kicker: '✨ 專屬自訂理財馬拉松',
+      title: '我的專屬存錢計畫',
+      targetAmount: 100000,
+      baseSaved: 0,
+      totalMonths: 12,
+      stageLabelLT: '第 2～12 月',
+      ltTabLabel: 'AI 複盤後（遠期階段）',
+      snackLabel: '🧋 每月享樂／彈性預留金（先扣掉）',
+      snackSub: '先留一筆固定彈性額度，讓自訂計畫更容易堅持',
+      defaultSnack: 2000,
+      defaultSave: 6000,
+      incomes: [
+        { name: '每月主要收入', amount: 40000 }
+      ],
+      expenses: [
+        { name: '房租／居住支出', amount: 12000 },
+        { name: '電信與日常固定支出', amount: 3000 }
+      ],
+      quickExpenses: [
+        ['通勤月票', 1200], ['保險費', 2000], ['健身房', 1000], ['水電瓦斯', 1200], ['訂閱服務', 390]
+      ],
+      defaultModules: ['emergency', 'ratio', 'autosplit'],
+      efBase: 20000,
+      efMonths: 3,
+      dcaAmt: 3000,
+      dcaYrs: 2,
+      breakdownTitle: '自訂目標費用拆解',
+      breakdownItems: [
+        { name: '主要目標項目', amount: 80000 },
+        { name: '預留緩衝金', amount: 20000 }
+      ],
+      bonusDefault: 30000,
+      bonusPct: 50,
+      loanDefault: { principal: 300000, rate: 2.8, term: 36, ongoing: 2000, label: '示範分期／貸款壓力測試' },
+      checks: [
+        '目標專戶與生活緊急預備金分開管理',
+        '設定發薪日自動轉存，減少忘記存錢的風險',
+        '每月定期檢視收支與達成進度'
+      ],
+      fxDefault: { currency: 'JPY', foreignAmt: 150000, rate: 0.215, batches: 3 },
+      payday: 5,
+      ltSummary: '依你的自訂目標與月存節奏動態調整',
+      ltRoutine: [
+        '每月固定發薪日自動轉存設定好的月儲蓄金額至專屬目標帳戶',
+        '保留固定享樂額度，避免因過度緊縮而中斷計畫',
+        '每月由 AI 柴寶自動複盤並依收支變化調整積木參數'
+      ],
+      ltStages: [
+        { step: '階段 1｜第 1～3 個月（建立節奏期）', badge: '🪙 +20 柴寶幣', desc: '跑順收支盤點與自動分帳規則，確認每月儲蓄額度不會壓縮生活。' },
+        { step: '階段 2｜中段累積期', badge: '📈 穩定推進', desc: '透過積木追蹤預備金、獎金提撥與檢核清單，保持進度可視化。' },
+        { step: '階段 3｜達標衝刺期', badge: '🏁 完成目標', desc: '逐項完成檢核清單並驗收累積成果，開心兌現你的專屬夢想。' }
+      ]
+    }
+  };
+
+  const savedWorkflowPlans = {};
+  try {
+    const raw = localStorage.getItem('sb_marathon_saved_plans_v1');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') Object.assign(savedWorkflowPlans, parsed);
+    }
+  } catch (_) {}
+
+  function formatGoalMoney(value) {
+    return '$' + Math.round(Number(value) || 0).toLocaleString('en-US');
+  }
+
+  function closeGoalPlan() {
+    closeStudentPlan();
+  }
+
+  function renderSavedGoalPlans(planner) {
+    const list = planner.querySelector('.mrp-my-list');
+    if (!list) return;
+    list.querySelectorAll('[data-saved-goal]').forEach((card) => card.remove());
+    Object.values(savedWorkflowPlans).forEach((saved) => {
+      if (saved.baseId === 'student-first-pot') return;
+      const cfg = PLAN_WORKFLOW_CONFIGS[saved.baseId] || PLAN_WORKFLOW_CONFIGS.custom;
+      const card = document.createElement('article');
+      card.className = 'mrp-my-card';
+      card.dataset.savedGoal = saved.saveKey;
+      const revText = saved.aiReviewEnabled ? `下個月 ${saved.aiReviewDayNextMonth} 號 AI 複盤` : '手動複盤';
+      const activeCount = Array.isArray(saved.activeModules) ? saved.activeModules.length : 0;
+      card.innerHTML = `
+        <div class="mrp-my-top">
+          <span class="mrp-my-status">● 進行中｜${saved.totalMonths} 個月路線</span>
+          <span class="mrp-my-go">目標 ${formatGoalMoney(saved.targetAmount)}</span>
+        </div>
+        <h3 class="mrp-my-title">${cfg.icon} ${saved.title}</h3>
+        <p class="mrp-my-sub">已完成模組化工作流設定，共啟用 ${activeCount} 塊理財積木，隨時可回來調整數字或增減積木。</p>
+        <div class="mrp-my-tags">
+          <span class="mrp-my-tag">月存 ${formatGoalMoney(saved.monthlySavingsTarget)}</span>
+          <span class="mrp-my-tag">${revText}</span>
+          <span class="mrp-my-tag">🧩 ${activeCount} 塊積木</span>
+        </div>
+        <div class="mrp-my-actions">
+          <button class="mrp-my-btn mrp-my-btn--view" type="button" data-saved-view="${saved.saveKey}">
+            <span>👁️</span><span>查看</span>
+          </button>
+          <button class="mrp-my-btn mrp-my-btn--edit" type="button" data-saved-edit="${saved.saveKey}">
+            <span>✏️</span><span>編輯工作流</span>
+          </button>
+        </div>`;
+      card.querySelector('[data-saved-view]').addEventListener('click', () => {
+        openPlanOverview('month1', saved.saveKey);
+      });
+      card.querySelector('[data-saved-edit]').addEventListener('click', () => {
+        openPlanWorkflow(saved.baseId, 'month1', { savedKey: saved.saveKey });
+      });
+      list.prepend(card);
+    });
+  }
+
+  function openPlanner(referencePlanId) {
     const host = document.getElementById('bk-marathon');
     if (!host) return;
     closeStory();
@@ -3341,6 +4781,17 @@
       bindPlannerEvents(overlay);
     }
     overlay.hidden = false;
+    renderSavedGoalPlans(overlay);
+    if (referencePlanId) {
+      const tab = overlay.querySelector('[data-mrp-tab="templates"]');
+      if (tab) tab.click();
+      overlay.querySelectorAll('[data-plan-id]').forEach((card) => {
+        const selected = card.getAttribute('data-plan-id') === referencePlanId;
+        card.classList.toggle('is-selected', selected);
+      });
+      const selectedCard = overlay.querySelector('.mrp-card.is-selected');
+      if (selectedCard) selectedCard.scrollIntoView({ block: 'nearest' });
+    }
     const m1 = SB.marathon.studentPlanMonth1;
     if (m1) {
       const saveTag = overlay.querySelector('#mrp-my-m1-save');
@@ -3349,10 +4800,11 @@
       if (revTag) revTag.textContent = `下個月 ${m1.aiReviewDayNextMonth || 1} 號 AI 複盤`;
     }
     const scroller = overlay.querySelector('#mrp-scroll');
-    if (scroller) scroller.scrollTop = 0;
+    if (scroller && !referencePlanId) scroller.scrollTop = 0;
   }
 
   function closePlanner() {
+    closeGoalPlan();
     const host = document.getElementById('bk-marathon');
     if (!host) return;
     const overlay = host.querySelector('#mr-planner-view');
@@ -3378,7 +4830,7 @@
       });
       if (panelMine) panelMine.hidden = !isMine;
       if (panelTemplates) panelTemplates.hidden = isMine;
-      if (topBadge) topBadge.textContent = isMine ? '進行中' : '4 種起點';
+      if (topBadge) topBadge.textContent = isMine ? '進行中' : `${PLAN_TEMPLATES.length} 種起點`;
       if (scroller) scroller.scrollTop = 0;
     }
 
@@ -3398,7 +4850,7 @@
     });
     overlay.querySelectorAll('[data-edit-plan]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        openStudentPlan(btn.getAttribute('data-edit-plan') || 'month1');
+        openPlanWorkflow('student-first-pot', btn.getAttribute('data-edit-plan') || 'month1');
       });
     });
 
@@ -3410,15 +4862,16 @@
         if (!plan) return;
         cards.forEach((c) => c.classList.toggle('is-selected', c.getAttribute('data-plan-id') === planId));
         SB.marathon.selectedPlan = plan;
-        if (planId === 'student-first-pot') {
-          openStudentPlan('month1');
-          return;
-        }
-        if (typeof SB.toast === 'function') {
-          SB.toast(`已帶入「${plan.badge.split('｜')[1] || plan.badge}・${plan.title}」參考方向！`, '🏃');
-        }
+        openPlanWorkflow(planId, 'month1');
       });
     });
+
+    const createCustomBtn = overlay.querySelector('#mrp-create-custom-plan');
+    if (createCustomBtn) {
+      createCustomBtn.addEventListener('click', () => {
+        openPlanWorkflow('custom', 'month1');
+      });
+    }
 
     const aiToggle = overlay.querySelector('#mrp-ai-toggle');
     const aiBox = overlay.querySelector('#mrp-ai-box');
@@ -3473,24 +4926,11 @@
 
     if (aiUseBtn) {
       aiUseBtn.addEventListener('click', () => {
-        const title = aiResTitle ? aiResTitle.textContent : 'AI 客製案例';
-        if (typeof SB.toast === 'function') {
-          SB.toast(`已套用「${title}」，準備進入收支客製步驟！`, '✨');
-        }
+        const rawTitle = aiResTitle ? aiResTitle.textContent.replace(/^專屬參考案例：/, '').trim() : '';
+        openPlanWorkflow('custom', 'month1', { customName: rawTitle || 'AI 客製存錢計畫' });
       });
     }
   }
-
-  const STUDENT_DEFAULT_INCOMES = [
-    { name: '父母生活費', amount: 10000 },
-    { name: '打工收入', amount: 15000 }
-  ];
-
-  const STUDENT_DEFAULT_EXPENSES = [
-    { name: '房租', amount: 8000 },
-    { name: '手機網路費', amount: 599 },
-    { name: '軟體訂閱費（Spotify / iCloud 等）', amount: 290 }
-  ];
 
   function createEditableRowHTML(name, amount, placeholder) {
     const safeName = String(name || '').replace(/"/g, '&quot;');
@@ -3507,28 +4947,225 @@
     `;
   }
 
-  function buildStudentPlanHTML() {
-    const incomeRows = STUDENT_DEFAULT_INCOMES
-      .map((item) => createEditableRowHTML(item.name, item.amount, '例如：家教、獎學金'))
+  const WORKFLOW_MODULE_META = [
+    { key: 'emergency', label: '緊急預備金設定器' },
+    { key: 'ratio', label: '收支佔比圓餅圖' },
+    { key: 'dca', label: '定期定額試算積木' },
+    { key: 'breakdown', label: '目標費用拆解積木' },
+    { key: 'bonus', label: '獎金／額外收入提撥' },
+    { key: 'loan', label: '貸款與持有成本測試' },
+    { key: 'checklist', label: '行前／購前檢核清單' },
+    { key: 'fx', label: '外幣分批換匯積木' },
+    { key: 'autosplit', label: '發薪日自動分帳規則' }
+  ];
+
+  function buildContextAdsHTML(ctx) {
+    const baseId = (ctx && ctx.baseId) || '';
+    const title = (ctx && ctx.title) || '';
+    const mods = new Set((ctx && Array.isArray(ctx.activeModules)) ? ctx.activeModules : []);
+    const travelRe = /出國|日本|旅遊|旅行|留學|機票|歐洲|韓國|旅遊金/;
+    const carRe = /買車|購車|車貸|頭期.*車/;
+    const homeRe = /買房|購屋|房貸|裝潢|頭期.*房|家門/;
+    const loanRe = /買車|購車|買房|購屋|頭期|貸款|學貸|房貸|車貸|分期|裝潢/;
+
+    const isTravel = baseId === 'travel-japan' || travelRe.test(title) || mods.has('fx');
+    const isCar = baseId === 'office-car-downpayment' || carRe.test(title);
+    const isHome = baseId === 'engineer-home-downpayment' || homeRe.test(title);
+    const isLoanGoal = isCar || isHome || loanRe.test(title) || mods.has('loan');
+
+    const ads = [];
+    if (isTravel) {
+      ads.push({
+        theme: 'fx',
+        badge: '✈️ 依你的旅行規劃推薦・外匯島',
+        ico: '💱',
+        title: '出國前先看：外匯島分批換匯與即期匯差',
+        desc: '設定匯率到價提醒、分批換匯分散波動，讓每一筆旅費花得更精準。',
+        island: 'fx',
+        college: 'fx',
+        ctaIsland: '前往外匯島 →',
+        ctaCourse: '上外匯課'
+      });
+      ads.push({
+        theme: 'insure',
+        badge: '✈️ 依你的旅行規劃推薦・保險島',
+        ico: '🛡️',
+        title: '海外行程安心守護：旅平險與突發醫療檢核',
+        desc: '出發前先認識旅平險、班機延誤與海外醫療保障，玩得盡興無後顧之憂。',
+        island: 'insure',
+        college: 'insure',
+        ctaIsland: '前往保險島 →',
+        ctaCourse: '上保障課'
+      });
+    }
+    if (isLoanGoal) {
+      const loanTitle = isHome
+        ? '買房頭期規劃必看：貸款島房貸 APR 與收支比試算'
+        : isCar
+          ? '買車頭期規劃必看：貸款島車貸 APR 與月付試算'
+          : '大額資金規劃必看：貸款島 APR 與負債比試算';
+      const loanDesc = isHome
+        ? '提前試算房貸利率、總費用年百分率與收支比 35% 紅線，量力規劃理想新家。'
+        : isCar
+          ? '比較車貸總費用而非只看月付，搭配養車持有成本一起試算更安心。'
+          : '先看懂總費用年百分率（APR）與還款壓力，再評估是否需要貸款服務。';
+      ads.push({
+        theme: 'loan',
+        badge: isHome ? '🏠 依你的買房規劃推薦・貸款島' : isCar ? '🚗 依你的買車規劃推薦・貸款島' : '⚖️ 依你的資金規劃推薦・貸款島',
+        ico: '⚖️',
+        title: loanTitle,
+        desc: loanDesc,
+        island: 'loan',
+        college: 'loan',
+        ctaIsland: '前往貸款島試算 →',
+        ctaCourse: '上貸款課',
+        note: '※ 依責任金融原則提供透明試算與教育資訊，實際核貸條件須依銀行正式 KYC 與授信審核為準。'
+      });
+    }
+    if (ads.length === 0) {
+      if (mods.has('dca')) {
+        ads.push({
+          theme: 'invest',
+          badge: '📈 依你的定期定額積木推薦・投資島',
+          ico: '🌱',
+          title: '定期定額入門：投資島微笑曲線與風險配置',
+          desc: '先認識複利紀律與自身風險屬性，再循序了解投資服務（不保證獲利）。',
+          island: 'invest',
+          college: 'invest',
+          ctaIsland: '前往投資島 →',
+          ctaCourse: '上投資課'
+        });
+      }
+      ads.push({
+        theme: 'savings',
+        badge: '🐷 依你的存錢計畫推薦・存款島',
+        ico: '🏦',
+        title: '專款專用存更快：存款島活存分帳與階梯定存',
+        desc: '把夢想專戶與日常開銷分開存放，穩定累積你的目標基金。',
+        island: 'savings',
+        college: 'savings',
+        ctaIsland: '前往存款島 →',
+        ctaCourse: '上存錢課'
+      });
+    }
+
+    return `
+      <div class="mrd-ad-head">
+        <span class="mrd-ad-head-t">📣 專屬情境推薦服務與課程</span>
+        <span class="mrd-ad-head-tag">依計畫目標即時連動</span>
+      </div>
+      <div class="mrd-ad-list">
+        ${ads.map((a) => `
+          <article class="mrd-ad-card mrd-ad-card--${a.theme}">
+            <div class="mrd-ad-top">
+              <div class="mrd-ad-ico">${a.ico}</div>
+              <div class="mrd-ad-copy">
+                <span class="mrd-ad-badge">${a.badge}</span>
+                <h4 class="mrd-ad-title">${a.title}</h4>
+                <p class="mrd-ad-desc">${a.desc}</p>
+                <div class="mrd-ad-actions">
+                  <button class="mrd-ad-btn mrd-ad-btn--solid" type="button" data-ad-island="${a.island}">${a.ctaIsland}</button>
+                  <button class="mrd-ad-btn mrd-ad-btn--ghost" type="button" data-ad-college="${a.college}">${a.ctaCourse}</button>
+                </div>
+                ${a.note ? `<p class="mrd-ad-note">${a.note}</p>` : ''}
+              </div>
+            </div>
+          </article>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function bindContextAdClicks(overlay) {
+    if (!overlay || overlay._contextAdsBound) return;
+    overlay._contextAdsBound = true;
+    overlay.addEventListener('click', (e) => {
+      const islBtn = e.target && e.target.closest ? e.target.closest('[data-ad-island]') : null;
+      if (islBtn) {
+        const island = islBtn.getAttribute('data-ad-island');
+        close();
+        if (SB.track) SB.track('visit', island, null, { source: 'marathon_context_ad' });
+        if (SB.panel && typeof SB.panel.open === 'function') SB.panel.open(island);
+        return;
+      }
+      const colBtn = e.target && e.target.closest ? e.target.closest('[data-ad-college]') : null;
+      if (colBtn) {
+        const college = colBtn.getAttribute('data-ad-college');
+        close();
+        if (SB.learn && typeof SB.learn.openUniversity === 'function') SB.learn.openUniversity(college);
+      }
+    });
+  }
+
+  function buildPlanWorkflowHTML(cfg, saved) {
+    const titleVal = (saved && saved.title) || cfg.title;
+    const targetAmt = (saved && saved.targetAmount) || cfg.targetAmount;
+    const totalMonths = (saved && saved.totalMonths) || cfg.totalMonths;
+    const incomes = (saved && saved.incomes && saved.incomes.length) ? saved.incomes : cfg.incomes;
+    const expenses = (saved && saved.expenses && saved.expenses.length) ? saved.expenses : cfg.expenses;
+    const snackVal = (saved && typeof saved.snackBudget === 'number') ? saved.snackBudget : cfg.defaultSnack;
+    const saveVal = (saved && typeof saved.monthlySavingsTarget === 'number') ? saved.monthlySavingsTarget : cfg.defaultSave;
+    const activeSet = new Set((saved && Array.isArray(saved.activeModules)) ? saved.activeModules : cfg.defaultModules);
+    const breakdownItems = (saved && saved.breakdownItems && saved.breakdownItems.length) ? saved.breakdownItems : cfg.breakdownItems;
+    const checks = (saved && saved.checks && saved.checks.length)
+      ? saved.checks
+      : cfg.checks.map((text) => ({ text, done: false }));
+
+    const incomeRows = incomes
+      .map((item) => createEditableRowHTML(item.name, item.amount, '例如：薪資、家教、副業'))
       .join('');
-    const expenseRows = STUDENT_DEFAULT_EXPENSES
-      .map((item) => createEditableRowHTML(item.name, item.amount, '例如：通勤月票、健身房'))
+    const expenseRows = expenses
+      .map((item) => createEditableRowHTML(item.name, item.amount, '例如：房租、通勤、保險'))
       .join('');
+    const breakdownRows = breakdownItems
+      .map((item) => createEditableRowHTML(item.name, item.amount, '例如：機票、押金、裝潢'))
+      .join('');
+    const quickChipsHtml = (cfg.quickExpenses || []).map(([name, amt]) =>
+      `<button class="mrd-quick-chip" type="button" data-quick-exp="${name}" data-quick-amt="${amt}">＋ ${name}</button>`
+    ).join('');
+    const trayChipsHtml = WORKFLOW_MODULE_META.map((m) => {
+      const on = activeSet.has(m.key);
+      return `<button class="mrd-tray-chip${on ? ' is-on' : ''}" type="button" data-mod-toggle="${m.key}">${on ? '✓ ' : '＋ '}${m.label}</button>`;
+    }).join('');
+    const checkItemsHtml = checks.map((c) => `
+      <label class="mrd-check-item${c.done ? ' is-done' : ''}">
+        <input type="checkbox" data-wf-check ${c.done ? 'checked' : ''}>
+        <span>${String(c.text || '').replace(/</g, '&lt;')}</span>
+        <button class="mrd-del-btn" type="button" data-del-check aria-label="刪除此檢核項" title="刪除">×</button>
+      </label>
+    `).join('');
+
+    const fx = cfg.fxDefault || { currency: 'JPY', foreignAmt: 150000, rate: 0.215, batches: 3 };
+    const loan = cfg.loanDefault || { principal: 500000, rate: 3.0, term: 60, ongoing: 3000, label: '示範貸款壓力測試' };
+    const heroThemeClass = cfg.theme && cfg.theme !== 'student' ? ` mrd-hero-banner--${cfg.theme}` : '';
+    const customMetaHtml = cfg.isCustom ? `
+      <div class="mrd-custom-meta">
+        <input class="mrd-custom-name-input" id="mrd-custom-name" type="text" maxlength="40" value="${String(titleVal).replace(/"/g, '&quot;')}" placeholder="輸入計畫名稱，例如：歐洲蜜月、留學基金…" aria-label="自訂計畫名稱">
+        <div class="mrd-custom-meta-row">
+          <label class="mrd-custom-mini">目標金額（NT$）
+            <input id="mrd-custom-target" type="number" inputmode="numeric" min="1000" step="1000" value="${targetAmt}">
+          </label>
+          <label class="mrd-custom-mini">規劃期數（月）
+            <input id="mrd-custom-months" type="number" inputmode="numeric" min="1" max="360" step="1" value="${totalMonths}">
+          </label>
+        </div>
+      </div>` : '';
 
     return `
       <div class="mrs-topbar">
         <button class="mrs-back" id="mrd-close-btn" type="button">
           <span>‹</span><span>返回列表</span>
         </button>
-        <div class="mrs-top-title">學生計畫・畢業前第一桶金</div>
+        <div class="mrs-top-title" id="mrd-top-title">${cfg.isCustom ? titleVal : cfg.topTitle}</div>
         <span class="mrs-top-step" id="mrd-top-stage">第 1 個月</span>
       </div>
 
       <div class="mrd-scroll" id="mrd-scroll">
-        <div class="mrd-hero-banner">
-          <span class="mrd-hero-kicker">🎓 學生族理財馬拉松</span>
-          <h2 class="mrd-hero-title">畢業前存到第一桶金</h2>
-          <p class="mrd-hero-sub" id="mrd-hero-sub">先從第 1 個月開始盤點每月收入與固定大額支出；卡片上所有數字都能隨時或每月回來動態修改，即時重新試算。</p>
+        <div class="mrd-hero-banner${heroThemeClass}">
+          <span class="mrd-hero-kicker">${cfg.kicker}</span>
+          <h2 class="mrd-hero-title" id="mrd-hero-title">${titleVal}</h2>
+          <p class="mrd-hero-sub" id="mrd-hero-sub">先從第 1 個月開始盤點每月收入與固定大額支出；卡片上所有數字與下方 9 種理財積木都能隨時動態調整。</p>
+          ${customMetaHtml}
           <div class="mrd-hero-board" aria-label="計畫即時資訊板">
             <div class="mrd-hero-board-grid">
               <div class="mrd-hb-cell">
@@ -3537,25 +5174,25 @@
               </div>
               <div class="mrd-hb-cell">
                 <div class="mrd-hb-k">目標達成率</div>
-                <div class="mrd-hb-v" id="mrd-hb-rate">34%</div>
+                <div class="mrd-hb-v" id="mrd-hb-rate">0%</div>
               </div>
             </div>
             <div class="mrd-hb-track">
-              <div class="mrd-hb-fill" id="mrd-hb-fill" style="width:34%;"></div>
+              <div class="mrd-hb-fill" id="mrd-hb-fill" style="width:0%;"></div>
             </div>
             <div class="mrd-hb-foot">
-              <span id="mrd-hb-saved">目前累積約 $101,800</span>
-              <span>目標 $300,000</span>
+              <span id="mrd-hb-saved">目前累積約 $0</span>
+              <span id="mrd-hb-target">目標 ${formatGoalMoney(targetAmt)}</span>
             </div>
           </div>
         </div>
 
         <div class="mrd-mode-switch" role="tablist" aria-label="計畫階段檢視">
           <button class="mrd-mode-btn is-active" type="button" data-mrd-mode="month1">第 1 個月（動態設定）</button>
-          <button class="mrd-mode-btn" type="button" data-mrd-mode="longterm">AI 複盤後（第 2～24 個月）</button>
+          <button class="mrd-mode-btn" type="button" data-mrd-mode="longterm">${cfg.ltTabLabel}</button>
         </div>
 
-        <!-- Month 1: Dynamic Income & Expense Card -->
+        <!-- Month 1 Card 1: Dynamic Income & Expense Card -->
         <section class="mrd-card" id="mrd-obs-card">
           <button class="mrd-card-toggle" id="mrd-obs-toggle" type="button" aria-expanded="true">
             <div class="mrd-card-head-l">
@@ -3567,11 +5204,10 @@
           </button>
 
           <div class="mrd-card-body">
-            <!-- Section 1: Income -->
             <div class="mrd-sec">
               <div class="mrd-sec-head">
                 <span class="mrd-sec-title">💰 每月收入</span>
-                <span class="mrd-sec-sum" id="mrd-inc-sum">$25,000</span>
+                <span class="mrd-sec-sum" id="mrd-inc-sum">$0</span>
               </div>
               <p class="mrd-edit-hint">可直接點文字修改名稱或金額，也可以刪除或新增一筆收入。</p>
               <div class="mrd-rows" id="mrd-income-list">${incomeRows}</div>
@@ -3580,44 +5216,35 @@
               </button>
             </div>
 
-            <!-- Mini Divider inside the same card -->
             <div class="mrd-mini-divider" role="separator">
               <span>固定大額支出</span>
             </div>
 
-            <!-- Section 2: Fixed Large Expenses -->
             <div class="mrd-sec">
               <div class="mrd-sec-head">
                 <span class="mrd-sec-title">📌 固定大額支出費用</span>
-                <span class="mrd-sec-sum mrd-sec-sum--exp" id="mrd-exp-sum">$8,889</span>
+                <span class="mrd-sec-sum mrd-sec-sum--exp" id="mrd-exp-sum">$0</span>
               </div>
-              <p class="mrd-edit-hint">已預先列出學生常見固定開銷，可直接改字、改金額、刪除或按「＋」新增。</p>
+              <p class="mrd-edit-hint">已預先列出常見固定開銷，可直接改字、改金額、刪除或按「＋」新增。</p>
               <div class="mrd-rows" id="mrd-expense-list">${expenseRows}</div>
-              <div class="mrd-quick-row" aria-label="常見固定支出快選">
-                <button class="mrd-quick-chip" type="button" data-quick-exp="通勤月票" data-quick-amt="1200">＋ 通勤月票</button>
-                <button class="mrd-quick-chip" type="button" data-quick-exp="學貸／分期" data-quick-amt="2000">＋ 學貸／分期</button>
-                <button class="mrd-quick-chip" type="button" data-quick-exp="健身房" data-quick-amt="988">＋ 健身房</button>
-                <button class="mrd-quick-chip" type="button" data-quick-exp="水電瓦斯" data-quick-amt="800">＋ 水電瓦斯</button>
-                <button class="mrd-quick-chip" type="button" data-quick-exp="保險費" data-quick-amt="1500">＋ 保險費</button>
-              </div>
+              <div class="mrd-quick-row" aria-label="常見固定支出快選">${quickChipsHtml}</div>
               <button class="mrd-add-btn" id="mrd-add-expense" type="button">
                 <span>＋</span><span>新增固定支出</span>
               </button>
             </div>
 
-            <!-- Live Summary -->
             <div class="mrd-summary" id="mrd-summary">
               <div class="mrd-sum-row">
                 <span>每月收入小計</span>
-                <strong id="mrd-sum-inc">$25,000</strong>
+                <strong id="mrd-sum-inc">$0</strong>
               </div>
               <div class="mrd-sum-row">
                 <span>固定大額支出小計</span>
-                <strong id="mrd-sum-exp">−$8,889</strong>
+                <strong id="mrd-sum-exp">−$0</strong>
               </div>
               <div class="mrd-sum-row mrd-sum-row--net" id="mrd-sum-net-row">
                 <span>扣除固定支出後可動用金額</span>
-                <strong id="mrd-sum-net">$16,111</strong>
+                <strong id="mrd-sum-net">$0</strong>
               </div>
             </div>
           </div>
@@ -3634,53 +5261,48 @@
             <div class="mrd-card-head-l">
               <span class="mrd-phase-pill">第 1 個月｜互動調整工具</span>
               <h3 class="mrd-card-h">決定每月存多少 × 每天剩多少生活費</h3>
-              <div class="mrd-card-preview" id="mrd-budget-preview">月存 $3,000・每日生活費 $387</div>
+              <div class="mrd-card-preview" id="mrd-budget-preview">點此調整儲蓄節奏</div>
             </div>
             <span class="mrd-chevron" aria-hidden="true">⌄</span>
           </button>
 
           <div class="mrd-card-body">
-            <!-- Pre-filled Snack / Fun Budget Input -->
             <div class="mrd-snack-box">
               <div class="mrd-snack-l">
-                <div class="mrd-snack-t">🧋 每月零食／飲料預留金（先扣掉）</div>
-                <div class="mrd-snack-sub">先留一筆固定享樂額度，計畫才跑得久</div>
+                <div class="mrd-snack-t">${cfg.snackLabel}</div>
+                <div class="mrd-snack-sub">${cfg.snackSub}</div>
               </div>
               <div class="mrd-amt-wrap">
                 <span class="mrd-nt">$</span>
-                <input class="mrd-item-amt" id="mrd-snack-input" type="number" inputmode="numeric" min="0" step="100" value="1500" aria-label="每月零食預留金">
+                <input class="mrd-item-amt" id="mrd-snack-input" type="number" inputmode="numeric" min="0" step="100" value="${snackVal}" aria-label="每月享樂預留金">
               </div>
             </div>
 
-            <!-- Dual Live KPI Cards -->
             <div class="mrd-dual-kpi">
               <div class="mrd-kpi mrd-kpi--save">
                 <div class="mrd-kpi-k">每月預計儲蓄</div>
-                <div class="mrd-kpi-v" id="mrd-save-val">$3,000</div>
+                <div class="mrd-kpi-v" id="mrd-save-val">${formatGoalMoney(saveVal)}</div>
                 <div class="mrd-kpi-u">往右拉存更多</div>
               </div>
               <div class="mrd-kpi mrd-kpi--daily" id="mrd-daily-kpi">
                 <div class="mrd-kpi-k">每天可用生活費</div>
-                <div class="mrd-kpi-v" id="mrd-daily-val">$387</div>
+                <div class="mrd-kpi-v" id="mrd-daily-val">$0</div>
                 <div class="mrd-kpi-u">以每月 30 天試算</div>
               </div>
             </div>
 
-            <!-- Horizontal Slider -->
             <div class="mrd-range-wrap">
               <div class="mrd-range-head">
                 <span>往左：生活寬鬆</span>
                 <span>往右：存錢加速</span>
               </div>
-              <input class="mrd-range-input" id="mrd-save-slider" type="range" min="0" max="12000" step="500" value="3000" aria-label="調整每月儲蓄目標">
+              <input class="mrd-range-input" id="mrd-save-slider" type="range" min="0" max="50000" step="500" value="${saveVal}" aria-label="調整每月儲蓄目標">
               <div class="mrd-range-scale">
                 <span>$0</span>
-                <span id="mrd-slider-mid">$6,000</span>
-                <span id="mrd-slider-max">$12,000</span>
+                <span id="mrd-slider-mid">$10,000</span>
+                <span id="mrd-slider-max">$20,000</span>
               </div>
-              <div class="mrd-pace-bar" id="mrd-pace-bar">
-                🏃 穩健起步：保留零食金 $1,500，每天還有 $387 生活費
-              </div>
+              <div class="mrd-pace-bar" id="mrd-pace-bar">🏃 穩健起步中</div>
             </div>
           </div>
         </section>
@@ -3712,7 +5334,7 @@
                   <div class="mrd-switch-p">每天發送提醒通知提醒你來記帳，花 30 秒紀錄今日花費</div>
                 </div>
                 <span class="mrd-switch">
-                  <input type="checkbox" id="mrd-sw-remind" checked aria-label="開啟每日記帳提醒通知">
+                  <input type="checkbox" id="mrd-sw-remind" ${saved && saved.dailyReminder === false ? '' : 'checked'} aria-label="開啟每日記帳提醒通知">
                   <span class="mrd-switch-track"></span>
                 </span>
               </label>
@@ -3726,7 +5348,7 @@
                   <div class="mrd-switch-p">打開並持續記帳滿 1 個月，即可獲得 20 元柴寶幣獎勵</div>
                 </div>
                 <span class="mrd-switch">
-                  <input type="checkbox" id="mrd-sw-challenge" checked aria-label="參加連續記帳 1 個月領 20 柴寶幣挑戰">
+                  <input type="checkbox" id="mrd-sw-challenge" ${saved && saved.thirtyDayChallenge === false ? '' : 'checked'} aria-label="參加連續記帳 1 個月領 20 柴寶幣挑戰">
                   <span class="mrd-switch-track"></span>
                 </span>
               </label>
@@ -3738,31 +5360,24 @@
           </div>
         </section>
 
-        <!-- Custom Modular Tool Tray -->
+        <!-- Custom Modular Tool Tray (9 Blocks) -->
         <div class="mrd-tray" aria-label="自由組裝理財積木庫">
           <div class="mrd-tray-head">
-            <span class="mrd-tray-title">🧩 自由組裝理財積木</span>
+            <span class="mrd-tray-title">🧩 自由組裝理財積木（9 種可選）</span>
             <span class="mrd-tray-sub">點選即可放入或移出工作流</span>
           </div>
-          <div class="mrd-tray-chips">
-            <button class="mrd-tray-chip is-on" type="button" data-mod-toggle="emergency">✓ 緊急預備金設定器</button>
-            <button class="mrd-tray-chip is-on" type="button" data-mod-toggle="ratio">✓ 收支佔比圓餅圖</button>
-            <button class="mrd-tray-chip is-on" type="button" data-mod-toggle="dca">✓ 定期定額試算積木</button>
-          </div>
+          <div class="mrd-tray-chips">${trayChipsHtml}</div>
         </div>
 
-        <!-- Modular Block A: Emergency Fund Calculator -->
-        <div class="mrd-mod-slot" data-mod-slot="emergency">
-          <div class="mrd-block-conn" aria-hidden="true">
-            <span class="mrd-block-conn-line"></span>
-            <span class="mrd-block-conn-dot"></span>
-          </div>
+        <!-- Modular Block 1: Emergency Fund Calculator -->
+        <div class="mrd-mod-slot" data-mod-slot="emergency"${activeSet.has('emergency') ? '' : ' hidden'}>
+          <div class="mrd-block-conn" aria-hidden="true"><span class="mrd-block-conn-line"></span><span class="mrd-block-conn-dot"></span></div>
           <section class="mrd-card" id="mrd-mod-ef-card">
             <button class="mrd-card-toggle" type="button" data-card-collapse="mrd-mod-ef-card" aria-expanded="true">
               <div class="mrd-card-head-l">
                 <span class="mrd-phase-pill">🧩 自訂積木｜緊急預備金設定器</span>
                 <h3 class="mrd-card-h">鎖定 3～6 個月安全緩衝水位</h3>
-                <div class="mrd-card-preview" id="mrd-ef-preview">安全水位 $45,000（3 個月必要開銷）</div>
+                <div class="mrd-card-preview" id="mrd-ef-preview">安全水位計算中</div>
               </div>
               <span class="mrd-chevron" aria-hidden="true">⌄</span>
             </button>
@@ -3774,14 +5389,11 @@
                 </div>
                 <div class="mrd-amt-wrap">
                   <span class="mrd-nt">$</span>
-                  <input class="mrd-item-amt" id="mrd-ef-base" type="number" inputmode="numeric" min="0" step="500" value="15000" aria-label="每月必要開銷">
+                  <input class="mrd-item-amt" id="mrd-ef-base" type="number" inputmode="numeric" min="0" step="500" value="${cfg.efBase || 15000}" aria-label="每月必要開銷">
                 </div>
               </div>
               <div class="mrd-seg-row" role="group" aria-label="選擇緩衝月數">
-                <button class="mrd-seg-btn is-active" type="button" data-ef-months="3">3 個月</button>
-                <button class="mrd-seg-btn" type="button" data-ef-months="4">4 個月</button>
-                <button class="mrd-seg-btn" type="button" data-ef-months="5">5 個月</button>
-                <button class="mrd-seg-btn" type="button" data-ef-months="6">6 個月</button>
+                ${[3, 4, 5, 6].map((m) => `<button class="mrd-seg-btn${(cfg.efMonths || 3) === m ? ' is-active' : ''}" type="button" data-ef-months="${m}">${m} 個月</button>`).join('')}
               </div>
               <div class="mrd-dual-kpi" style="margin-bottom:0;">
                 <div class="mrd-kpi mrd-kpi--save">
@@ -3799,18 +5411,15 @@
           </section>
         </div>
 
-        <!-- Modular Block B: Spending Ratio Pie Chart & Alert Ring -->
-        <div class="mrd-mod-slot" data-mod-slot="ratio">
-          <div class="mrd-block-conn" aria-hidden="true">
-            <span class="mrd-block-conn-line"></span>
-            <span class="mrd-block-conn-dot"></span>
-          </div>
+        <!-- Modular Block 2: Spending Ratio Pie Chart -->
+        <div class="mrd-mod-slot" data-mod-slot="ratio"${activeSet.has('ratio') ? '' : ' hidden'}>
+          <div class="mrd-block-conn" aria-hidden="true"><span class="mrd-block-conn-line"></span><span class="mrd-block-conn-dot"></span></div>
           <section class="mrd-card" id="mrd-mod-ratio-card">
             <button class="mrd-card-toggle" type="button" data-card-collapse="mrd-mod-ratio-card" aria-expanded="true">
               <div class="mrd-card-head-l">
                 <span class="mrd-phase-pill">🧩 自訂積木｜收支佔比圓餅圖</span>
                 <h3 class="mrd-card-h">即時檢視固定支出・生活費・儲蓄比例</h3>
-                <div class="mrd-card-preview" id="mrd-ratio-preview">固定 36%・生活 52%・儲蓄 12%</div>
+                <div class="mrd-card-preview" id="mrd-ratio-preview">計算中</div>
               </div>
               <span class="mrd-chevron" aria-hidden="true">⌄</span>
             </button>
@@ -3818,42 +5427,30 @@
               <div class="mrd-donut-wrap">
                 <div class="mrd-donut" id="mrd-donut">
                   <div class="mrd-donut-hole">
-                    <div class="mrd-donut-pct" id="mrd-donut-save-pct">12%</div>
+                    <div class="mrd-donut-pct" id="mrd-donut-save-pct">0%</div>
                     <div class="mrd-donut-lbl">儲蓄率</div>
                   </div>
                 </div>
                 <div class="mrd-legend">
-                  <div class="mrd-leg-row">
-                    <span class="mrd-leg-l"><span class="mrd-leg-dot" style="background:#2563EB;"></span>固定大額支出</span>
-                    <strong id="mrd-leg-fixed">36%</strong>
-                  </div>
-                  <div class="mrd-leg-row">
-                    <span class="mrd-leg-l"><span class="mrd-leg-dot" style="background:#F59E0B;"></span>生活＋零食預算</span>
-                    <strong id="mrd-leg-living">52%</strong>
-                  </div>
-                  <div class="mrd-leg-row">
-                    <span class="mrd-leg-l"><span class="mrd-leg-dot" style="background:#16A34A;"></span>每月預計儲蓄</span>
-                    <strong id="mrd-leg-save">12%</strong>
-                  </div>
+                  <div class="mrd-leg-row"><span class="mrd-leg-l"><span class="mrd-leg-dot" style="background:#2563EB;"></span>固定大額支出</span><strong id="mrd-leg-fixed">0%</strong></div>
+                  <div class="mrd-leg-row"><span class="mrd-leg-l"><span class="mrd-leg-dot" style="background:#F59E0B;"></span>生活＋享樂預算</span><strong id="mrd-leg-living">0%</strong></div>
+                  <div class="mrd-leg-row"><span class="mrd-leg-l"><span class="mrd-leg-dot" style="background:#16A34A;"></span>每月預計儲蓄</span><strong id="mrd-leg-save">0%</strong></div>
                 </div>
               </div>
-              <div class="mrd-pace-bar" id="mrd-ratio-alert">✅ 固定支出低於 50%，收支比例健康！</div>
+              <div class="mrd-pace-bar" id="mrd-ratio-alert">✅ 收支比例分析中</div>
             </div>
           </section>
         </div>
 
-        <!-- Modular Block C: DCA Simulator (Education Mode) -->
-        <div class="mrd-mod-slot" data-mod-slot="dca">
-          <div class="mrd-block-conn" aria-hidden="true">
-            <span class="mrd-block-conn-line"></span>
-            <span class="mrd-block-conn-dot"></span>
-          </div>
+        <!-- Modular Block 3: DCA Simulator -->
+        <div class="mrd-mod-slot" data-mod-slot="dca"${activeSet.has('dca') ? '' : ' hidden'}>
+          <div class="mrd-block-conn" aria-hidden="true"><span class="mrd-block-conn-line"></span><span class="mrd-block-conn-dot"></span></div>
           <section class="mrd-card" id="mrd-mod-dca-card">
             <button class="mrd-card-toggle" type="button" data-card-collapse="mrd-mod-dca-card" aria-expanded="true">
               <div class="mrd-card-head-l">
                 <span class="mrd-phase-pill">🧩 自訂積木｜定期定額試算積木</span>
                 <h3 class="mrd-card-h">模擬長期紀律投入與複利情境</h3>
-                <div class="mrd-card-preview" id="mrd-dca-preview">月投 $3,000 × 2 年・情境試算 $75,558</div>
+                <div class="mrd-card-preview" id="mrd-dca-preview">計算中</div>
               </div>
               <span class="mrd-chevron" aria-hidden="true">⌄</span>
             </button>
@@ -3861,11 +5458,11 @@
               <div class="mrd-dca-grid">
                 <div class="mrd-dca-field">
                   <label for="mrd-dca-amt">每月投入金額（NT$）</label>
-                  <input id="mrd-dca-amt" type="number" inputmode="numeric" min="500" step="500" value="3000">
+                  <input id="mrd-dca-amt" type="number" inputmode="numeric" min="500" step="500" value="${cfg.dcaAmt || 3000}">
                 </div>
                 <div class="mrd-dca-field">
                   <label for="mrd-dca-yrs">投入年數（年）</label>
-                  <input id="mrd-dca-yrs" type="number" inputmode="numeric" min="1" max="30" step="1" value="2">
+                  <input id="mrd-dca-yrs" type="number" inputmode="numeric" min="1" max="30" step="1" value="${cfg.dcaYrs || 2}">
                 </div>
               </div>
               <div class="mrd-seg-row" role="group" aria-label="選擇情境年化假設">
@@ -3875,21 +5472,237 @@
               </div>
               <div class="mrd-dca-bars">
                 <div>
-                  <div class="mrd-dca-bar-h">
-                    <span>累計投入本金</span>
-                    <strong id="mrd-dca-principal">$72,000</strong>
-                  </div>
+                  <div class="mrd-dca-bar-h"><span>累計投入本金</span><strong id="mrd-dca-principal">$0</strong></div>
                   <div class="mrd-dca-track"><div class="mrd-dca-fill" id="mrd-dca-bar-p" style="width:95%;background:#93C5FD;"></div></div>
                 </div>
                 <div>
-                  <div class="mrd-dca-bar-h">
-                    <span>情境試算總額（含複利假設）</span>
-                    <strong style="color:#15803D;" id="mrd-dca-total">$75,558</strong>
-                  </div>
+                  <div class="mrd-dca-bar-h"><span>情境試算總額（含複利假設）</span><strong style="color:#15803D;" id="mrd-dca-total">$0</strong></div>
                   <div class="mrd-dca-track"><div class="mrd-dca-fill" id="mrd-dca-bar-t" style="width:100%;background:#16A34A;"></div></div>
                 </div>
               </div>
               <p class="mrd-dca-note">※ 以上為定期定額複利教學試算，假設年化報酬率僅供理解複利概念，實際市場具波動與虧損風險，不保證獲利。</p>
+            </div>
+          </section>
+        </div>
+
+        <!-- Modular Block 4: Goal Cost Breakdown -->
+        <div class="mrd-mod-slot" data-mod-slot="breakdown"${activeSet.has('breakdown') ? '' : ' hidden'}>
+          <div class="mrd-block-conn" aria-hidden="true"><span class="mrd-block-conn-line"></span><span class="mrd-block-conn-dot"></span></div>
+          <section class="mrd-card" id="mrd-mod-bd-card">
+            <button class="mrd-card-toggle" type="button" data-card-collapse="mrd-mod-bd-card" aria-expanded="true">
+              <div class="mrd-card-head-l">
+                <span class="mrd-phase-pill">🧩 自訂積木｜目標費用拆解積木</span>
+                <h3 class="mrd-card-h">${cfg.breakdownTitle || '目標費用明細拆解'}</h3>
+                <div class="mrd-card-preview" id="mrd-bd-preview">明細加總計算中</div>
+              </div>
+              <span class="mrd-chevron" aria-hidden="true">⌄</span>
+            </button>
+            <div class="mrd-card-body">
+              <p class="mrd-edit-hint">把目標拆成具體細項（包含緩衝金與隱藏成本），可直接改金額或新增項目。</p>
+              <div class="mrd-rows" id="mrd-bd-list">${breakdownRows}</div>
+              <button class="mrd-add-btn" id="mrd-add-bd" type="button"><span>＋</span><span>新增費用細項</span></button>
+              <div class="mrd-summary" style="margin-top:10px;">
+                <div class="mrd-sum-row"><span>明細加總（含緩衝／額外成本）</span><strong id="mrd-bd-sum">$0</strong></div>
+                <div class="mrd-sum-row mrd-sum-row--net"><span>依目前月存速度預估達成</span><strong id="mrd-bd-eta">計算中</strong></div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Modular Block 5: Bonus & Extra Income Booster -->
+        <div class="mrd-mod-slot" data-mod-slot="bonus"${activeSet.has('bonus') ? '' : ' hidden'}>
+          <div class="mrd-block-conn" aria-hidden="true"><span class="mrd-block-conn-line"></span><span class="mrd-block-conn-dot"></span></div>
+          <section class="mrd-card" id="mrd-mod-bonus-card">
+            <button class="mrd-card-toggle" type="button" data-card-collapse="mrd-mod-bonus-card" aria-expanded="true">
+              <div class="mrd-card-head-l">
+                <span class="mrd-phase-pill">🧩 自訂積木｜獎金／額外收入提撥</span>
+                <h3 class="mrd-card-h">年終與獎金按比例投入・加速達標</h3>
+                <div class="mrd-card-preview" id="mrd-bonus-preview">計算中</div>
+              </div>
+              <span class="mrd-chevron" aria-hidden="true">⌄</span>
+            </button>
+            <div class="mrd-card-body">
+              <div class="mrd-snack-box" style="background:#FFFBEB;border-color:#FDE68A;">
+                <div class="mrd-snack-l">
+                  <div class="mrd-snack-t" style="color:#92400E;">🎁 每年預期獎金／額外收入</div>
+                  <div class="mrd-snack-sub" style="color:#A16207;">年終、績效獎金、獎學金或兼職進帳</div>
+                </div>
+                <div class="mrd-amt-wrap">
+                  <span class="mrd-nt">$</span>
+                  <input class="mrd-item-amt" id="mrd-bonus-amt" type="number" inputmode="numeric" min="0" step="1000" value="${cfg.bonusDefault || 30000}" aria-label="每年獎金金額">
+                </div>
+              </div>
+              <div class="mrd-range-wrap" style="margin-bottom:10px;">
+                <div class="mrd-range-head">
+                  <span>提撥至目標專戶比例</span>
+                  <strong id="mrd-bonus-pct-lbl" style="color:#1D63B8;">${cfg.bonusPct || 50}%</strong>
+                </div>
+                <input class="mrd-range-input" id="mrd-bonus-pct" type="range" min="10" max="100" step="5" value="${cfg.bonusPct || 50}" aria-label="獎金提撥比例">
+              </div>
+              <div class="mrd-dual-kpi" style="margin-bottom:0;">
+                <div class="mrd-kpi mrd-kpi--save">
+                  <div class="mrd-kpi-k">每年額外存入</div>
+                  <div class="mrd-kpi-v" id="mrd-bonus-yearly">$0</div>
+                  <div class="mrd-kpi-u">保留其餘犒賞自己</div>
+                </div>
+                <div class="mrd-kpi mrd-kpi--daily">
+                  <div class="mrd-kpi-k">預估可提早達標</div>
+                  <div class="mrd-kpi-v" id="mrd-bonus-saved-months">0 個月</div>
+                  <div class="mrd-kpi-u">依目標金額試算</div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Modular Block 6: Loan & Holding Cost Stress Test -->
+        <div class="mrd-mod-slot" data-mod-slot="loan"${activeSet.has('loan') ? '' : ' hidden'}>
+          <div class="mrd-block-conn" aria-hidden="true"><span class="mrd-block-conn-line"></span><span class="mrd-block-conn-dot"></span></div>
+          <section class="mrd-card" id="mrd-mod-loan-card">
+            <button class="mrd-card-toggle" type="button" data-card-collapse="mrd-mod-loan-card" aria-expanded="true">
+              <div class="mrd-card-head-l">
+                <span class="mrd-phase-pill">🧩 自訂積木｜貸款與持有成本壓力測試</span>
+                <h3 class="mrd-card-h">${loan.label || '示範貸款與每月持有費試算'}</h3>
+                <div class="mrd-card-preview" id="mrd-loan-preview">計算中</div>
+              </div>
+              <span class="mrd-chevron" aria-hidden="true">⌄</span>
+            </button>
+            <div class="mrd-card-body">
+              <div class="mrd-dca-grid">
+                <div class="mrd-dca-field">
+                  <label for="mrd-loan-principal">預計貸款本金（NT$）</label>
+                  <input id="mrd-loan-principal" type="number" inputmode="numeric" min="0" step="10000" value="${loan.principal}">
+                </div>
+                <div class="mrd-dca-field">
+                  <label for="mrd-loan-rate">假設年利率（%）</label>
+                  <input id="mrd-loan-rate" type="number" inputmode="decimal" min="0" max="20" step="0.1" value="${loan.rate}">
+                </div>
+                <div class="mrd-dca-field">
+                  <label for="mrd-loan-term">貸款期數（月）</label>
+                  <input id="mrd-loan-term" type="number" inputmode="numeric" min="6" max="480" step="6" value="${loan.term}">
+                </div>
+                <div class="mrd-dca-field">
+                  <label for="mrd-loan-ongoing">每月持有費（養車／管理）</label>
+                  <input id="mrd-loan-ongoing" type="number" inputmode="numeric" min="0" step="500" value="${loan.ongoing}">
+                </div>
+              </div>
+              <div class="mrd-dual-kpi" style="margin-top:10px;">
+                <div class="mrd-kpi mrd-kpi--save">
+                  <div class="mrd-kpi-k">每月本息＋持有費</div>
+                  <div class="mrd-kpi-v" id="mrd-loan-total-mo">$0</div>
+                  <div class="mrd-kpi-u" id="mrd-loan-pmt-sub">本息約 $0</div>
+                </div>
+                <div class="mrd-kpi mrd-kpi--daily" id="mrd-loan-ratio-kpi">
+                  <div class="mrd-kpi-k">佔每月收入比例</div>
+                  <div class="mrd-kpi-v" id="mrd-loan-ratio">0%</div>
+                  <div class="mrd-kpi-u" id="mrd-loan-int-sub">總利息約 $0</div>
+                </div>
+              </div>
+              <div class="mrd-pace-bar" id="mrd-loan-alert">試算中</div>
+              <p class="mrd-dca-note">※ 依責任金融原則，本積木採固定利率本息平均攤還教學試算，利率為假設值，並非銀行報價或核貸承諾。</p>
+            </div>
+          </section>
+        </div>
+
+        <!-- Modular Block 7: Interactive Pre-Action Checklist -->
+        <div class="mrd-mod-slot" data-mod-slot="checklist"${activeSet.has('checklist') ? '' : ' hidden'}>
+          <div class="mrd-block-conn" aria-hidden="true"><span class="mrd-block-conn-line"></span><span class="mrd-block-conn-dot"></span></div>
+          <section class="mrd-card" id="mrd-mod-check-card">
+            <button class="mrd-card-toggle" type="button" data-card-collapse="mrd-mod-check-card" aria-expanded="true">
+              <div class="mrd-card-head-l">
+                <span class="mrd-phase-pill">🧩 自訂積木｜行前／購前檢核清單</span>
+                <h3 class="mrd-card-h">出發或做決定前，逐項打勾確認</h3>
+                <div class="mrd-card-preview" id="mrd-check-preview">已完成 0 / ${checks.length} 項</div>
+              </div>
+              <span class="mrd-chevron" aria-hidden="true">⌄</span>
+            </button>
+            <div class="mrd-card-body">
+              <div class="mrd-check-list" id="mrd-check-list">${checkItemsHtml}</div>
+              <div class="mrd-check-add">
+                <input id="mrd-check-input" type="text" maxlength="60" placeholder="新增自訂檢核項目，例如：辦好旅平險…">
+                <button id="mrd-check-add-btn" type="button">＋ 加入</button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Modular Block 8: FX Batch Conversion -->
+        <div class="mrd-mod-slot" data-mod-slot="fx"${activeSet.has('fx') ? '' : ' hidden'}>
+          <div class="mrd-block-conn" aria-hidden="true"><span class="mrd-block-conn-line"></span><span class="mrd-block-conn-dot"></span></div>
+          <section class="mrd-card" id="mrd-mod-fx-card">
+            <button class="mrd-card-toggle" type="button" data-card-collapse="mrd-mod-fx-card" aria-expanded="true">
+              <div class="mrd-card-head-l">
+                <span class="mrd-phase-pill">🧩 自訂積木｜外幣分批換匯積木</span>
+                <h3 class="mrd-card-h">分批換匯分散匯率波動風險</h3>
+                <div class="mrd-card-preview" id="mrd-fx-preview">計算中</div>
+              </div>
+              <span class="mrd-chevron" aria-hidden="true">⌄</span>
+            </button>
+            <div class="mrd-card-body">
+              <div class="mrd-seg-row" role="group" aria-label="選擇目標外幣">
+                <button class="mrd-seg-btn${fx.currency === 'JPY' ? ' is-active' : ''}" type="button" data-fx-ccy="JPY" data-fx-rate="0.215">JPY 日圓</button>
+                <button class="mrd-seg-btn${fx.currency === 'USD' ? ' is-active' : ''}" type="button" data-fx-ccy="USD" data-fx-rate="32.5">USD 美元</button>
+                <button class="mrd-seg-btn${fx.currency === 'EUR' ? ' is-active' : ''}" type="button" data-fx-ccy="EUR" data-fx-rate="35.0">EUR 歐元</button>
+                <button class="mrd-seg-btn${fx.currency === 'KRW' ? ' is-active' : ''}" type="button" data-fx-ccy="KRW" data-fx-rate="0.024">KRW 韓元</button>
+              </div>
+              <div class="mrd-dca-grid">
+                <div class="mrd-dca-field">
+                  <label for="mrd-fx-amt">目標外幣金額（<span id="mrd-fx-ccy-lbl">${fx.currency}</span>）</label>
+                  <input id="mrd-fx-amt" type="number" inputmode="numeric" min="0" step="1000" value="${fx.foreignAmt}">
+                </div>
+                <div class="mrd-dca-field">
+                  <label for="mrd-fx-rate">參考匯率（台幣／外幣）</label>
+                  <input id="mrd-fx-rate" type="number" inputmode="decimal" min="0.001" step="0.005" value="${fx.rate}">
+                </div>
+              </div>
+              <div class="mrd-seg-row" role="group" aria-label="分批次數" style="margin-top:8px;">
+                ${[2, 3, 6].map((b) => `<button class="mrd-seg-btn${(fx.batches || 3) === b ? ' is-active' : ''}" type="button" data-fx-batches="${b}">分 ${b} 批換匯</button>`).join('')}
+              </div>
+              <div class="mrd-dual-kpi" style="margin-bottom:0;">
+                <div class="mrd-kpi mrd-kpi--save">
+                  <div class="mrd-kpi-k">預估總台幣成本</div>
+                  <div class="mrd-kpi-v" id="mrd-fx-twd">$0</div>
+                  <div class="mrd-kpi-u">依參考匯率試算</div>
+                </div>
+                <div class="mrd-kpi mrd-kpi--daily">
+                  <div class="mrd-kpi-k">每批換匯建議</div>
+                  <div class="mrd-kpi-v" id="mrd-fx-batch">$0</div>
+                  <div class="mrd-kpi-u" id="mrd-fx-batch-sub">分 ${fx.batches || 3} 批投入</div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Modular Block 9: Payday Auto-Split Rule -->
+        <div class="mrd-mod-slot" data-mod-slot="autosplit"${activeSet.has('autosplit') ? '' : ' hidden'}>
+          <div class="mrd-block-conn" aria-hidden="true"><span class="mrd-block-conn-line"></span><span class="mrd-block-conn-dot"></span></div>
+          <section class="mrd-card" id="mrd-mod-split-card">
+            <button class="mrd-card-toggle" type="button" data-card-collapse="mrd-mod-split-card" aria-expanded="true">
+              <div class="mrd-card-head-l">
+                <span class="mrd-phase-pill">🧩 自訂積木｜發薪日自動分帳規則</span>
+                <h3 class="mrd-card-h">發薪日「先存再花」三帳戶分流</h3>
+                <div class="mrd-card-preview" id="mrd-split-preview">計算中</div>
+              </div>
+              <span class="mrd-chevron" aria-hidden="true">⌄</span>
+            </button>
+            <div class="mrd-card-body">
+              <div class="mrd-review-row" style="margin-bottom:8px;">
+                <label class="mrd-review-label" for="mrd-payday-select" style="color:#142238;">📅 每月發薪／入帳日</label>
+                <select class="mrd-review-select" id="mrd-payday-select" style="background:#F8FAFC;color:#142238;border:1px solid #CBD5E1;">
+                  ${[1, 5, 10, 15, 25, 28].map((d) => `<option value="${d}"${(cfg.payday || 5) === d ? ' selected' : ''}>每月 ${d} 號自動分帳</option>`).join('')}
+                </select>
+              </div>
+              <div class="mrd-split-bar" aria-hidden="true">
+                <div class="mrd-split-seg" id="mrd-split-bar-fixed" style="width:40%;background:#2563EB;"></div>
+                <div class="mrd-split-seg" id="mrd-split-bar-save" style="width:20%;background:#16A34A;"></div>
+                <div class="mrd-split-seg" id="mrd-split-bar-live" style="width:40%;background:#F59E0B;"></div>
+              </div>
+              <div class="mrd-split-grid">
+                <div class="mrd-split-row"><span>🔵 帳單固定帳戶（房租／水電）</span><strong id="mrd-split-fixed">$0</strong></div>
+                <div class="mrd-split-row"><span>🟢 夢想目標專戶（自動先轉存）</span><strong id="mrd-split-save">$0</strong></div>
+                <div class="mrd-split-row"><span>🟠 日常生活與享樂帳戶</span><strong id="mrd-split-live">$0</strong></div>
+              </div>
             </div>
           </section>
         </div>
@@ -3911,7 +5724,7 @@
             </div>
           </div>
           <p class="mrd-ai-next-p">
-            把這塊積木放上後，第 1 個月的工作流就先停在這裡。後面的遠期目標暫不展開，等下個月指定日期由 AI 柴寶自動幫你複盤，再接上下一階段的積木。
+            把這塊積木放上後，第 1 個月的工作流就先停在這裡。等下個月指定日期由 AI 柴寶自動幫你複盤，再依實際進度接上下一階段積木。
           </p>
 
           <label class="mrd-switch-item" id="mrd-ai-sw-row" style="background:rgba(255,255,255,0.14);border-color:rgba(255,255,255,0.3);margin-bottom:12px;">
@@ -3922,7 +5735,7 @@
               <div class="mrd-switch-p" style="color:rgba(255,255,255,0.86);">打開才會於指定日期通知並啟動 AI 複盤；關閉則不會自動複盤</div>
             </div>
             <span class="mrd-switch">
-              <input type="checkbox" id="mrd-sw-ai-review" checked aria-label="開啟下個月 AI 複盤通知">
+              <input type="checkbox" id="mrd-sw-ai-review" ${saved && saved.aiReviewEnabled === false ? '' : 'checked'} aria-label="開啟下個月 AI 複盤通知">
               <span class="mrd-switch-track"></span>
             </span>
           </label>
@@ -3933,7 +5746,8 @@
               <select class="mrd-review-select" id="mrd-review-day" aria-label="選擇下個月複盤日期">
                 ${Array.from({ length: 28 }, (_, i) => {
                   const d = i + 1;
-                  return `<option value="${d}"${d === 1 ? ' selected' : ''}>下個月 ${d} 號</option>`;
+                  const sel = ((saved && saved.aiReviewDayNextMonth) || 1) === d;
+                  return `<option value="${d}"${sel ? ' selected' : ''}>下個月 ${d} 號</option>`;
                 }).join('')}
               </select>
             </div>
@@ -3951,7 +5765,7 @@
           </div>
         </section>
 
-        <!-- Month 2~24 AI Long-Term Plan Block (shown in longterm mode) -->
+        <!-- Long-Term AI Plan Block (shown in longterm mode) -->
         <div id="mrd-longterm-wrap" hidden>
           <div class="mrd-block-conn" aria-hidden="true">
             <span class="mrd-block-conn-line"></span>
@@ -3961,9 +5775,9 @@
           <section class="mrd-card" id="mrd-longterm-card">
             <button class="mrd-card-toggle" id="mrd-longterm-toggle" type="button" aria-expanded="true">
               <div class="mrd-card-head-l">
-                <span class="mrd-phase-pill">第 2～24 個月｜AI 已生成遠期目標</span>
+                <span class="mrd-phase-pill">${cfg.stageLabelLT}｜AI 已生成遠期目標</span>
                 <h3 class="mrd-card-h">每月執行節奏與 3 階段里程碑</h3>
-                <div class="mrd-card-preview">月存 $6,000・享樂金 $1,500・目標 NT$300,000</div>
+                <div class="mrd-card-preview">${cfg.ltSummary}</div>
               </div>
               <span class="mrd-chevron" aria-hidden="true">⌄</span>
             </button>
@@ -3972,66 +5786,67 @@
               <div class="mrd-lt-routine">
                 <div class="mrd-lt-routine-t">🔁 每月固定執行節奏（依第 1 個月複盤結果調整）</div>
                 <ul class="mrd-lt-routine-ul">
-                  <li>生活費／打工薪資入帳自動轉存 <strong>$6,000</strong> 至目標專戶</li>
-                  <li>固定保留 <strong>$1,500</strong> 零食與飲料享樂預算，維持零壓力</li>
-                  <li>每月指定日由 AI 柴寶自動檢視進度並提醒是否微調</li>
+                  ${(cfg.ltRoutine || []).map((li) => `<li>${li}</li>`).join('')}
                 </ul>
               </div>
 
               <div class="mrd-lt-list">
-                <div class="mrd-lt-item">
-                  <div class="mrd-lt-top">
-                    <span class="mrd-lt-step">階段 1｜第 2～6 個月（習慣穩固期）</span>
-                    <span class="mrd-lt-badge">🪙 +20 柴寶幣</span>
+                ${(cfg.ltStages || []).map((st) => `
+                  <div class="mrd-lt-item">
+                    <div class="mrd-lt-top">
+                      <span class="mrd-lt-step">${st.step}</span>
+                      <span class="mrd-lt-badge">${st.badge}</span>
+                    </div>
+                    <p class="mrd-lt-desc">${st.desc}</p>
                   </div>
-                  <p class="mrd-lt-desc">先存滿 3 個月緊急預備金，維持每週記帳檢視，確認每月 $6,000 儲蓄節奏可長期負擔。</p>
-                </div>
-                <div class="mrd-lt-item">
-                  <div class="mrd-lt-top">
-                    <span class="mrd-lt-step">階段 2｜第 7～18 個月（認識工具期）</span>
-                    <span class="mrd-lt-badge">🪙 +30 柴寶幣</span>
-                  </div>
-                  <p class="mrd-lt-desc">完成風險屬性與工具認識後，以部分閒置資金嘗試小額定期定額累積（投資具波動風險，不保證獲利）。</p>
-                </div>
-                <div class="mrd-lt-item">
-                  <div class="mrd-lt-top">
-                    <span class="mrd-lt-step">階段 3｜第 19～24 個月（畢業衝刺期）</span>
-                    <span class="mrd-lt-badge">🏁 目標 $300,000</span>
-                  </div>
-                  <p class="mrd-lt-desc">搭配寒暑假打工與獎學金加成，檢視總進度並穩步衝過畢業前第一桶金終點線。</p>
-                </div>
+                `).join('')}
               </div>
             </div>
           </section>
         </div>
 
         <button class="mrd-launch-btn" id="mrd-save-all-btn" type="button" style="margin-top:4px;">
-          <span>💾 儲存設定</span>
+          <span>💾 儲存並加入我的馬拉松</span>
         </button>
 
-        <p class="mr-disclaimer">以上收支欄位僅供個人理財馬拉松試算與規劃使用，資料保留於本機，不會取代正式銀行審核。</p>
+        <section class="mrd-ad-section" id="mrd-context-ads" aria-label="專屬情境推薦服務">
+          ${buildContextAdsHTML({ baseId: cfg.id, title: titleVal, activeModules: Array.from(activeSet) })}
+        </section>
+
+        <p class="mr-disclaimer">以上收支與積木試算僅供個人理財馬拉松規劃使用，資料保留於本機，不代表實際扣款或銀行核貸承諾。</p>
       </div>
     `;
   }
 
-  function openStudentPlan(mode) {
+  function openPlanWorkflow(planId, mode, opts) {
     const host = document.getElementById('bk-marathon');
     if (!host) return;
+    const baseCfg = PLAN_WORKFLOW_CONFIGS[planId] || PLAN_WORKFLOW_CONFIGS['student-first-pot'];
+    const options = opts || {};
+    const saveKey = options.savedKey || (baseCfg.isCustom ? `custom-${Date.now()}` : baseCfg.id);
+    const existing = savedWorkflowPlans[saveKey] || null;
+    const cfg = options.customName
+      ? Object.assign({}, baseCfg, { title: options.customName })
+      : baseCfg;
+
     let overlay = host.querySelector('#mr-student-plan');
-    if (!overlay) {
-      overlay = document.createElement('div');
-      overlay.id = 'mr-student-plan';
-      overlay.className = 'mrd-overlay';
-      overlay.innerHTML = buildStudentPlanHTML();
-      host.appendChild(overlay);
-      bindStudentPlanEvents(overlay);
-    }
+    if (overlay) overlay.remove();
+    overlay = document.createElement('div');
+    overlay.id = 'mr-student-plan';
+    overlay.className = 'mrd-overlay';
+    overlay.innerHTML = buildPlanWorkflowHTML(cfg, existing);
+    host.appendChild(overlay);
+    bindStudentPlanEvents(overlay, cfg, saveKey);
     overlay.hidden = false;
     if (typeof overlay._setMode === 'function') {
       overlay._setMode(mode === 'longterm' ? 'longterm' : 'month1');
     }
     const scroller = overlay.querySelector('#mrd-scroll');
     if (scroller) scroller.scrollTop = 0;
+  }
+
+  function openStudentPlan(mode) {
+    openPlanWorkflow('student-first-pot', mode);
   }
 
   function closeStudentPlan() {
@@ -4070,18 +5885,29 @@
     `).join('');
   }
 
-  function openPlanOverview(mode) {
+  function openPlanOverview(mode, saveKey) {
     const host = document.getElementById('bk-marathon');
     if (!host) return;
     const isLT = mode === 'longterm';
-    const m1 = SB.marathon.studentPlanMonth1 || {};
-    const saveAmt = isLT ? 6000 : (m1.monthlySavingsTarget ?? 3000);
-    const snackAmt = m1.snackBudget ?? 1500;
+    const saved = saveKey ? savedWorkflowPlans[saveKey] : null;
+    const baseId = (saved && saved.baseId) || 'student-first-pot';
+    const cfg = PLAN_WORKFLOW_CONFIGS[baseId] || PLAN_WORKFLOW_CONFIGS['student-first-pot'];
+    const m1 = saved || SB.marathon.studentPlanMonth1 || {};
+    const planTitle = (saved && saved.title) || cfg.title;
+    const targetAmt = (saved && saved.targetAmount) || cfg.targetAmount || 300000;
+    const totalMonths = (saved && saved.totalMonths) || cfg.totalMonths || 24;
+    const saveAmt = saved
+      ? (saved.monthlySavingsTarget ?? cfg.defaultSave)
+      : (isLT ? 6000 : (m1.monthlySavingsTarget ?? 3000));
+    const snackAmt = m1.snackBudget ?? cfg.defaultSnack ?? 1500;
     const reviewDay = m1.aiReviewDayNextMonth ?? 1;
+    const activeMods = Array.isArray(m1.activeModules) ? m1.activeModules : (cfg.defaultModules || []);
     const days = isLT ? 45 : 18;
     const rate = isLT ? 95 : 92;
-    const remainDays = 730 - days;
+    const remainDays = Math.max(0, totalMonths * 30 - days);
     const fmtN = (n) => '$' + Math.round(n).toLocaleString('en-US');
+    const heroThemeClass = cfg.theme && cfg.theme !== 'student' ? ` mrd-hero-banner--${cfg.theme}` : '';
+    const modLabelMap = Object.fromEntries(WORKFLOW_MODULE_META.map((m) => [m.key, m.label]));
 
     let overlay = host.querySelector('#mr-plan-overview');
     if (!overlay) {
@@ -4100,9 +5926,9 @@
       </div>
 
       <div class="mrd-scroll">
-        <div class="mrd-hero-banner">
-          <span class="mrd-hero-kicker">${isLT ? '✨ AI 已複盤｜第 2～24 個月' : '🎓 第 1 個月起步'}</span>
-          <h2 class="mrd-hero-title">畢業前存到第一桶金</h2>
+        <div class="mrd-hero-banner${heroThemeClass}">
+          <span class="mrd-hero-kicker">${isLT ? `✨ AI 已複盤｜${cfg.stageLabelLT || '遠期階段'}` : `${cfg.icon} 第 1 個月起步`}</span>
+          <h2 class="mrd-hero-title">${planTitle}</h2>
           <p class="mrd-hero-sub">目前為唯讀查看模式，讓你一眼掌握進行天數、目標達標率與距離達成剩餘天數。</p>
           <div class="mrd-hero-board">
             <div class="mrd-hero-board-grid" style="grid-template-columns:repeat(3,1fr);gap:6px;">
@@ -4124,7 +5950,7 @@
             </div>
             <div class="mrd-hb-foot">
               <span>遵循計畫達標率 ${rate}%</span>
-              <span>目標 $300,000</span>
+              <span>目標 ${fmtN(targetAmt)}</span>
             </div>
           </div>
         </div>
@@ -4189,10 +6015,8 @@
             <span class="mrv-pill">① 動態收支盤點</span>
             <span class="mrv-pill">② 儲蓄 × 日生活費拉桿</span>
             <span class="mrv-pill">③ 每日記帳提醒開關</span>
-            <span class="mrv-pill">④ 緊急預備金設定器</span>
-            <span class="mrv-pill">⑤ 收支佔比圓餅圖</span>
-            <span class="mrv-pill">⑥ 定期定額試算積木</span>
-            <span class="mrv-pill">⑦ AI 下月 ${reviewDay} 號複盤積木</span>
+            ${activeMods.map((k) => `<span class="mrv-pill">🧩 ${modLabelMap[k] || k}</span>`).join('')}
+            <span class="mrv-pill">⏹️ AI 下月 ${reviewDay} 號複盤積木</span>
           </div>
         </section>
 
@@ -4229,9 +6053,14 @@
             <p class="mrp-ai-res-p" id="mrv-ai-reply-text" style="margin-bottom:0;"></p>
           </div>
         </div>
+
+        <section class="mrd-ad-section" id="mrv-context-ads" aria-label="專屬情境推薦服務">
+          ${buildContextAdsHTML({ baseId, title: planTitle, activeModules: activeMods })}
+        </section>
       </div>
     `;
     overlay.hidden = false;
+    bindContextAdClicks(overlay);
     const mTip = overlay.querySelector('#mrv-matrix-tip');
     const mCells = Array.from(overlay.querySelectorAll('.mrv-mcell'));
     const mpTitle = overlay.querySelector('#mrv-mp-title');
@@ -4293,7 +6122,7 @@
     if (eBtn) {
       eBtn.addEventListener('click', () => {
         closePlanOverview();
-        openStudentPlan(isLT ? 'longterm' : 'month1');
+        openPlanWorkflow(baseId, isLT ? 'longterm' : 'month1', saveKey ? { savedKey: saveKey } : undefined);
       });
     }
 
@@ -4349,7 +6178,9 @@
     if (overlay) overlay.hidden = true;
   }
 
-  function bindStudentPlanEvents(overlay) {
+  function bindStudentPlanEvents(overlay, cfgArg, saveKeyArg) {
+    const cfg = cfgArg || PLAN_WORKFLOW_CONFIGS['student-first-pot'];
+    const saveKey = saveKeyArg || cfg.id;
     const closeBtn = overlay.querySelector('#mrd-close-btn');
     if (closeBtn) closeBtn.addEventListener('click', closeStudentPlan);
 
@@ -4357,36 +6188,82 @@
     const ltWrap = overlay.querySelector('#mrd-longterm-wrap');
     const ltCard = overlay.querySelector('#mrd-longterm-card');
     const ltToggle = overlay.querySelector('#mrd-longterm-toggle');
+    const topTitleEl = overlay.querySelector('#mrd-top-title');
+    const heroTitleEl = overlay.querySelector('#mrd-hero-title');
     const topStage = overlay.querySelector('#mrd-top-stage');
     const heroSub = overlay.querySelector('#mrd-hero-sub');
     const hbDaysEl = overlay.querySelector('#mrd-hb-days');
     const hbRateEl = overlay.querySelector('#mrd-hb-rate');
     const hbFillEl = overlay.querySelector('#mrd-hb-fill');
     const hbSavedEl = overlay.querySelector('#mrd-hb-saved');
+    const hbTargetEl = overlay.querySelector('#mrd-hb-target');
+    const customNameInput = overlay.querySelector('#mrd-custom-name');
+    const customTargetInput = overlay.querySelector('#mrd-custom-target');
+    const customMonthsInput = overlay.querySelector('#mrd-custom-months');
     let currentMode = 'month1';
+
+    function getTargetAmount() {
+      if (customTargetInput) {
+        const v = Number(customTargetInput.value);
+        if (Number.isFinite(v) && v >= 1000) return v;
+      }
+      return cfg.targetAmount || 100000;
+    }
+
+    function getTotalMonths() {
+      if (customMonthsInput) {
+        const v = Number(customMonthsInput.value);
+        if (Number.isFinite(v) && v >= 1) return Math.min(360, Math.round(v));
+      }
+      return cfg.totalMonths || 12;
+    }
 
     function syncHeroBoard(saveTarget) {
       const days = currentMode === 'longterm' ? 45 : 18;
-      const baseSaved = 100000;
-      const monthly = typeof saveTarget === 'number' ? saveTarget : (saveSlider ? Number(saveSlider.value) : 3000);
+      const baseSaved = cfg.baseSaved || 0;
+      const targetAmt = getTargetAmount();
+      const monthly = typeof saveTarget === 'number' ? saveTarget : (saveSlider ? Number(saveSlider.value) : (cfg.defaultSave || 3000));
       const accumulated = Math.round(baseSaved + (monthly * (days / 30)));
-      const rate = Math.min(100, Math.max(0, Math.round((accumulated / 300000) * 100)));
+      const rate = Math.min(100, Math.max(0, Math.round((accumulated / Math.max(1, targetAmt)) * 100)));
       if (hbDaysEl) hbDaysEl.textContent = `第 ${days} 天`;
       if (hbRateEl) hbRateEl.textContent = `${rate}%`;
       if (hbFillEl) hbFillEl.style.width = `${rate}%`;
       if (hbSavedEl) hbSavedEl.textContent = `目前累積約 $${accumulated.toLocaleString('en-US')}`;
+      if (hbTargetEl) hbTargetEl.textContent = `目標 $${Math.round(targetAmt).toLocaleString('en-US')}`;
     }
+
+    if (customNameInput) {
+      customNameInput.addEventListener('input', () => {
+        const v = customNameInput.value.trim() || '我的專屬存錢計畫';
+        if (heroTitleEl) heroTitleEl.textContent = v;
+        if (topTitleEl) topTitleEl.textContent = v;
+        syncContextAds();
+      });
+    }
+
+    const contextAdsEl = overlay.querySelector('#mrd-context-ads');
+    function syncContextAds() {
+      if (!contextAdsEl) return;
+      const curTitle = customNameInput ? (customNameInput.value.trim() || cfg.title) : cfg.title;
+      const curMods = Array.from(overlay.querySelectorAll('[data-mod-slot]'))
+        .filter((slot) => !slot.hidden)
+        .map((slot) => slot.getAttribute('data-mod-slot'));
+      contextAdsEl.innerHTML = buildContextAdsHTML({ baseId: cfg.id, title: curTitle, activeModules: curMods });
+    }
+    bindContextAdClicks(overlay);
+    if (customTargetInput) customTargetInput.addEventListener('input', () => { syncHeroBoard(); syncModBlocks(); });
+    if (customMonthsInput) customMonthsInput.addEventListener('input', () => { syncHeroBoard(); syncModBlocks(); });
 
     function setMode(mode) {
       currentMode = mode === 'longterm' ? 'longterm' : 'month1';
       const isLT = currentMode === 'longterm';
       modeBtns.forEach((b) => b.classList.toggle('is-active', b.getAttribute('data-mrd-mode') === currentMode));
       if (ltWrap) ltWrap.hidden = !isLT;
-      if (topStage) topStage.textContent = isLT ? '第 2～24 月' : '第 1 個月';
+      if (topStage) topStage.textContent = isLT ? (cfg.stageLabelLT || `第 2～${getTotalMonths()} 月`) : '第 1 個月';
       if (heroSub) {
         heroSub.textContent = isLT
-          ? '已完成第 1 個月複盤！AI 柴寶已為你展開第 2～24 個月每月執行節奏與階段里程碑，所有數字仍可隨時動態調整。'
-          : '先從第 1 個月開始盤點每月收入與固定大額支出；卡片上所有數字都能隨時或每月回來動態修改，即時重新試算。';
+          ? `已完成第 1 個月複盤！AI 柴寶已為你展開後續每月執行節奏與階段里程碑，所有數字仍可隨時動態調整。`
+          : '先從第 1 個月開始盤點每月收入與固定大額支出；卡片上所有數字與下方 9 種理財積木都能隨時動態調整。';
       }
       syncHeroBoard();
       if (isLT && ltWrap) {
@@ -4507,10 +6384,12 @@
       }
     }
 
-    // Custom Modular Blocks: Tray + Emergency Fund + Spending Ratio Donut + DCA Simulator
-    let efMonths = 3;
+    // Custom Modular Blocks (9 Blocks)
+    let efMonths = cfg.efMonths || 3;
     let dcaRate = 5;
-    let lastCashflow = { inc: 25000, exp: 8889, saveTarget: 3000 };
+    let fxCcy = (cfg.fxDefault && cfg.fxDefault.currency) || 'JPY';
+    let fxBatches = (cfg.fxDefault && cfg.fxDefault.batches) || 3;
+    let lastCashflow = { inc: 25000, exp: 8889, saveTarget: cfg.defaultSave || 3000 };
 
     const efBaseInput = overlay.querySelector('#mrd-ef-base');
     const efTargetEl = overlay.querySelector('#mrd-ef-target');
@@ -4536,9 +6415,78 @@
     const dcaBarT = overlay.querySelector('#mrd-dca-bar-t');
     const dcaPreview = overlay.querySelector('#mrd-dca-preview');
 
+    // New Block 4: Cost Breakdown
+    const bdList = overlay.querySelector('#mrd-bd-list');
+    const addBdBtn = overlay.querySelector('#mrd-add-bd');
+    const bdSumEl = overlay.querySelector('#mrd-bd-sum');
+    const bdEtaEl = overlay.querySelector('#mrd-bd-eta');
+    const bdPreview = overlay.querySelector('#mrd-bd-preview');
+
+    // New Block 5: Bonus Booster
+    const bonusAmtInput = overlay.querySelector('#mrd-bonus-amt');
+    const bonusPctInput = overlay.querySelector('#mrd-bonus-pct');
+    const bonusPctLbl = overlay.querySelector('#mrd-bonus-pct-lbl');
+    const bonusYearlyEl = overlay.querySelector('#mrd-bonus-yearly');
+    const bonusSavedMoEl = overlay.querySelector('#mrd-bonus-saved-months');
+    const bonusPreview = overlay.querySelector('#mrd-bonus-preview');
+
+    // New Block 6: Loan Stress Test
+    const loanPrinInput = overlay.querySelector('#mrd-loan-principal');
+    const loanRateInput = overlay.querySelector('#mrd-loan-rate');
+    const loanTermInput = overlay.querySelector('#mrd-loan-term');
+    const loanOngoingInput = overlay.querySelector('#mrd-loan-ongoing');
+    const loanTotalMoEl = overlay.querySelector('#mrd-loan-total-mo');
+    const loanPmtSubEl = overlay.querySelector('#mrd-loan-pmt-sub');
+    const loanRatioEl = overlay.querySelector('#mrd-loan-ratio');
+    const loanRatioKpi = overlay.querySelector('#mrd-loan-ratio-kpi');
+    const loanIntSubEl = overlay.querySelector('#mrd-loan-int-sub');
+    const loanAlertEl = overlay.querySelector('#mrd-loan-alert');
+    const loanPreview = overlay.querySelector('#mrd-loan-preview');
+
+    // New Block 7: Checklist
+    const checkListEl = overlay.querySelector('#mrd-check-list');
+    const checkInput = overlay.querySelector('#mrd-check-input');
+    const checkAddBtn = overlay.querySelector('#mrd-check-add-btn');
+    const checkPreview = overlay.querySelector('#mrd-check-preview');
+
+    // New Block 8: FX Batch
+    const fxAmtInput = overlay.querySelector('#mrd-fx-amt');
+    const fxRateInput = overlay.querySelector('#mrd-fx-rate');
+    const fxCcyLbl = overlay.querySelector('#mrd-fx-ccy-lbl');
+    const fxTwdEl = overlay.querySelector('#mrd-fx-twd');
+    const fxBatchEl = overlay.querySelector('#mrd-fx-batch');
+    const fxBatchSubEl = overlay.querySelector('#mrd-fx-batch-sub');
+    const fxPreview = overlay.querySelector('#mrd-fx-preview');
+    const fxCcyBtns = Array.from(overlay.querySelectorAll('[data-fx-ccy]'));
+    const fxBatchBtns = Array.from(overlay.querySelectorAll('[data-fx-batches]'));
+
+    // New Block 9: Payday Auto-Split
+    const paydaySelect = overlay.querySelector('#mrd-payday-select');
+    const splitBarFixed = overlay.querySelector('#mrd-split-bar-fixed');
+    const splitBarSave = overlay.querySelector('#mrd-split-bar-save');
+    const splitBarLive = overlay.querySelector('#mrd-split-bar-live');
+    const splitFixedEl = overlay.querySelector('#mrd-split-fixed');
+    const splitSaveEl = overlay.querySelector('#mrd-split-save');
+    const splitLiveEl = overlay.querySelector('#mrd-split-live');
+    const splitPreview = overlay.querySelector('#mrd-split-preview');
+
+    function syncChecklist() {
+      if (!checkListEl) return;
+      const items = Array.from(checkListEl.querySelectorAll('.mrd-check-item'));
+      let done = 0;
+      items.forEach((item) => {
+        const cb = item.querySelector('input[type="checkbox"]');
+        const checked = Boolean(cb && cb.checked);
+        item.classList.toggle('is-done', checked);
+        if (checked) done += 1;
+      });
+      if (checkPreview) checkPreview.textContent = `已完成 ${done} / ${items.length} 項`;
+    }
+
     function syncModBlocks(inc, exp, saveTarget) {
       if (inc !== undefined) lastCashflow = { inc, exp, saveTarget };
       const c = lastCashflow;
+      const targetAmt = getTargetAmount();
 
       // 1. Emergency Fund Calculator
       const efBase = efBaseInput ? Math.max(0, Number(efBaseInput.value) || 0) : 15000;
@@ -4576,7 +6524,7 @@
         }
       }
 
-      // 3. DCA Simulator (Compound Monthly Future Value)
+      // 3. DCA Simulator
       const pmt = dcaAmtInput ? Math.max(0, Number(dcaAmtInput.value) || 0) : 3000;
       const yrs = dcaYrsInput ? Math.min(30, Math.max(1, Number(dcaYrsInput.value) || 2)) : 2;
       const n = yrs * 12;
@@ -4591,7 +6539,155 @@
         dcaBarT.style.width = '100%';
       }
       if (dcaPreview) dcaPreview.textContent = `月投 ${fmt(pmt)} × ${yrs} 年・情境試算 ${fmt(fv)}`;
+
+      // 4. Cost Breakdown
+      if (bdList) {
+        const bdTotal = Array.from(bdList.querySelectorAll('.mrd-item-amt')).reduce((acc, inp) => {
+          const v = Number(inp.value);
+          return acc + (Number.isFinite(v) && v > 0 ? v : 0);
+        }, 0);
+        const needLeft = Math.max(0, bdTotal - (cfg.baseSaved || 0));
+        const etaMo = c.saveTarget > 0 ? Math.ceil(needLeft / c.saveTarget) : null;
+        if (bdSumEl) bdSumEl.textContent = fmt(bdTotal);
+        if (bdEtaEl) bdEtaEl.textContent = etaMo !== null ? `約 ${etaMo} 個月` : '尚未設定月存';
+        if (bdPreview) bdPreview.textContent = `明細總額 ${fmt(bdTotal)}・預估 ${etaMo !== null ? etaMo + ' 個月' : '待試算'}`;
+      }
+
+      // 5. Bonus Booster
+      if (bonusAmtInput && bonusPctInput) {
+        const bAmt = Math.max(0, Number(bonusAmtInput.value) || 0);
+        const bPct = Math.min(100, Math.max(10, Number(bonusPctInput.value) || 50));
+        const yearlyExtra = Math.round(bAmt * (bPct / 100));
+        const baseMo = c.saveTarget > 0 ? Math.ceil(targetAmt / c.saveTarget) : 0;
+        const boostedMonthly = c.saveTarget + (yearlyExtra / 12);
+        const newMo = boostedMonthly > 0 ? Math.ceil(targetAmt / boostedMonthly) : 0;
+        const savedMo = Math.max(0, baseMo - newMo);
+        if (bonusPctLbl) bonusPctLbl.textContent = `${bPct}%`;
+        if (bonusYearlyEl) bonusYearlyEl.textContent = fmt(yearlyExtra);
+        if (bonusSavedMoEl) bonusSavedMoEl.textContent = `${savedMo} 個月`;
+        if (bonusPreview) bonusPreview.textContent = `每年提撥 ${fmt(yearlyExtra)}（${bPct}%）・提早約 ${savedMo} 個月`;
+      }
+
+      // 6. Loan & Holding Cost Stress Test
+      if (loanPrinInput && loanRateInput && loanTermInput && loanOngoingInput) {
+        const lPrin = Math.max(0, Number(loanPrinInput.value) || 0);
+        const lRate = Math.max(0, Number(loanRateInput.value) || 0);
+        const lTerm = Math.max(1, Number(loanTermInput.value) || 60);
+        const lOngoing = Math.max(0, Number(loanOngoingInput.value) || 0);
+        const mr = lRate / 1200;
+        const moPmt = lPrin > 0 ? (mr > 0 ? (lPrin * mr) / (1 - Math.pow(1 + mr, -lTerm)) : lPrin / lTerm) : 0;
+        const totalInt = Math.max(0, moPmt * lTerm - lPrin);
+        const totalMo = moPmt + lOngoing;
+        const ratioPct = c.inc > 0 ? Math.round((totalMo / c.inc) * 100) : 0;
+        if (loanTotalMoEl) loanTotalMoEl.textContent = fmt(totalMo);
+        if (loanPmtSubEl) loanPmtSubEl.textContent = `本息約 ${fmt(moPmt)}＋持有費 ${fmt(lOngoing)}`;
+        if (loanRatioEl) loanRatioEl.textContent = `${ratioPct}%`;
+        if (loanIntSubEl) loanIntSubEl.textContent = `總利息約 ${fmt(totalInt)}`;
+        const isHigh = ratioPct > 35;
+        const isWarn = !isHigh && ratioPct > 25;
+        if (loanRatioKpi) {
+          loanRatioKpi.classList.toggle('is-danger', isHigh);
+          loanRatioKpi.classList.toggle('is-tight', isWarn);
+        }
+        if (loanAlertEl) {
+          loanAlertEl.classList.toggle('is-danger', isHigh);
+          loanAlertEl.classList.toggle('is-tight', isWarn);
+          if (lPrin === 0 && lOngoing === 0) {
+            loanAlertEl.textContent = '✅ 目前未設定貸款本金，零負債最輕鬆';
+          } else if (isHigh) {
+            loanAlertEl.textContent = `⚠️ 每月負擔佔月收 ${ratioPct}%（超過 35% 警戒線），建議提高頭期款或降低總價`;
+          } else if (isWarn) {
+            loanAlertEl.textContent = `💡 每月負擔佔月收 ${ratioPct}%，建議先試跑 1 個月確認不影響生活備用金`;
+          } else {
+            loanAlertEl.textContent = `✅ 每月負擔佔月收 ${ratioPct}%，落在相對穩健的可負擔區間`;
+          }
+        }
+        if (loanPreview) loanPreview.textContent = `月負擔 ${fmt(totalMo)}（佔月收 ${ratioPct}%）`;
+      }
+
+      // 7. Checklist
+      syncChecklist();
+
+      // 8. FX Batch Conversion
+      if (fxAmtInput && fxRateInput) {
+        const fAmt = Math.max(0, Number(fxAmtInput.value) || 0);
+        const fRate = Math.max(0.001, Number(fxRateInput.value) || 0.215);
+        const totalTwd = Math.round(fAmt * fRate);
+        const perBatchTwd = Math.round(totalTwd / Math.max(1, fxBatches));
+        const perBatchFx = Math.round(fAmt / Math.max(1, fxBatches));
+        if (fxCcyLbl) fxCcyLbl.textContent = fxCcy;
+        if (fxTwdEl) fxTwdEl.textContent = fmt(totalTwd);
+        if (fxBatchEl) fxBatchEl.textContent = fmt(perBatchTwd);
+        if (fxBatchSubEl) fxBatchSubEl.textContent = `每次換約 ${perBatchFx.toLocaleString('en-US')} ${fxCcy}（共 ${fxBatches} 批）`;
+        if (fxPreview) fxPreview.textContent = `${fAmt.toLocaleString('en-US')} ${fxCcy} ≈ ${fmt(totalTwd)}・分 ${fxBatches} 批`;
+      }
+
+      // 9. Payday Auto-Split
+      if (splitFixedEl && splitSaveEl && splitLiveEl) {
+        const payday = paydaySelect ? paydaySelect.value : '5';
+        const liveAmt = Math.max(0, c.inc - c.exp - c.saveTarget);
+        if (splitBarFixed) splitBarFixed.style.width = `${pFixed}%`;
+        if (splitBarSave) splitBarSave.style.width = `${pSave}%`;
+        if (splitBarLive) splitBarLive.style.width = `${pLiving}%`;
+        splitFixedEl.textContent = `${fmt(c.exp)}（${pFixed}%）`;
+        splitSaveEl.textContent = `${fmt(c.saveTarget)}（${pSave}%）`;
+        splitLiveEl.textContent = `${fmt(liveAmt)}（${pLiving}%）`;
+        if (splitPreview) splitPreview.textContent = `每月 ${payday} 號自動分帳・目標專戶先存 ${fmt(c.saveTarget)}`;
+      }
     }
+
+    // Bind new modular block controls
+    if (addBdBtn && bdList) {
+      addBdBtn.addEventListener('click', () => appendRow(bdList, '輸入費用項目（如：保險、押金）'));
+    }
+    if (bonusAmtInput) bonusAmtInput.addEventListener('input', () => syncModBlocks());
+    if (bonusPctInput) bonusPctInput.addEventListener('input', () => syncModBlocks());
+    [loanPrinInput, loanRateInput, loanTermInput, loanOngoingInput].forEach((el) => {
+      if (el) el.addEventListener('input', () => syncModBlocks());
+    });
+    if (checkListEl) {
+      checkListEl.addEventListener('change', syncChecklist);
+      checkListEl.addEventListener('click', (e) => {
+        const del = e.target && e.target.closest ? e.target.closest('[data-del-check]') : null;
+        if (del) {
+          const item = del.closest('.mrd-check-item');
+          if (item) { item.remove(); syncChecklist(); }
+        }
+      });
+    }
+    if (checkAddBtn && checkInput && checkListEl) {
+      const addCheck = () => {
+        const txt = checkInput.value.trim();
+        if (!txt) return;
+        const lbl = document.createElement('label');
+        lbl.className = 'mrd-check-item';
+        lbl.innerHTML = `<input type="checkbox" data-wf-check><span>${txt.replace(/</g, '&lt;')}</span><button class="mrd-del-btn" type="button" data-del-check aria-label="刪除此檢核項" title="刪除">×</button>`;
+        checkListEl.appendChild(lbl);
+        checkInput.value = '';
+        syncChecklist();
+      };
+      checkAddBtn.addEventListener('click', addCheck);
+      checkInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addCheck(); } });
+    }
+    fxCcyBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        fxCcy = btn.getAttribute('data-fx-ccy') || 'JPY';
+        const defRate = btn.getAttribute('data-fx-rate');
+        if (fxRateInput && defRate) fxRateInput.value = defRate;
+        fxCcyBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+        syncModBlocks();
+      });
+    });
+    fxBatchBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        fxBatches = Number(btn.getAttribute('data-fx-batches')) || 3;
+        fxBatchBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+        syncModBlocks();
+      });
+    });
+    if (fxAmtInput) fxAmtInput.addEventListener('input', () => syncModBlocks());
+    if (fxRateInput) fxRateInput.addEventListener('input', () => syncModBlocks());
+    if (paydaySelect) paydaySelect.addEventListener('change', () => syncModBlocks());
 
     // Tray toggle chips
     overlay.querySelectorAll('[data-mod-toggle]').forEach((chip) => {
@@ -4604,6 +6700,7 @@
         chip.classList.toggle('is-on', willShow);
         const label = chip.textContent.replace(/^[✓＋]\s*/, '');
         chip.textContent = (willShow ? '✓ ' : '＋ ') + label;
+        syncContextAds();
       });
     });
 
@@ -4735,23 +6832,83 @@
     });
     syncReviewState(1);
 
+    function readRows(container) {
+      if (!container) return [];
+      return Array.from(container.querySelectorAll('.mrd-row')).map((row) => ({
+        name: (row.querySelector('.mrd-item-name') && row.querySelector('.mrd-item-name').value.trim()) || '',
+        amount: Number((row.querySelector('.mrd-item-amt') && row.querySelector('.mrd-item-amt').value) || 0) || 0
+      })).filter((r) => r.name || r.amount > 0);
+    }
+
     if (saveAllBtn) {
       saveAllBtn.addEventListener('click', () => {
         const saveTarget = saveSlider ? Number(saveSlider.value) : 0;
         const snack = snackInput ? Number(snackInput.value) || 0 : 0;
         const reviewEnabled = Boolean(swAiReview && swAiReview.checked);
         const reviewDay = reviewSelect ? Number(reviewSelect.value) || 1 : 1;
-        SB.marathon.studentPlanMonth1 = {
+        const planTitle = customNameInput ? (customNameInput.value.trim() || '我的專屬存錢計畫') : cfg.title;
+        const activeModules = Array.from(overlay.querySelectorAll('[data-mod-slot]'))
+          .filter((slot) => !slot.hidden)
+          .map((slot) => slot.getAttribute('data-mod-slot'));
+        const checkStates = checkListEl
+          ? Array.from(checkListEl.querySelectorAll('.mrd-check-item')).map((item) => ({
+              text: (item.querySelector('span') && item.querySelector('span').textContent) || '',
+              done: Boolean(item.querySelector('input[type="checkbox"]') && item.querySelector('input[type="checkbox"]').checked)
+            }))
+          : [];
+
+        const record = {
+          saveKey,
+          baseId: cfg.id,
+          theme: cfg.theme,
+          title: planTitle,
+          targetAmount: getTargetAmount(),
+          totalMonths: getTotalMonths(),
           snackBudget: snack,
           monthlySavingsTarget: saveTarget,
           dailyReminder: Boolean(swRemind && swRemind.checked),
           thirtyDayChallenge: Boolean(swChallenge && swChallenge.checked),
           aiReviewEnabled: reviewEnabled,
-          aiReviewDayNextMonth: reviewDay
+          aiReviewDayNextMonth: reviewDay,
+          activeModules,
+          incomes: readRows(incomeList),
+          expenses: readRows(expenseList),
+          breakdownItems: readRows(bdList),
+          checks: checkStates,
+          updatedAt: Date.now()
         };
+
+        savedWorkflowPlans[saveKey] = record;
+        SB.marathon.savedPlans = savedWorkflowPlans;
+        try {
+          localStorage.setItem('sb_marathon_saved_plans_v1', JSON.stringify(savedWorkflowPlans));
+        } catch (_) {}
+
+        if (cfg.id === 'student-first-pot') {
+          SB.marathon.studentPlanMonth1 = {
+            snackBudget: snack,
+            monthlySavingsTarget: saveTarget,
+            dailyReminder: record.dailyReminder,
+            thirtyDayChallenge: record.thirtyDayChallenge,
+            aiReviewEnabled: reviewEnabled,
+            aiReviewDayNextMonth: reviewDay,
+            activeModules
+          };
+        }
+
+        window.dispatchEvent(new CustomEvent('sb:marathon-updated', { detail: record }));
+
+        closeStudentPlan();
+        openPlanner();
+        const planner = document.querySelector('#mr-planner-view');
+        if (planner) {
+          renderSavedGoalPlans(planner);
+          const tab = planner.querySelector('[data-mrp-tab="mine"]');
+          if (tab) tab.click();
+        }
         if (typeof SB.toast === 'function') {
-          const revMsg = reviewEnabled ? `下個月 ${reviewDay} 號開啟 AI 複盤通知` : '未開啟 AI 複盤通知';
-          SB.toast(`已儲存計畫設定（月存 ${fmt(saveTarget)}・${revMsg}）！`, '💾');
+          const revMsg = reviewEnabled ? `下個月 ${reviewDay} 號 AI 複盤` : '未開啟 AI 複盤';
+          SB.toast(`已儲存「${planTitle}」（月存 ${fmt(saveTarget)}・${revMsg}）！`, '💾');
         }
       });
     }
@@ -4819,6 +6976,7 @@
       const main = el.querySelector('#mr-main');
       if (main) main.scrollTop = 0;
       closeStory();
+      closeGoalPlan();
       closePlanner();
       closeStudentPlan();
       closePlanOverview();
@@ -4826,20 +6984,28 @@
   }
 
   function close() {
+    closeGoalPlan();
     closeStory();
     closePlanner();
     closeStudentPlan();
     closePlanOverview();
     const el = document.getElementById('bk-marathon');
     if (el) el.hidden = true;
+    if (SB.homeHub && typeof SB.homeHub.render === 'function' && SB.homeHub.getMode && SB.homeHub.getMode() === 'hub') {
+      SB.homeHub.render();
+    }
   }
 
   SB.marathon = {
     init, open, close,
     openStory, closeStory,
     openPlanner, closePlanner,
+    openPlanWorkflow,
+    openGoalPlan: openPlanWorkflow,
+    closeGoalPlan,
     openStudentPlan, closeStudentPlan,
     openPlanOverview, closePlanOverview,
+    savedPlans: savedWorkflowPlans,
     selectedPlan: null
   };
 })();
