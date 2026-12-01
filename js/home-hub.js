@@ -25,11 +25,14 @@
   function injectCSS() {
     SB.css('home-hub', `
       #hub-wrap {
-        position: absolute; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+        position: absolute; inset: 0; width: 100%; max-width: 100%;
+        overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
         background: var(--surface-1, #F7F8FA);
-        padding: 58px 16px 104px;
+        padding: 58px 14px 104px;
         z-index: 6;
+        box-sizing: border-box;
       }
+      #hub-wrap * { box-sizing: border-box; min-width: 0; }
       #hub-wrap[hidden] { display: none !important; }
       .hb-mode-bar {
         position: absolute; top: 44px; left: 50%; transform: translateX(-50%);
@@ -254,7 +257,7 @@
     hubEl.append(
       h('section', { class: 'hb-ai-card', 'aria-label': 'AI 柴寶學習夥伴' },
         h('div', { class: 'hb-ai-head' },
-          SB.img('shiba-happy', '柴寶'),
+          SB.img('shiba-cheer', '柴寶'),
           h('div', null,
             h('span', { class: 'hb-ai-tag' }, rec.tag),
             h('div', { class: 'hb-ai-title' }, rec.title))),
