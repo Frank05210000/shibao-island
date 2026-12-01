@@ -66,7 +66,7 @@
   }
 
   const fresh = () => ({
-    v: 1,
+    v: 2,
     uid: genUid(),
     onboarded: false,
     profile: { name: '', persona: 'starter', goal: 'basic', level: 1 },
@@ -80,26 +80,81 @@
     events: [],
     session: { source: 'unknown', ref: null },
   });
+  function migrate(s) {
+    const res = Object.assign(fresh(), s);
+    res.v = 2;
+    res.uid = s.uid || res.uid || genUid();
+    res.events = Array.isArray(s.events) ? s.events : [];
+    res.session = Object.assign({ source: 'unknown', ref: null }, s.session || {});
+    res.holdings = Object.assign({ savings: 0, payment: 0, credit: 0, invest: 0, loan: 0, insure: 0, fx: 0, trust: 0 }, s.holdings || {});
+    res.consent = Object.assign({ data: false, marketing: false }, s.consent || {});
+    res.account = s.account !== undefined ? s.account : null;
+    res.uniCourses = s.uniCourses || {};
+    res.route = Array.isArray(s.route) && s.route.length ? [...new Set([...s.route, ...ISLAND_IDS])] : ISLAND_IDS.slice();
+    return res;
+  }
   function load() {
     try {
       const s = JSON.parse(localStorage.getItem(KEY));
-      if (s && s.v === 1) {
-        const res = Object.assign(fresh(), s);
-        res.uid = s.uid || res.uid || genUid();
-        res.events = Array.isArray(s.events) ? s.events : [];
-        res.session = Object.assign({ source: 'unknown', ref: null }, s.session || {});
-        res.holdings = Object.assign({ savings: 0, payment: 0, credit: 0, invest: 0, loan: 0, insure: 0, fx: 0, trust: 0 }, s.holdings || {});
-        res.consent = Object.assign({ data: false, marketing: false }, s.consent || {});
-        res.account = s.account !== undefined ? s.account : null;
-        res.uniCourses = s.uniCourses || {};
-        return res;
-      }
+      if (s && (s.v === 1 || s.v === 2)) return migrate(s);
     } catch (e) { /* storage blocked */ }
     return fresh();
   }
   SB.state = load();
   SB.save = () => { try { localStorage.setItem(KEY, JSON.stringify(SB.state)); } catch (e) { /* ignore */ } };
   SB.reset = () => { SB.state = fresh(); SB.save(); SB.emit('reset'); SB.emit('progress', {}); SB.emit('coins', { total: 0 }); };
+
+  /* Formal S0 state mutation APIs (so other subsystems do not write SB.state directly) */
+  SB.setProfile = (patch) => {
+    SB.state.profile = Object.assign({}, SB.state.profile, patch || {});
+    SB.save();
+    SB.emit('profile', SB.state.profile);
+  };
+  SB.setRoute = (route) => {
+    SB.state.route = Array.isArray(route) && route.length ? [...new Set([...route, ...ISLAND_IDS])] : ISLAND_IDS.slice();
+    SB.save();
+  };
+  SB.setOnboarded = (val = true) => {
+    SB.state.onboarded = !!val;
+    SB.save();
+  };
+  SB.setMarketingConsent = (allowed) => {
+    SB.state.consent = Object.assign({ data: true, marketing: false }, SB.state.consent, { marketing: !!allowed });
+    SB.track('consent_change', null, allowed ? 1 : 0, { meta: { layer: 'marketing' } });
+    SB.save();
+    SB.emit('consent', SB.state.consent);
+  };
+  SB.deleteAllData = () => {
+    try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
+    SB.reset();
+    SB.toast('已清除本機所有學習與行為紀錄', '🗑️');
+  };
+  SB.replaceState = (next) => {
+    const prevUid = SB.state.uid;
+    SB.state = migrate(next || {});
+    if (!next || !next.uid) SB.state.uid = prevUid || genUid();
+    SB.save();
+  };
+  SB.getProfile8D = () => {
+    const evs = Array.isArray(SB.state.events) ? SB.state.events : [];
+    const cutoff = Date.now() - 30 * 86400000;
+    return ISLAND_IDS.map((id) => {
+      const isl = SB.island(id);
+      const env = SB.envLevel ? SB.envLevel(id) : 0;
+      const hold = (SB.state.holdings && SB.state.holdings[id]) || 0;
+      const islEvs = evs.filter((e) => e.island === id);
+      const winEvs = islEvs.filter((e) => e.t >= cutoff);
+      const orgVisits = winEvs.filter((e) => e.type === 'visit' && e.source === 'organic').length;
+      const calcs = winEvs.filter((e) => e.type === 'calc').length;
+      const views = winEvs.filter((e) => e.type === 'detail_view').length;
+      const rawInt = orgVisits * 1.0 + calcs * 2.0 + views * 1.5;
+      const interest = rawInt > 0 ? Math.round((1 - Math.exp(-rawInt / 3.0)) * 100) : 0;
+      const evidence = islEvs.length + (isl.read ? 1 : 0) + (isl.game > 0 ? 1 : 0) + (isl.quiz > 0 ? 1 : 0) + (isl.task ? 1 : 0);
+      const confidence = evidence === 0 ? 'unmeasured' : evidence <= 2 ? 'low' : evidence <= 6 ? 'medium' : 'high';
+      const knowPct = isl.quiz > 0 ? Math.max(isl.quiz, Math.round(env / 3 * 100)) : Math.round(env / 3 * 100);
+      return { id, env, hold, quiz: isl.quiz || 0, knowPct, interest, evidence, confidence };
+    });
+  };
 
   const EVENT_TYPES = [
     'onboard', 'consent_change', 'visit', 'read', 'game', 'quiz', 'quiz_item',
@@ -383,6 +438,15 @@
     ov.onClose && ov.onClose();
   };
   SB.on('coins', ({ total }) => SB.$$('.sb-coin-num').forEach((e) => (e.textContent = SB.fmt(total))));
+
+  /* Global Escape key accessibility handler for dialogs */
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const modalBack = SB.$('.sb-modal-back.on');
+    if (modalBack) { modalBack.remove(); return; }
+    if (overlays.length) { SB.closeOverlay(); return; }
+    if (sheet) { SB.closeSheet(); }
+  });
 
   SB.modal = function ({ title = '', html, content, buttons = [{ label: '好', cls: '' }] } = {}) {
     const back = SB.h('div', { class: 'sb-modal-back' });

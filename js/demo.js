@@ -239,17 +239,68 @@
     };
   }
 
+  function mkDemoEvents(spec) {
+    const now = Date.now();
+    const D = 86400000;
+    return spec.map(([daysAgo, type, island, value, source]) => ({
+      t: now - daysAgo * D,
+      type,
+      island: island || null,
+      value: value !== undefined ? value : null,
+      source: source || 'organic',
+      ref: null,
+      meta: null
+    }));
+  }
+
   function switchAccount(accId) {
     const acc = DEMO_ACCOUNTS[accId];
     if (!acc) return;
-    SB.state = JSON.parse(JSON.stringify(acc.state));
-    SB.save();
+    const clone = JSON.parse(JSON.stringify(acc.state));
+    clone.uid = 'demo-' + accId;
+    clone.v = 2;
+    ['fx', 'trust'].forEach((id) => {
+      if (!clone.islands[id]) clone.islands[id] = { read: false, game: 0, quiz: 0, task: false, visits: 0, apply: false, uni: false, setting: false, calc: false, alert: false };
+    });
+    if (accId === 'rookie') {
+      clone.events = mkDemoEvents([
+        [3, 'onboard', null, null, 'organic'],
+        [2, 'visit', 'savings', null, 'organic'],
+        [1, 'read', 'savings', 1, 'organic']
+      ]);
+    } else if (accId === 'star') {
+      clone.events = mkDemoEvents([
+        [25, 'onboard', null, null, 'organic'],
+        [18, 'visit', 'invest', null, 'organic'],
+        [15, 'read', 'invest', 1, 'organic'],
+        [14, 'calc', 'invest', 1, 'organic'],
+        [12, 'quiz', 'invest', 90, 'organic'],
+        [10, 'visit', 'fx', null, 'organic'],
+        [8, 'calc', 'fx', 1, 'organic'],
+        [6, 'detail_view', 'fx', 1, 'organic'],
+        [5, 'visit', 'insure', null, 'organic'],
+        [4, 'quiz', 'insure', 80, 'organic'],
+        [2, 'visit', 'credit', null, 'organic'],
+        [1, 'detail_view', 'credit', 1, 'organic']
+      ]);
+    } else if (accId === 'vip') {
+      clone.events = mkDemoEvents([
+        [28, 'onboard', null, null, 'organic'],
+        [14, 'visit', 'trust', null, 'organic'],
+        [12, 'detail_view', 'trust', 1, 'organic'],
+        [10, 'visit', 'fx', null, 'organic'],
+        [7, 'visit', 'invest', null, 'organic'],
+        [5, 'quiz', 'invest', 30, 'organic'],
+        [3, 'visit', 'savings', null, 'organic']
+      ]);
+    }
+    SB.replaceState(clone);
     SB.emit('account', { id: accId });
     SB.emit('profile');
     SB.emit('progress', {});
     SB.emit('holding', {});
     SB.emit('coins', { total: SB.state.coins });
-    SB.toast(`已切換示範帳號為「${acc.name}」`, '👤');
+    SB.toast(`已切換示範帳號為「${acc.name}」（含 8 島事件，可至銀行端 AI 平台即時評分）`, '👤');
   }
 
   function openSegmentationOverlay() {
@@ -441,8 +492,9 @@
         (cur === id ? '✓ ' : '') + DEMO_ACCOUNTS[id].name, MENU_SUB[id], () => switchAccount(id), cur === id)),
       h('div', { style: 'height:6px' }),
       btn('🎚️ 等級調整', '拉桿調整每座島的建築等級與豪華程度', openLevels),
-      btn('🏦 銀行端分群', '銀行內部視角・用戶看不到', openSegmentationOverlay),
-      btn('🔄 重新開始（新用戶）', '從同意畫面與問卷重跑一次', confirmReset)));
+      btn('📊 銀行端 AI 情報平台', '開啟完整 Marketing Intelligence 平台（即時評分本機進度）', () => { window.open('ai.html', '_blank', 'noopener'); }),
+      btn('🏦 銀行端 M06 分群', '銀行內部規則分群預覽', openSegmentationOverlay),
+      btn('🗑️ 清除所有本機資料', '落實資料刪除權並重置為全新用戶', () => SB.deleteAllData())));
   }
 
   if (document.readyState === 'loading') {

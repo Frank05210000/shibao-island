@@ -89,6 +89,7 @@ flowchart LR
     e_bank["S0 bank.js"]
     e_core["S0 core.js"]
     e_demo["S6 demo.js"]
+    e_home_hub["S4 home-hub.js"]
     e_learn["S3/S4 learn.js"]
     e_panel["S2 panel.js"]
   end
@@ -97,6 +98,7 @@ flowchart LR
     ev_account(["account<br/>切示範帳號"])
     ev_badge(["badge"])
     ev_coins(["coins<br/>幣變動"])
+    ev_consent(["consent"])
     ev_holding(["holding<br/>持有變動"])
     ev_nav(["nav<br/>移到某島"])
     ev_profile(["profile<br/>問卷完成"])
@@ -113,14 +115,17 @@ flowchart LR
   end
   e_app --> ev_nav
   e_bank --> ev_nav
-  e_core --> ev_badge & ev_coins & ev_holding & ev_progress & ev_reset & ev_track
+  e_core --> ev_badge & ev_coins & ev_consent & ev_holding & ev_profile & ev_progress & ev_reset & ev_track
   e_demo --> ev_account & ev_coins & ev_holding & ev_profile & ev_progress
+  e_home_hub --> ev_nav
   e_learn --> ev_coins & ev_nav & ev_profile
   e_panel --> ev_nav
   ev_account --> l_map3d & l_panel
   ev_badge -.-> none_badge["（沒人聽）"]
   style none_badge fill:none,stroke:none
   ev_coins --> l_bank & l_core & l_map3d
+  ev_consent -.-> none_consent["（沒人聽）"]
+  style none_consent fill:none,stroke:none
   ev_holding --> l_map3d & l_panel
   ev_nav --> l_map3d
   ev_profile --> l_map3d

@@ -2049,6 +2049,10 @@ function updateLabels() {
 let lastCamKey = '';
 function loop() {
   animRaf = requestAnimationFrame(loop);
+  if (!wrapEl || wrapEl.style.display === 'none' || document.hidden) {
+    lastTime = nowSec();
+    return;
+  }
   const t = nowSec(), dt = Math.min(0.1, t - lastTime);
   lastTime = t;
 

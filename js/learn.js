@@ -634,11 +634,10 @@
         ? { level: prev.level || 1, persona: ob.persona || prev.persona || 'starter', goal: ob.goal || prev.goal || 'basic' }
         : calc();
       if (!r.route) r.route = buildRoute(P, r.persona, r.goal);
-      SB.state.profile = Object.assign({}, SB.state.profile, { name: ob.name, persona: r.persona, goal: r.goal, level: r.level },
-        Object.keys(ob.prefs).length ? { prefs: ob.prefs } : null);
-      SB.state.route = r.route;
-      SB.state.onboarded = true;
-      SB.save();
+      SB.setProfile(Object.assign({ name: ob.name, persona: r.persona, goal: r.goal, level: r.level },
+        Object.keys(ob.prefs).length ? { prefs: ob.prefs } : null));
+      SB.setRoute(r.route);
+      SB.setOnboarded(true);
       return r;
     }
 
@@ -664,13 +663,12 @@
     }
     function afterOnboard(first) {
       obActive = false;
-      SB.setHolding('savings', 1);
       renderDock();
       setTimeout(() => {
         const n = SB.state.profile.name;
-        SB.say(`${n ? n + '，' : ''}恭喜開立 e財寶 帳戶！存款島出現了你的第一間小屋囉 🏠 快來完成新手任務吧～`, 'cheer', 5500);
-        SB.emit('nav', { island: 'savings' });
-      }, 420);
+        SB.say(`${n ? n + '，' : ''}專屬理財學習航線準備好了！零持有也能免費把八座島升到滿級 🌿`, 'cheer', 5000);
+        SB.emit('nav', { island: first || 'savings' });
+      }, 360);
     }
     go(0);
   }
@@ -1111,6 +1109,32 @@
           text: '三大基本防護網：實支實付醫療險（彌補健保不給付的自費醫材與雜費）、意外傷害險（防範外來突發事故）、定期壽險（萬一經濟支柱缺席，守護家庭房貸與生活費）。'
         }
       ]
+    },
+    {
+      id: 'fx', name: '外匯學院', emoji: '✈️', color: '#3b82f6',
+      courses: [
+        {
+          id: 'fx_1', title: '即期與現金匯率價差', icon: '💱',
+          text: '銀行牌告有「現金匯率」與「即期匯率」：臨櫃領現鈔成本高、價差大；透過網路銀行線上換匯（即期匯率）成本通常較低，出國旅遊前可先看懂買入／賣出價。'
+        },
+        {
+          id: 'fx_2', title: '分批換匯與匯率風險', icon: '🌊',
+          text: '匯率每天波動難以精準猜底。透過設定到價通知與「分批換匯」，能有效分散單次換在高點的風險；外幣定存高利率同時也伴隨匯差風險，切勿只看利率忽略匯率。'
+        }
+      ]
+    },
+    {
+      id: 'trust', name: '信託學院', emoji: '🏛️', color: '#8b5cf6',
+      courses: [
+        {
+          id: 'trust_1', title: '安養信託與高齡防詐', icon: '🤝',
+          text: '安養信託可將退休金交由受託銀行專款專用，按月支付生活費與醫療安養費，並設定信託監察人，能有效降低長輩遭遇詐騙或資產遭不當挪用的風險。'
+        },
+        {
+          id: 'trust_2', title: '子女教育與預開型信託', icon: '🎓',
+          text: '信託不是高資產族的專利！透過定期定額累積或「預開型安養信託」，一般家庭也能提早規劃子女教育金或未來照護金，確保資金照自己意願使用。'
+        }
+      ]
     }
   ];
 
@@ -1118,7 +1142,7 @@
     const S = SB.state;
     S.uniCourses = S.uniCourses || {};
     const content = h('div');
-    const ov = openOv({ title: '財寶大學', theme: 'ln-uni', content });
+    const ov = openOv({ title: '財寶大學（8 學院）', theme: 'ln-uni', content });
 
     function renderUni() {
       content.innerHTML = '';
@@ -1131,8 +1155,8 @@
           h('span', null, '目前學位：'),
           h('span', { class: 'deg-badge' }, `${deg.icon} ${deg.title}`)),
         h('div', { class: 'ln-prog', style: 'max-width:280px;margin:0 auto;' },
-          h('div', { class: 'ln-bar' }, h('i', { style: { width: (credits / 12) * 100 + '%' } })),
-          h('span', null, `${credits} / 12 學分`)),
+          h('div', { class: 'ln-bar' }, h('i', { style: { width: (credits / 16) * 100 + '%' } })),
+          h('span', null, `${credits} / 16 學分`)),
         h('p', { class: 'ln-uni-motto' }, '「財寶大學人人平等，只比學分，不看財富。」'),
         deg.next ? h('small', { class: 'sb-muted', style: 'font-weight:500;color:var(--ink-2,#666);' }, deg.next) : h('small', { style: 'color:#1F7A6F;font-weight:600;' }, '🎉 恭喜達成財寶大學博士學位！'));
 

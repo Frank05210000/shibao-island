@@ -39,20 +39,26 @@
     const bkFinance = SB.$('#bk-finance');
 
     if (name === 'island') {
-      if (mapWrap) mapWrap.style.display = '';
-      if (hud) hud.style.display = '';
-      if (dock) dock.style.display = '';
       if (bkHome) bkHome.hidden = true;
       if (bkOffers) bkOffers.hidden = true;
       if (bkFinance) bkFinance.hidden = true;
-
-      SB.emit('nav', { island: (SB.state && SB.state.current) || 'home' });
+      if (SB.homeHub && typeof SB.homeHub.syncVisibility === 'function') {
+        SB.homeHub.syncVisibility();
+      } else {
+        if (mapWrap) mapWrap.style.display = '';
+        if (hud) hud.style.display = '';
+        if (dock) dock.style.display = '';
+        SB.emit('nav', { island: (SB.state && SB.state.current) || 'home' });
+      }
     } else {
-      // Hide map, hud, dock and mascot speech
+      // Hide hub, map, hud, dock and mascot speech
+      const hubWrap = SB.$('#hub-wrap');
+      if (hubWrap) hubWrap.hidden = true;
       if (mapWrap) mapWrap.style.display = 'none';
       if (hud) hud.style.display = 'none';
       if (dock) dock.style.display = 'none';
       if (say) say.classList.remove('on');
+      if (SB.homeHub && typeof SB.homeHub.syncVisibility === 'function') SB.homeHub.syncVisibility();
 
       if (bkHome) bkHome.hidden = (name !== 'home');
       if (bkOffers) bkOffers.hidden = (name !== 'offers');
@@ -69,25 +75,24 @@
     SB.app.goTab(b.dataset.tab);
   }));
 
-  // dev helpers: ?reset=1 clears progress; ?demo=1 fills sample progress
+  // dev helpers: ?reset=1 clears progress; ?mode=world starts directly in 3D world
   const q = new URLSearchParams(location.search);
   if (q.has('reset')) SB.reset();
 
   call(SB.map, 'init', SB.$('#map-wrap'), SB.$('#hud'));
   call(SB.learn, 'init', SB.$('#dock'));
   if (SB.bank && typeof SB.bank.init === 'function') SB.bank.init();
+  call(SB.homeHub, 'init');
 
   if (q.has('tab')) {
     SB.app.goTab(q.get('tab'));
   }
 
+  // Gentle greeting only when in 3D world mode; never block new users with a forced modal wall
   setTimeout(() => {
-    if (currentTab === 'island') {
-      if (!SB.state.onboarded) call(SB.learn, 'onboarding');
-      else {
-        const n = SB.state.profile.name;
-        SB.say(`${n ? n + '，' : ''}歡迎回到柴寶島！今天想去哪座島呢？`, 'wave');
-      }
+    if (currentTab === 'island' && SB.homeHub && SB.homeHub.getMode() === 'world') {
+      const n = SB.state.profile.name;
+      SB.say(`${n ? n + '，' : ''}歡迎來到 3D 柴寶群島！點選任何島嶼或使用上方切換列開始探索～`, 'wave');
     }
-  }, 400);
+  }, 450);
 })();
