@@ -178,7 +178,7 @@
       }
     } else if (segCode === 'S02') {
       // S02 新手起步 禁止：推借貸或高難度投資
-      if ((island === 'loan' || island === 'invest') && (action === 'product' || action === 'service' || action === 'intent')) {
+      if ((island === 'loan' || island === 'invest') && (action === 'product' || action === 'service' || action === 'intent' || action === 'high_risk_product')) {
         return {
           allowed: false,
           rule: 'M06-S02',
@@ -249,9 +249,11 @@
     return Boolean(knowLevel >= 2 || quizBest >= 70);
   }
 
-  function rulePredictIntentScore(user, island) {
-    var gate = allowed(user, island, 'product');
-    if (!gate.allowed) return 0.0;
+  function rulePredictIntentScore(user, island, applyGate) {
+    if (applyGate) {
+      var gate = allowed(user, island, 'product');
+      if (!gate.allowed) return 0.0;
+    }
 
     var score = 0.05;
     var calcCnt = user[island + '_calc_30d'] || 0;

@@ -23,6 +23,12 @@
 
 ---
 
+## 2026-12-01
+
+- 23:32 @Codex 合併新版金融主頁、八學院與本地 Three.js，整合使用者確認的群島外觀、主題建築、海面光影、相機限制與島嶼介面；已於本機驗證主頁切換與遊戲操作。
+- 12:29 @Frank05210000 修復 3D 群島空白問題：補齊本地化 BufferGeometryUtils.js 至 assets/vendor/three 與 importmap，切換 3D 模式時觸發 resize/refresh 並微調模式切換列間距
+- 11:46 @Frank05210000 Project Renaissance 全面重構：建立 VISION/CONSTRAINTS/單一架構規格與雙模式 AGENTS.md；重設計產品入口、消費端 B+C+A 主頁（home-hub.js）與 8 學院大學並本地化 Three.js；修復 ML 資料洩漏、實作機率校準與用戶層級 CI；全面重設計銀行端五大工作區 Marketing Intelligence Platform 並通過測試與視覺驗收
+
 ## 2026-11-30
 
 - 16:28 @Frank05210000 新增銀行端 AI 決策解釋頁 ai.html（單一客戶決策軌跡、用我的遊戲資料只在本機計算）與 js/ai 特徵／評分／規則／理由（含 JS 與 Python 一致性測試）；合成資料調成合理數字並縮成 5,000 人；M08 新增 §0 範圍縮減為概念＋最小可運作示範；新增 G11 開發路線圖

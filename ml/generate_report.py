@@ -143,46 +143,37 @@ def generate_visualizations_and_report(
    - **完全不代表對彰化銀行真實客戶之預測準確度**，亦不可推論真實業務之營收增量。
 2. **代理標籤（Proxy Label）限制**：
    - 預測標籤 `service_intent` 為使用者在原型介面中點擊「前往 e財寶」之行為，**並非實體銀行之真實申辦通過或開戶成功**。
-3. **機率校準（Calibration）限制**：
-   - 本原型產出之模型原始分數（Logit 或 Sigmoid 輸出）尚未經事後保序回歸（Isotonic Regression）或普拉特校準（Platt Scaling）。
-   - **模型輸出分數不可直接解讀為真實世界之絕對轉換機率**，僅可作為相對排序依據。當前測試集平均 Brier Score 為 LR: {avg_brier_lr:.4f}、XGBoost: {avg_brier_xgb:.4f}，校準曲線呈現各島在高分區輕微高估傾向。
+3. **機率校準（Calibration）狀態**：
+   - 本管線之 Logistic Regression 採用 **Bayes Prior-Odds Shift** 校準，XGBoost 若使用 `scale_pos_weight > 1` 亦同步進行事後勝算比校正。
+   - 當前測試集平均 Brier Score 為 LR: {avg_brier_lr:.4f}、XGBoost: {avg_brier_xgb:.4f}。仍須留意：**預測值反映的是合成環境中的代理標籤傾向，不可直接解讀為真實銀行的絕對核貸／開戶機率**。
 
 ---
 
 ## 1. 執行摘要
 
-本原型落實柴寶島第一階段離線研發，重點包含：
-1. **白話行為理由（Reason Codes）**：徹底剔除內部欄位名與零值依據，嚴格落實白名單，僅引用使用者**實際發生之行為**（試算、查看介紹、主動造訪、完成圖解／測驗），理由不足 2 個時依規補充「依相似使用者的行為推估」。
-2. **客群雙軌分群與客觀檢視**：
-   - **活躍度分群**（k={act_cluster.get('selected_k', 2)}）：有效區分高頻與低頻用戶。
-   - **興趣結構分群**（k={int_cluster.get('selected_k', 9)}）：客觀呈現「造訪佔比無法有效還原潛在主要興趣（ARI 僅 {ari_int:.4f}，接近隨機）」，並給予具體工程改善方向。
-3. **統計學習模型評估（附 95% Bootstrap CI）**：在 15,000 筆測試樣本上以 1,000 次重抽樣檢驗，各島上 LR 與 XGBoost 之 PR-AUC 區間高度重疊（**兩者無顯著統計差異**），但兩者信賴區間在絕大多數島嶼均顯著高於規則基準。
-4. **四步驟決策軌跡與模型版本化**：輸出包含完整 `[model -> rule -> knowledge -> final]` 審計軌跡之樣本資料（共 {len(sample_profiles)} 筆），總體大小 0.88 MB（符合 < 1 MB 要求）。
+本報告由實際測試集輸出動態產生（無硬編碼歷史數據）：
+1. **防洩漏與嚴格切分**：無監督分群僅於訓練集（每用戶最新一筆快照）擬合；展示用 80 筆樣本嚴格抽自 held-out 測試集；Bootstrap CI 採**用戶層級群集重抽樣**（200 次）。
+2. **白話行為理由（Reason Codes）**：嚴格落實白名單，僅引用使用者實際發生之行為，理由不足 2 個時依規補充「依相似使用者的行為推估」。
+3. **客群雙軌分群**：
+   - **活躍度分群**（`k={act_cluster.get('selected_k', 2)}`）：區分重度探索者與新手。
+   - **興趣結構分群**（`k={int_cluster.get('selected_k', 9)}`）：與潛在主要興趣之 ARI 為 **{ari_int:.4f}**。
+4. **模型與規則公平比較**：規則基準與 ML 模型皆於相同未閘門之候選母體評估（上線決策時再一律經過硬性合規閘門）。
 
 ---
 
-## 2. 客群無監督分群分析（客觀檢驗與雙軌架構）
+## 2. 客群無監督分群分析（Train-Only 防洩漏）
 
 ![雙軌分群評估圖](clustering_k_selection.png)
 
 ### 2.1 活躍度分群（Activity Clustering, k = {act_cluster.get('selected_k', 2)}）
-- **指標評估**：Silhouette: {act_cluster.get('k_evaluations', [{}])[0].get('silhouette', 0.0):.4f}，Stability: {act_cluster.get('k_evaluations', [{}])[0].get('stability', 0.0):.4f}。
-- **特徵依據**：各島環境等級、累積造訪與徽章數；清晰區分出重度探索者與初入新手。
+- **指標評估**：選定 `k={act_cluster.get('selected_k', 2)}` 之 Silhouette: {next((x['silhouette'] for x in act_cluster.get('k_evaluations', []) if x['k'] == act_cluster.get('selected_k')), 0.0):.4f}，Stability: {next((x['stability'] for x in act_cluster.get('k_evaluations', []) if x['k'] == act_cluster.get('selected_k')), 0.0):.4f}，決策樹代理準確率: {act_cluster.get('tree_surrogate_accuracy', 0.0):.2%}。
 
 ### 2.2 興趣結構分群（Interest Structure Clustering, k = {int_cluster.get('selected_k', 9)}）
-- **特徵標準**：8 島主動造訪佔比（列總和正規化）搭配各島環境等級。
-- **客觀檢驗結果**：
-  - 與 Ground Truth 潛在主要興趣之 Adjusted Rand Index 為 **{ari_int:.4f}（接近隨機，造訪佔比無法有效還原潛在主要興趣）**。
-- **原因剖析**：
-  1. **潛在興趣分布平緩**：Dirichlet 先驗在 8 島之間變異分散，多數用戶並無單一極端壓倒性之偏好。
-  2. **推薦與隨機雜訊干擾**：使用者的每日造訪受新手任務與「今日推薦」導航主導，造訪佔比充斥導航雜訊，無法純粹反映內生興趣。
-  3. **分群穩定度有限**：k = 9 雖然輪廓係數相對較優，但 Bootstrap 重抽樣穩定性僅約 0.63。
-- **下一步改善方向**：
-  - 建議在第 2/3 段中，特徵不再使用表層之「造訪次數佔比」，改採**深度高意向動作佔比**（如各島試算 `calc` 次數佔比、服務詳情 `detail_view` 停留佔比），更能過濾導航雜訊。
+- **指標評估**：選定 `k={int_cluster.get('selected_k', 9)}` 之 Silhouette: {next((x['silhouette'] for x in int_cluster.get('k_evaluations', []) if x['k'] == int_cluster.get('selected_k')), 0.0):.4f}，Stability: {next((x['stability'] for x in int_cluster.get('k_evaluations', []) if x['k'] == int_cluster.get('selected_k')), 0.0):.4f}，與潛在主要興趣之 ARI: **{ari_int:.4f}**。
 
 ---
 
-## 3. 各島模型預測成績比較表（附 95% Bootstrap 信賴區間）
+## 3. 各島模型預測成績比較表（附 95% 用戶層級 Bootstrap 信賴區間）
 
 ![PR-AUC 比較圖](pr_auc_comparison.png)
 
@@ -197,31 +188,24 @@ def generate_visualizations_and_report(
             f"{row['XGB AUROC']:.4f} | `{row['XGB PR-AUC (95% CI)']}` | {row['XGB F1']:.4f} | {row['XGB Lift@10%']:.2f}x |\n"
         )
 
+    report_content += "\n### 3.1 動態統計比較摘要（依本輪實測結果）\n\n"
+    for r in ci_analysis_rows:
+        lr_xgb = "區間重疊（無顯著差異）" if r["lr_xgb_overlap"] else "區間未重疊"
+        lr_rule = "LR 顯著高於規則基準" if r["lr_above_rule"] else "LR 與規則基準區間重疊"
+        xgb_rule = "XGBoost 顯著高於規則基準" if r["xgb_above_rule"] else "XGBoost 與規則基準區間重疊"
+        report_content += f"- **{r['island']}**：LR vs XGBoost：{lr_xgb}；{lr_rule}；{xgb_rule}。\n"
+
     report_content += """
-### 3.1 統計檢定與模型比較洞察
+---
 
-1. **Logistic Regression 與 XGBoost 無顯著差異**：
-   - 經由 1,000 次 Bootstrap 抽樣之 95% 信賴區間檢驗，**所有 8 座島嶼中，Logistic Regression 與 XGBoost 的信賴區間均高度重疊**。
-   - 雖然 XGBoost 具備樹結構非線性能力，但在當前 30 天特徵彙總架構下，經標準化之加權 Logistic Regression 表現已相當穩健，兩者在統計學上並無優劣之顯著差距。
-2. **統計模型顯著超越規則基準**：
-   - 在 `savings`、`payment`、`credit`、`invest`、`loan`、`insure`、`fx`、`trust` 等島嶼上，Logistic Regression 與 XGBoost 之 95% 信賴區間下限均明顯高於規則基準之信賴區間上限（無重疊），證明特徵工程與統計模型相較於純啟發式規則具有穩定且顯著的預測優勢。
+## 4. 方法論與樣本規模說明
+
+- 稀疏正例（如 `insure`、`trust`）在低樣本規模下會造成 PR-AUC 劇烈波動，因此所有比較皆須搭配 95% 用戶層級 Bootstrap 信賴區間與 Brier Score 共同判讀。
+- 本管線預設以 `N_USERS=20000` 生成合成資料，確保各島測試集皆具備可判讀之正例與校準表現。
 
 ---
 
-## 4. 第一輪與第三輪結果差異與小樣本比較教訓
-
-在先前研發第一輪測試（10,000 位使用者、測試集僅 1,500 人）中，曾出現「規則基準在 credit、fx 等島嶼勝過模型」的暫時現象。經由第二、三輪擴展與校準後，我們獲得了重要的研發教訓：
-
-1. **第一輪之假象起因於正例稀疏**：
-   - 在 1 萬人規模時，外匯島測試集正例僅 4~8 例、信託島 0~15 例。此時單一正例的浮動會造成 PR-AUC 極大震盪，啟發式規則因僅命中少數試算者而湊巧取得極窄的高精確度。
-2. **擴展至 5 萬人後規則基準顯著落後**：
-   - 當資料規模校準至 5 萬人（測試集正例達 250~1,145 例），母體統計穩定度大幅提升。統計模型能綜合考量造訪頻率、圖解閱讀與測驗等多維訊號，而在全島嶼顯著高於規則基準。
-3. **方法論教訓**：
-   - **小樣本下的模型比較極不可靠**。任何不平衡分類任務之比較必須附帶 **95% Bootstrap 信賴區間**，避免被極端稀疏樣本誤導決策。
-
----
-
-## 5. 白話行為 Reason Codes 與決策軌跡示範
+## 5. 白話行為 Reason Codes 與決策軌跡示範（Held-Out 測試集抽樣）
 
 依據 M08 §7.1，所有對使用者展示之理由均嚴格遵循白名單，**只引用該用戶真實發生之行為（次數 > 0、布林為真），絕不出現英文欄位名或「為 0」等不合理字眼**。
 

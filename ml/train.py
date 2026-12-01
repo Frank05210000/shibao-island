@@ -45,9 +45,11 @@ def get_feature_columns_for_island(target_isl):
         f"{target_isl}_visit_total",
         f"{target_isl}_visit_organic_30d",
         f"{target_isl}_visit_guided_30d",
-        f"{target_isl}_days_since_organic",
+        f"{target_isl}_has_organic_visit",
+        f"{target_isl}_organic_recency",
         f"{target_isl}_calc_30d",
         f"{target_isl}_detail_view_30d",
+        f"{target_isl}_seq_rcq_3d",
         f"{target_isl}_concept_acc"
     ]
 
@@ -82,9 +84,10 @@ def build_preprocessor(num_cols, cat_cols):
     ])
     return preprocessor
 
-def calc_pr_auc_bootstrap_ci(y_true, y_prob, n_bootstrap=200, seed=42):
+def calc_pr_auc_bootstrap_ci(y_true, y_prob, uids=None, n_bootstrap=200, seed=42):
     """
-    Compute 95% bootstrap confidence interval for PR-AUC (200 resamples).
+    Compute 95% user-clustered bootstrap confidence interval for PR-AUC.
+    When uids is provided, resamples unique users (so correlated snapshots stay together).
     Returns (ci_lower, ci_upper).
     """
     y_true = np.asarray(y_true)
@@ -98,17 +101,37 @@ def calc_pr_auc_bootstrap_ci(y_true, y_prob, n_bootstrap=200, seed=42):
 
     rng = np.random.default_rng(seed)
     scores = []
-    for _ in range(n_bootstrap):
-        idx = rng.choice(n, size=n, replace=True)
-        sample_true = y_true[idx]
-        if np.sum(sample_true) == 0 or np.sum(sample_true) == n:
-            continue
-        try:
-            scores.append(average_precision_score(sample_true, y_prob[idx]))
-        except Exception:
-            continue
 
-    if len(scores) < 50:
+    if uids is not None and len(uids) == n:
+        uids_arr = np.asarray(uids)
+        uniq_uids = np.unique(uids_arr)
+        uid_to_idx = {}
+        for pos_i, u in enumerate(uids_arr):
+            uid_to_idx.setdefault(u, []).append(pos_i)
+        idx_groups = [uid_to_idx[u] for u in uniq_uids]
+        n_groups = len(idx_groups)
+        for _ in range(n_bootstrap):
+            sampled_groups = rng.integers(0, n_groups, size=n_groups)
+            idx = [i for g in sampled_groups for i in idx_groups[g]]
+            sample_true = y_true[idx]
+            if np.sum(sample_true) == 0 or np.sum(sample_true) == len(sample_true):
+                continue
+            try:
+                scores.append(average_precision_score(sample_true, y_prob[idx]))
+            except Exception:
+                continue
+    else:
+        for _ in range(n_bootstrap):
+            idx = rng.choice(n, size=n, replace=True)
+            sample_true = y_true[idx]
+            if np.sum(sample_true) == 0 or np.sum(sample_true) == n:
+                continue
+            try:
+                scores.append(average_precision_score(sample_true, y_prob[idx]))
+            except Exception:
+                continue
+
+    if len(scores) < 30:
         base = float(average_precision_score(y_true, y_prob))
         return round(base, 4), round(base, 4)
 
@@ -116,9 +139,10 @@ def calc_pr_auc_bootstrap_ci(y_true, y_prob, n_bootstrap=200, seed=42):
     ci_high = float(np.percentile(scores, 97.5))
     return round(ci_low, 4), round(ci_high, 4)
 
-def evaluate_predictions(y_true, y_prob, threshold=0.5, n_bootstrap=200, seed=42):
+def evaluate_predictions(y_true, y_prob, threshold=0.5, uids=None, n_bootstrap=200, seed=42):
     """
-    Compute AUROC, PR-AUC, 95% Bootstrap CI (200 resamples), Precision, Recall, F1, Top-10% Lift, Brier.
+    Compute AUROC, PR-AUC, 95% User-Level Bootstrap CI, Precision, Recall, F1,
+    Confusion Matrix, Lift@10%/20%, Brier Score, and Calibration Curve.
     """
     y_true = np.asarray(y_true)
     y_prob = np.asarray(y_prob)
@@ -139,21 +163,32 @@ def evaluate_predictions(y_true, y_prob, threshold=0.5, n_bootstrap=200, seed=42
             pr_auc = float(average_precision_score(y_true, y_prob))
         except Exception:
             pr_auc = base_rate
-        pr_auc_ci = calc_pr_auc_bootstrap_ci(y_true, y_prob, n_bootstrap=n_bootstrap, seed=seed)
+        pr_auc_ci = calc_pr_auc_bootstrap_ci(y_true, y_prob, uids=uids, n_bootstrap=n_bootstrap, seed=seed)
 
     y_pred = (y_prob >= threshold).astype(int)
     prec, rec, f1, _ = precision_recall_fscore_support(y_true, y_pred, average="binary", zero_division=0)
+    tp = int(np.sum((y_pred == 1) & (y_true == 1)))
+    fp = int(np.sum((y_pred == 1) & (y_true == 0)))
+    tn = int(np.sum((y_pred == 0) & (y_true == 0)))
+    fn = int(np.sum((y_pred == 0) & (y_true == 1)))
 
+    order = np.argsort(y_prob)[::-1]
     k_10pct = max(1, int(0.10 * len(y_true)))
-    top_indices = np.argsort(y_prob)[::-1][:k_10pct]
-    top_10_prec = float(np.mean(y_true[top_indices]))
+    k_20pct = max(1, int(0.20 * len(y_true)))
+    top_10_prec = float(np.mean(y_true[order[:k_10pct]]))
+    top_20_prec = float(np.mean(y_true[order[:k_20pct]]))
     lift_10 = (top_10_prec / base_rate) if base_rate > 0 else 1.0
+    lift_20 = (top_20_prec / base_rate) if base_rate > 0 else 1.0
 
     brier = float(brier_score_loss(y_true, y_prob))
+    naive_brier = base_rate * (1.0 - base_rate)
 
     try:
-        prob_true, prob_pred = calibration_curve(y_true, y_prob, n_bins=5, strategy="uniform")
-        calib = {"prob_true": prob_true.tolist(), "prob_pred": prob_pred.tolist()}
+        prob_true, prob_pred = calibration_curve(y_true, y_prob, n_bins=5, strategy="quantile")
+        calib = {
+            "prob_true": [round(float(x), 4) for x in prob_true],
+            "prob_pred": [round(float(x), 4) for x in prob_pred]
+        }
     except Exception:
         calib = {"prob_true": [], "prob_pred": []}
 
@@ -165,10 +200,13 @@ def evaluate_predictions(y_true, y_prob, threshold=0.5, n_bootstrap=200, seed=42
         "precision": round(float(prec), 4),
         "recall": round(float(rec), 4),
         "f1": round(float(f1), 4),
+        "confusion": {"tp": tp, "fp": fp, "tn": tn, "fn": fn},
         "threshold": round(float(threshold), 4),
         "top_10_precision": round(top_10_prec, 4),
         "lift_10": round(lift_10, 2),
+        "lift_20": round(lift_20, 2),
         "brier": round(brier, 4),
+        "naive_brier": round(naive_brier, 4),
         "base_rate": round(base_rate, 4),
         "n_samples": len(y_true),
         "n_positives": n_pos,
@@ -178,7 +216,9 @@ def evaluate_predictions(y_true, y_prob, threshold=0.5, n_bootstrap=200, seed=42
 def find_best_threshold(y_true, y_prob):
     best_th = 0.5
     best_f1 = -1.0
-    for th in np.linspace(0.05, 0.90, 35):
+    max_p = float(np.max(y_prob)) if len(y_prob) else 0.5
+    upper = max(0.15, min(0.90, max_p))
+    for th in np.linspace(0.01, upper, 40):
         y_pred = (y_prob >= th).astype(int)
         _, _, f1, _ = precision_recall_fscore_support(y_true, y_pred, average="binary", zero_division=0)
         if f1 > best_f1:
@@ -267,33 +307,74 @@ def train_island_models(train_df, valid_df, test_df, island, seed=42):
     cat_feature_names = cat_encoder.get_feature_names_out(cat_cols).tolist()
     all_feature_names = num_cols + cat_feature_names
 
-    # 1. Rule Baseline
+    te_uids = te_data["uid"].values if "uid" in te_data.columns else None
+
+    # 1. Rule Baseline (ungated for fair apples-to-apples offline comparison)
     def get_rule_probs(data_slice):
         records = data_slice.to_dict(orient="records")
         if is_loan:
             return np.array([rule_predict_edu_score(r, island) for r in records])
         else:
-            return np.array([rule_predict_intent_score(r, island) for r in records])
+            return np.array([rule_predict_intent_score(r, island, apply_gate=False) for r in records])
 
     val_rule_prob = get_rule_probs(val_data)
     te_rule_prob = get_rule_probs(te_data)
     rule_th = find_best_threshold(y_val, val_rule_prob)
-    rule_metrics = evaluate_predictions(y_test, te_rule_prob, threshold=rule_th, seed=seed)
+    rule_metrics = evaluate_predictions(y_test, te_rule_prob, threshold=rule_th, uids=te_uids, seed=seed)
 
-    # 2. Logistic Regression
-    lr = LogisticRegression(class_weight="balanced", max_iter=1000, random_state=seed)
-    lr.fit(X_train, y_train)
+    # 2. Logistic Regression (L2-tuned + Bayes prior-odds calibration so probabilities are calibrated)
+    best_lr = None
+    best_lr_val = -1.0
+    pi_train = float(np.clip(np.mean(y_train), 1e-6, 1.0 - 1e-6))
+    prior_shift = float(np.log(pi_train / (1.0 - pi_train)))
+    for c_val in [0.05, 0.2, 0.5, 1.0]:
+        cand = LogisticRegression(C=c_val, class_weight="balanced", max_iter=1000, random_state=seed)
+        cand.fit(X_train, y_train)
+        # Apply exact prior-odds shift to recover calibrated base-rate probabilities
+        cand.intercept_ = cand.intercept_ + prior_shift
+        vp = cand.predict_proba(X_val)[:, 1]
+        vscore = average_precision_score(y_val, vp) if np.sum(y_val) > 0 else 0.0
+        if vscore > best_lr_val:
+            best_lr_val = vscore
+            best_lr = cand
+    lr = best_lr
     val_lr_prob = lr.predict_proba(X_val)[:, 1]
     te_lr_prob = lr.predict_proba(X_test)[:, 1]
     lr_th = find_best_threshold(y_val, val_lr_prob)
-    lr_metrics = evaluate_predictions(y_test, te_lr_prob, threshold=lr_th, seed=seed)
+    lr_metrics = evaluate_predictions(y_test, te_lr_prob, threshold=lr_th, uids=te_uids, seed=seed)
 
-    # 3. XGBoost with Validation Tuning & Early Stopping
+    # 3. XGBoost with Validation Tuning & Early Stopping + Platt Calibration if scale_pos_weight > 1
     xgb_clf, best_cfg = tune_and_fit_xgboost(X_train, y_train, X_val, y_val, seed=seed)
     val_xgb_prob = xgb_clf.predict_proba(X_val)[:, 1]
     te_xgb_prob = xgb_clf.predict_proba(X_test)[:, 1]
+    spw = float(best_cfg.get("scale_pos_weight", 1.0))
+    if spw > 1.01:
+        def _cal_spw(p):
+            p = np.clip(p, 1e-7, 1.0 - 1e-7)
+            return p / (p + (1.0 - p) * spw)
+        val_xgb_prob = _cal_spw(val_xgb_prob)
+        te_xgb_prob = _cal_spw(te_xgb_prob)
     xgb_th = find_best_threshold(y_val, val_xgb_prob)
-    xgb_metrics = evaluate_predictions(y_test, te_xgb_prob, threshold=xgb_th, seed=seed)
+    xgb_metrics = evaluate_predictions(y_test, te_xgb_prob, threshold=xgb_th, uids=te_uids, seed=seed)
+
+    # 4. Fairness check by persona & marketing consent on calibrated LR
+    fairness = {"by_persona": {}, "by_consent": {}}
+    if "persona" in te_data.columns:
+        for p_name, grp in te_data.groupby("persona"):
+            idx = grp.index.values
+            fairness["by_persona"][str(p_name)] = {
+                "n": int(len(idx)),
+                "actual_rate": round(float(np.mean(y_test[idx])), 4),
+                "mean_pred": round(float(np.mean(te_lr_prob[idx])), 4)
+            }
+    if "consent_marketing" in te_data.columns:
+        for c_val, grp in te_data.groupby("consent_marketing"):
+            idx = grp.index.values
+            fairness["by_consent"]["consented" if c_val else "unconsented"] = {
+                "n": int(len(idx)),
+                "actual_rate": round(float(np.mean(y_test[idx])), 4),
+                "mean_pred": round(float(np.mean(te_lr_prob[idx])), 4)
+            }
 
     return {
         "island": island,
@@ -311,6 +392,7 @@ def train_island_models(train_df, valid_df, test_df, island, seed=42):
             "lr": lr_metrics,
             "xgb": xgb_metrics
         },
+        "fairness": fairness,
         "test_sample": {
             "X_test": X_test,
             "y_test": y_test,

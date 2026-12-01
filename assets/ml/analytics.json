@@ -1,0 +1,243 @@
+{
+  "model_version": "2026-11-30-seed42-n20000-e55aa43c",
+  "data_source": "synthetic_simulation",
+  "disclaimer": "以下統計皆源自合成行為模擬資料，僅驗證系統架構與分析邏輯，不代表真實銀行轉換率或營收。",
+  "audience": {
+    "total_users": 10139,
+    "active_30d_count": 10014,
+    "active_30d_rate": 0.9877,
+    "consent_marketing_count": 4765,
+    "consent_marketing_rate": 0.47,
+    "edu_engaged_rate": 0.9088,
+    "sufficiency": {
+      "unmeasured": 582,
+      "low": 684,
+      "medium": 3094,
+      "high": 5779
+    },
+    "segments": {
+      "S02 新手起步": 4039,
+      "S01 高意向": 3224,
+      "S03 有錢不懂": 1197,
+      "S05 存多未投資": 743,
+      "S00 一般客群": 739,
+      "S07 刷卡上班族": 173,
+      "S06 房貸家庭": 24
+    },
+    "personas": {
+      "starter": 3458,
+      "student": 2619,
+      "family": 2604,
+      "senior": 1458
+    }
+  },
+  "islands": [
+    {
+      "island": "savings",
+      "name": "存錢果園",
+      "holding_rate": 0.77,
+      "mean_env_level": 0.543,
+      "mean_quiz": 70.2,
+      "knowledge_gap_rate": 0.8517,
+      "mean_interest_intensity": 0.3099,
+      "data_coverage_rate": 0.482
+    },
+    {
+      "island": "payment",
+      "name": "支付港口",
+      "holding_rate": 0.5385,
+      "mean_env_level": 0.432,
+      "mean_quiz": 68.3,
+      "knowledge_gap_rate": 0.8904,
+      "mean_interest_intensity": 0.283,
+      "data_coverage_rate": 0.4311
+    },
+    {
+      "island": "credit",
+      "name": "信用卡山",
+      "holding_rate": 0.3696,
+      "mean_env_level": 0.28,
+      "mean_quiz": 68.6,
+      "knowledge_gap_rate": 0.934,
+      "mean_interest_intensity": 0.1809,
+      "data_coverage_rate": 0.334
+    },
+    {
+      "island": "invest",
+      "name": "投資森林",
+      "holding_rate": 0.1808,
+      "mean_env_level": 0.352,
+      "mean_quiz": 69.9,
+      "knowledge_gap_rate": 0.905,
+      "mean_interest_intensity": 0.1903,
+      "data_coverage_rate": 0.3361
+    },
+    {
+      "island": "loan",
+      "name": "貸款峽谷",
+      "holding_rate": 0.0888,
+      "mean_env_level": 0.161,
+      "mean_quiz": 70.4,
+      "knowledge_gap_rate": 0.9613,
+      "mean_interest_intensity": 0.0938,
+      "data_coverage_rate": 0.1847
+    },
+    {
+      "island": "insure",
+      "name": "保險燈塔",
+      "holding_rate": 0.2287,
+      "mean_env_level": 0.315,
+      "mean_quiz": 71.4,
+      "knowledge_gap_rate": 0.9149,
+      "mean_interest_intensity": 0.1503,
+      "data_coverage_rate": 0.3013
+    },
+    {
+      "island": "fx",
+      "name": "外匯島",
+      "holding_rate": 0.1093,
+      "mean_env_level": 0.264,
+      "mean_quiz": 70.5,
+      "knowledge_gap_rate": 0.9334,
+      "mean_interest_intensity": 0.1689,
+      "data_coverage_rate": 0.2937
+    },
+    {
+      "island": "trust",
+      "name": "信託島",
+      "holding_rate": 0.0431,
+      "mean_env_level": 0.219,
+      "mean_quiz": 69.3,
+      "knowledge_gap_rate": 0.9534,
+      "mean_interest_intensity": 0.1495,
+      "data_coverage_rate": 0.2982
+    }
+  ],
+  "journey": {
+    "funnel": [
+      {
+        "stage": "已註冊柴寶島",
+        "count": 10139,
+        "rate": 1.0
+      },
+      {
+        "stage": "主動探索島嶼",
+        "count": 9557,
+        "rate": 0.9426
+      },
+      {
+        "stage": "圖解／遊戲學習",
+        "count": 9100,
+        "rate": 0.8975
+      },
+      {
+        "stage": "完成知識測驗",
+        "count": 8342,
+        "rate": 0.8228
+      },
+      {
+        "stage": "試算／情境模擬",
+        "count": 8620,
+        "rate": 0.8502
+      },
+      {
+        "stage": "主動了解銀行服務",
+        "count": 758,
+        "rate": 0.0748
+      }
+    ],
+    "co_exploration": {
+      "savings": {
+        "savings": 1.0,
+        "payment": 0.53,
+        "credit": 0.34,
+        "invest": 0.325,
+        "loan": 0.182,
+        "insure": 0.303,
+        "fx": 0.255,
+        "trust": 0.335
+      },
+      "payment": {
+        "savings": 0.593,
+        "payment": 1.0,
+        "credit": 0.415,
+        "invest": 0.293,
+        "loan": 0.151,
+        "insure": 0.262,
+        "fx": 0.303,
+        "trust": 0.269
+      },
+      "credit": {
+        "savings": 0.491,
+        "payment": 0.536,
+        "credit": 1.0,
+        "invest": 0.357,
+        "loan": 0.139,
+        "insure": 0.245,
+        "fx": 0.424,
+        "trust": 0.25
+      },
+      "invest": {
+        "savings": 0.466,
+        "payment": 0.376,
+        "credit": 0.354,
+        "invest": 1.0,
+        "loan": 0.153,
+        "insure": 0.281,
+        "fx": 0.395,
+        "trust": 0.323
+      },
+      "loan": {
+        "savings": 0.474,
+        "payment": 0.353,
+        "credit": 0.251,
+        "invest": 0.279,
+        "loan": 1.0,
+        "insure": 0.568,
+        "fx": 0.179,
+        "trust": 0.445
+      },
+      "insure": {
+        "savings": 0.485,
+        "payment": 0.375,
+        "credit": 0.272,
+        "invest": 0.314,
+        "loan": 0.348,
+        "insure": 1.0,
+        "fx": 0.202,
+        "trust": 0.431
+      },
+      "fx": {
+        "savings": 0.418,
+        "payment": 0.445,
+        "credit": 0.482,
+        "invest": 0.452,
+        "loan": 0.112,
+        "insure": 0.207,
+        "fx": 1.0,
+        "trust": 0.227
+      },
+      "trust": {
+        "savings": 0.541,
+        "payment": 0.389,
+        "credit": 0.281,
+        "invest": 0.364,
+        "loan": 0.276,
+        "insure": 0.436,
+        "fx": 0.224,
+        "trust": 1.0
+      }
+    }
+  },
+  "governance": {
+    "evaluated_pairs": 81112,
+    "rule_violation_rate": 0.0,
+    "gate_blocks": {
+      "CONSENT-MKT": 37618,
+      "HELD": 11396,
+      "M06-S02": 1506,
+      "M06-S03": 765,
+      "M06-S05": 331
+    }
+  }
+}

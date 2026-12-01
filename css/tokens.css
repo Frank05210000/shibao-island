@@ -1,0 +1,80 @@
+/* ==========================================================================
+   柴寶島 Design System V2 — Shared Tokens
+   Consumer Warm-Modern Financial Education + Bank Analytical Clarity
+   ========================================================================== */
+:root {
+  /* Brand & Semantic Palette */
+  --chb-red: #C82B24;
+  --chb-red-hover: #A9211B;
+  --chb-red-soft: #FDECEB;
+  --chb-gold: #E5A910;
+  --chb-yellow: #FFC72C;
+  --chb-yellow-soft: #FFF7DC;
+
+  /* Neutrals (High-contrast accessible slate/warm gray) */
+  --surface-0: #FFFFFF;
+  --surface-1: #F7F8FA;
+  --surface-2: #EEF1F5;
+  --surface-warm: #FAF8F5;
+  --ink-1: #18202C;
+  --ink-2: #4B5565;
+  --ink-3: #7A8699;
+  --border-1: #E3E8EF;
+  --border-2: #CDD5DF;
+
+  /* Functional Status */
+  --ok: #12805C;
+  --ok-soft: #E6F6F0;
+  --warn: #B45309;
+  --warn-soft: #FEF3C7;
+  --danger: #C82B24;
+  --danger-soft: #FEE2E2;
+  --info: #1D4ED8;
+  --info-soft: #EBF2FF;
+
+  /* Consumer Pastel Accents (Soft, Refined, Non-Childish) */
+  --p-yellow: #FFF6DA; --p-yellow-c: #FDEBB5;
+  --p-mint: #DFF3F1;   --p-mint-c: #C4E7E4;
+  --p-peach: #FDECE5;  --p-peach-c: #F9D8CB;
+  --p-lav: #ECEEFB;    --p-lav-c: #D8DDF4;
+  --p-sky: #E5F0FB;    --p-sky-c: #CBE0F7;
+
+  /* Legacy Aliases (for backward compatibility with existing games/modules) */
+  --bg: var(--surface-1);
+  --card: var(--surface-0);
+  --ink: var(--ink-1);
+  --ink-2-legacy: var(--ink-2);
+  --line: var(--border-1);
+  --pill: var(--surface-2);
+  --brown: #2D2622;
+  --cream: var(--surface-warm);
+
+  /* Typography */
+  --font-sans: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-num: ui-rounded, "SF Pro Rounded", "PingFang TC", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  --round: var(--font-sans);
+  --num: var(--font-num);
+
+  /* Radii & Shadows */
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 22px;
+  --r-card: 24px;
+  --r-pill: 999px;
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, .06), 0 1px 2px rgba(15, 23, 42, .04);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, .08);
+  --shadow-float: 0 6px 22px rgba(15, 23, 42, .10);
+
+  /* Motion */
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

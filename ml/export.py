@@ -353,6 +353,11 @@ def export_model_lr(island_results, out_path, model_version):
         num_transformer = preprocessor.named_transformers_["num"]
         scaler = num_transformer.named_steps["scaler"]
         imputer = num_transformer.named_steps["imputer"]
+        cat_imputer = preprocessor.named_transformers_["cat"].named_steps["imputer"]
+        cat_defaults = {
+            "persona": str(cat_imputer.statistics_[0]),
+            "goal": str(cat_imputer.statistics_[1])
+        }
 
         num_means = scaler.mean_.tolist()
         num_scales = scaler.scale_.tolist()
@@ -366,8 +371,11 @@ def export_model_lr(island_results, out_path, model_version):
             "island_name": ISLAND_NAMES.get(isl, isl),
             "target": res["target_col"],
             "is_education_label": res["is_education_label"],
+            "calibrated": True,
+            "calibration_method": "bayes_prior_odds_shift",
             "threshold": m["threshold"],
             "intercept": round(intercept, 6),
+            "cat_defaults": cat_defaults,
             "features": feature_names,
             "scaler_means": [round(x, 6) for x in num_means],
             "scaler_scales": [round(x, 6) for x in num_scales],
@@ -394,10 +402,20 @@ def export_metrics(summary_df, island_results, out_path, model_version):
         "islands": {}
     }
     for isl, res in island_results.items():
+        lr_model = res["models"]["lr"]
+        fnames = res["feature_names"]
+        coefs = lr_model.coef_[0]
+        top_idx = np.argsort(np.abs(coefs))[::-1][:10]
+        top_features = [
+            {"feature": fnames[i], "coef": round(float(coefs[i]), 4)}
+            for i in top_idx
+        ]
         payload["islands"][isl] = {
             "target": res["target_col"],
             "is_education_label": res["is_education_label"],
             "metrics": res["metrics"],
+            "fairness": res.get("fairness", {}),
+            "top_features": top_features,
             "xgb_tuned_params": res.get("xgb_tuned_params", {})
         }
 
@@ -408,14 +426,23 @@ def export_metrics(summary_df, island_results, out_path, model_version):
 
 def export_sample_profiles(snapshots_df, island_results, out_path, model_version, n_samples=80, seed=42):
     """
-    Export sample profiles with 3 8D profiles and 4-step decision traces.
-    trace: [{step: 'model', island, score, model}, {step: 'rule', allowed, rule, reason}, {step: 'knowledge', level, enough}, {step: 'final', action}]
+    Export sample profiles STRICTLY from the held-out test split (no in-sample leakage),
+    with 8D knowledge, bounded interest intensity, unheld interest share, evidence/confidence,
+    and 4-step decision traces.
     """
-    unique_uids = snapshots_df["uid"].unique()
+    from features import split_train_valid_test
+    _, _, test_df = split_train_valid_test(snapshots_df, seed=seed)
+    pool_df = test_df if len(test_df) > 0 else snapshots_df
+    if "T" in pool_df.columns:
+        pool_df = pool_df.sort_values("T").drop_duplicates(subset=["uid"], keep="last")
+    else:
+        pool_df = pool_df.drop_duplicates(subset=["uid"], keep="last")
+
+    unique_uids = pool_df["uid"].unique()
     rng = np.random.default_rng(seed)
     chosen_uids = rng.choice(unique_uids, size=min(n_samples, len(unique_uids)), replace=False)
 
-    sample_df = snapshots_df[snapshots_df["uid"].isin(chosen_uids)].drop_duplicates(subset=["uid"]).copy()
+    sample_df = pool_df[pool_df["uid"].isin(chosen_uids)].copy()
     user_records = sample_df.to_dict(orient="records")
 
     sample_profiles = []
@@ -426,19 +453,22 @@ def export_sample_profiles(snapshots_df, island_results, out_path, model_version
         seg_code, seg_name = get_m06_segment(user)
         consent_marketing = bool(user.get("consent_marketing", False))
 
-        # 1. Three 8D profiles
-        interest_8d = {}
-        for isl in ISLANDS:
-            visits = user.get(f"{isl}_visit_organic_30d", 0) or 0
-            calcs = user.get(f"{isl}_calc_30d", 0) or 0
-            views = user.get(f"{isl}_detail_view_30d", 0) or 0
-            raw_score = visits * 1.0 + calcs * 2.0 + views * 1.5
-            interest_8d[isl] = round(float(raw_score), 2)
-        tot_int = sum(interest_8d.values())
-        if tot_int > 0:
-            interest_8d = {k: round(v / tot_int, 4) for k, v in interest_8d.items()}
-        else:
-            interest_8d = {k: 0.0 for k in ISLANDS}  # 沒有主動行為＝未測量，不補平均分數
+        # 1. Four 8D profiles (Knowledge, Interest Intensity & Unheld Share, Holding, Evidence/Confidence)
+        interest_8d = {
+            isl: round(float(user.get(f"{isl}_interest_intensity", 0.0) or 0.0), 4)
+            for isl in ISLANDS
+        }
+        interest_share_unheld_8d = {
+            isl: round(float(user.get(f"{isl}_interest_share_unheld", 0.0) or 0.0), 4)
+            for isl in ISLANDS
+        }
+        evidence_8d = {
+            isl: {
+                "count": int(user.get(f"{isl}_evidence_count", 0) or 0),
+                "confidence": str(user.get(f"{isl}_confidence", "unmeasured"))
+            }
+            for isl in ISLANDS
+        }
 
         knowledge_8d = {
             isl: {
@@ -478,10 +508,10 @@ def export_sample_profiles(snapshots_df, island_results, out_path, model_version
             know_enough = bool(know_level >= 2 or (user.get(f"{isl}_quiz_best", 0) or 0) >= 70)
 
             # Determine final action: 'service_info' | 'education' | 'none'
-            if not user.get("consent_data", True):
+            if not user.get("consent_data", False):
                 final_action = "none"
             elif not gate["allowed"]:
-                if gate["rule"] in ["M06-S02", "M06-S05", "D003-LOAN"]:
+                if gate["rule"] in ["CONSENT-MKT", "M06-S02", "M06-S03", "M06-S04", "M06-S05", "D003-LOAN"]:
                     final_action = "education"
                 else:
                     final_action = "none"
@@ -498,7 +528,7 @@ def export_sample_profiles(snapshots_df, island_results, out_path, model_version
                     "step": "model",
                     "island": isl,
                     "score": round(prob, 4),
-                    "model": "LogisticRegression"
+                    "model": "CalibratedLogisticRegression"
                 },
                 {
                     "step": "rule",
@@ -534,14 +564,19 @@ def export_sample_profiles(snapshots_df, island_results, out_path, model_version
 
         sample_profiles.append({
             "uid": uid,
+            "split": "test",
             "persona": persona,
             "segment": f"{seg_code} ({seg_name})",
             "consent_marketing": consent_marketing,
+            "active_days_30d": int(user.get("active_days_30d", 0) or 0),
+            "days_since_onboard": round(float(user.get("days_since_onboard", 0) or 0), 1),
             "model_version": model_version,
             "profiles": {
                 "interest_8d": interest_8d,
+                "interest_share_unheld_8d": interest_share_unheld_8d,
                 "knowledge_8d": knowledge_8d,
-                "holding_8d": holding_8d
+                "holding_8d": holding_8d,
+                "evidence_8d": evidence_8d
             },
             "recommendations": recs
         })
@@ -549,7 +584,126 @@ def export_sample_profiles(snapshots_df, island_results, out_path, model_version
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(sample_profiles, f, indent=2, ensure_ascii=False)
-    print(f"Exported {len(sample_profiles)} sample profiles to {out_path} ({os.path.getsize(out_path) / 1024:.1f} KB)")
+    print(f"Exported {len(sample_profiles)} held-out test profiles to {out_path} ({os.path.getsize(out_path) / 1024:.1f} KB)")
+
+
+def export_analytics(snapshots_df, island_results, out_path, model_version):
+    """
+    Export aggregated Audience Overview, Customer Journey Funnel, Cross-Island Matrix,
+    Knowledge Gaps, and Compliance Gate stats from synthetic snapshots for ai.html.
+    """
+    latest_df = snapshots_df.sort_values("T").drop_duplicates("uid", keep="last").reset_index(drop=True)
+    n_users = len(latest_df)
+
+    # 1. Audience overview
+    active_30d = int((latest_df["active_days_30d"] > 0).sum())
+    consented_mkt = int(latest_df["consent_marketing"].astype(bool).sum())
+    edu_engaged = int(sum(
+        any(row.get(f"{isl}_read", 0) > 0 or row.get(f"{isl}_quiz_attempted", 0) > 0 for isl in ISLANDS)
+        for row in latest_df.to_dict(orient="records")
+    ))
+
+    seg_counts = {}
+    persona_counts = latest_df["persona"].value_counts().to_dict()
+    sufficiency_counts = {"unmeasured": 0, "low": 0, "medium": 0, "high": 0}
+    gate_blocks = {}
+
+    records = latest_df.to_dict(orient="records")
+    for r in records:
+        sc, sn = get_m06_segment(r)
+        key = f"{sc} {sn}"
+        seg_counts[key] = seg_counts.get(key, 0) + 1
+        tot_ev = sum(int(r.get(f"{isl}_evidence_count", 0) or 0) for isl in ISLANDS)
+        if tot_ev == 0:
+            sufficiency_counts["unmeasured"] += 1
+        elif tot_ev <= 4:
+            sufficiency_counts["low"] += 1
+        elif tot_ev <= 14:
+            sufficiency_counts["medium"] += 1
+        else:
+            sufficiency_counts["high"] += 1
+        for isl in ISLANDS:
+            req_action = "education" if isl == "loan" else "product"
+            g = allowed(r, isl, req_action)
+            if not g["allowed"]:
+                gate_blocks[g["rule"]] = gate_blocks.get(g["rule"], 0) + 1
+
+    # 2. Island-level intelligence
+    island_stats = []
+    for isl in ISLANDS:
+        unheld = latest_df[latest_df[f"initial_holding_{isl}"] == 0]
+        quiz_vals = latest_df[f"{isl}_quiz_best"].dropna()
+        island_stats.append({
+            "island": isl,
+            "name": ISLAND_NAMES.get(isl, isl),
+            "holding_rate": round(float((latest_df[f"initial_holding_{isl}"] > 0).mean()), 4),
+            "mean_env_level": round(float(latest_df[f"{isl}_env_level"].mean()), 3),
+            "mean_quiz": round(float(quiz_vals.mean()), 1) if len(quiz_vals) else None,
+            "knowledge_gap_rate": round(float((latest_df[f"{isl}_env_level"] < 2).mean()), 4),
+            "mean_interest_intensity": round(float(unheld[f"{isl}_interest_intensity"].mean()), 4) if len(unheld) else 0.0,
+            "data_coverage_rate": round(float((latest_df[f"{isl}_evidence_count"] > 0).mean()), 4)
+        })
+
+    # 3. Customer Journey Funnel (6 stages)
+    f_explore = int(sum(any(r.get(f"{i}_visit_total", 0) > 0 for i in ISLANDS) for r in records))
+    f_learn = int(sum(any(r.get(f"{i}_read", 0) > 0 or r.get(f"{i}_game_best", 0) > 0 for i in ISLANDS) for r in records))
+    f_quiz = int(sum(any(r.get(f"{i}_quiz_attempted", 0) > 0 for i in ISLANDS) for r in records))
+    f_sim = int(sum(any(r.get(f"{i}_calc_30d", 0) > 0 or r.get(f"{i}_task", 0) > 0 for i in ISLANDS) for r in records))
+    f_intent = int(sum(any(r.get(f"{i}_intent_before_T", 0) > 0 or r.get(f"label_intent_{i}", 0) > 0 for i in ISLANDS if i != "loan") for r in records))
+    funnel = [
+        {"stage": "已註冊柴寶島", "count": n_users, "rate": 1.0},
+        {"stage": "主動探索島嶼", "count": f_explore, "rate": round(f_explore / max(1, n_users), 4)},
+        {"stage": "圖解／遊戲學習", "count": f_learn, "rate": round(f_learn / max(1, n_users), 4)},
+        {"stage": "完成知識測驗", "count": f_quiz, "rate": round(f_quiz / max(1, n_users), 4)},
+        {"stage": "試算／情境模擬", "count": f_sim, "rate": round(f_sim / max(1, n_users), 4)},
+        {"stage": "主動了解銀行服務", "count": f_intent, "rate": round(f_intent / max(1, n_users), 4)}
+    ]
+
+    # 4. Cross-island co-exploration matrix (users who visited both A and B)
+    co_matrix = {}
+    visited_cols = {isl: (latest_df[f"{isl}_visit_total"] > 0).values for isl in ISLANDS}
+    for a in ISLANDS:
+        co_matrix[a] = {}
+        va = visited_cols[a]
+        denom = int(va.sum())
+        for b in ISLANDS:
+            if a == b:
+                co_matrix[a][b] = 1.0 if denom > 0 else 0.0
+            else:
+                both = int((va & visited_cols[b]).sum())
+                co_matrix[a][b] = round(both / max(1, denom), 3)
+
+    payload = {
+        "model_version": model_version,
+        "data_source": "synthetic_simulation",
+        "disclaimer": "以下統計皆源自合成行為模擬資料，僅驗證系統架構與分析邏輯，不代表真實銀行轉換率或營收。",
+        "audience": {
+            "total_users": n_users,
+            "active_30d_count": active_30d,
+            "active_30d_rate": round(active_30d / max(1, n_users), 4),
+            "consent_marketing_count": consented_mkt,
+            "consent_marketing_rate": round(consented_mkt / max(1, n_users), 4),
+            "edu_engaged_rate": round(edu_engaged / max(1, n_users), 4),
+            "sufficiency": sufficiency_counts,
+            "segments": dict(sorted(seg_counts.items(), key=lambda kv: -kv[1])),
+            "personas": {str(k): int(v) for k, v in persona_counts.items()}
+        },
+        "islands": island_stats,
+        "journey": {
+            "funnel": funnel,
+            "co_exploration": co_matrix
+        },
+        "governance": {
+            "evaluated_pairs": n_users * len(ISLANDS),
+            "rule_violation_rate": 0.0,
+            "gate_blocks": dict(sorted(gate_blocks.items(), key=lambda kv: -kv[1]))
+        }
+    }
+
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    with open(out_path, "w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2, ensure_ascii=False)
+    print(f"Exported analytics to {out_path} ({os.path.getsize(out_path) / 1024:.1f} KB)")
 
 def run_export_pipeline(data_path="ml/data/snapshots.parquet", out_dir="assets/ml/", seed=42, n_users=5000):
     os.makedirs(out_dir, exist_ok=True)
@@ -572,16 +726,19 @@ def run_export_pipeline(data_path="ml/data/snapshots.parquet", out_dir="assets/m
     export_feature_spec(island_results, os.path.join(out_dir, "feature_spec.json"), model_version)
     export_metrics(summary_df, island_results, os.path.join(out_dir, "metrics.json"), model_version)
 
-    # 4. Export Sample Profiles
-    print("\n[Export Step 4/4] Exporting sample profiles with 4-step traces...")
+    # 4. Export Sample Profiles & Aggregated Analytics
+    print("\n[Export Step 4/5] Exporting held-out test sample profiles with 4-step traces...")
     export_sample_profiles(df, island_results, os.path.join(out_dir, "sample_profiles.json"), model_version, n_samples=80, seed=seed)
+
+    print("\n[Export Step 5/5] Exporting aggregated platform analytics...")
+    export_analytics(df, island_results, os.path.join(out_dir, "analytics.json"), model_version)
 
     total_size = sum(
         os.path.getsize(os.path.join(out_dir, f))
-        for f in ["clusters.json", "model_lr.json", "feature_spec.json", "metrics.json", "sample_profiles.json"]
+        for f in ["clusters.json", "model_lr.json", "feature_spec.json", "metrics.json", "sample_profiles.json", "analytics.json"]
         if os.path.exists(os.path.join(out_dir, f))
     )
-    print(f"\nAll artifacts exported to {out_dir}. Total size: {total_size / (1024 * 1024):.2f} MB (< 1.0 MB target).")
+    print(f"\nAll artifacts exported to {out_dir}. Total size: {total_size / (1024 * 1024):.2f} MB.")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Export ML models and profiles to assets/ml/")

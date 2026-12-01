@@ -815,6 +815,10 @@ function updateLabels() {
 let lastCamKey = '';
 function loop() {
   animRaf = requestAnimationFrame(loop);
+  if (!wrapEl || wrapEl.style.display === 'none' || document.hidden) {
+    lastTime = nowSec();
+    return;
+  }
   const t = nowSec(), dt = Math.min(0.1, t - lastTime);
   lastTime = t;
 
@@ -1123,6 +1127,7 @@ function init(mapWrapEl, hudEl) {
     const dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?wrapEl.clientHeight:1);
     if (dy>0 && ortho.zoom<=OVERVIEW_ZOOM && wheelGoal===null) {
       if (!SB.REDUCED && !tweens.some(tween => tween.tag === 'zoom_edge')) {
+        cancelTween('cam_target');
         tween(.29,0,p=>{
           ortho.zoom=OVERVIEW_ZOOM-ZOOM_REBOUND*Math.sin(Math.PI*p);
           ortho.updateProjectionMatrix();

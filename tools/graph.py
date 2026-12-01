@@ -23,11 +23,12 @@ G08 = GRAPHS / "G08-subsystems.md"
 
 # 檔案 → 子系統（新增 JS 檔要加在這裡，check 會提醒）
 SUBSYS = {
-    "js/core.js": ("S0", "平台核心"), "js/app.js": ("S0", "平台核心"), "js/bank.js": ("S0", "平台核心"), "css/app.css": ("S0", "平台核心"),
+    "js/core.js": ("S0", "平台核心"), "js/app.js": ("S0", "平台核心"), "js/bank.js": ("S0", "平台核心"), "css/tokens.css": ("S0", "平台核心"), "css/app.css": ("S0", "平台核心"),
     "js/map.js": ("S1", "群島地圖"), "js/map3d.js": ("S1", "群島地圖"), "js/clay-models.js": ("S1", "群島地圖"), "js/walkers.js": ("S1", "群島地圖"),
     "js/city-models.js": ("S1", "群島地圖"), "js/pixel-renderer.js": ("S1", "群島地圖"),
     "js/panel.js": ("S2", "島嶼頁"),
     "js/learn.js": ("S3/S4", "學習與適性（1–3 段）／成長畫面（4–6 段）"),
+    "js/home-hub.js": ("S4", "個人化金融主頁與 AI 柴寶夥伴"),
     "js/games/": ("S5", "小遊戲"),
     "js/demo.js": ("S6", "示範與銀行端"), "js/ai/": ("S6", "示範與銀行端"),
     "js/data.js": ("S7", "內容資料"),
@@ -178,8 +179,11 @@ def check_mermaid(src):
         t = re.sub(r'"[^"]*"', '""', line)            # 引號內的文字不算括號
         if line.count('"') % 2:
             errs.append(f"第 {i} 行引號不成對")
-        elif any(t.count(o) != t.count(c) for o, c in ("[]", "()", "{}")):
-            errs.append(f"第 {i} 行括號不成對")
+        else:
+            # erDiagram 的關聯符號（如 ||--o{、}o--o{）與區塊開關（ENTITY { / }）不適用單行 {} 成對檢查
+            pairs = ("[]", "()") if first == "erDiagram" else ("[]", "()", "{}")
+            if any(t.count(o) != t.count(c) for o, c in pairs):
+                errs.append(f"第 {i} 行括號不成對")
     return errs
 
 

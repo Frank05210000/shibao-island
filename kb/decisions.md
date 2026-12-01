@@ -8,7 +8,7 @@
 
 ## D001
 **建築豪華度＝財富，環境茂盛度＝知識**
-- 狀態：定案（2026-11-24，團隊提出）
+- 狀態：部分取代 → [D016](#d016)（原 2026-11-24 團隊提出；建築升等大小已移至知識＋行動軸，持有改為控制建築上色與材質細節）
 - 取代：[C08 主大陸材質＝財富](concepts/C08-continent-material.md)
 - 理由：原本的一軸等級把資產、參與、知識混在一起，會出現「資產多但不懂」卻顯示高等級的矛盾。分成兩軸後兩者互不干擾，交叉還能分出四個客群。
 - 影響：[C01](concepts/C01-dual-axis-visual.md)、[C02](concepts/C02-wealth-tier.md)、[M01](marketing/M01-quadrants.md)
@@ -105,7 +105,7 @@
 
 ## D015
 **這次競賽不做機器學習與聯邦學習；精準分群只用島嶼等級加規則**
-- 狀態：定案（2026-11-24，團隊決定）
+- 狀態：提案修訂中 → [D017](#d017)（原 2026-11-24 團隊決定；目前已完成混合式 ML 原型與銀行端平台驗證，待團隊正式確認是否升格取代 D015）
 - 範圍：這次的三個方向是 ① 系統邏輯圖 ② 互動式網頁島 ③ 依島嶼等級做規則式分群與精準行銷。
 - 影響：[M03](marketing/M03-ml-uplift.md)、[M04](marketing/M04-federated.md)、[M05](marketing/M05-roadmap.md) 改為暫緩；[M06](marketing/M06-segment-table.md) 只保留規則初版
 
@@ -115,5 +115,12 @@
 - 部分取代：[D001](#d001) 的「建築豪華度＝財富」。建築大小與陸地茂盛改為同一軸（知識＋行動，D008 公式），持有不再決定建築等級，只決定質感。
 - 對應：沒有帳戶 → 奶油色白模；持有 1 → 上色；持有 2 → 加路燈、旗子；持有 3 → 鑲金邊、金色方尖碑、旋轉金幣。財寶大學人人平等，只上色、不鑲金。
 - 理由：「學了就會長大」讓沒錢的人也看得到成長，符合公平待客；真實帳戶仍有可見回饋，但只是質感差異，不擋成長。
-- 介面：地圖不顯示島名、等級等文字標籤，也不放跑馬燈廣告。
+- 介面：地圖不顯示廣告跑馬燈；提供可選／無障礙的八島快速導覽輔助。
 - 影響：[C01](concepts/C01-dual-axis-visual.md)、[C02](concepts/C02-wealth-tier.md)、[G01](graphs/G01-dual-axis.md)、[G04](graphs/G04-island-states.md)
+
+## D017
+**導入混合式智慧推薦（Phase 1 規則閘門＋Phase 2 分群、校準監督式 ML 與可解釋銀行端平台）**
+- 狀態：提案中・原型已驗證（2026-12-01，Project Renaissance 提出，**尚未經全體團隊正式書面定案**；聯邦學習仍維持未來展望）
+- 擬修訂：[D015](#d015)（保留 M06 規則作為硬性合規閘門，新增可解釋、機率校準的監督式學習與雙軌分群作為決策排序與客群情報層）
+- 理由：單純規則無法學習跨島行為關聯與意向排序；透過合成資料完整展示 `Data Collection → Feature Engineering → Clustering / Calibrated LR & XGBoost → Compliance Gate → Explainability → Evaluation` 閉環，同時明確標示合成資料限制與合規紅線（見 [CONSTRAINTS.md](../CONSTRAINTS.md)）。
+- 影響：[M07](marketing/M07-data-dictionary.md)、[M08](marketing/M08-ml-proposal.md)、[L03](compliance/L03-ai-explainability.md)、`ml/`、`js/ai/`、`ai.html`

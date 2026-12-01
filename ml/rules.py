@@ -203,15 +203,17 @@ def allowed(user, island, action) -> dict:
         "reason": "通過規則檢查（同意、客群禁止事項、D003、持有狀態）"
     }
 
-def rule_predict_intent_score(user, island) -> float:
+def rule_predict_intent_score(user, island, apply_gate=False) -> float:
     """
     Rule baseline score for service_intent probability on a specific island.
-    Combines M02/M06 heuristic triggers + gating via allowed().
+    Note: apply_gate=False by default for fair apples-to-apples offline benchmark
+    comparison against ungated ML models (production always enforces allowed() separately).
     Returns a score between 0.0 and 1.0.
     """
-    gate = allowed(user, island, "product")
-    if not gate["allowed"]:
-        return 0.0
+    if apply_gate:
+        gate = allowed(user, island, "product")
+        if not gate["allowed"]:
+            return 0.0
 
     score = 0.05 # base prior
 
@@ -250,7 +252,7 @@ def rule_predict_edu_score(user, island) -> float:
     """
     Rule baseline score for education label (quiz >= 70 in next 30d).
     """
-    if not user.get("consent_data", True):
+    if not user.get("consent_data", False):
         return 0.0
 
     score = 0.10

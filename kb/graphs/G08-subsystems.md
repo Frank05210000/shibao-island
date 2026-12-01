@@ -67,9 +67,9 @@ flowchart TB
 | S1 | 群島地圖 | `map.js`（替身）、`map3d.js`、`city-models.js`（城區與植栽）、`pixel-renderer.js`（像素渲染）、`walkers.js`（居民）、`clay-models.js`（黏土模型） | 3D 六角地圖、HUD、鏡頭、持有建築與環境景觀 | `SB.map.init / focus / refresh / overview` |
 | S2 | 島嶼頁 | `panel.js` | 單島圖解、里程碑入口、「前往服務」、外匯/信託預覽 | `SB.panel.open(id)` |
 | S3 | 學習與適性 | `learn.js` 第 1–3 段 | 入島問卷、推薦航線、適性測驗、e財寶 模擬任務 | `SB.learn.onboarding / startQuiz / startTask / buildRoute` |
-| S4 | 成長與獎勵（畫面） | `learn.js` 第 4–6 段 | 財寶大學、新手任務、跑馬燈、今日推薦、我的成長頁 | `SB.learn.init / openGrowth / nextAction / openUniversity / showBeginnerTasks` |
-| S5 | 小遊戲 | `games/*.js` | 6 個島各一個遊戲，只回報結果，不寫狀態 | `SB.registerGame({id, start(ctx)})`，結束呼叫 `ctx.finish` |
-| S6 | 示範與銀行端 | `demo.js`；`ai/features.js` `ai/score.js` `ai/rules.js` `ai/explain.js`（獨立頁 ai.html，只讀存檔） | 3 個示範帳號切換、銀行端客群分群畫面（M06）；AI 決策解釋（M08 §0） | `SB.demo.*`；`AIFeatures` 等全域物件 |
+| S4 | 成長與主頁（畫面） | `home-hub.js`、`learn.js` 第 4–6 段 | 個人化金融主頁（Dashboard + AI 柴寶夥伴）、8 學院財寶大學、新手任務、8 島成長護照 | `SB.homeHub.*`、`SB.learn.init / openGrowth / nextAction / openUniversity / showBeginnerTasks` |
+| S5 | 小遊戲 | `games/*.js` | 8 個島各一個遊戲，只回報結果，不寫狀態 | `SB.registerGame({id, start(ctx)})`，結束呼叫 `ctx.finish` |
+| S6 | 示範與銀行端 | `demo.js`；`ai/features.js` `ai/score.js` `ai/rules.js` `ai/explain.js` `ai/narrate.js` `ai/dashboard.js`（獨立頁 `ai.html`，只讀存檔與合成模型） | 3 個示範帳號切換、銀行端 Marketing Intelligence Platform、可解釋 AI 決策與護欄對話層 | `SB.demo.*`；`AIFeatures` / `AIScore` / `AIRules` / `AIExplain` / `AINarrate` |
 | S7 | 內容資料 | `data.js` | 8 島文案、題庫、任務步驟、問卷題目 | `SB.DATA` |
 
 S4 的「規則」（環境等級、幣、徽章）在 S0 的 `core.js` 裡；S4 只負責「畫出來」。這樣規則只有一份，地圖和成長頁看到的數字一定一致。
@@ -89,6 +89,7 @@ flowchart LR
     e_bank["S0 bank.js"]
     e_core["S0 core.js"]
     e_demo["S6 demo.js"]
+    e_home_hub["S4 home-hub.js"]
     e_learn["S3/S4 learn.js"]
     e_panel["S2 panel.js"]
   end
@@ -97,6 +98,7 @@ flowchart LR
     ev_account(["account<br/>切示範帳號"])
     ev_badge(["badge"])
     ev_coins(["coins<br/>幣變動"])
+    ev_consent(["consent"])
     ev_holding(["holding<br/>持有變動"])
     ev_nav(["nav<br/>移到某島"])
     ev_profile(["profile<br/>問卷完成"])
@@ -113,14 +115,17 @@ flowchart LR
   end
   e_app --> ev_nav
   e_bank --> ev_nav
-  e_core --> ev_badge & ev_coins & ev_holding & ev_progress & ev_reset & ev_track
+  e_core --> ev_badge & ev_coins & ev_consent & ev_holding & ev_profile & ev_progress & ev_reset & ev_track
   e_demo --> ev_account & ev_coins & ev_holding & ev_profile & ev_progress
+  e_home_hub --> ev_nav
   e_learn --> ev_coins & ev_nav & ev_profile
   e_panel --> ev_nav
   ev_account --> l_map3d & l_panel
   ev_badge -.-> none_badge["（沒人聽）"]
   style none_badge fill:none,stroke:none
   ev_coins --> l_bank & l_core & l_map3d
+  ev_consent -.-> none_consent["（沒人聽）"]
+  style none_consent fill:none,stroke:none
   ev_holding --> l_map3d & l_panel
   ev_nav --> l_map3d
   ev_profile --> l_map3d

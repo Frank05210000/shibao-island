@@ -96,17 +96,22 @@
       row['initial_holding_' + isl] = isNaN(initHeld) ? 0 : initHeld;
     }
 
-    // Filter past events to only t < T
+    // Filter past events to only t < T and sort chronologically
     var past = [];
-    var winEvents = [];
-    var eventDaySet = {};
     for (var eIdx = 0; eIdx < pastEvents.length; eIdx++) {
       var ev = pastEvents[eIdx];
-      if (ev.t < T) {
-        past.push(ev);
-        if (ev.t >= T30dAgo) {
-          winEvents.push(ev);
-          var dayIdx = Math.floor((ev.t - onboardedAt) / ONE_DAY_MS);
+      if (ev && ev.t < T) past.push(ev);
+    }
+    past.sort(function (a, b) { return (a.t || 0) - (b.t || 0); });
+
+    var winEvents = [];
+    var eventDaySet = {};
+    for (var peIdx = 0; peIdx < past.length; peIdx++) {
+      var pev = past[peIdx];
+      if (pev.t >= T30dAgo) {
+        winEvents.push(pev);
+        if (pev.type !== 'rec_impression' && pev.type !== 'consent_change') {
+          var dayIdx = Math.floor((pev.t - onboardedAt) / ONE_DAY_MS);
           eventDaySet[dayIdx] = true;
         }
       }
@@ -130,6 +135,7 @@
     var islandsTaskCount = 0;
     var islandsLv3Count = 0;
     var totalUniCredits = 0;
+    var unheldInterestRawSum = 0.0;
 
     for (var j = 0; j < ISLANDS.length; j++) {
       var island = ISLANDS[j];
@@ -154,7 +160,6 @@
       var quizEvents = [];
       var uniEvents = [];
       var visitPast = [];
-      var visitWin = [];
       var quizItems = [];
       var intentBeforeT = false;
 
@@ -195,7 +200,16 @@
         }
       }
 
-      var uniCredits = (island === 'fx' || island === 'trust') ? 0 : Math.min(2, uniEvents.length);
+      var uniCourseSet = {};
+      var hasCourseMeta = false;
+      for (var uIdx = 0; uIdx < uniEvents.length; uIdx++) {
+        var um = uniEvents[uIdx].meta;
+        if (um && um.course) {
+          uniCourseSet[String(um.course)] = true;
+          hasCourseMeta = true;
+        }
+      }
+      var uniCredits = hasCourseMeta ? Math.min(2, Object.keys(uniCourseSet).length) : Math.min(2, uniEvents.length);
       totalUniCredits += uniCredits;
 
       var islState = {
@@ -219,6 +233,9 @@
       var visitGuided30d = 0;
       var calc30d = 0;
       var detailView30d = 0;
+      var readTs = [];
+      var calcTs = [];
+      var quizTs = [];
 
       for (var w = 0; w < islWin.length; w++) {
         var wev = islWin[w];
@@ -227,8 +244,30 @@
           else if (wev.source === 'recommendation' || wev.source === 'mission') visitGuided30d++;
         } else if (wev.type === 'calc') {
           calc30d++;
+          calcTs.push(wev.t);
         } else if (wev.type === 'detail_view') {
           detailView30d++;
+        } else if (wev.type === 'read') {
+          readTs.push(wev.t);
+        } else if (wev.type === 'quiz') {
+          quizTs.push(wev.t);
+        }
+      }
+
+      var seqRcq3d = 0;
+      if (readTs.length && calcTs.length && quizTs.length) {
+        var threeD = 3 * ONE_DAY_MS;
+        for (var rti = 0; rti < readTs.length && !seqRcq3d; rti++) {
+          var rt = readTs[rti];
+          var hasC = false;
+          var hasQ = false;
+          for (var cti = 0; cti < calcTs.length; cti++) {
+            if (calcTs[cti] - rt >= 0 && calcTs[cti] - rt <= threeD) { hasC = true; break; }
+          }
+          for (var qti = 0; qti < quizTs.length; qti++) {
+            if (quizTs[qti] - rt >= 0 && quizTs[qti] - rt <= threeD) { hasQ = true; break; }
+          }
+          if (hasC && hasQ) seqRcq3d = 1;
         }
       }
 
@@ -238,7 +277,17 @@
           if (visitPast[vp].t > lastOrgT) lastOrgT = visitPast[vp].t;
         }
       }
-      var daysSinceOrganic = lastOrgT >= 0 ? Math.max(0.0, (T - lastOrgT) / ONE_DAY_MS) : 999.0;
+      var hasOrganicVisit = lastOrgT >= 0 ? 1 : 0;
+      var daysSinceOrganic = lastOrgT >= 0 ? Math.min(90.0, Math.max(0.0, (T - lastOrgT) / ONE_DAY_MS)) : 90.0;
+      var organicRecency = lastOrgT >= 0 ? Math.exp(-daysSinceOrganic / 14.0) : 0.0;
+
+      var interestRaw = 1.0 * visitOrganic30d + 2.0 * calc30d + 1.5 * detailView30d;
+      var interestIntensity = interestRaw > 0 ? (1.0 - Math.exp(-interestRaw / 3.0)) : 0.0;
+      if (row['initial_holding_' + island] === 0) unheldInterestRawSum += interestRaw;
+
+      var evidenceCount = visitTotal + calc30d + detailView30d + quizEvents.length + gameEvents.length
+        + (readDone ? 1 : 0) + (taskDone ? 1 : 0) + (applyDone ? 1 : 0) + uniCredits;
+      var confidence = evidenceCount === 0 ? 'unmeasured' : (evidenceCount <= 2 ? 'low' : (evidenceCount <= 6 ? 'medium' : 'high'));
 
       var conceptAcc = null;
       if (quizItems.length > 0) {
@@ -261,11 +310,27 @@
       row[island + '_visit_total'] = visitTotal;
       row[island + '_visit_organic_30d'] = visitOrganic30d;
       row[island + '_visit_guided_30d'] = visitGuided30d;
+      row[island + '_has_organic_visit'] = hasOrganicVisit;
       row[island + '_days_since_organic'] = daysSinceOrganic;
+      row[island + '_organic_recency'] = Math.round(organicRecency * 1e6) / 1e6;
       row[island + '_calc_30d'] = calc30d;
       row[island + '_detail_view_30d'] = detailView30d;
+      row[island + '_seq_rcq_3d'] = seqRcq3d;
+      row[island + '_interest_raw'] = Math.round(interestRaw * 1e4) / 1e4;
+      row[island + '_interest_intensity'] = Math.round(interestIntensity * 1e4) / 1e4;
+      row[island + '_evidence_count'] = evidenceCount;
+      row[island + '_confidence'] = confidence;
       row[island + '_concept_acc'] = conceptAcc;
       row[island + '_intent_before_T'] = intentBeforeT ? 1 : 0;
+    }
+
+    for (var sIdx = 0; sIdx < ISLANDS.length; sIdx++) {
+      var sIsl = ISLANDS[sIdx];
+      if (row['initial_holding_' + sIsl] === 0 && unheldInterestRawSum > 0) {
+        row[sIsl + '_interest_share_unheld'] = Math.round((row[sIsl + '_interest_raw'] / unheldInterestRawSum) * 1e4) / 1e4;
+      } else {
+        row[sIsl + '_interest_share_unheld'] = 0.0;
+      }
     }
 
     var badges = 0;
