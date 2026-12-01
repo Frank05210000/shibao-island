@@ -28,14 +28,14 @@
         position: absolute; inset: 0; width: 100%; max-width: 100%;
         overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
         background: var(--surface-1, #F7F8FA);
-        padding: 58px 14px 104px;
+        padding: 68px 14px 104px;
         z-index: 6;
         box-sizing: border-box;
       }
       #hub-wrap * { box-sizing: border-box; min-width: 0; }
       #hub-wrap[hidden] { display: none !important; }
       .hb-mode-bar {
-        position: absolute; top: 44px; left: 50%; transform: translateX(-50%);
+        position: absolute; top: 58px; left: 50%; transform: translateX(-50%);
         z-index: 26; display: inline-flex; gap: 4px;
         background: rgba(255,255,255,.94); backdrop-filter: blur(10px);
         padding: 4px; border-radius: 999px;
@@ -339,6 +339,10 @@
       if (mapWrap) mapWrap.style.display = '';
       if (hud) hud.style.display = '';
       if (dock) dock.style.display = '';
+      requestAnimationFrame(() => {
+        window.dispatchEvent(new Event('resize'));
+        if (SB.map && typeof SB.map.refresh === 'function') SB.map.refresh();
+      });
       SB.emit('nav', { island: (SB.state && SB.state.current) || 'home' });
     }
     if (modeBar) {
