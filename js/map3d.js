@@ -19,7 +19,7 @@ const ISO_EL = 34 * DEG;          // 2.5D 正交俯角
 const START_YAW = CAMPUS_YAW;
 const ISO_DIST = 90;              // 相機離中心距離
 const DEFS = [
-  { id: 'uni',     name: '財寶大學', a: null, r: 0 },
+  { id: 'uni',     name: '柴寶金融學堂', a: null, r: 0 },
   { id: 'savings', name: '存錢果園', a: -30,  r: 1 },
   { id: 'payment', name: '支付港口', a: 30,   r: 1 },
   { id: 'credit',  name: '信用卡山', a: 90,   r: 1 },
@@ -49,7 +49,7 @@ const BUOY_ID_BASE = 40;       // 40..120
 
 // 情境 S 形主線（下→上）與兩側支線座標（以畫面對齊座標計算，相鄰島心距均 >= 19.6 > D）
 const ROUTE_MAIN_SLOTS = [
-  [-5, -44], // 0: 起點港（財寶大學）
+  [-5, -44], // 0: 起點港（柴寶金融學堂）
   [ 6, -27], // 1: 主線第 1 站
   [-6,  -9], // 2: 主線第 2 站
   [ 6,   9], // 3: 主線第 3 站
@@ -109,7 +109,7 @@ function layoutFor(scenarioId) {
 }
 
 function getIslandName(id) {
-  if (id === 'uni') return '財寶大學';
+  if (id === 'uni') return '柴寶金融學堂';
   if (id === 'goal') {
     const sc = SB.quest && typeof SB.quest.scenario === 'function' ? SB.quest.scenario() : null;
     return (sc && sc.goal && sc.goal.label) || '人生目標';
@@ -590,7 +590,7 @@ function onIslandClick(id) {
     if (SB.learn && typeof SB.learn.openUniversity === 'function') {
       SB.learn.openUniversity();
     } else if (typeof SB.toast === 'function') {
-      SB.toast('財寶大學準備中', '🎓');
+      SB.toast('柴寶金融學堂準備中', '🎓');
     }
   } else if (isPreviewIsland(id)) {
     focus(id);
@@ -914,7 +914,7 @@ function dockInfo(stopIdx, outgoing = true) {
   const idx = Math.max(0, Math.min(lastIdx, stopIdx));
   const w = routeWaypoints[idx];
   if (idx === 0) {
-    // 起點港（財寶大學）正上方偏右的開闊水域，避開第 1 站標籤
+    // 起點港（柴寶金融學堂）正上方偏右的開闊水域，避開第 1 站標籤
     const off = screenToWorld(1.2, 8.6);
     const pos = new THREE.Vector3(w.pos.x + off.x, WATER_Y + .09, w.pos.z + off.z);
     const nextW = routeWaypoints[1];
@@ -1749,7 +1749,7 @@ function bindEvents() {
   SB.on('progress', (data) => {
     if (data && data.island) {
       const s = islandMap[data.island];
-      // 知識與行動升級島上景觀。任務多半在島嶼頁、財寶大學等頁面裡完成，
+      // 知識與行動升級島上景觀。任務多半在島嶼頁、柴寶金融學堂等頁面裡完成，
       // 那時地圖被蓋住看不到；先記下來，等頁面全部關掉再飛過去播長出來動畫
       if (s) { if (data.leveledUp && mapCovered()) queueGrow(s.id); else updateIslandVisual(s, true); }
       const uni = islandMap['uni'];

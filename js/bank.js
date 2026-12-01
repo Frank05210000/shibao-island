@@ -878,16 +878,6 @@
 
   const OFFER_SLIDES = [
     {
-      id: 'marathon',
-      badge: '🔥 青年理財計畫',
-      img: 'banner-marathon',
-      imgMode: 'cover',
-      bg: 'linear-gradient(145deg, #FFF4D4 0%, #FFE399 100%)',
-      title: '彰銀理財馬拉松開跑',
-      desc: '跟 AI 規劃專屬開源節流路線，層層達標最高領 100 點柴寶幣！',
-      action: 'marathon'
-    },
-    {
       id: 'twqr',
       badge: '💳 掃碼回饋',
       img: 'shiba-wave',
@@ -969,6 +959,9 @@
         </div>
       </div>
 
+      <div class="bk-member-title">理財活動</div>
+      <div id="bk-promo-slot"></div>
+
       <p class="bk-note">非官方概念原型 · 優惠內容為學生競賽示意</p>
     `;
 
@@ -1007,17 +1000,13 @@
           applySlide(Number(dot.dataset.slide) || 0);
           return;
         }
-        const cur = OFFER_SLIDES[offersSlideIdx];
-        if (cur.action === 'marathon') {
-          if (SB.marathon && typeof SB.marathon.open === 'function') {
-            SB.marathon.open();
-          } else {
-            toIsland();
-          }
-        } else {
-          mockToast(cur.action);
-        }
+        mockToast(OFFER_SLIDES[offersSlideIdx].action);
       });
+    }
+
+    const promoSlot = container.querySelector('#bk-promo-slot');
+    if (promoSlot && SB.homeHub && typeof SB.homeHub.promoCarousel === 'function') {
+      promoSlot.replaceWith(SB.homeHub.promoCarousel());
     }
 
     if (offersTimer) clearInterval(offersTimer);

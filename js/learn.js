@@ -1037,7 +1037,7 @@
     intro();
   }
 
-  /* ================= 4. 財寶大學 & 跑馬燈 & 新手任務 ================= */
+  /* ================= 4. 柴寶金融學堂 & 跑馬燈 & 新手任務 ================= */
   function getDegree(credits) {
     if (credits >= 12) return { title: '博士', icon: '🎓', next: null };
     if (credits >= 8) return { title: '碩士', icon: '📜', next: `離博士還差 ${12 - credits} 學分` };
@@ -1156,8 +1156,8 @@
     const S = SB.state;
     S.uniCourses = S.uniCourses || {};
     const content = h('div');
-    const ov = openOv({ title: '財寶大學（8 學院・48 單元）', theme: 'ln-uni', content });
-    // 情境模組進度改變（在播放器裡學完一步）時，大學頁跟著更新
+    const ov = openOv({ title: '柴寶金融學堂（8 學院・48 單元）', theme: 'ln-uni', content });
+    // 情境模組進度改變（在播放器裡學完一步）時，學堂頁跟著更新
     const offQuest = SB.on('quest', () => { if (content.isConnected) renderUni(); else offQuest(); });
 
     function renderUni() {
@@ -1175,7 +1175,7 @@
           h('span', null, `${credits} / 16 學分`)),
         scnTotal() ? h('div', { class: 'sb-muted', style: 'font-size:12.5px;font-weight:600;margin:6px 0 2px;color:var(--ink-2,#666);' },
           `⛵ 情境應用模組已完成 ${scnDone()} / ${scnTotal()}`) : null,
-        deg.next ? h('small', { class: 'sb-muted', style: 'font-weight:500;color:var(--ink-2,#666);' }, deg.next) : h('small', { style: 'color:#1F7A6F;font-weight:600;' }, '🎉 恭喜達成財寶大學博士學位！'));
+        deg.next ? h('small', { class: 'sb-muted', style: 'font-weight:500;color:var(--ink-2,#666);' }, deg.next) : h('small', { style: 'color:#1F7A6F;font-weight:600;' }, '🎉 恭喜達成柴寶金融學堂博士學位！'));
 
       // Colleges
       const collegesWrap = h('div', { class: 'ln-uni-colleges' });
@@ -1263,7 +1263,7 @@
           ? [{ label: '已修畢此課程 ✓', cls: 'alt' }]
           : [{ label: '我學會了！取得學分 🎓', cls: 'mint', onClick: () => {
               SB.completeCourse(course.id, col.id);
-              SB.addCoins(10, '大學學分');
+              SB.addCoins(10, '學堂學分');
               SB.toast(`獲得 1 學分・修畢「${course.title}」`, '🎓');
               SB.confetti && SB.confetti();
               onDone && onDone();
@@ -1324,9 +1324,9 @@
       // task 1
       h('div', { class: 'ln-btask-item' + (t1 ? ' done' : '') },
         h('div', { class: 'ln-btask-ic' }, '🎓'),
-        h('b', { class: 'ln-btask-txt' }, '① 財寶大學第一堂課'),
+        h('b', { class: 'ln-btask-txt' }, '① 柴寶金融學堂第一堂課'),
         t1 ? h('span', { class: 'sb-chip', style: 'background:var(--p-mint,#DCF1F0);color:#1F7A6F;border:none;' }, '✓ 已完成')
-           : taskButton('前往財寶大學第一堂課', () => { close(); openUniversity('savings'); })),
+           : taskButton('前往柴寶金融學堂第一堂課', () => { close(); openUniversity('savings'); })),
       // task 2
       h('div', { class: 'ln-btask-item' + (t2 ? ' done' : '') },
         h('div', { class: 'ln-btask-ic' }, '🎯'),
@@ -1359,10 +1359,10 @@
   function createTickerEl() {
     const items = [
       '接到自稱檢警的電話？先掛斷，撥 165 查證',
-      '財寶大學新課程上線：存款保險保障每人最高 300 萬元',
+      '柴寶金融學堂新課程上線：存款保險保障每人最高 300 萬元',
       '銀行絕不會以簡訊要求點連結輸入帳密或提供 OTP',
       '陌生投資群組宣稱「保證獲利」？切勿匯款，慎防假投資',
-      '財寶大學人人平等，只比學分，不看財富',
+      '柴寶金融學堂人人平等，只比學分，不看財富',
     ];
     const el = h('div', { id: 'sb-ticker', role: 'marquee', 'aria-label': '防詐與課程提醒', onclick: () => {
       SB.say('接到陌生可疑電話先掛斷，撥 165 反詐騙專線查證最安心！', 'think', 3500);
@@ -1439,7 +1439,7 @@
         wrap.append(h('button', { class: 'ln-dpill', 'aria-label': '展開新手任務', onclick: () => { setMin(false); renderDock(); } },
           h('span', { class: 'dot' }), `🐾 新手任務 (${bDoneCount}/3)`));
       } else {
-        const nextTitle = !t1Done ? '① 財寶大學：認識存款保險' : !t2Done ? '② 設定儲蓄目標' : '③ 開啟防詐通知';
+        const nextTitle = !t1Done ? '① 柴寶金融學堂：認識存款保險' : !t2Done ? '② 設定儲蓄目標' : '③ 開啟防詐通知';
         const card = h('button', {
           class: 'ln-dcard',
           'aria-label': '新手任務：' + nextTitle,
@@ -1558,14 +1558,14 @@
       paragraph('每座島代表一種金融服務。讀懂一個觀念，再做一次模擬，看空地上長出第一片綠意。'),
       h('h4', null, '第一次登島'),
       h('ol', null,
-        h('li', null, '完成入島問卷，跟著新手任務到財寶大學上第一堂課。'),
+        h('li', null, '完成入島問卷，跟著新手任務到柴寶金融學堂上第一堂課。'),
         h('li', null, '設定儲蓄目標或開啟防詐通知，就能完成存錢果園的行動里程碑。'),
         h('li', null, '跟著今日推薦繼續，或點選想探索的島嶼。還沒使用過銀行服務也能先來學習。')),
       section('地圖怎麼操作？', paragraph(classic ? '拖曳地圖瀏覽群島，點一下島嶼即可登島。點指南針可回到全景。' : '用單指或滑鼠左鍵拖曳來平移，點右下箭頭切換六個方位，用滑鼠滾輪可放大或縮小。點一下島嶼即可登島。')),
       section('學習里程碑怎麼累積？',
         paragraph('每座島各自累計不同的知識與行動項目。同一項重做不會多算一次。'),
-        paragraph('知識包含讀完圖解、測驗達 70%、完成情境應用，或修完該島的大學課程。行動包含小遊戲獲得至少一星、完成模擬任務、試算或開啟提醒。')),
-      section('財寶大學與我的成長', paragraph('從「我的成長」選擇「進入大學」。進入學院、讀完短課後點「我學會了」領取學分。每門課可領 1 學分，累積 4、8、12 學分，分別獲得學士、碩士、博士。'),
+        paragraph('知識包含讀完圖解、測驗達 70%、完成情境應用，或修完該島的學堂課程。行動包含小遊戲獲得至少一星、完成模擬任務、試算或開啟提醒。')),
+      section('柴寶金融學堂與我的成長', paragraph('從「我的成長」選擇「進入學堂」。進入學院、讀完短課後點「我學會了」領取學分。每門課可領 1 學分，累積 4、8、12 學分，分別獲得學士、碩士、博士。'),
         paragraph('完成任務可獲得柴寶幣。打開「我的成長」可查看學分、能力、各島最佳成績與學習歷程；點徽章可看取得條件。')),
       h('h4', null, '各島玩法與冒險筆記'));
     for (const d of SB.DATA.islands) {
@@ -1602,12 +1602,12 @@
         h('div', null, h('b', null, `${Math.round((totalEnv / (ids.length * 3)) * 100)}%`), h('small', null, '📚 學習進度')))));
 
     // university degree card
-    content.append(h('h3', { class: 'ln-sec' }, '🏛️ 財寶大學學歷'),
+    content.append(h('h3', { class: 'ln-sec' }, '🏛️ 柴寶金融學堂學歷'),
       h('div', { class: 'sb-card', style: 'display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:var(--r-card,24px);box-shadow:var(--shadow-float,0 4px 20px rgba(0,0,0,.08));border:none;padding:16px;' },
         h('div', null,
           h('div', { style: 'font-weight:600;font-size:16px;color:var(--ink,#333);' }, `${deg.icon} ${deg.title}（${credits}/16 學分）`),
           h('small', { class: 'sb-muted', style: 'font-size:12px;color:var(--ink-2,#666);' }, deg.next || '全校最高學位已取得！')),
-        h('button', { class: 'sb-btn sun', style: 'min-height:38px;padding:6px 14px;font-size:13px;', onclick: () => { SB.closeOverlay(ov); setTimeout(() => openUniversity(), 300); } }, '進入大學 ›')));
+        h('button', { class: 'sb-btn sun', style: 'min-height:38px;padding:6px 14px;font-size:13px;', onclick: () => { SB.closeOverlay(ov); setTimeout(() => openUniversity(), 300); } }, '進入學堂 ›')));
 
     // radar
     const vals = DIMS.map(([k, l]) => [l, S.skill[k] || 0]);

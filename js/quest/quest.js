@@ -60,7 +60,7 @@
       if (!sid || !ok) return [];
       const rules = ((Q.RECOMMEND && Q.RECOMMEND[sid]) || [])
         .filter((r) => !islandId || r.island === islandId)
-        // 與理財規劃頁共用合規閘門（js/planning-cards.js 的 SB.recGate → AIRules）
+        // 共用合規閘門（js/rec-gate.js 的 SB.recGate → AIRules）
         .filter((r) => typeof SB.recGate !== 'function' || SB.recGate(r.island).allowed);
       return rules;
     },

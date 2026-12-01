@@ -53,7 +53,7 @@
 | **S0 平台核心** | `js/core.js`, `js/app.js`, `js/bank.js`, `css/tokens.css`, `css/app.css` | 唯一寫入 `SB.state` 的邊界；事件追蹤、升級與同意規則、共用 UI |
 | **S1 3D 群島地圖** | `js/map.js`, `js/map3d.js`, `js/clay-models.js`, `js/walkers.js` | Three.js 2.5D/3D 群島渲染與互動（本地化 vendor） |
 | **S2 島嶼詳情** | `js/panel.js` | 單島學習、模擬、申辦導流與 30 秒服務說明 |
-| **S3 學習與大學** | `js/learn.js` | 適性測驗、e財寶操作任務、8 學院 16 課財寶大學、新手引導 |
+| **S3 學習與大學** | `js/learn.js` | 適性測驗、e財寶操作任務、8 學院 16 課柴寶金融學堂、新手引導 |
 | **S4 主頁與成長** | `js/home-hub.js`, `js/learn.js`（成長護照） | 個人化金融主頁（Dashboard + AI 柴寶夥伴）、8 島知識／興趣／證據護照 |
 | **S5 小遊戲** | `js/games/*.js`（8 島） | 純沙盒互動，僅透過 `ctx.finish` 回報結果，不直接寫狀態 |
 | **S6 示範與銀行平台** | `js/demo.js`, `ai.html`, `css/ai.css`, `js/ai/*.js` | 示範帳號切換、銀行端 Marketing Intelligence Platform、可解釋 AI 管線 |

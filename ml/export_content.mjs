@@ -65,7 +65,7 @@ if (conceptCount !== 38) {
   console.warn(`Warning: Expected 38 concepts, found ${conceptCount}`);
 }
 
-// 4. 財寶大學課程→島（課程 id 前綴即島 id；fx、trust 沒有課程）
+// 4. 柴寶金融學堂課程→島（課程 id 前綴即島 id；fx、trust 沒有課程）
 const learnJsContent = fs.readFileSync(path.join(projectRoot, 'js', 'learn.js'), 'utf8');
 const match = learnJsContent.match(/const UNI_COLLEGES = (\[[\s\S]*?\]);\s*function openUniversity/);
 let courses = [];

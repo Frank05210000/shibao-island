@@ -1,4 +1,4 @@
-/* 柴寶島 S4 — 個人化理財主頁（以彰銀理財馬拉松為主軸 × 財寶大學推薦課程 × 3D 群島入口） */
+/* 柴寶島 S4 — 個人化理財主頁（以彰銀理財馬拉松為主軸 × 柴寶金融學堂推薦課程 × 3D 群島入口） */
 (function () {
   'use strict';
   const SB = (window.SB = window.SB || {});
@@ -57,11 +57,10 @@
       summary: '先抓出日常隱形開銷、養成每月固定儲蓄，再循序建立投資觀念。',
       reward: '最高領 70 柴寶幣',
       actions: [
-        { icon: '📝', title: '30 天記帳與月存目標', sub: '檢視本月儲蓄進度與享樂預算', island: 'savings', kind: 'marathon-student' },
-        { icon: '💳', title: '帳單全額繳清檢核', sub: '避免循環利率吃掉你的第一桶金', island: 'credit' },
-        { icon: '📈', title: '小額定期定額試算', sub: '認識複利與微笑曲線（教育試算）', island: 'invest' },
+        { icon: '📝', title: '30 天記帳與月存目標', sub: '檢視本月儲蓄進度與享樂預算', island: 'savings', kind: 'marathon-student', course: 'savings_2' },
+        { icon: '💳', title: '帳單全額繳清檢核', sub: '避免循環利率吃掉你的第一桶金', island: 'credit', course: 'credit_1' },
+        { icon: '📈', title: '小額定期定額試算', sub: '認識複利與微笑曲線（教育試算）', island: 'invest', course: 'invest_1' },
       ],
-      courses: ['savings_2', 'credit_1', 'invest_1'],
       courseReason: '針對「第一桶金」路線精選：先存錢、管好帳單，再學定期定額',
     },
     'travel-japan': {
@@ -69,23 +68,21 @@
       summary: '拆解旅費專戶、分批換匯分散波動，出發前順手檢查海外保障。',
       reward: '半年達標獎勵',
       actions: [
-        { icon: '🐷', title: '旅行專戶儲蓄試算', sub: '把目標拆成每月自動轉存金額', island: 'savings' },
-        { icon: '💱', title: '外匯分批換匯練習', sub: '看懂即期與現金匯差、設定換匯節奏', island: 'fx' },
-        { icon: '🛡️', title: '海外旅平險保障檢核', sub: '確認班機延誤與突發醫療防護', island: 'insure' },
+        { icon: '🐷', title: '旅行專戶儲蓄試算', sub: '把目標拆成每月自動轉存金額', island: 'savings', course: 'savings_2' },
+        { icon: '💱', title: '外匯分批換匯練習', sub: '看懂即期與現金匯差、設定換匯節奏', island: 'fx', course: 'fx_2' },
+        { icon: '🛡️', title: '海外旅平險保障檢核', sub: '確認班機延誤與突發醫療防護', island: 'insure', course: 'insure_2' },
       ],
-      courses: ['fx_1', 'fx_2', 'insure_2'],
-      courseReason: '針對「日本自由行」路線精選：換匯價差、分批換匯與基礎保障',
+      courseReason: '針對「日本自由行」路線精選：旅費專款、分批換匯與基礎保障',
     },
     'office-car-downpayment': {
       tag: '2 年買車頭期款路線',
       summary: '用薪轉自動分帳累積頭期款，提早試算養車、保險與合理分期負擔。',
       reward: '最高領 100 柴寶幣',
       actions: [
-        { icon: '🏦', title: '薪轉分帳與複利試算', sub: '切出購車專戶，專款專用不挪用', island: 'savings' },
-        { icon: '🛡️', title: '行車與醫療保障檢視', sub: '先保大再保小，守住家庭現金流', island: 'insure' },
-        { icon: '🧮', title: 'APR 與月付負擔試算', sub: '僅供透明試算，確認收支比健康', island: 'loan' },
+        { icon: '🏦', title: '薪轉分帳與複利試算', sub: '切出購車專戶，專款專用不挪用', island: 'savings', course: 'savings_2' },
+        { icon: '🛡️', title: '行車與醫療保障檢視', sub: '先保大再保小，守住家庭現金流', island: 'insure', course: 'insure_1' },
+        { icon: '🧮', title: 'APR 與月付負擔試算', sub: '僅供透明試算，確認收支比健康', island: 'loan', course: 'loan_1' },
       ],
-      courses: ['savings_2', 'insure_1', 'loan_1'],
       courseReason: '針對「購車頭期款」路線精選：專款儲蓄、保障觀念與 APR 試算',
     },
     'engineer-home-downpayment': {
@@ -93,11 +90,10 @@
       summary: '長期紀律累積自備款、做好資產風險配置，並提前搞懂房貸收支比。',
       reward: '5 年長跑里程碑',
       actions: [
-        { icon: '🧺', title: 'KYC 風險與長期配置', sub: '平衡成長與波動，穩健累積頭期款', island: 'invest' },
-        { icon: '⚖️', title: '房貸收支比 (DSR) 試算', sub: '評估每月合理還款水位（責任金融）', island: 'loan' },
-        { icon: '🏛️', title: '長期專款與信託認識', sub: '了解資產保全與家庭中長期規劃', island: 'trust' },
+        { icon: '🧺', title: 'KYC 風險與長期配置', sub: '平衡成長與波動，穩健累積頭期款', island: 'invest', course: 'invest_2' },
+        { icon: '⚖️', title: '房貸收支比 (DSR) 試算', sub: '評估每月合理還款水位（責任金融）', island: 'loan', course: 'loan_2' },
+        { icon: '🏛️', title: '長期專款與信託認識', sub: '了解資產保全與家庭中長期規劃', island: 'trust', course: 'trust_2' },
       ],
-      courses: ['invest_2', 'loan_2', 'trust_2'],
       courseReason: '針對「買房長跑」路線精選：資產配置、負債比與長期專款守護',
     },
     default: {
@@ -105,11 +101,10 @@
       summary: '還沒選定路線沒關係，先從緊急預備金、防詐與小額紀律投資開始暖身。',
       reward: '最高領 100 柴寶幣',
       actions: [
-        { icon: '🌳', title: '緊急預備金與複利試算', sub: '1 分鐘算出自己的安全預備金水位', island: 'savings' },
-        { icon: '⚓', title: '防詐雷達與安全轉帳', sub: '守住理財第一步，遠離投資詐騙', island: 'payment' },
-        { icon: '📈', title: '定期定額微笑曲線', sub: '零持有也能先學懂長期紀律投資', island: 'invest' },
+        { icon: '🌳', title: '緊急預備金與複利試算', sub: '1 分鐘算出自己的安全預備金水位', island: 'savings', course: 'savings_2' },
+        { icon: '⚓', title: '防詐雷達與安全轉帳', sub: '守住理財第一步，遠離投資詐騙', island: 'payment', course: 'payment_1' },
+        { icon: '📈', title: '定期定額微笑曲線', sub: '零持有也能先學懂長期紀律投資', island: 'invest', course: 'invest_1' },
       ],
-      courses: ['savings_2', 'payment_1', 'invest_1'],
       courseReason: '新手起跑必備 3 堂課：複利儲蓄、防詐保護與定期定額入門',
     },
   };
@@ -150,9 +145,10 @@
         border-color: #C7DBFE; background: var(--info-soft, #EAF2FF); color: #1E40AF;
       }
 
-      /* Homepage recommendations */
+      /* 優惠頁・理財活動輪播（由 SB.homeHub.promoCarousel 產生，放在柴好鑽會員區） */
+      .hb-marquee, .hb-marquee * { box-sizing: border-box; }
       .hb-marquee {
-        margin-bottom: 12px;
+        margin: 0 0 12px;
         border: 1px solid #E5E8EC;
         border-radius: 20px;
         background: #fff;
@@ -341,14 +337,25 @@
       }
       .hb-sec-sub { font-size: 11.5px; color: var(--ink-3); margin: -4px 2px 10px; line-height: 1.4; }
 
-      /* 3. Monthly Finance Actions */
-      .hb-action-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+      /* 3. 理財行動 × 配對課程 */
+      .hb-action-list { display: flex; flex-direction: column; gap: 8px; }
+      .hb-action-row {
+        border: 1px solid var(--border-1); border-radius: 16px; overflow: hidden;
+        background: var(--surface-0);
+      }
+      .hb-action-row.done { border-color: #C7EBD9; }
       .hb-action-card {
         display: flex; align-items: center; gap: 11px; width: 100%;
-        background: var(--surface-0); border: 1px solid var(--border-1);
-        border-radius: 16px; padding: 11px 12px; text-align: left; cursor: pointer;
-        box-shadow: var(--shadow-sm);
+        background: transparent; border: 0;
+        padding: 11px 12px; text-align: left; cursor: pointer;
       }
+      .hb-action-row .hb-course-item {
+        border: 0; border-top: 1px dashed var(--border-1); border-radius: 0;
+        padding: 7px 12px 8px 61px; gap: 8px;
+      }
+      .hb-action-row .hb-course-ic { font-size: 14px; }
+      .hb-action-row .hb-course-copy b { font-size: 12px; font-weight: 700; }
+      .hb-action-row .hb-course-copy small { margin-top: 1px; }
       .hb-action-ic {
         width: 38px; height: 38px; border-radius: 12px; background: #FFF5DE;
         display: grid; place-items: center; font-size: 19px; flex-shrink: 0;
@@ -358,7 +365,7 @@
       .hb-action-copy span { display: block; font-size: 11.5px; color: var(--ink-3); line-height: 1.35; }
       .hb-action-arr { font-size: 16px; color: var(--ink-3); font-weight: 800; flex-shrink: 0; }
 
-      /* 4. Courses (財寶大學) */
+      /* 4. Courses (柴寶金融學堂) */
       .hb-uni-box {
         background: var(--surface-0); border: 1px solid var(--border-1);
         border-radius: 20px; padding: 14px; box-shadow: var(--shadow-sm);
@@ -377,7 +384,6 @@
         font-size: 11.5px; color: var(--ink-2); background: #F5F7FA;
         padding: 8px 10px; border-radius: 10px; margin-bottom: 10px; line-height: 1.4;
       }
-      .hb-course-list { display: flex; flex-direction: column; gap: 8px; }
       .hb-course-item {
         display: flex; align-items: center; gap: 10px; width: 100%;
         padding: 10px 11px; border-radius: 14px;
@@ -529,7 +535,16 @@
     if (allModules.has('loan')) hasLoan = true;
     if (allModules.has('emergency')) hasEmergency = true;
 
-    const items = [];
+    const items = [{
+      theme: 'marathon',
+      poster: 'assets/img/banner-marathon.png',
+      trigger: '🔥 青年理財計畫',
+      title: '彰銀理財馬拉松開跑',
+      desc: '跟 AI 規劃專屬開源節流路線，層層達標最高領 100 點柴寶幣！',
+      actionKind: 'marathon-event',
+      ctaCourse: '立即規劃我的路線 →',
+      ctaIsland: '看活動總覽'
+    }];
     if (hasTravel) {
       items.push({
         theme: 'fx',
@@ -601,7 +616,7 @@
       });
     }
 
-    if (items.length === 0) {
+    if (items.length === 1) {
       items.push(
         {
           theme: 'fx',
@@ -610,7 +625,7 @@
           desc: '選定你的目標，探索相關的理財課程與練習。',
           actionKind: 'marathon',
           ctaCourse: '去設定存錢計畫 →',
-          ctaIsland: '逛財寶大學'
+          ctaIsland: '逛柴寶金融學堂'
         },
         {
           theme: 'credit',
@@ -647,12 +662,15 @@
     return items;
   }
 
-  function createMarqueeSection() {
+  let promoEl = null;
+
+  function createPromoCarousel() {
+    injectCSS();
     if (marqueeTimer) { clearInterval(marqueeTimer); marqueeTimer = null; }
     const items = buildMarqueeItems();
     if (marqueeIdx >= items.length) marqueeIdx = 0;
 
-    const wrap = h('section', { class: 'hb-marquee', 'aria-label': '首頁理財推薦' });
+    const wrap = h('section', { class: 'hb-marquee', 'aria-label': '理財活動推薦' });
     const poster = h('img', { class: 'hb-mq-poster', alt: '', decoding: 'async', width: 1200, height: 500 });
     const trigger = h('span', { class: 'hb-mq-trigger' });
     const body = h('div', { class: 'hb-mq-body' });
@@ -677,7 +695,7 @@
 
     function paint() {
       const item = items[marqueeIdx];
-      poster.src = `assets/img/home-posters/${MARQUEE_POSTERS[item.theme]}.webp`;
+      poster.src = item.poster || `assets/img/home-posters/${MARQUEE_POSTERS[item.theme]}.webp`;
       trigger.textContent = item.trigger;
       dots.forEach((dot, idx) => {
         dot.classList.toggle('is-on', idx === marqueeIdx);
@@ -691,7 +709,7 @@
             type: 'button',
             class: 'hb-mq-btn hb-mq-btn--solid',
             onclick: () => {
-              if (item.actionKind === 'marathon' && SB.marathon && SB.marathon.open) {
+              if ((item.actionKind === 'marathon' || item.actionKind === 'marathon-event') && SB.marathon && SB.marathon.open) {
                 SB.marathon.open();
                 if (typeof SB.marathon.openPlanner === 'function') SB.marathon.openPlanner();
                 return;
@@ -705,12 +723,16 @@
             type: 'button',
             class: 'hb-mq-btn hb-mq-btn--ghost',
             onclick: () => {
+              if (item.actionKind === 'marathon-event') {
+                if (SB.marathon && SB.marathon.open) SB.marathon.open();
+                return;
+              }
               if (item.actionKind === 'marathon') {
                 if (SB.learn && SB.learn.openUniversity) SB.learn.openUniversity();
                 return;
               }
               if (item.island) {
-                SB.track('visit', item.island, null, { source: 'home_marquee' });
+                SB.track('visit', item.island, null, { source: 'offers_marquee' });
                 SB.panel && SB.panel.open(item.island);
               }
             }
@@ -724,14 +746,16 @@
 
     if (items.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       marqueeTimer = setInterval(() => {
-        if (!paused && !wrap.contains(document.activeElement) && mode === 'hub' && document.body.contains(wrap)) {
+        if (!paused && !wrap.contains(document.activeElement) && document.body.contains(wrap) && wrap.offsetParent !== null) {
           marqueeIdx = (marqueeIdx + 1) % items.length;
           paint();
         }
       }, 4200);
     }
+    promoEl = wrap;
     return wrap;
   }
+
 
   function goToIsland(id) {
     SB.homeHub.setMode('world');
@@ -792,7 +816,7 @@
     const name = (S.profile && S.profile.name) ? S.profile.name : '探索者';
     const { plan, planId, m1, bundle } = getActivePlan();
 
-    const matchedCourses = bundle.courses.map((cid) => COURSE_CATALOG[cid]).filter(Boolean);
+    const matchedCourses = bundle.actions.map((act) => COURSE_CATALOG[act.course]).filter(Boolean);
     const doneMatched = matchedCourses.filter((c) => !!(S.uniCourses && S.uniCourses[c.id])).length;
     const progressPct = plan
       ? Math.min(100, Math.round(((1 + doneMatched + (m1 ? 1 : 0)) / (2 + matchedCourses.length)) * 100))
@@ -819,9 +843,6 @@
           }, mkt ? '🔐 個人化' : '🛡️ 純教育'),
           h('div', { class: 'hb-coins', 'aria-label': '柴寶幣' }, '🪙 ', h('span', { class: 'sb-coin-num' }, SB.fmt(S.coins)))))
     );
-
-    // 1.5 Top Dynamic Marquee Banner (reacts to Marathon goals & active modules)
-    hubEl.append(createMarqueeSection());
 
     // 2. Main Stage: Marathon Finance Hub (Not Started vs Active)
     const heroCard = h('section', { class: 'hb-mr-hero', 'aria-label': '彰銀理財馬拉松' },
@@ -929,59 +950,53 @@
     const questSec = questSection();
     if (questSec) hubEl.append(questSec);
 
-    // 3. Monthly Finance Actions (Matched to Marathon Plan)
+    // 3. 理財行動 × 柴寶金融學堂配對課程（同一主題的試算與課程放在同一列）
     hubEl.append(
-      h('div', { class: 'hb-sec-head' },
-        h('h3', null, plan ? '本月理財行動清單' : '理財馬拉松暖身行動'),
-        h('span', { style: { fontSize: '11px', color: 'var(--ink-3)' } }, '零持有皆可免費試算')),
-      h('div', { class: 'hb-action-list' }, bundle.actions.map((act) =>
-        h('button', {
-          type: 'button',
-          class: 'hb-action-card',
-          onclick: () => {
-            if (act.kind === 'marathon-student' && SB.marathon && typeof SB.marathon.openStudentPlan === 'function') {
-              SB.marathon.open();
-              SB.marathon.openStudentPlan('month1');
-              return;
-            }
-            if (act.island) {
-              SB.track('visit', act.island, null, { source: 'marathon_hub' });
-              SB.panel && SB.panel.open(act.island);
-            }
-          }
-        },
-          h('span', { class: 'hb-action-ic' }, act.icon),
-          h('div', { class: 'hb-action-copy' },
-            h('b', null, act.title),
-            h('span', null, act.sub)),
-          h('span', { class: 'hb-action-arr' }, '›'))))
-    );
-
-    // 4. 財寶大學 — Recommended Courses Matched to Marathon Goal
-    hubEl.append(
-      h('section', { class: 'hb-uni-box', 'aria-label': '財寶大學推薦課程' },
+      h('section', { class: 'hb-uni-box', 'aria-label': plan ? '本月理財行動與配對課程' : '柴寶金融學堂行動與推薦課程' },
         h('div', { class: 'hb-uni-top' },
-          h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
-            h('h3', { style: { margin: 0, fontSize: '14.5px', fontWeight: 900, color: 'var(--ink-1)' } }, '🏛️ 財寶大學・推薦課程'),
-            h('span', { class: 'hb-uni-credit' }, `${credits} / 16 學分`)),
+          h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 } },
+            h('h3', { style: { margin: 0, fontSize: '14.5px', fontWeight: 900, color: 'var(--ink-1)' } }, plan ? '本月理財行動清單' : '柴寶金融學堂'),
+            h('span', { class: 'hb-uni-credit' }, `🏛️ ${credits} / 16 學分`)),
           h('button', {
             type: 'button',
             class: 'hb-sec-link',
             onclick: () => SB.learn && SB.learn.openUniversity && SB.learn.openUniversity()
           }, '全部課程 →')),
-        h('div', { class: 'hb-uni-reason' }, `💡 ${bundle.courseReason}`),
-        h('div', { class: 'hb-course-list' }, matchedCourses.map((c) => {
-          const done = !!(S.uniCourses && S.uniCourses[c.id]);
-          return h('button', {
-            type: 'button',
-            class: 'hb-course-item' + (done ? ' done' : ''),
-            onclick: () => SB.learn && SB.learn.openUniversity && SB.learn.openUniversity(c.college)
-          },
-            h('span', { class: 'hb-course-ic' }, c.icon),
-            h('div', { class: 'hb-course-copy' },
-              h('b', null, c.title),
-              h('small', null, `${c.collegeName}・${c.desc}`)),
-            h('span', { class: 'hb-course-pill' }, done ? '✓ 已修畢' : '+1 學分'));
+        h('div', { class: 'hb-uni-reason' }, `💡 ${bundle.courseReason}・試算零持有皆可免費使用`),
+        h('div', { class: 'hb-action-list' }, bundle.actions.map((act) => {
+          const c = COURSE_CATALOG[act.course];
+          const done = !!(c && S.uniCourses && S.uniCourses[c.id]);
+          return h('div', { class: 'hb-action-row' + (done ? ' done' : '') },
+            h('button', {
+              type: 'button',
+              class: 'hb-action-card',
+              onclick: () => {
+                if (act.kind === 'marathon-student' && SB.marathon && typeof SB.marathon.openStudentPlan === 'function') {
+                  SB.marathon.open();
+                  SB.marathon.openStudentPlan('month1');
+                  return;
+                }
+                if (act.island) {
+                  SB.track('visit', act.island, null, { source: 'marathon_hub' });
+                  SB.panel && SB.panel.open(act.island);
+                }
+              }
+            },
+              h('span', { class: 'hb-action-ic' }, act.icon),
+              h('div', { class: 'hb-action-copy' },
+                h('b', null, act.title),
+                h('span', null, act.sub)),
+              h('span', { class: 'hb-action-arr' }, '›')),
+            c ? h('button', {
+              type: 'button',
+              class: 'hb-course-item' + (done ? ' done' : ''),
+              onclick: () => SB.learn && SB.learn.openUniversity && SB.learn.openUniversity(c.college)
+            },
+              h('span', { class: 'hb-course-ic' }, '🎓'),
+              h('div', { class: 'hb-course-copy' },
+                h('b', null, `配對課程：${c.title}`),
+                h('small', null, c.collegeName)),
+              h('span', { class: 'hb-course-pill' }, done ? '✓ 已修畢' : '+1 學分')) : null);
         })))
     );
 
@@ -1028,6 +1043,7 @@
   }
 
   SB.homeHub = {
+    promoCarousel: createPromoCarousel,
     init() {
       injectCSS();
       const stage = SB.$('#stage');
@@ -1045,6 +1061,7 @@
       });
       window.addEventListener('sb:marathon-updated', () => {
         marqueeIdx = 0;
+        if (promoEl && document.body.contains(promoEl)) promoEl.replaceWith(createPromoCarousel());
         if (mode === 'hub') render();
       });
 

@@ -26,7 +26,7 @@ updated: 2026-11-30
 | 8 座島的造訪次數 | `SB.state.islands[id].visits` | `js/core.js` `SB.visit`（由 `js/map3d.js` 點島時呼叫） | **只有累計次數**，沒有時間 |
 | 9 種里程碑 | `SB.state.islands[id]` 的 `read` `game` `quiz` `task` `apply` `uni` `setting` `calc` `alert` | `SB.markMilestone`（`js/panel.js`、`js/learn.js`、遊戲結算） | 布林值，或**歷史最佳值**（遊戲星數、測驗百分比） |
 | 知識點答對答錯 | `SB.state.concepts[concept] = {r, w}` | `SB.recordConcept`（測驗、遊戲、入島問卷） | 累計次數；117 題測驗**全部都有知識點標記** |
-| 財寶大學學分 | `SB.state.uniCourses[courseId]` | `js/learn.js` 直接寫入 | 6 學院 12 門課，每門一個布林值 |
+| 柴寶金融學堂學分 | `SB.state.uniCourses[courseId]` | `js/learn.js` 直接寫入 | 6 學院 12 門課，每門一個布林值 |
 | 持有狀態 | `SB.state.holdings[id]`（0–3） | `SB.setHolding`：入島預設存款、島嶼頁按「前往 e財寶」 | 原型裡由使用者按鈕觸發 |
 | 入島問卷 | `SB.state.profile`（persona、goal、level）、`prefs` | `js/learn.js` 入島流程 | 類別值 |
 | 兩層同意 | `SB.state.consent = {data, marketing}` | `js/learn.js` `consentStep` | 布林值 |
@@ -39,9 +39,9 @@ updated: 2026-11-30
 8 座島（`savings` 存錢果園、`payment` 支付港口、`credit` 信用卡山、`invest` 投資森林、`loan` 貸款峽谷、`insure` 保險燈塔、`fx` 外匯島、`trust` 信託島）在 `js/data.js` 都有同一組互動：圖解、遊戲、測驗（14–15 題）、e財寶 模擬任務、情境應用題、設定開關。
 
 例外：
-- `calc`（試算）和 `alert`（通知）目前只有存錢果園會觸發，入口在財寶大學裡。
+- `calc`（試算）和 `alert`（通知）目前只有存錢果園會觸發，入口在柴寶金融學堂裡。
 - **貸款峽谷有試算流程，但沒有記錄任何事件**，只有最後按「前往 e財寶」會設定持有。
-- 財寶大學只有 6 個學院，外匯島和信託島沒有對應課程。
+- 柴寶金融學堂只有 6 個學院，外匯島和信託島沒有對應課程。
 
 ### 1.3 缺的東西（要訓練模型一定要補）
 
@@ -246,7 +246,7 @@ updated: 2026-11-30
 | `service_intent` 不是真的申辦 | `js/panel.js` | 原型可當代理標籤，簡報要說清楚 |
 
 ## 和其他概念的關係
-- 欄位來源：[C03](../concepts/C03-island-level.md) 島嶼等級、[C04](../concepts/C04-university.md) 財寶大學、[C02](../concepts/C02-wealth-tier.md) 持有。
+- 欄位來源：[C03](../concepts/C03-island-level.md) 島嶼等級、[C04](../concepts/C04-university.md) 柴寶金融學堂、[C02](../concepts/C02-wealth-tier.md) 持有。
 - 規則式使用：[M02](M02-rule-table.md)、[M06](M06-segment-table.md)。
 - 模型使用與開發計畫：[M08](M08-ml-proposal.md)、[M03](M03-ml-uplift.md)。
 - 同意與可解釋：[L02](../compliance/L02-privacy-consent.md)、[L03](../compliance/L03-ai-explainability.md)。

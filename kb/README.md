@@ -44,7 +44,7 @@
 | [C01](concepts/C01-dual-axis-visual.md) | 雙軸視覺模型 | 定案 | 建築豪華度＝財富，環境茂盛度＝知識 |
 | [C02](concepts/C02-wealth-tier.md) | 財富（建築） | 提案 | 不做對外財富等級；建築只反映各島持有 |
 | [C03](concepts/C03-island-level.md) | 功能島等級（知識＋行動） | 定案 | Lv1、Lv2 各需一項知識＋一項行動，Lv3 只需知識；持有只影響建築 |
-| [C04](concepts/C04-university.md) | 財寶大學 | 提案 | 系統課程、學位制度，唯一不看財富的島 |
+| [C04](concepts/C04-university.md) | 柴寶金融學堂 | 提案 | 系統課程、學位制度，唯一不看財富的島 |
 | [C05](concepts/C05-decay.md) | 衰退與降級 | 提案 | 環境會荒廢可修復，建築不倒退 |
 | [C06](concepts/C06-onboarding.md) | 新開戶冷啟動 | 定案 | 開戶即有第一間小屋＋三個新手任務 |
 | [C07](concepts/C07-island-unlock.md) | 島嶼顯示規則 | 定案 | 不鎖島；未使用的島灰色、可學習、可預覽 |

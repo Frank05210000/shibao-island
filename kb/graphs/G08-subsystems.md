@@ -23,7 +23,7 @@ flowchart TB
     S1["S1 群島地圖<br/><small>map.js・map3d.js・city-models.js・pixel-renderer.js・walkers.js</small>"]
     S2["S2 島嶼頁<br/><small>panel.js</small>"]
     S3["S3 學習與適性<br/><small>learn.js 第 1–3 段・RPG 冒險 js/quest/quest.js、js/quest/module-player.js</small>"]
-    S4["S4 成長與獎勵（畫面）<br/><small>home-hub.js・planning-cards.js・js/ledger/ledger.js・ledger-ui.js・learn.js 第 4–6 段</small>"]
+    S4["S4 成長與獎勵（畫面）<br/><small>home-hub.js・rec-gate.js・js/ledger/ledger.js・ledger-ui.js・learn.js 第 4–6 段</small>"]
     S5["S5 小遊戲 ×6<br/><small>games/*.js</small>"]
     S6["S6 示範與銀行端<br/><small>demo.js、ai/*.js</small>"]
   end
@@ -67,7 +67,7 @@ flowchart TB
 | S1 | 群島地圖 | `map.js`（替身）、`map3d.js`、`city-models.js`（城區與植栽）、`pixel-renderer.js`（像素渲染）、`walkers.js`（居民）、`clay-models.js`（黏土模型） | 3D 六角地圖、HUD、鏡頭、持有建築與環境景觀 | `SB.map.init / focus / refresh / overview` |
 | S2 | 島嶼頁 | `panel.js` | 單島圖解、里程碑入口、「前往服務」、外匯/信託預覽 | `SB.panel.open(id)` |
 | S3 | 學習與適性 | `learn.js` 第 1–3 段 | 入島問卷、推薦航線、適性測驗、e財寶 模擬任務 | `SB.learn.onboarding / startQuiz / startTask / buildRoute` |
-| S4 | 成長與主頁（畫面） | `home-hub.js`、`planning-cards.js`、`js/ledger/ledger.js`、`js/ledger/ledger-ui.js`、`learn.js` 第 4–6 段 | 個人化金融主頁（Dashboard + AI 柴寶夥伴）、8 學院財寶大學、新手任務、8 島成長護照 | `SB.homeHub.*`、`SB.learn.init / openGrowth / nextAction / openUniversity / showBeginnerTasks` |
+| S4 | 成長與主頁（畫面） | `home-hub.js`、`rec-gate.js`、`js/ledger/ledger.js`、`js/ledger/ledger-ui.js`、`learn.js` 第 4–6 段 | 個人化金融主頁（Dashboard + AI 柴寶夥伴）、8 學院柴寶金融學堂、新手任務、8 島成長護照 | `SB.homeHub.*`、`SB.learn.init / openGrowth / nextAction / openUniversity / showBeginnerTasks` |
 | S5 | 小遊戲 | `games/*.js` | 8 個島各一個遊戲，只回報結果，不寫狀態 | `SB.registerGame({id, start(ctx)})`，結束呼叫 `ctx.finish` |
 | S6 | 示範與銀行端 | `demo.js`；`ai/features.js` `ai/score.js` `ai/rules.js` `ai/explain.js` `ai/narrate.js` `ai/dashboard.js`（獨立頁 `ai.html`，只讀存檔與合成模型） | 3 個示範帳號切換、銀行端 Marketing Intelligence Platform、可解釋 AI 決策與護欄對話層 | `SB.demo.*`；`AIFeatures` / `AIScore` / `AIRules` / `AIExplain` / `AINarrate` |
 | S7 | 內容資料 | `data.js` | 8 島文案、題庫、任務步驟、問卷題目 | `SB.DATA` |
@@ -91,7 +91,6 @@ flowchart LR
     e_home_hub["S4 home-hub.js"]
     e_learn["S3/S4 learn.js"]
     e_panel["S2 panel.js"]
-    e_planning_cards["S4 planning-cards.js"]
   end
   subgraph EVT["事件"]
     direction TB
@@ -125,7 +124,6 @@ flowchart LR
   e_home_hub --> ev_nav
   e_learn --> ev_coins & ev_nav & ev_profile
   e_panel --> ev_nav
-  e_planning_cards --> ev_planner
   ev_account --> l_map3d & l_panel
   ev_badge -.-> none_badge["（沒人聽）"]
   style none_badge fill:none,stroke:none

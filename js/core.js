@@ -353,7 +353,7 @@
 
   const MS_TEXT = {
     read: '讀完圖解', game: '通關遊戲', quiz: '測驗過關', task: '完成 e財寶 任務',
-    apply: '情境應用', uni: '大學學分', setting: '完成設定', calc: '完成試算', alert: '開啟通知'
+    apply: '情境應用', uni: '學堂學分', setting: '完成設定', calc: '完成試算', alert: '開啟通知'
   };
   SB.envLevel = function (id) {
     const s = SB.island(id);

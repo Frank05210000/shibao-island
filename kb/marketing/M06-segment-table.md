@@ -16,7 +16,7 @@ updated: 2026-11-24
 ## 特徵（輸入）
 | 類別 | 欄位 | 來源 |
 |---|---|---|
-| 知識 | 8 座島的環境等級、財寶大學學位 | [C03](../concepts/C03-island-level.md)、[C04](../concepts/C04-university.md) |
+| 知識 | 8 座島的環境等級、柴寶金融學堂學位 | [C03](../concepts/C03-island-level.md)、[C04](../concepts/C04-university.md) |
 | 持有 | 8 座島各自有沒有持有、持有多久 | [C02](../concepts/C02-wealth-tier.md) |
 | 行動訊號 | 近 30 天各種試算的次數、最近升級的島 | [M03](M03-ml-uplift.md) |
 | 內部屬性 | 資產區間（只在內部）、年齡層、KYC 風險屬性、開戶天數 | 銀行既有資料 |

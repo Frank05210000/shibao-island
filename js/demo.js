@@ -62,7 +62,7 @@
         log: [
           { t: Date.now() - 86400000 * 5, type: 'read', island: 'savings', text: '存錢果園・讀完圖解' },
           { t: Date.now() - 86400000 * 3, type: 'game', island: 'invest', text: '定期定額種樹・3 星' },
-          { t: Date.now() - 86400000 * 1, type: 'uni', island: 'savings', text: '財寶大學學分' }
+          { t: Date.now() - 86400000 * 1, type: 'uni', island: 'savings', text: '柴寶金融學堂學分' }
         ],
         route: ['savings', 'invest', 'payment', 'credit', 'insure', 'loan'],
         current: 'invest',

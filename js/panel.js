@@ -219,7 +219,7 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
       h('div', { class: 'pn-cond-gh' }, '🧠 知識條件（認識與理解）', h('span', { class: 'cnt' }, `完成 ${knowDone} 項`)),
       quizBtn,
       applyEl || null,
-      kUni ? h('div', { class: 'sb-chip', style: 'margin-top:8px;background:var(--p-mint,#DCF1F0);color:#1F7A6F;border:none;' }, '🏛️ 財寶大學學分已入帳 ✓') : null);
+      kUni ? h('div', { class: 'sb-chip', style: 'margin-top:8px;background:var(--p-mint,#DCF1F0);color:#1F7A6F;border:none;' }, '🏛️ 柴寶金融學堂學分已入帳 ✓') : null);
 
     // 2. 行動條件群
     const gameBtn = h('button', { class: 'pn-act g', onclick: () => { SB.closeSheet(); SB.startGame(gid); } },

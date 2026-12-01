@@ -4254,7 +4254,6 @@
             </button>
           </div>
           <div id="mrp-goal-slot" style="margin-bottom:12px;"></div>
-          <div class="mrp-pc-slot" id="mrp-pc-slot"></div>
         </div>
 
         <!-- Tab 2: Reference Other People's Plans (4 Cards) -->
@@ -4703,16 +4702,7 @@
     else gslot.innerHTML = '';
   }
 
-  // 「我的馬拉松」分頁底部：AI 財務規劃工作台（含個人化分析與服務推薦開關，見 js/planning-cards.js）
-  function renderPlanningCards() {
-    const slot = document.getElementById('mrp-pc-slot');
-    if (!slot || !SB.planningCards || typeof SB.planningCards.render !== 'function') return;
-    slot.replaceChildren(SB.planningCards.render());
-  }
-  if (typeof SB.on === 'function') {
-    ['consent', 'planner', 'quest', 'reset'].forEach((ev) => SB.on(ev, renderPlanningCards));
-    SB.on('ledger', renderGoalSlot);
-  }
+  if (typeof SB.on === 'function') SB.on('ledger', renderGoalSlot);
   window.addEventListener('sb:marathon-updated', renderGoalSlot);
 
   function openPlanner(referencePlanId) {
@@ -4731,7 +4721,6 @@
     overlay.hidden = false;
     renderSavedGoalPlans(overlay);
     renderGoalSlot();
-    renderPlanningCards();
     if (referencePlanId) {
       const tab = overlay.querySelector('[data-mrp-tab="templates"]');
       if (tab) tab.click();
