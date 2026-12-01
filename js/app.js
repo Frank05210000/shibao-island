@@ -16,6 +16,10 @@
       return;
     }
 
+    if (SB.marathon && typeof SB.marathon.close === 'function') {
+      SB.marathon.close();
+    }
+
     currentTab = name;
 
     // Update tab bar buttons .on and aria-current
@@ -36,11 +40,13 @@
 
     const bkHome = SB.$('#bk-home');
     const bkOffers = SB.$('#bk-offers');
+    const bkPay = SB.$('#bk-pay');
     const bkFinance = SB.$('#bk-finance');
 
     if (name === 'island') {
       if (bkHome) bkHome.hidden = true;
       if (bkOffers) bkOffers.hidden = true;
+      if (bkPay) bkPay.hidden = true;
       if (bkFinance) bkFinance.hidden = true;
       if (SB.homeHub && typeof SB.homeHub.syncVisibility === 'function') {
         SB.homeHub.syncVisibility();
@@ -62,6 +68,7 @@
 
       if (bkHome) bkHome.hidden = (name !== 'home');
       if (bkOffers) bkOffers.hidden = (name !== 'offers');
+      if (bkPay) bkPay.hidden = (name !== 'pay');
       if (bkFinance) bkFinance.hidden = (name !== 'finance');
 
       if (SB.bank && typeof SB.bank.render === 'function') {
@@ -86,6 +93,9 @@
 
   if (q.has('tab')) {
     SB.app.goTab(q.get('tab'));
+  }
+  if (q.get('view') === 'marathon' && SB.marathon && typeof SB.marathon.open === 'function') {
+    SB.marathon.open();
   }
 
   // Gentle greeting only when in 3D world mode; never block new users with a forced modal wall
