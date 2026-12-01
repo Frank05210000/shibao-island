@@ -331,7 +331,7 @@ def test_reason_codes_quality():
         uid = prof["uid"]
         snap_row = snapshots_df.loc[uid] if (snapshots_df is not None and uid in snapshots_df.index) else None
         if isinstance(snap_row, pd.DataFrame):
-            snap_row = snap_row.iloc[0]
+            snap_row = snap_row.sort_values("T").iloc[-1] if "T" in snap_row.columns else snap_row.iloc[-1]
 
         for rec in prof["recommendations"]:
             target_isl = rec["island"]

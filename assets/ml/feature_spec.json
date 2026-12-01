@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "model_version": "2026-11-30-seed42-n5000-6ef9d501",
+  "model_version": "2026-11-30-seed42-n20000-e55aa43c",
   "doc": "柴寶島八座島預測模型之特徵規格與計算定義。包含特徵順序、來源事件、時間窗口、轉換規則與缺值處理，供前端 JS 與離線特徵完全對齊。",
   "islands": {
     "savings": {
@@ -8,7 +8,7 @@
       "island_name": "存錢果園",
       "target": "label_intent_savings",
       "is_education_label": false,
-      "feature_count": 43,
+      "feature_count": 45,
       "features": [
         {
           "name": "savings_env_level",
@@ -175,17 +175,26 @@
           "index": 11
         },
         {
-          "name": "savings_days_since_organic",
-          "island": "savings",
-          "event_types": [
-            "visit"
-          ],
+          "name": "savings_has_organic_visit",
+          "island": null,
+          "event_types": [],
           "window_days": null,
-          "source_filter": "organic",
-          "transform": "距最近一次主動造訪的天數 (T - last_organic_t) / 86400000；未曾主動造訪為 999.0",
-          "missing_handling": "未曾造訪時填入哨兵值 999.0；模型預處理時以中位數插補",
-          "description": "存錢果園距上次主動造訪天數",
+          "source_filter": null,
+          "transform": "數值特徵",
+          "missing_handling": "模型預處理時以訓練集中位數插補",
+          "description": "savings_has_organic_visit",
           "index": 12
+        },
+        {
+          "name": "savings_organic_recency",
+          "island": null,
+          "event_types": [],
+          "window_days": null,
+          "source_filter": null,
+          "transform": "數值特徵",
+          "missing_handling": "模型預處理時以訓練集中位數插補",
+          "description": "savings_organic_recency",
+          "index": 13
         },
         {
           "name": "savings_calc_30d",
@@ -198,7 +207,7 @@
           "transform": "近 30 天完成試算總次數",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "存錢果園近 30 天試算完成次數",
-          "index": 13
+          "index": 14
         },
         {
           "name": "savings_detail_view_30d",
@@ -211,7 +220,18 @@
           "transform": "近 30 天查看服務介紹、適合/注意或 APR 揭露次數",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "存錢果園近 30 天服務詳情瀏覽次數",
-          "index": 14
+          "index": 15
+        },
+        {
+          "name": "savings_seq_rcq_3d",
+          "island": null,
+          "event_types": [],
+          "window_days": null,
+          "source_filter": null,
+          "transform": "數值特徵",
+          "missing_handling": "模型預處理時以訓練集中位數插補",
+          "description": "savings_seq_rcq_3d",
+          "index": 16
         },
         {
           "name": "savings_concept_acc",
@@ -224,7 +244,7 @@
           "transform": "該島小測驗答對率 sum(value==1) / count(quiz_item)",
           "missing_handling": "未曾作答題目為 NaN；模型預處理時以訓練集中位數插補",
           "description": "存錢果園小測驗知識點答對率（0.0..1.0）",
-          "index": 15
+          "index": 17
         },
         {
           "name": "active_days_30d",
@@ -251,7 +271,7 @@
           "transform": "近 30 天內發生任何事件的不重複活躍天數",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "全島近 30 天不重複登入活躍天數",
-          "index": 16
+          "index": 18
         },
         {
           "name": "days_since_onboard",
@@ -264,7 +284,7 @@
           "transform": "距完成入島問卷的天數 (T - onboarded_at) / 86400000",
           "missing_handling": "預設值 0.0；模型預處理時若為 NaN 則以中位數插補",
           "description": "完成入島註冊後的天數",
-          "index": 17
+          "index": 19
         },
         {
           "name": "badges_count",
@@ -279,7 +299,7 @@
           "transform": "累積成就徽章數量：reader(閱讀>=3島) + ecaibao(任務>=3島) + builder(任1島lv3) + master(全8島lv3) + fraud-buster(payment lv3) + explorer(全8島造訪)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "歷史累積解鎖成就徽章總數（0..6）",
-          "index": 18
+          "index": 20
         },
         {
           "name": "rec_ctr_30d",
@@ -293,7 +313,7 @@
           "transform": "近 30 天今日推薦點擊率 clicks / impressions；無曝光時為 0.0",
           "missing_handling": "無推薦曝光時為 0.0；模型預處理時以中位數插補",
           "description": "近 30 天今日推薦卡片點擊率（0.0..1.0）",
-          "index": 19
+          "index": 21
         },
         {
           "name": "rec_dismiss_30d",
@@ -306,7 +326,7 @@
           "transform": "近 30 天今日推薦卡片點擊收合總次數",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "近 30 天收合今日推薦次數",
-          "index": 20
+          "index": 22
         },
         {
           "name": "payment_env_level",
@@ -327,7 +347,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "支付港口建設等級（0..3）",
-          "index": 21
+          "index": 23
         },
         {
           "name": "payment_visit_organic_30d",
@@ -340,7 +360,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "支付港口近 30 天主動造訪次數",
-          "index": 22
+          "index": 24
         },
         {
           "name": "credit_env_level",
@@ -361,7 +381,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "信用卡山建設等級（0..3）",
-          "index": 23
+          "index": 25
         },
         {
           "name": "credit_visit_organic_30d",
@@ -374,7 +394,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "信用卡山近 30 天主動造訪次數",
-          "index": 24
+          "index": 26
         },
         {
           "name": "invest_env_level",
@@ -395,7 +415,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "投資森林建設等級（0..3）",
-          "index": 25
+          "index": 27
         },
         {
           "name": "invest_visit_organic_30d",
@@ -408,7 +428,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "投資森林近 30 天主動造訪次數",
-          "index": 26
+          "index": 28
         },
         {
           "name": "loan_env_level",
@@ -429,7 +449,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "貸款峽谷建設等級（0..3）",
-          "index": 27
+          "index": 29
         },
         {
           "name": "loan_visit_organic_30d",
@@ -442,7 +462,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "貸款峽谷近 30 天主動造訪次數",
-          "index": 28
+          "index": 30
         },
         {
           "name": "insure_env_level",
@@ -463,7 +483,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "保險燈塔建設等級（0..3）",
-          "index": 29
+          "index": 31
         },
         {
           "name": "insure_visit_organic_30d",
@@ -476,7 +496,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "保險燈塔近 30 天主動造訪次數",
-          "index": 30
+          "index": 32
         },
         {
           "name": "fx_env_level",
@@ -497,7 +517,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "外匯島建設等級（0..3）",
-          "index": 31
+          "index": 33
         },
         {
           "name": "fx_visit_organic_30d",
@@ -510,7 +530,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "外匯島近 30 天主動造訪次數",
-          "index": 32
+          "index": 34
         },
         {
           "name": "trust_env_level",
@@ -531,7 +551,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "信託島建設等級（0..3）",
-          "index": 33
+          "index": 35
         },
         {
           "name": "trust_visit_organic_30d",
@@ -544,7 +564,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "信託島近 30 天主動造訪次數",
-          "index": 34
+          "index": 36
         },
         {
           "name": "persona_family",
@@ -557,7 +577,7 @@
           "transform": "問卷身份 Persona One-Hot 編碼：若 user.persona == 'family' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (starter) 補值後 One-Hot 編碼",
           "description": "問卷身分是否為家庭族",
-          "index": 35
+          "index": 37
         },
         {
           "name": "persona_senior",
@@ -570,7 +590,7 @@
           "transform": "問卷身份 Persona One-Hot 編碼：若 user.persona == 'senior' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (starter) 補值後 One-Hot 編碼",
           "description": "問卷身分是否為樂齡族",
-          "index": 36
+          "index": 38
         },
         {
           "name": "persona_starter",
@@ -583,7 +603,7 @@
           "transform": "問卷身份 Persona One-Hot 編碼：若 user.persona == 'starter' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (starter) 補值後 One-Hot 編碼",
           "description": "問卷身分是否為新鮮人",
-          "index": 37
+          "index": 39
         },
         {
           "name": "persona_student",
@@ -596,7 +616,7 @@
           "transform": "問卷身份 Persona One-Hot 編碼：若 user.persona == 'student' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (starter) 補值後 One-Hot 編碼",
           "description": "問卷身分是否為學生族",
-          "index": 38
+          "index": 40
         },
         {
           "name": "goal_credit",
@@ -609,7 +629,7 @@
           "transform": "入島目標 Goal One-Hot 編碼：若 user.goal == 'credit' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (save) 補值後 One-Hot 編碼",
           "description": "入島目標是否為信用累積",
-          "index": 39
+          "index": 41
         },
         {
           "name": "goal_invest",
@@ -622,7 +642,7 @@
           "transform": "入島目標 Goal One-Hot 編碼：若 user.goal == 'invest' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (save) 補值後 One-Hot 編碼",
           "description": "入島目標是否為投資體驗",
-          "index": 40
+          "index": 42
         },
         {
           "name": "goal_learn",
@@ -635,7 +655,7 @@
           "transform": "入島目標 Goal One-Hot 編碼：若 user.goal == 'learn' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (save) 補值後 One-Hot 編碼",
           "description": "入島目標是否為金融學習",
-          "index": 41
+          "index": 43
         },
         {
           "name": "goal_save",
@@ -648,7 +668,7 @@
           "transform": "入島目標 Goal One-Hot 編碼：若 user.goal == 'save' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (save) 補值後 One-Hot 編碼",
           "description": "入島目標是否為儲蓄存錢",
-          "index": 42
+          "index": 44
         }
       ]
     },
@@ -657,7 +677,7 @@
       "island_name": "支付港口",
       "target": "label_intent_payment",
       "is_education_label": false,
-      "feature_count": 43,
+      "feature_count": 45,
       "features": [
         {
           "name": "payment_env_level",
@@ -824,17 +844,26 @@
           "index": 11
         },
         {
-          "name": "payment_days_since_organic",
-          "island": "payment",
-          "event_types": [
-            "visit"
-          ],
+          "name": "payment_has_organic_visit",
+          "island": null,
+          "event_types": [],
           "window_days": null,
-          "source_filter": "organic",
-          "transform": "距最近一次主動造訪的天數 (T - last_organic_t) / 86400000；未曾主動造訪為 999.0",
-          "missing_handling": "未曾造訪時填入哨兵值 999.0；模型預處理時以中位數插補",
-          "description": "支付港口距上次主動造訪天數",
+          "source_filter": null,
+          "transform": "數值特徵",
+          "missing_handling": "模型預處理時以訓練集中位數插補",
+          "description": "payment_has_organic_visit",
           "index": 12
+        },
+        {
+          "name": "payment_organic_recency",
+          "island": null,
+          "event_types": [],
+          "window_days": null,
+          "source_filter": null,
+          "transform": "數值特徵",
+          "missing_handling": "模型預處理時以訓練集中位數插補",
+          "description": "payment_organic_recency",
+          "index": 13
         },
         {
           "name": "payment_calc_30d",
@@ -847,7 +876,7 @@
           "transform": "近 30 天完成試算總次數",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "支付港口近 30 天試算完成次數",
-          "index": 13
+          "index": 14
         },
         {
           "name": "payment_detail_view_30d",
@@ -860,7 +889,18 @@
           "transform": "近 30 天查看服務介紹、適合/注意或 APR 揭露次數",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "支付港口近 30 天服務詳情瀏覽次數",
-          "index": 14
+          "index": 15
+        },
+        {
+          "name": "payment_seq_rcq_3d",
+          "island": null,
+          "event_types": [],
+          "window_days": null,
+          "source_filter": null,
+          "transform": "數值特徵",
+          "missing_handling": "模型預處理時以訓練集中位數插補",
+          "description": "payment_seq_rcq_3d",
+          "index": 16
         },
         {
           "name": "payment_concept_acc",
@@ -873,7 +913,7 @@
           "transform": "該島小測驗答對率 sum(value==1) / count(quiz_item)",
           "missing_handling": "未曾作答題目為 NaN；模型預處理時以訓練集中位數插補",
           "description": "支付港口小測驗知識點答對率（0.0..1.0）",
-          "index": 15
+          "index": 17
         },
         {
           "name": "active_days_30d",
@@ -900,7 +940,7 @@
           "transform": "近 30 天內發生任何事件的不重複活躍天數",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "全島近 30 天不重複登入活躍天數",
-          "index": 16
+          "index": 18
         },
         {
           "name": "days_since_onboard",
@@ -913,7 +953,7 @@
           "transform": "距完成入島問卷的天數 (T - onboarded_at) / 86400000",
           "missing_handling": "預設值 0.0；模型預處理時若為 NaN 則以中位數插補",
           "description": "完成入島註冊後的天數",
-          "index": 17
+          "index": 19
         },
         {
           "name": "badges_count",
@@ -928,7 +968,7 @@
           "transform": "累積成就徽章數量：reader(閱讀>=3島) + ecaibao(任務>=3島) + builder(任1島lv3) + master(全8島lv3) + fraud-buster(payment lv3) + explorer(全8島造訪)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "歷史累積解鎖成就徽章總數（0..6）",
-          "index": 18
+          "index": 20
         },
         {
           "name": "rec_ctr_30d",
@@ -942,7 +982,7 @@
           "transform": "近 30 天今日推薦點擊率 clicks / impressions；無曝光時為 0.0",
           "missing_handling": "無推薦曝光時為 0.0；模型預處理時以中位數插補",
           "description": "近 30 天今日推薦卡片點擊率（0.0..1.0）",
-          "index": 19
+          "index": 21
         },
         {
           "name": "rec_dismiss_30d",
@@ -955,7 +995,7 @@
           "transform": "近 30 天今日推薦卡片點擊收合總次數",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "近 30 天收合今日推薦次數",
-          "index": 20
+          "index": 22
         },
         {
           "name": "savings_env_level",
@@ -976,7 +1016,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "存錢果園建設等級（0..3）",
-          "index": 21
+          "index": 23
         },
         {
           "name": "savings_visit_organic_30d",
@@ -989,7 +1029,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "存錢果園近 30 天主動造訪次數",
-          "index": 22
+          "index": 24
         },
         {
           "name": "credit_env_level",
@@ -1010,7 +1050,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "信用卡山建設等級（0..3）",
-          "index": 23
+          "index": 25
         },
         {
           "name": "credit_visit_organic_30d",
@@ -1023,7 +1063,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "信用卡山近 30 天主動造訪次數",
-          "index": 24
+          "index": 26
         },
         {
           "name": "invest_env_level",
@@ -1044,7 +1084,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "投資森林建設等級（0..3）",
-          "index": 25
+          "index": 27
         },
         {
           "name": "invest_visit_organic_30d",
@@ -1057,7 +1097,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "投資森林近 30 天主動造訪次數",
-          "index": 26
+          "index": 28
         },
         {
           "name": "loan_env_level",
@@ -1078,7 +1118,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "貸款峽谷建設等級（0..3）",
-          "index": 27
+          "index": 29
         },
         {
           "name": "loan_visit_organic_30d",
@@ -1091,7 +1131,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "貸款峽谷近 30 天主動造訪次數",
-          "index": 28
+          "index": 30
         },
         {
           "name": "insure_env_level",
@@ -1112,7 +1152,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "保險燈塔建設等級（0..3）",
-          "index": 29
+          "index": 31
         },
         {
           "name": "insure_visit_organic_30d",
@@ -1125,7 +1165,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "保險燈塔近 30 天主動造訪次數",
-          "index": 30
+          "index": 32
         },
         {
           "name": "fx_env_level",
@@ -1146,7 +1186,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "外匯島建設等級（0..3）",
-          "index": 31
+          "index": 33
         },
         {
           "name": "fx_visit_organic_30d",
@@ -1159,7 +1199,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "外匯島近 30 天主動造訪次數",
-          "index": 32
+          "index": 34
         },
         {
           "name": "trust_env_level",
@@ -1180,7 +1220,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "信託島建設等級（0..3）",
-          "index": 33
+          "index": 35
         },
         {
           "name": "trust_visit_organic_30d",
@@ -1193,7 +1233,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "信託島近 30 天主動造訪次數",
-          "index": 34
+          "index": 36
         },
         {
           "name": "persona_family",
@@ -1206,7 +1246,7 @@
           "transform": "問卷身份 Persona One-Hot 編碼：若 user.persona == 'family' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (starter) 補值後 One-Hot 編碼",
           "description": "問卷身分是否為家庭族",
-          "index": 35
+          "index": 37
         },
         {
           "name": "persona_senior",
@@ -1219,7 +1259,7 @@
           "transform": "問卷身份 Persona One-Hot 編碼：若 user.persona == 'senior' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (starter) 補值後 One-Hot 編碼",
           "description": "問卷身分是否為樂齡族",
-          "index": 36
+          "index": 38
         },
         {
           "name": "persona_starter",
@@ -1232,7 +1272,7 @@
           "transform": "問卷身份 Persona One-Hot 編碼：若 user.persona == 'starter' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (starter) 補值後 One-Hot 編碼",
           "description": "問卷身分是否為新鮮人",
-          "index": 37
+          "index": 39
         },
         {
           "name": "persona_student",
@@ -1245,7 +1285,7 @@
           "transform": "問卷身份 Persona One-Hot 編碼：若 user.persona == 'student' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (starter) 補值後 One-Hot 編碼",
           "description": "問卷身分是否為學生族",
-          "index": 38
+          "index": 40
         },
         {
           "name": "goal_credit",
@@ -1258,7 +1298,7 @@
           "transform": "入島目標 Goal One-Hot 編碼：若 user.goal == 'credit' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (save) 補值後 One-Hot 編碼",
           "description": "入島目標是否為信用累積",
-          "index": 39
+          "index": 41
         },
         {
           "name": "goal_invest",
@@ -1271,7 +1311,7 @@
           "transform": "入島目標 Goal One-Hot 編碼：若 user.goal == 'invest' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (save) 補值後 One-Hot 編碼",
           "description": "入島目標是否為投資體驗",
-          "index": 40
+          "index": 42
         },
         {
           "name": "goal_learn",
@@ -1284,7 +1324,7 @@
           "transform": "入島目標 Goal One-Hot 編碼：若 user.goal == 'learn' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (save) 補值後 One-Hot 編碼",
           "description": "入島目標是否為金融學習",
-          "index": 41
+          "index": 43
         },
         {
           "name": "goal_save",
@@ -1297,7 +1337,7 @@
           "transform": "入島目標 Goal One-Hot 編碼：若 user.goal == 'save' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (save) 補值後 One-Hot 編碼",
           "description": "入島目標是否為儲蓄存錢",
-          "index": 42
+          "index": 44
         }
       ]
     },
@@ -1306,7 +1346,7 @@
       "island_name": "信用卡山",
       "target": "label_intent_credit",
       "is_education_label": false,
-      "feature_count": 43,
+      "feature_count": 45,
       "features": [
         {
           "name": "credit_env_level",
@@ -1473,17 +1513,26 @@
           "index": 11
         },
         {
-          "name": "credit_days_since_organic",
-          "island": "credit",
-          "event_types": [
-            "visit"
-          ],
+          "name": "credit_has_organic_visit",
+          "island": null,
+          "event_types": [],
           "window_days": null,
-          "source_filter": "organic",
-          "transform": "距最近一次主動造訪的天數 (T - last_organic_t) / 86400000；未曾主動造訪為 999.0",
-          "missing_handling": "未曾造訪時填入哨兵值 999.0；模型預處理時以中位數插補",
-          "description": "信用卡山距上次主動造訪天數",
+          "source_filter": null,
+          "transform": "數值特徵",
+          "missing_handling": "模型預處理時以訓練集中位數插補",
+          "description": "credit_has_organic_visit",
           "index": 12
+        },
+        {
+          "name": "credit_organic_recency",
+          "island": null,
+          "event_types": [],
+          "window_days": null,
+          "source_filter": null,
+          "transform": "數值特徵",
+          "missing_handling": "模型預處理時以訓練集中位數插補",
+          "description": "credit_organic_recency",
+          "index": 13
         },
         {
           "name": "credit_calc_30d",
@@ -1496,7 +1545,7 @@
           "transform": "近 30 天完成試算總次數",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "信用卡山近 30 天試算完成次數",
-          "index": 13
+          "index": 14
         },
         {
           "name": "credit_detail_view_30d",
@@ -1509,7 +1558,18 @@
           "transform": "近 30 天查看服務介紹、適合/注意或 APR 揭露次數",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "信用卡山近 30 天服務詳情瀏覽次數",
-          "index": 14
+          "index": 15
+        },
+        {
+          "name": "credit_seq_rcq_3d",
+          "island": null,
+          "event_types": [],
+          "window_days": null,
+          "source_filter": null,
+          "transform": "數值特徵",
+          "missing_handling": "模型預處理時以訓練集中位數插補",
+          "description": "credit_seq_rcq_3d",
+          "index": 16
         },
         {
           "name": "credit_concept_acc",
@@ -1522,7 +1582,7 @@
           "transform": "該島小測驗答對率 sum(value==1) / count(quiz_item)",
           "missing_handling": "未曾作答題目為 NaN；模型預處理時以訓練集中位數插補",
           "description": "信用卡山小測驗知識點答對率（0.0..1.0）",
-          "index": 15
+          "index": 17
         },
         {
           "name": "active_days_30d",
@@ -1549,7 +1609,7 @@
           "transform": "近 30 天內發生任何事件的不重複活躍天數",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "全島近 30 天不重複登入活躍天數",
-          "index": 16
+          "index": 18
         },
         {
           "name": "days_since_onboard",
@@ -1562,7 +1622,7 @@
           "transform": "距完成入島問卷的天數 (T - onboarded_at) / 86400000",
           "missing_handling": "預設值 0.0；模型預處理時若為 NaN 則以中位數插補",
           "description": "完成入島註冊後的天數",
-          "index": 17
+          "index": 19
         },
         {
           "name": "badges_count",
@@ -1577,7 +1637,7 @@
           "transform": "累積成就徽章數量：reader(閱讀>=3島) + ecaibao(任務>=3島) + builder(任1島lv3) + master(全8島lv3) + fraud-buster(payment lv3) + explorer(全8島造訪)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "歷史累積解鎖成就徽章總數（0..6）",
-          "index": 18
+          "index": 20
         },
         {
           "name": "rec_ctr_30d",
@@ -1591,7 +1651,7 @@
           "transform": "近 30 天今日推薦點擊率 clicks / impressions；無曝光時為 0.0",
           "missing_handling": "無推薦曝光時為 0.0；模型預處理時以中位數插補",
           "description": "近 30 天今日推薦卡片點擊率（0.0..1.0）",
-          "index": 19
+          "index": 21
         },
         {
           "name": "rec_dismiss_30d",
@@ -1604,7 +1664,7 @@
           "transform": "近 30 天今日推薦卡片點擊收合總次數",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "近 30 天收合今日推薦次數",
-          "index": 20
+          "index": 22
         },
         {
           "name": "savings_env_level",
@@ -1625,7 +1685,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "存錢果園建設等級（0..3）",
-          "index": 21
+          "index": 23
         },
         {
           "name": "savings_visit_organic_30d",
@@ -1638,7 +1698,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "存錢果園近 30 天主動造訪次數",
-          "index": 22
+          "index": 24
         },
         {
           "name": "payment_env_level",
@@ -1659,7 +1719,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "支付港口建設等級（0..3）",
-          "index": 23
+          "index": 25
         },
         {
           "name": "payment_visit_organic_30d",
@@ -1672,7 +1732,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "支付港口近 30 天主動造訪次數",
-          "index": 24
+          "index": 26
         },
         {
           "name": "invest_env_level",
@@ -1693,7 +1753,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "投資森林建設等級（0..3）",
-          "index": 25
+          "index": 27
         },
         {
           "name": "invest_visit_organic_30d",
@@ -1706,7 +1766,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "投資森林近 30 天主動造訪次數",
-          "index": 26
+          "index": 28
         },
         {
           "name": "loan_env_level",
@@ -1727,7 +1787,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "貸款峽谷建設等級（0..3）",
-          "index": 27
+          "index": 29
         },
         {
           "name": "loan_visit_organic_30d",
@@ -1740,7 +1800,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "貸款峽谷近 30 天主動造訪次數",
-          "index": 28
+          "index": 30
         },
         {
           "name": "insure_env_level",
@@ -1761,7 +1821,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "保險燈塔建設等級（0..3）",
-          "index": 29
+          "index": 31
         },
         {
           "name": "insure_visit_organic_30d",
@@ -1774,7 +1834,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "保險燈塔近 30 天主動造訪次數",
-          "index": 30
+          "index": 32
         },
         {
           "name": "fx_env_level",
@@ -1795,7 +1855,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "外匯島建設等級（0..3）",
-          "index": 31
+          "index": 33
         },
         {
           "name": "fx_visit_organic_30d",
@@ -1808,7 +1868,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "外匯島近 30 天主動造訪次數",
-          "index": 32
+          "index": 34
         },
         {
           "name": "trust_env_level",
@@ -1829,7 +1889,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "信託島建設等級（0..3）",
-          "index": 33
+          "index": 35
         },
         {
           "name": "trust_visit_organic_30d",
@@ -1842,7 +1902,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "信託島近 30 天主動造訪次數",
-          "index": 34
+          "index": 36
         },
         {
           "name": "persona_family",
@@ -1855,7 +1915,7 @@
           "transform": "問卷身份 Persona One-Hot 編碼：若 user.persona == 'family' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (starter) 補值後 One-Hot 編碼",
           "description": "問卷身分是否為家庭族",
-          "index": 35
+          "index": 37
         },
         {
           "name": "persona_senior",
@@ -1868,7 +1928,7 @@
           "transform": "問卷身份 Persona One-Hot 編碼：若 user.persona == 'senior' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (starter) 補值後 One-Hot 編碼",
           "description": "問卷身分是否為樂齡族",
-          "index": 36
+          "index": 38
         },
         {
           "name": "persona_starter",
@@ -1881,7 +1941,7 @@
           "transform": "問卷身份 Persona One-Hot 編碼：若 user.persona == 'starter' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (starter) 補值後 One-Hot 編碼",
           "description": "問卷身分是否為新鮮人",
-          "index": 37
+          "index": 39
         },
         {
           "name": "persona_student",
@@ -1894,7 +1954,7 @@
           "transform": "問卷身份 Persona One-Hot 編碼：若 user.persona == 'student' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (starter) 補值後 One-Hot 編碼",
           "description": "問卷身分是否為學生族",
-          "index": 38
+          "index": 40
         },
         {
           "name": "goal_credit",
@@ -1907,7 +1967,7 @@
           "transform": "入島目標 Goal One-Hot 編碼：若 user.goal == 'credit' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (save) 補值後 One-Hot 編碼",
           "description": "入島目標是否為信用累積",
-          "index": 39
+          "index": 41
         },
         {
           "name": "goal_invest",
@@ -1920,7 +1980,7 @@
           "transform": "入島目標 Goal One-Hot 編碼：若 user.goal == 'invest' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (save) 補值後 One-Hot 編碼",
           "description": "入島目標是否為投資體驗",
-          "index": 40
+          "index": 42
         },
         {
           "name": "goal_learn",
@@ -1933,7 +1993,7 @@
           "transform": "入島目標 Goal One-Hot 編碼：若 user.goal == 'learn' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (save) 補值後 One-Hot 編碼",
           "description": "入島目標是否為金融學習",
-          "index": 41
+          "index": 43
         },
         {
           "name": "goal_save",
@@ -1946,7 +2006,7 @@
           "transform": "入島目標 Goal One-Hot 編碼：若 user.goal == 'save' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (save) 補值後 One-Hot 編碼",
           "description": "入島目標是否為儲蓄存錢",
-          "index": 42
+          "index": 44
         }
       ]
     },
@@ -1955,7 +2015,7 @@
       "island_name": "投資森林",
       "target": "label_intent_invest",
       "is_education_label": false,
-      "feature_count": 43,
+      "feature_count": 45,
       "features": [
         {
           "name": "invest_env_level",
@@ -2122,17 +2182,26 @@
           "index": 11
         },
         {
-          "name": "invest_days_since_organic",
-          "island": "invest",
-          "event_types": [
-            "visit"
-          ],
+          "name": "invest_has_organic_visit",
+          "island": null,
+          "event_types": [],
           "window_days": null,
-          "source_filter": "organic",
-          "transform": "距最近一次主動造訪的天數 (T - last_organic_t) / 86400000；未曾主動造訪為 999.0",
-          "missing_handling": "未曾造訪時填入哨兵值 999.0；模型預處理時以中位數插補",
-          "description": "投資森林距上次主動造訪天數",
+          "source_filter": null,
+          "transform": "數值特徵",
+          "missing_handling": "模型預處理時以訓練集中位數插補",
+          "description": "invest_has_organic_visit",
           "index": 12
+        },
+        {
+          "name": "invest_organic_recency",
+          "island": null,
+          "event_types": [],
+          "window_days": null,
+          "source_filter": null,
+          "transform": "數值特徵",
+          "missing_handling": "模型預處理時以訓練集中位數插補",
+          "description": "invest_organic_recency",
+          "index": 13
         },
         {
           "name": "invest_calc_30d",
@@ -2145,7 +2214,7 @@
           "transform": "近 30 天完成試算總次數",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "投資森林近 30 天試算完成次數",
-          "index": 13
+          "index": 14
         },
         {
           "name": "invest_detail_view_30d",
@@ -2158,7 +2227,18 @@
           "transform": "近 30 天查看服務介紹、適合/注意或 APR 揭露次數",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "投資森林近 30 天服務詳情瀏覽次數",
-          "index": 14
+          "index": 15
+        },
+        {
+          "name": "invest_seq_rcq_3d",
+          "island": null,
+          "event_types": [],
+          "window_days": null,
+          "source_filter": null,
+          "transform": "數值特徵",
+          "missing_handling": "模型預處理時以訓練集中位數插補",
+          "description": "invest_seq_rcq_3d",
+          "index": 16
         },
         {
           "name": "invest_concept_acc",
@@ -2171,7 +2251,7 @@
           "transform": "該島小測驗答對率 sum(value==1) / count(quiz_item)",
           "missing_handling": "未曾作答題目為 NaN；模型預處理時以訓練集中位數插補",
           "description": "投資森林小測驗知識點答對率（0.0..1.0）",
-          "index": 15
+          "index": 17
         },
         {
           "name": "active_days_30d",
@@ -2198,7 +2278,7 @@
           "transform": "近 30 天內發生任何事件的不重複活躍天數",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "全島近 30 天不重複登入活躍天數",
-          "index": 16
+          "index": 18
         },
         {
           "name": "days_since_onboard",
@@ -2211,7 +2291,7 @@
           "transform": "距完成入島問卷的天數 (T - onboarded_at) / 86400000",
           "missing_handling": "預設值 0.0；模型預處理時若為 NaN 則以中位數插補",
           "description": "完成入島註冊後的天數",
-          "index": 17
+          "index": 19
         },
         {
           "name": "badges_count",
@@ -2226,7 +2306,7 @@
           "transform": "累積成就徽章數量：reader(閱讀>=3島) + ecaibao(任務>=3島) + builder(任1島lv3) + master(全8島lv3) + fraud-buster(payment lv3) + explorer(全8島造訪)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "歷史累積解鎖成就徽章總數（0..6）",
-          "index": 18
+          "index": 20
         },
         {
           "name": "rec_ctr_30d",
@@ -2240,7 +2320,7 @@
           "transform": "近 30 天今日推薦點擊率 clicks / impressions；無曝光時為 0.0",
           "missing_handling": "無推薦曝光時為 0.0；模型預處理時以中位數插補",
           "description": "近 30 天今日推薦卡片點擊率（0.0..1.0）",
-          "index": 19
+          "index": 21
         },
         {
           "name": "rec_dismiss_30d",
@@ -2253,7 +2333,7 @@
           "transform": "近 30 天今日推薦卡片點擊收合總次數",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "近 30 天收合今日推薦次數",
-          "index": 20
+          "index": 22
         },
         {
           "name": "savings_env_level",
@@ -2274,7 +2354,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "存錢果園建設等級（0..3）",
-          "index": 21
+          "index": 23
         },
         {
           "name": "savings_visit_organic_30d",
@@ -2287,7 +2367,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "存錢果園近 30 天主動造訪次數",
-          "index": 22
+          "index": 24
         },
         {
           "name": "payment_env_level",
@@ -2308,7 +2388,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "支付港口建設等級（0..3）",
-          "index": 23
+          "index": 25
         },
         {
           "name": "payment_visit_organic_30d",
@@ -2321,7 +2401,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "支付港口近 30 天主動造訪次數",
-          "index": 24
+          "index": 26
         },
         {
           "name": "credit_env_level",
@@ -2342,7 +2422,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "信用卡山建設等級（0..3）",
-          "index": 25
+          "index": 27
         },
         {
           "name": "credit_visit_organic_30d",
@@ -2355,7 +2435,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "信用卡山近 30 天主動造訪次數",
-          "index": 26
+          "index": 28
         },
         {
           "name": "loan_env_level",
@@ -2376,7 +2456,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "貸款峽谷建設等級（0..3）",
-          "index": 27
+          "index": 29
         },
         {
           "name": "loan_visit_organic_30d",
@@ -2389,7 +2469,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "貸款峽谷近 30 天主動造訪次數",
-          "index": 28
+          "index": 30
         },
         {
           "name": "insure_env_level",
@@ -2410,7 +2490,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "保險燈塔建設等級（0..3）",
-          "index": 29
+          "index": 31
         },
         {
           "name": "insure_visit_organic_30d",
@@ -2423,7 +2503,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "保險燈塔近 30 天主動造訪次數",
-          "index": 30
+          "index": 32
         },
         {
           "name": "fx_env_level",
@@ -2444,7 +2524,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "外匯島建設等級（0..3）",
-          "index": 31
+          "index": 33
         },
         {
           "name": "fx_visit_organic_30d",
@@ -2457,7 +2537,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "外匯島近 30 天主動造訪次數",
-          "index": 32
+          "index": 34
         },
         {
           "name": "trust_env_level",
@@ -2478,7 +2558,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "信託島建設等級（0..3）",
-          "index": 33
+          "index": 35
         },
         {
           "name": "trust_visit_organic_30d",
@@ -2491,7 +2571,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "信託島近 30 天主動造訪次數",
-          "index": 34
+          "index": 36
         },
         {
           "name": "persona_family",
@@ -2504,7 +2584,7 @@
           "transform": "問卷身份 Persona One-Hot 編碼：若 user.persona == 'family' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (starter) 補值後 One-Hot 編碼",
           "description": "問卷身分是否為家庭族",
-          "index": 35
+          "index": 37
         },
         {
           "name": "persona_senior",
@@ -2517,7 +2597,7 @@
           "transform": "問卷身份 Persona One-Hot 編碼：若 user.persona == 'senior' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (starter) 補值後 One-Hot 編碼",
           "description": "問卷身分是否為樂齡族",
-          "index": 36
+          "index": 38
         },
         {
           "name": "persona_starter",
@@ -2530,7 +2610,7 @@
           "transform": "問卷身份 Persona One-Hot 編碼：若 user.persona == 'starter' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (starter) 補值後 One-Hot 編碼",
           "description": "問卷身分是否為新鮮人",
-          "index": 37
+          "index": 39
         },
         {
           "name": "persona_student",
@@ -2543,7 +2623,7 @@
           "transform": "問卷身份 Persona One-Hot 編碼：若 user.persona == 'student' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (starter) 補值後 One-Hot 編碼",
           "description": "問卷身分是否為學生族",
-          "index": 38
+          "index": 40
         },
         {
           "name": "goal_credit",
@@ -2556,7 +2636,7 @@
           "transform": "入島目標 Goal One-Hot 編碼：若 user.goal == 'credit' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (save) 補值後 One-Hot 編碼",
           "description": "入島目標是否為信用累積",
-          "index": 39
+          "index": 41
         },
         {
           "name": "goal_invest",
@@ -2569,7 +2649,7 @@
           "transform": "入島目標 Goal One-Hot 編碼：若 user.goal == 'invest' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (save) 補值後 One-Hot 編碼",
           "description": "入島目標是否為投資體驗",
-          "index": 40
+          "index": 42
         },
         {
           "name": "goal_learn",
@@ -2582,7 +2662,7 @@
           "transform": "入島目標 Goal One-Hot 編碼：若 user.goal == 'learn' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (save) 補值後 One-Hot 編碼",
           "description": "入島目標是否為金融學習",
-          "index": 41
+          "index": 43
         },
         {
           "name": "goal_save",
@@ -2595,7 +2675,7 @@
           "transform": "入島目標 Goal One-Hot 編碼：若 user.goal == 'save' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (save) 補值後 One-Hot 編碼",
           "description": "入島目標是否為儲蓄存錢",
-          "index": 42
+          "index": 44
         }
       ]
     },
@@ -2604,7 +2684,7 @@
       "island_name": "貸款峽谷",
       "target": "label_edu_loan",
       "is_education_label": true,
-      "feature_count": 43,
+      "feature_count": 45,
       "features": [
         {
           "name": "loan_env_level",
@@ -2771,17 +2851,26 @@
           "index": 11
         },
         {
-          "name": "loan_days_since_organic",
-          "island": "loan",
-          "event_types": [
-            "visit"
-          ],
+          "name": "loan_has_organic_visit",
+          "island": null,
+          "event_types": [],
           "window_days": null,
-          "source_filter": "organic",
-          "transform": "距最近一次主動造訪的天數 (T - last_organic_t) / 86400000；未曾主動造訪為 999.0",
-          "missing_handling": "未曾造訪時填入哨兵值 999.0；模型預處理時以中位數插補",
-          "description": "貸款峽谷距上次主動造訪天數",
+          "source_filter": null,
+          "transform": "數值特徵",
+          "missing_handling": "模型預處理時以訓練集中位數插補",
+          "description": "loan_has_organic_visit",
           "index": 12
+        },
+        {
+          "name": "loan_organic_recency",
+          "island": null,
+          "event_types": [],
+          "window_days": null,
+          "source_filter": null,
+          "transform": "數值特徵",
+          "missing_handling": "模型預處理時以訓練集中位數插補",
+          "description": "loan_organic_recency",
+          "index": 13
         },
         {
           "name": "loan_calc_30d",
@@ -2794,7 +2883,7 @@
           "transform": "近 30 天完成試算總次數",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "貸款峽谷近 30 天試算完成次數",
-          "index": 13
+          "index": 14
         },
         {
           "name": "loan_detail_view_30d",
@@ -2807,7 +2896,18 @@
           "transform": "近 30 天查看服務介紹、適合/注意或 APR 揭露次數",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "貸款峽谷近 30 天服務詳情瀏覽次數",
-          "index": 14
+          "index": 15
+        },
+        {
+          "name": "loan_seq_rcq_3d",
+          "island": null,
+          "event_types": [],
+          "window_days": null,
+          "source_filter": null,
+          "transform": "數值特徵",
+          "missing_handling": "模型預處理時以訓練集中位數插補",
+          "description": "loan_seq_rcq_3d",
+          "index": 16
         },
         {
           "name": "loan_concept_acc",
@@ -2820,7 +2920,7 @@
           "transform": "該島小測驗答對率 sum(value==1) / count(quiz_item)",
           "missing_handling": "未曾作答題目為 NaN；模型預處理時以訓練集中位數插補",
           "description": "貸款峽谷小測驗知識點答對率（0.0..1.0）",
-          "index": 15
+          "index": 17
         },
         {
           "name": "active_days_30d",
@@ -2847,7 +2947,7 @@
           "transform": "近 30 天內發生任何事件的不重複活躍天數",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "全島近 30 天不重複登入活躍天數",
-          "index": 16
+          "index": 18
         },
         {
           "name": "days_since_onboard",
@@ -2860,7 +2960,7 @@
           "transform": "距完成入島問卷的天數 (T - onboarded_at) / 86400000",
           "missing_handling": "預設值 0.0；模型預處理時若為 NaN 則以中位數插補",
           "description": "完成入島註冊後的天數",
-          "index": 17
+          "index": 19
         },
         {
           "name": "badges_count",
@@ -2875,7 +2975,7 @@
           "transform": "累積成就徽章數量：reader(閱讀>=3島) + ecaibao(任務>=3島) + builder(任1島lv3) + master(全8島lv3) + fraud-buster(payment lv3) + explorer(全8島造訪)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "歷史累積解鎖成就徽章總數（0..6）",
-          "index": 18
+          "index": 20
         },
         {
           "name": "rec_ctr_30d",
@@ -2889,7 +2989,7 @@
           "transform": "近 30 天今日推薦點擊率 clicks / impressions；無曝光時為 0.0",
           "missing_handling": "無推薦曝光時為 0.0；模型預處理時以中位數插補",
           "description": "近 30 天今日推薦卡片點擊率（0.0..1.0）",
-          "index": 19
+          "index": 21
         },
         {
           "name": "rec_dismiss_30d",
@@ -2902,7 +3002,7 @@
           "transform": "近 30 天今日推薦卡片點擊收合總次數",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "近 30 天收合今日推薦次數",
-          "index": 20
+          "index": 22
         },
         {
           "name": "savings_env_level",
@@ -2923,7 +3023,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "存錢果園建設等級（0..3）",
-          "index": 21
+          "index": 23
         },
         {
           "name": "savings_visit_organic_30d",
@@ -2936,7 +3036,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "存錢果園近 30 天主動造訪次數",
-          "index": 22
+          "index": 24
         },
         {
           "name": "payment_env_level",
@@ -2957,7 +3057,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "支付港口建設等級（0..3）",
-          "index": 23
+          "index": 25
         },
         {
           "name": "payment_visit_organic_30d",
@@ -2970,7 +3070,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "支付港口近 30 天主動造訪次數",
-          "index": 24
+          "index": 26
         },
         {
           "name": "credit_env_level",
@@ -2991,7 +3091,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "信用卡山建設等級（0..3）",
-          "index": 25
+          "index": 27
         },
         {
           "name": "credit_visit_organic_30d",
@@ -3004,7 +3104,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "信用卡山近 30 天主動造訪次數",
-          "index": 26
+          "index": 28
         },
         {
           "name": "invest_env_level",
@@ -3025,7 +3125,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "投資森林建設等級（0..3）",
-          "index": 27
+          "index": 29
         },
         {
           "name": "invest_visit_organic_30d",
@@ -3038,7 +3138,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "投資森林近 30 天主動造訪次數",
-          "index": 28
+          "index": 30
         },
         {
           "name": "insure_env_level",
@@ -3059,7 +3159,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "保險燈塔建設等級（0..3）",
-          "index": 29
+          "index": 31
         },
         {
           "name": "insure_visit_organic_30d",
@@ -3072,7 +3172,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "保險燈塔近 30 天主動造訪次數",
-          "index": 30
+          "index": 32
         },
         {
           "name": "fx_env_level",
@@ -3093,7 +3193,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "外匯島建設等級（0..3）",
-          "index": 31
+          "index": 33
         },
         {
           "name": "fx_visit_organic_30d",
@@ -3106,7 +3206,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "外匯島近 30 天主動造訪次數",
-          "index": 32
+          "index": 34
         },
         {
           "name": "trust_env_level",
@@ -3127,7 +3227,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "信託島建設等級（0..3）",
-          "index": 33
+          "index": 35
         },
         {
           "name": "trust_visit_organic_30d",
@@ -3140,7 +3240,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "信託島近 30 天主動造訪次數",
-          "index": 34
+          "index": 36
         },
         {
           "name": "persona_family",
@@ -3153,7 +3253,7 @@
           "transform": "問卷身份 Persona One-Hot 編碼：若 user.persona == 'family' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (starter) 補值後 One-Hot 編碼",
           "description": "問卷身分是否為家庭族",
-          "index": 35
+          "index": 37
         },
         {
           "name": "persona_senior",
@@ -3166,7 +3266,7 @@
           "transform": "問卷身份 Persona One-Hot 編碼：若 user.persona == 'senior' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (starter) 補值後 One-Hot 編碼",
           "description": "問卷身分是否為樂齡族",
-          "index": 36
+          "index": 38
         },
         {
           "name": "persona_starter",
@@ -3179,7 +3279,7 @@
           "transform": "問卷身份 Persona One-Hot 編碼：若 user.persona == 'starter' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (starter) 補值後 One-Hot 編碼",
           "description": "問卷身分是否為新鮮人",
-          "index": 37
+          "index": 39
         },
         {
           "name": "persona_student",
@@ -3192,7 +3292,7 @@
           "transform": "問卷身份 Persona One-Hot 編碼：若 user.persona == 'student' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (starter) 補值後 One-Hot 編碼",
           "description": "問卷身分是否為學生族",
-          "index": 38
+          "index": 40
         },
         {
           "name": "goal_credit",
@@ -3205,7 +3305,7 @@
           "transform": "入島目標 Goal One-Hot 編碼：若 user.goal == 'credit' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (save) 補值後 One-Hot 編碼",
           "description": "入島目標是否為信用累積",
-          "index": 39
+          "index": 41
         },
         {
           "name": "goal_invest",
@@ -3218,7 +3318,7 @@
           "transform": "入島目標 Goal One-Hot 編碼：若 user.goal == 'invest' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (save) 補值後 One-Hot 編碼",
           "description": "入島目標是否為投資體驗",
-          "index": 40
+          "index": 42
         },
         {
           "name": "goal_learn",
@@ -3231,7 +3331,7 @@
           "transform": "入島目標 Goal One-Hot 編碼：若 user.goal == 'learn' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (save) 補值後 One-Hot 編碼",
           "description": "入島目標是否為金融學習",
-          "index": 41
+          "index": 43
         },
         {
           "name": "goal_save",
@@ -3244,7 +3344,7 @@
           "transform": "入島目標 Goal One-Hot 編碼：若 user.goal == 'save' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (save) 補值後 One-Hot 編碼",
           "description": "入島目標是否為儲蓄存錢",
-          "index": 42
+          "index": 44
         }
       ]
     },
@@ -3253,7 +3353,7 @@
       "island_name": "保險燈塔",
       "target": "label_intent_insure",
       "is_education_label": false,
-      "feature_count": 43,
+      "feature_count": 45,
       "features": [
         {
           "name": "insure_env_level",
@@ -3420,17 +3520,26 @@
           "index": 11
         },
         {
-          "name": "insure_days_since_organic",
-          "island": "insure",
-          "event_types": [
-            "visit"
-          ],
+          "name": "insure_has_organic_visit",
+          "island": null,
+          "event_types": [],
           "window_days": null,
-          "source_filter": "organic",
-          "transform": "距最近一次主動造訪的天數 (T - last_organic_t) / 86400000；未曾主動造訪為 999.0",
-          "missing_handling": "未曾造訪時填入哨兵值 999.0；模型預處理時以中位數插補",
-          "description": "保險燈塔距上次主動造訪天數",
+          "source_filter": null,
+          "transform": "數值特徵",
+          "missing_handling": "模型預處理時以訓練集中位數插補",
+          "description": "insure_has_organic_visit",
           "index": 12
+        },
+        {
+          "name": "insure_organic_recency",
+          "island": null,
+          "event_types": [],
+          "window_days": null,
+          "source_filter": null,
+          "transform": "數值特徵",
+          "missing_handling": "模型預處理時以訓練集中位數插補",
+          "description": "insure_organic_recency",
+          "index": 13
         },
         {
           "name": "insure_calc_30d",
@@ -3443,7 +3552,7 @@
           "transform": "近 30 天完成試算總次數",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "保險燈塔近 30 天試算完成次數",
-          "index": 13
+          "index": 14
         },
         {
           "name": "insure_detail_view_30d",
@@ -3456,7 +3565,18 @@
           "transform": "近 30 天查看服務介紹、適合/注意或 APR 揭露次數",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "保險燈塔近 30 天服務詳情瀏覽次數",
-          "index": 14
+          "index": 15
+        },
+        {
+          "name": "insure_seq_rcq_3d",
+          "island": null,
+          "event_types": [],
+          "window_days": null,
+          "source_filter": null,
+          "transform": "數值特徵",
+          "missing_handling": "模型預處理時以訓練集中位數插補",
+          "description": "insure_seq_rcq_3d",
+          "index": 16
         },
         {
           "name": "insure_concept_acc",
@@ -3469,7 +3589,7 @@
           "transform": "該島小測驗答對率 sum(value==1) / count(quiz_item)",
           "missing_handling": "未曾作答題目為 NaN；模型預處理時以訓練集中位數插補",
           "description": "保險燈塔小測驗知識點答對率（0.0..1.0）",
-          "index": 15
+          "index": 17
         },
         {
           "name": "active_days_30d",
@@ -3496,7 +3616,7 @@
           "transform": "近 30 天內發生任何事件的不重複活躍天數",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "全島近 30 天不重複登入活躍天數",
-          "index": 16
+          "index": 18
         },
         {
           "name": "days_since_onboard",
@@ -3509,7 +3629,7 @@
           "transform": "距完成入島問卷的天數 (T - onboarded_at) / 86400000",
           "missing_handling": "預設值 0.0；模型預處理時若為 NaN 則以中位數插補",
           "description": "完成入島註冊後的天數",
-          "index": 17
+          "index": 19
         },
         {
           "name": "badges_count",
@@ -3524,7 +3644,7 @@
           "transform": "累積成就徽章數量：reader(閱讀>=3島) + ecaibao(任務>=3島) + builder(任1島lv3) + master(全8島lv3) + fraud-buster(payment lv3) + explorer(全8島造訪)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "歷史累積解鎖成就徽章總數（0..6）",
-          "index": 18
+          "index": 20
         },
         {
           "name": "rec_ctr_30d",
@@ -3538,7 +3658,7 @@
           "transform": "近 30 天今日推薦點擊率 clicks / impressions；無曝光時為 0.0",
           "missing_handling": "無推薦曝光時為 0.0；模型預處理時以中位數插補",
           "description": "近 30 天今日推薦卡片點擊率（0.0..1.0）",
-          "index": 19
+          "index": 21
         },
         {
           "name": "rec_dismiss_30d",
@@ -3551,7 +3671,7 @@
           "transform": "近 30 天今日推薦卡片點擊收合總次數",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "近 30 天收合今日推薦次數",
-          "index": 20
+          "index": 22
         },
         {
           "name": "savings_env_level",
@@ -3572,7 +3692,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "存錢果園建設等級（0..3）",
-          "index": 21
+          "index": 23
         },
         {
           "name": "savings_visit_organic_30d",
@@ -3585,7 +3705,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "存錢果園近 30 天主動造訪次數",
-          "index": 22
+          "index": 24
         },
         {
           "name": "payment_env_level",
@@ -3606,7 +3726,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "支付港口建設等級（0..3）",
-          "index": 23
+          "index": 25
         },
         {
           "name": "payment_visit_organic_30d",
@@ -3619,7 +3739,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "支付港口近 30 天主動造訪次數",
-          "index": 24
+          "index": 26
         },
         {
           "name": "credit_env_level",
@@ -3640,7 +3760,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "信用卡山建設等級（0..3）",
-          "index": 25
+          "index": 27
         },
         {
           "name": "credit_visit_organic_30d",
@@ -3653,7 +3773,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "信用卡山近 30 天主動造訪次數",
-          "index": 26
+          "index": 28
         },
         {
           "name": "invest_env_level",
@@ -3674,7 +3794,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "投資森林建設等級（0..3）",
-          "index": 27
+          "index": 29
         },
         {
           "name": "invest_visit_organic_30d",
@@ -3687,7 +3807,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "投資森林近 30 天主動造訪次數",
-          "index": 28
+          "index": 30
         },
         {
           "name": "loan_env_level",
@@ -3708,7 +3828,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "貸款峽谷建設等級（0..3）",
-          "index": 29
+          "index": 31
         },
         {
           "name": "loan_visit_organic_30d",
@@ -3721,7 +3841,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "貸款峽谷近 30 天主動造訪次數",
-          "index": 30
+          "index": 32
         },
         {
           "name": "fx_env_level",
@@ -3742,7 +3862,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "外匯島建設等級（0..3）",
-          "index": 31
+          "index": 33
         },
         {
           "name": "fx_visit_organic_30d",
@@ -3755,7 +3875,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "外匯島近 30 天主動造訪次數",
-          "index": 32
+          "index": 34
         },
         {
           "name": "trust_env_level",
@@ -3776,7 +3896,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "信託島建設等級（0..3）",
-          "index": 33
+          "index": 35
         },
         {
           "name": "trust_visit_organic_30d",
@@ -3789,7 +3909,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "信託島近 30 天主動造訪次數",
-          "index": 34
+          "index": 36
         },
         {
           "name": "persona_family",
@@ -3802,7 +3922,7 @@
           "transform": "問卷身份 Persona One-Hot 編碼：若 user.persona == 'family' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (starter) 補值後 One-Hot 編碼",
           "description": "問卷身分是否為家庭族",
-          "index": 35
+          "index": 37
         },
         {
           "name": "persona_senior",
@@ -3815,7 +3935,7 @@
           "transform": "問卷身份 Persona One-Hot 編碼：若 user.persona == 'senior' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (starter) 補值後 One-Hot 編碼",
           "description": "問卷身分是否為樂齡族",
-          "index": 36
+          "index": 38
         },
         {
           "name": "persona_starter",
@@ -3828,7 +3948,7 @@
           "transform": "問卷身份 Persona One-Hot 編碼：若 user.persona == 'starter' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (starter) 補值後 One-Hot 編碼",
           "description": "問卷身分是否為新鮮人",
-          "index": 37
+          "index": 39
         },
         {
           "name": "persona_student",
@@ -3841,7 +3961,7 @@
           "transform": "問卷身份 Persona One-Hot 編碼：若 user.persona == 'student' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (starter) 補值後 One-Hot 編碼",
           "description": "問卷身分是否為學生族",
-          "index": 38
+          "index": 40
         },
         {
           "name": "goal_credit",
@@ -3854,7 +3974,7 @@
           "transform": "入島目標 Goal One-Hot 編碼：若 user.goal == 'credit' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (save) 補值後 One-Hot 編碼",
           "description": "入島目標是否為信用累積",
-          "index": 39
+          "index": 41
         },
         {
           "name": "goal_invest",
@@ -3867,7 +3987,7 @@
           "transform": "入島目標 Goal One-Hot 編碼：若 user.goal == 'invest' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (save) 補值後 One-Hot 編碼",
           "description": "入島目標是否為投資體驗",
-          "index": 40
+          "index": 42
         },
         {
           "name": "goal_learn",
@@ -3880,7 +4000,7 @@
           "transform": "入島目標 Goal One-Hot 編碼：若 user.goal == 'learn' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (save) 補值後 One-Hot 編碼",
           "description": "入島目標是否為金融學習",
-          "index": 41
+          "index": 43
         },
         {
           "name": "goal_save",
@@ -3893,7 +4013,7 @@
           "transform": "入島目標 Goal One-Hot 編碼：若 user.goal == 'save' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (save) 補值後 One-Hot 編碼",
           "description": "入島目標是否為儲蓄存錢",
-          "index": 42
+          "index": 44
         }
       ]
     },
@@ -3902,7 +4022,7 @@
       "island_name": "外匯島",
       "target": "label_intent_fx",
       "is_education_label": false,
-      "feature_count": 43,
+      "feature_count": 45,
       "features": [
         {
           "name": "fx_env_level",
@@ -4069,17 +4189,26 @@
           "index": 11
         },
         {
-          "name": "fx_days_since_organic",
-          "island": "fx",
-          "event_types": [
-            "visit"
-          ],
+          "name": "fx_has_organic_visit",
+          "island": null,
+          "event_types": [],
           "window_days": null,
-          "source_filter": "organic",
-          "transform": "距最近一次主動造訪的天數 (T - last_organic_t) / 86400000；未曾主動造訪為 999.0",
-          "missing_handling": "未曾造訪時填入哨兵值 999.0；模型預處理時以中位數插補",
-          "description": "外匯島距上次主動造訪天數",
+          "source_filter": null,
+          "transform": "數值特徵",
+          "missing_handling": "模型預處理時以訓練集中位數插補",
+          "description": "fx_has_organic_visit",
           "index": 12
+        },
+        {
+          "name": "fx_organic_recency",
+          "island": null,
+          "event_types": [],
+          "window_days": null,
+          "source_filter": null,
+          "transform": "數值特徵",
+          "missing_handling": "模型預處理時以訓練集中位數插補",
+          "description": "fx_organic_recency",
+          "index": 13
         },
         {
           "name": "fx_calc_30d",
@@ -4092,7 +4221,7 @@
           "transform": "近 30 天完成試算總次數",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "外匯島近 30 天試算完成次數",
-          "index": 13
+          "index": 14
         },
         {
           "name": "fx_detail_view_30d",
@@ -4105,7 +4234,18 @@
           "transform": "近 30 天查看服務介紹、適合/注意或 APR 揭露次數",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "外匯島近 30 天服務詳情瀏覽次數",
-          "index": 14
+          "index": 15
+        },
+        {
+          "name": "fx_seq_rcq_3d",
+          "island": null,
+          "event_types": [],
+          "window_days": null,
+          "source_filter": null,
+          "transform": "數值特徵",
+          "missing_handling": "模型預處理時以訓練集中位數插補",
+          "description": "fx_seq_rcq_3d",
+          "index": 16
         },
         {
           "name": "fx_concept_acc",
@@ -4118,7 +4258,7 @@
           "transform": "該島小測驗答對率 sum(value==1) / count(quiz_item)",
           "missing_handling": "未曾作答題目為 NaN；模型預處理時以訓練集中位數插補",
           "description": "外匯島小測驗知識點答對率（0.0..1.0）",
-          "index": 15
+          "index": 17
         },
         {
           "name": "active_days_30d",
@@ -4145,7 +4285,7 @@
           "transform": "近 30 天內發生任何事件的不重複活躍天數",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "全島近 30 天不重複登入活躍天數",
-          "index": 16
+          "index": 18
         },
         {
           "name": "days_since_onboard",
@@ -4158,7 +4298,7 @@
           "transform": "距完成入島問卷的天數 (T - onboarded_at) / 86400000",
           "missing_handling": "預設值 0.0；模型預處理時若為 NaN 則以中位數插補",
           "description": "完成入島註冊後的天數",
-          "index": 17
+          "index": 19
         },
         {
           "name": "badges_count",
@@ -4173,7 +4313,7 @@
           "transform": "累積成就徽章數量：reader(閱讀>=3島) + ecaibao(任務>=3島) + builder(任1島lv3) + master(全8島lv3) + fraud-buster(payment lv3) + explorer(全8島造訪)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "歷史累積解鎖成就徽章總數（0..6）",
-          "index": 18
+          "index": 20
         },
         {
           "name": "rec_ctr_30d",
@@ -4187,7 +4327,7 @@
           "transform": "近 30 天今日推薦點擊率 clicks / impressions；無曝光時為 0.0",
           "missing_handling": "無推薦曝光時為 0.0；模型預處理時以中位數插補",
           "description": "近 30 天今日推薦卡片點擊率（0.0..1.0）",
-          "index": 19
+          "index": 21
         },
         {
           "name": "rec_dismiss_30d",
@@ -4200,7 +4340,7 @@
           "transform": "近 30 天今日推薦卡片點擊收合總次數",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "近 30 天收合今日推薦次數",
-          "index": 20
+          "index": 22
         },
         {
           "name": "savings_env_level",
@@ -4221,7 +4361,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "存錢果園建設等級（0..3）",
-          "index": 21
+          "index": 23
         },
         {
           "name": "savings_visit_organic_30d",
@@ -4234,7 +4374,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "存錢果園近 30 天主動造訪次數",
-          "index": 22
+          "index": 24
         },
         {
           "name": "payment_env_level",
@@ -4255,7 +4395,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "支付港口建設等級（0..3）",
-          "index": 23
+          "index": 25
         },
         {
           "name": "payment_visit_organic_30d",
@@ -4268,7 +4408,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "支付港口近 30 天主動造訪次數",
-          "index": 24
+          "index": 26
         },
         {
           "name": "credit_env_level",
@@ -4289,7 +4429,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "信用卡山建設等級（0..3）",
-          "index": 25
+          "index": 27
         },
         {
           "name": "credit_visit_organic_30d",
@@ -4302,7 +4442,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "信用卡山近 30 天主動造訪次數",
-          "index": 26
+          "index": 28
         },
         {
           "name": "invest_env_level",
@@ -4323,7 +4463,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "投資森林建設等級（0..3）",
-          "index": 27
+          "index": 29
         },
         {
           "name": "invest_visit_organic_30d",
@@ -4336,7 +4476,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "投資森林近 30 天主動造訪次數",
-          "index": 28
+          "index": 30
         },
         {
           "name": "loan_env_level",
@@ -4357,7 +4497,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "貸款峽谷建設等級（0..3）",
-          "index": 29
+          "index": 31
         },
         {
           "name": "loan_visit_organic_30d",
@@ -4370,7 +4510,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "貸款峽谷近 30 天主動造訪次數",
-          "index": 30
+          "index": 32
         },
         {
           "name": "insure_env_level",
@@ -4391,7 +4531,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "保險燈塔建設等級（0..3）",
-          "index": 31
+          "index": 33
         },
         {
           "name": "insure_visit_organic_30d",
@@ -4404,7 +4544,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "保險燈塔近 30 天主動造訪次數",
-          "index": 32
+          "index": 34
         },
         {
           "name": "trust_env_level",
@@ -4425,7 +4565,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "信託島建設等級（0..3）",
-          "index": 33
+          "index": 35
         },
         {
           "name": "trust_visit_organic_30d",
@@ -4438,7 +4578,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "信託島近 30 天主動造訪次數",
-          "index": 34
+          "index": 36
         },
         {
           "name": "persona_family",
@@ -4451,7 +4591,7 @@
           "transform": "問卷身份 Persona One-Hot 編碼：若 user.persona == 'family' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (starter) 補值後 One-Hot 編碼",
           "description": "問卷身分是否為家庭族",
-          "index": 35
+          "index": 37
         },
         {
           "name": "persona_senior",
@@ -4464,7 +4604,7 @@
           "transform": "問卷身份 Persona One-Hot 編碼：若 user.persona == 'senior' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (starter) 補值後 One-Hot 編碼",
           "description": "問卷身分是否為樂齡族",
-          "index": 36
+          "index": 38
         },
         {
           "name": "persona_starter",
@@ -4477,7 +4617,7 @@
           "transform": "問卷身份 Persona One-Hot 編碼：若 user.persona == 'starter' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (starter) 補值後 One-Hot 編碼",
           "description": "問卷身分是否為新鮮人",
-          "index": 37
+          "index": 39
         },
         {
           "name": "persona_student",
@@ -4490,7 +4630,7 @@
           "transform": "問卷身份 Persona One-Hot 編碼：若 user.persona == 'student' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (starter) 補值後 One-Hot 編碼",
           "description": "問卷身分是否為學生族",
-          "index": 38
+          "index": 40
         },
         {
           "name": "goal_credit",
@@ -4503,7 +4643,7 @@
           "transform": "入島目標 Goal One-Hot 編碼：若 user.goal == 'credit' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (save) 補值後 One-Hot 編碼",
           "description": "入島目標是否為信用累積",
-          "index": 39
+          "index": 41
         },
         {
           "name": "goal_invest",
@@ -4516,7 +4656,7 @@
           "transform": "入島目標 Goal One-Hot 編碼：若 user.goal == 'invest' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (save) 補值後 One-Hot 編碼",
           "description": "入島目標是否為投資體驗",
-          "index": 40
+          "index": 42
         },
         {
           "name": "goal_learn",
@@ -4529,7 +4669,7 @@
           "transform": "入島目標 Goal One-Hot 編碼：若 user.goal == 'learn' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (save) 補值後 One-Hot 編碼",
           "description": "入島目標是否為金融學習",
-          "index": 41
+          "index": 43
         },
         {
           "name": "goal_save",
@@ -4542,7 +4682,7 @@
           "transform": "入島目標 Goal One-Hot 編碼：若 user.goal == 'save' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (save) 補值後 One-Hot 編碼",
           "description": "入島目標是否為儲蓄存錢",
-          "index": 42
+          "index": 44
         }
       ]
     },
@@ -4551,7 +4691,7 @@
       "island_name": "信託島",
       "target": "label_intent_trust",
       "is_education_label": false,
-      "feature_count": 43,
+      "feature_count": 45,
       "features": [
         {
           "name": "trust_env_level",
@@ -4718,17 +4858,26 @@
           "index": 11
         },
         {
-          "name": "trust_days_since_organic",
-          "island": "trust",
-          "event_types": [
-            "visit"
-          ],
+          "name": "trust_has_organic_visit",
+          "island": null,
+          "event_types": [],
           "window_days": null,
-          "source_filter": "organic",
-          "transform": "距最近一次主動造訪的天數 (T - last_organic_t) / 86400000；未曾主動造訪為 999.0",
-          "missing_handling": "未曾造訪時填入哨兵值 999.0；模型預處理時以中位數插補",
-          "description": "信託島距上次主動造訪天數",
+          "source_filter": null,
+          "transform": "數值特徵",
+          "missing_handling": "模型預處理時以訓練集中位數插補",
+          "description": "trust_has_organic_visit",
           "index": 12
+        },
+        {
+          "name": "trust_organic_recency",
+          "island": null,
+          "event_types": [],
+          "window_days": null,
+          "source_filter": null,
+          "transform": "數值特徵",
+          "missing_handling": "模型預處理時以訓練集中位數插補",
+          "description": "trust_organic_recency",
+          "index": 13
         },
         {
           "name": "trust_calc_30d",
@@ -4741,7 +4890,7 @@
           "transform": "近 30 天完成試算總次數",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "信託島近 30 天試算完成次數",
-          "index": 13
+          "index": 14
         },
         {
           "name": "trust_detail_view_30d",
@@ -4754,7 +4903,18 @@
           "transform": "近 30 天查看服務介紹、適合/注意或 APR 揭露次數",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "信託島近 30 天服務詳情瀏覽次數",
-          "index": 14
+          "index": 15
+        },
+        {
+          "name": "trust_seq_rcq_3d",
+          "island": null,
+          "event_types": [],
+          "window_days": null,
+          "source_filter": null,
+          "transform": "數值特徵",
+          "missing_handling": "模型預處理時以訓練集中位數插補",
+          "description": "trust_seq_rcq_3d",
+          "index": 16
         },
         {
           "name": "trust_concept_acc",
@@ -4767,7 +4927,7 @@
           "transform": "該島小測驗答對率 sum(value==1) / count(quiz_item)",
           "missing_handling": "未曾作答題目為 NaN；模型預處理時以訓練集中位數插補",
           "description": "信託島小測驗知識點答對率（0.0..1.0）",
-          "index": 15
+          "index": 17
         },
         {
           "name": "active_days_30d",
@@ -4794,7 +4954,7 @@
           "transform": "近 30 天內發生任何事件的不重複活躍天數",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "全島近 30 天不重複登入活躍天數",
-          "index": 16
+          "index": 18
         },
         {
           "name": "days_since_onboard",
@@ -4807,7 +4967,7 @@
           "transform": "距完成入島問卷的天數 (T - onboarded_at) / 86400000",
           "missing_handling": "預設值 0.0；模型預處理時若為 NaN 則以中位數插補",
           "description": "完成入島註冊後的天數",
-          "index": 17
+          "index": 19
         },
         {
           "name": "badges_count",
@@ -4822,7 +4982,7 @@
           "transform": "累積成就徽章數量：reader(閱讀>=3島) + ecaibao(任務>=3島) + builder(任1島lv3) + master(全8島lv3) + fraud-buster(payment lv3) + explorer(全8島造訪)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "歷史累積解鎖成就徽章總數（0..6）",
-          "index": 18
+          "index": 20
         },
         {
           "name": "rec_ctr_30d",
@@ -4836,7 +4996,7 @@
           "transform": "近 30 天今日推薦點擊率 clicks / impressions；無曝光時為 0.0",
           "missing_handling": "無推薦曝光時為 0.0；模型預處理時以中位數插補",
           "description": "近 30 天今日推薦卡片點擊率（0.0..1.0）",
-          "index": 19
+          "index": 21
         },
         {
           "name": "rec_dismiss_30d",
@@ -4849,7 +5009,7 @@
           "transform": "近 30 天今日推薦卡片點擊收合總次數",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "近 30 天收合今日推薦次數",
-          "index": 20
+          "index": 22
         },
         {
           "name": "savings_env_level",
@@ -4870,7 +5030,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "存錢果園建設等級（0..3）",
-          "index": 21
+          "index": 23
         },
         {
           "name": "savings_visit_organic_30d",
@@ -4883,7 +5043,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "存錢果園近 30 天主動造訪次數",
-          "index": 22
+          "index": 24
         },
         {
           "name": "payment_env_level",
@@ -4904,7 +5064,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "支付港口建設等級（0..3）",
-          "index": 23
+          "index": 25
         },
         {
           "name": "payment_visit_organic_30d",
@@ -4917,7 +5077,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "支付港口近 30 天主動造訪次數",
-          "index": 24
+          "index": 26
         },
         {
           "name": "credit_env_level",
@@ -4938,7 +5098,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "信用卡山建設等級（0..3）",
-          "index": 25
+          "index": 27
         },
         {
           "name": "credit_visit_organic_30d",
@@ -4951,7 +5111,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "信用卡山近 30 天主動造訪次數",
-          "index": 26
+          "index": 28
         },
         {
           "name": "invest_env_level",
@@ -4972,7 +5132,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "投資森林建設等級（0..3）",
-          "index": 27
+          "index": 29
         },
         {
           "name": "invest_visit_organic_30d",
@@ -4985,7 +5145,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "投資森林近 30 天主動造訪次數",
-          "index": 28
+          "index": 30
         },
         {
           "name": "loan_env_level",
@@ -5006,7 +5166,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "貸款峽谷建設等級（0..3）",
-          "index": 29
+          "index": 31
         },
         {
           "name": "loan_visit_organic_30d",
@@ -5019,7 +5179,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "貸款峽谷近 30 天主動造訪次數",
-          "index": 30
+          "index": 32
         },
         {
           "name": "insure_env_level",
@@ -5040,7 +5200,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "保險燈塔建設等級（0..3）",
-          "index": 31
+          "index": 33
         },
         {
           "name": "insure_visit_organic_30d",
@@ -5053,7 +5213,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "保險燈塔近 30 天主動造訪次數",
-          "index": 32
+          "index": 34
         },
         {
           "name": "fx_env_level",
@@ -5074,7 +5234,7 @@
           "transform": "SB.envLevel(id)：知識分(read + quiz>=70 + apply + uni)與行動分(game>0 + task + setting + calc + alert)，know>=3&&act>=2為3，否則min(know,act,2)",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "外匯島建設等級（0..3）",
-          "index": 33
+          "index": 35
         },
         {
           "name": "fx_visit_organic_30d",
@@ -5087,7 +5247,7 @@
           "transform": "近 30 天內主動造訪該島次數（source == 'organic'）",
           "missing_handling": "預設值 0；模型預處理時若為 NaN 則以中位數插補",
           "description": "外匯島近 30 天主動造訪次數",
-          "index": 34
+          "index": 36
         },
         {
           "name": "persona_family",
@@ -5100,7 +5260,7 @@
           "transform": "問卷身份 Persona One-Hot 編碼：若 user.persona == 'family' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (starter) 補值後 One-Hot 編碼",
           "description": "問卷身分是否為家庭族",
-          "index": 35
+          "index": 37
         },
         {
           "name": "persona_senior",
@@ -5113,7 +5273,7 @@
           "transform": "問卷身份 Persona One-Hot 編碼：若 user.persona == 'senior' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (starter) 補值後 One-Hot 編碼",
           "description": "問卷身分是否為樂齡族",
-          "index": 36
+          "index": 38
         },
         {
           "name": "persona_starter",
@@ -5126,7 +5286,7 @@
           "transform": "問卷身份 Persona One-Hot 編碼：若 user.persona == 'starter' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (starter) 補值後 One-Hot 編碼",
           "description": "問卷身分是否為新鮮人",
-          "index": 37
+          "index": 39
         },
         {
           "name": "persona_student",
@@ -5139,7 +5299,7 @@
           "transform": "問卷身份 Persona One-Hot 編碼：若 user.persona == 'student' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (starter) 補值後 One-Hot 編碼",
           "description": "問卷身分是否為學生族",
-          "index": 38
+          "index": 40
         },
         {
           "name": "goal_credit",
@@ -5152,7 +5312,7 @@
           "transform": "入島目標 Goal One-Hot 編碼：若 user.goal == 'credit' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (save) 補值後 One-Hot 編碼",
           "description": "入島目標是否為信用累積",
-          "index": 39
+          "index": 41
         },
         {
           "name": "goal_invest",
@@ -5165,7 +5325,7 @@
           "transform": "入島目標 Goal One-Hot 編碼：若 user.goal == 'invest' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (save) 補值後 One-Hot 編碼",
           "description": "入島目標是否為投資體驗",
-          "index": 40
+          "index": 42
         },
         {
           "name": "goal_learn",
@@ -5178,7 +5338,7 @@
           "transform": "入島目標 Goal One-Hot 編碼：若 user.goal == 'learn' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (save) 補值後 One-Hot 編碼",
           "description": "入島目標是否為金融學習",
-          "index": 41
+          "index": 43
         },
         {
           "name": "goal_save",
@@ -5191,7 +5351,7 @@
           "transform": "入島目標 Goal One-Hot 編碼：若 user.goal == 'save' 為 1，否則 0",
           "missing_handling": "缺值時以眾數 (save) 補值後 One-Hot 編碼",
           "description": "入島目標是否為儲蓄存錢",
-          "index": 42
+          "index": 44
         }
       ]
     }

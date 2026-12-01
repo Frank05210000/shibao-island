@@ -71,11 +71,19 @@ def compute_user_snapshot(user, past_events, T, window_days=30):
             row[lat_isl_k] = user[lat_isl_k]
         row[f"initial_holding_{isl}"] = int(user.get(f"initial_holding_{isl}", user.get(f"holding_{isl}", 0)))
 
+    # Ensure chronological order so latest-event lookups are deterministic
+    past_events = sorted(past_events, key=lambda e: e.get("t", 0))
+
     # Global windowed metrics in [T_30d_ago, T)
     win_events = [e for e in past_events if e["t"] >= T_30d_ago]
     
-    # Active days in last 30d
-    event_days = {int((e["t"] - onboarded_at) // ONE_DAY_MS) for e in win_events}
+    # Active days in last 30d (exclude passive/system events)
+    PASSIVE_TYPES = {"rec_impression", "consent_change"}
+    event_days = {
+        int((e["t"] - onboarded_at) // ONE_DAY_MS)
+        for e in win_events
+        if e.get("type") not in PASSIVE_TYPES
+    }
     row["active_days_30d"] = len(event_days)
 
     # Recommendation CTR and dismissals in last 30d
@@ -90,6 +98,7 @@ def compute_user_snapshot(user, past_events, T, window_days=30):
     islands_task_count = 0
     islands_lv3_count = 0
     total_uni_credits = 0
+    unheld_interest_raw_sum = 0.0
 
     for isl in ISLANDS:
         isl_past = [e for e in past_events if e["island"] == isl]
@@ -116,14 +125,16 @@ def compute_user_snapshot(user, past_events, T, window_days=30):
         quiz_attempted = int(len(quiz_events) > 0)
         quiz_best = float(max((e["value"] for e in quiz_events))) if quiz_attempted else np.nan
 
-        # University courses for this island
-        # uniCourses prefix is island id (e.g. savings_1, savings_2)
+        # University courses for this island (all 8 islands supported; deduplicate by meta.course)
         uni_events = [e for e in isl_past if e["type"] == "uni"]
-        # fx and trust have no uni courses
-        if isl in ["fx", "trust"]:
-            uni_credits = 0
+        uni_course_ids = set()
+        for ue in uni_events:
+            meta = ue.get("meta")
+            if isinstance(meta, dict) and meta.get("course"):
+                uni_course_ids.add(str(meta["course"]))
+        if uni_course_ids:
+            uni_credits = min(2, len(uni_course_ids))
         else:
-            # count unique uni completions before T
             uni_credits = min(2, len(uni_events))
         total_uni_credits += uni_credits
 
@@ -155,17 +166,51 @@ def compute_user_snapshot(user, past_events, T, window_days=30):
         visit_organic_30d = sum(1 for e in visit_win if e["source"] == "organic")
         visit_guided_30d = sum(1 for e in visit_win if e["source"] in ["recommendation", "mission"])
 
-        # Days since last organic visit
+        # Organic recency (avoid 999 linear leverage spike; keep bounded recency score + has_organic_visit)
         organic_past = [e for e in visit_past if e["source"] == "organic"]
+        has_organic_visit = int(len(organic_past) > 0)
         if organic_past:
             last_org_t = max(e["t"] for e in organic_past)
-            days_since_organic = max(0.0, (T - last_org_t) / ONE_DAY_MS)
+            days_since_organic = min(90.0, max(0.0, (T - last_org_t) / ONE_DAY_MS))
+            organic_recency = float(np.exp(-days_since_organic / 14.0))
         else:
-            days_since_organic = 999.0 # Sentinel / missing representation
+            days_since_organic = 90.0
+            organic_recency = 0.0
 
         # Calc and detail_view 30d
         calc_30d = sum(1 for e in isl_win if e["type"] == "calc")
         detail_view_30d = sum(1 for e in isl_win if e["type"] == "detail_view")
+
+        # 3-day sequential pattern: read -> calc -> quiz within 3 days
+        seq_rcq_3d = 0
+        read_ts = [e["t"] for e in isl_win if e["type"] == "read"]
+        calc_ts = [e["t"] for e in isl_win if e["type"] == "calc"]
+        quiz_ts = [e["t"] for e in isl_win if e["type"] == "quiz"]
+        if read_ts and calc_ts and quiz_ts:
+            three_d = 3 * ONE_DAY_MS
+            for rt in read_ts:
+                if any(0 <= ct - rt <= three_d for ct in calc_ts) and any(0 <= qt - rt <= three_d for qt in quiz_ts):
+                    seq_rcq_3d = 1
+                    break
+
+        # Bounded active interest intensity + evidence count (distinguishes unmeasured vs low)
+        interest_raw = 1.0 * visit_organic_30d + 2.0 * calc_30d + 1.5 * detail_view_30d
+        interest_intensity = float(1.0 - np.exp(-interest_raw / 3.0)) if interest_raw > 0 else 0.0
+        if row[f"initial_holding_{isl}"] == 0:
+            unheld_interest_raw_sum += interest_raw
+
+        evidence_count = (
+            visit_total + calc_30d + detail_view_30d + len(quiz_events) + len(game_events)
+            + int(read_done) + int(task_done) + int(apply_done) + uni_credits
+        )
+        if evidence_count == 0:
+            confidence = "unmeasured"
+        elif evidence_count <= 2:
+            confidence = "low"
+        elif evidence_count <= 6:
+            confidence = "medium"
+        else:
+            confidence = "high"
 
         # Concept accuracy on quiz_item
         quiz_items = [e for e in isl_past if e["type"] == "quiz_item" and e["value"] is not None]
@@ -191,11 +236,25 @@ def compute_user_snapshot(user, past_events, T, window_days=30):
         row[f"{isl}_visit_total"] = visit_total
         row[f"{isl}_visit_organic_30d"] = visit_organic_30d
         row[f"{isl}_visit_guided_30d"] = visit_guided_30d
+        row[f"{isl}_has_organic_visit"] = has_organic_visit
         row[f"{isl}_days_since_organic"] = days_since_organic
+        row[f"{isl}_organic_recency"] = round(organic_recency, 6)
         row[f"{isl}_calc_30d"] = calc_30d
         row[f"{isl}_detail_view_30d"] = detail_view_30d
+        row[f"{isl}_seq_rcq_3d"] = seq_rcq_3d
+        row[f"{isl}_interest_raw"] = round(interest_raw, 4)
+        row[f"{isl}_interest_intensity"] = round(interest_intensity, 4)
+        row[f"{isl}_evidence_count"] = evidence_count
+        row[f"{isl}_confidence"] = confidence
         row[f"{isl}_concept_acc"] = concept_acc
         row[f"{isl}_intent_before_T"] = int(intent_before_T)
+
+    # Relative interest share strictly among unheld islands (held islands never crush unheld axes)
+    for isl in ISLANDS:
+        if row[f"initial_holding_{isl}"] == 0 and unheld_interest_raw_sum > 0:
+            row[f"{isl}_interest_share_unheld"] = round(row[f"{isl}_interest_raw"] / unheld_interest_raw_sum, 4)
+        else:
+            row[f"{isl}_interest_share_unheld"] = 0.0
 
     # Badges count approximation
     badges = 0

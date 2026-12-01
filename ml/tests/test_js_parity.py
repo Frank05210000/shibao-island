@@ -9,6 +9,7 @@ rule evaluation (rules.py vs js/ai/rules.js) across 3 distinct users:
 - Marketing consent granted vs withheld
 """
 
+import os
 import json
 import subprocess
 import numpy as np
@@ -183,9 +184,13 @@ def test_features_parity(synthetic_users_and_events):
 def test_rules_parity(synthetic_users_and_events):
     """
     Verify rules gating between Python rules.allowed and JS rules.allowed
-    across multiple islands and commercial/education actions.
+    across all islands and commercial/education/prohibited actions.
     """
-    actions_to_test = ["product", "education", "service", "intent", "cash_advance", "phone_marketing"]
+    actions_to_test = [
+        "product", "education", "service", "intent",
+        "high_risk_product", "cash_advance", "installment",
+        "bundled_insurance", "phone_marketing", "outbound"
+    ]
 
     for user, events, T in synthetic_users_and_events:
         py_snap = py_features.compute_user_snapshot(user, events, T)
@@ -204,3 +209,69 @@ def test_rules_parity(synthetic_users_and_events):
                     f"Parity mismatch on rule code for user={user['uid']}, isl={isl}, act={act}: "
                     f"py={py_gate['rule']} vs js={js_gate['rule']}"
                 )
+
+
+def test_score_and_calibration_parity(synthetic_users_and_events):
+    """
+    Verify JS AIScore.scoreIsland produces exact calibrated probabilities matching model_lr.json,
+    and verify exported metrics.json shows calibrated Brier scores.
+    """
+    model_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "assets", "ml", "model_lr.json")
+    metrics_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "assets", "ml", "metrics.json")
+    if not os.path.exists(model_path):
+        pytest.skip("model_lr.json not yet exported")
+
+    with open(model_path, "r", encoding="utf-8") as f:
+        model_data = json.load(f)
+
+    node_code = """
+    const score = require('./js/ai/score.js');
+    const fs = require('fs');
+    const input = JSON.parse(fs.readFileSync(0, 'utf-8'));
+    const out = {};
+    for (const isl of score.ISLANDS) {
+      out[isl] = score.scoreIsland(input.user, isl, input.model).prob;
+    }
+    process.stdout.write(JSON.stringify(out));
+    """
+    user, events, T = synthetic_users_and_events[0]
+    js_snap = run_js_features(user, events, T)
+    proc = subprocess.run(
+        ["node", "-e", node_code],
+        input=json.dumps({"user": js_snap, "model": model_data}),
+        text=True,
+        capture_output=True,
+        check=True
+    )
+    js_probs = json.loads(proc.stdout)
+    for isl, p in js_probs.items():
+        assert 0.0 <= p <= 1.0, f"Invalid probability for {isl}: {p}"
+        # Manual Python verification using exported parameters
+        m = model_data["islands"][isl]
+        z = m["intercept"]
+        n_num = len(m["scaler_means"])
+        cat_defs = m.get("cat_defaults", {})
+        for idx, fname in enumerate(m["features"]):
+            if idx < n_num:
+                val = js_snap.get(fname)
+                if val is None or (isinstance(val, float) and np.isnan(val)):
+                    val = m["imputer_medians"][idx]
+                s_val = (float(val) - m["scaler_means"][idx]) / (m["scaler_scales"][idx] or 1.0)
+            elif fname.startswith("persona_"):
+                eff_p = js_snap.get("persona") or cat_defs.get("persona")
+                s_val = 1.0 if eff_p == fname[8:] else 0.0
+            elif fname.startswith("goal_"):
+                eff_g = js_snap.get("goal") or cat_defs.get("goal")
+                s_val = 1.0 if eff_g == fname[5:] else 0.0
+            else:
+                s_val = 1.0 if js_snap.get(fname) else 0.0
+            z += s_val * m["coefs"][idx]
+        py_p = 1.0 / (1.0 + np.exp(-z))
+        assert abs(py_p - p) <= 1e-6, f"JS vs Python score mismatch on {isl}: py={py_p} vs js={p}"
+
+    if os.path.exists(metrics_path):
+        with open(metrics_path, "r", encoding="utf-8") as f:
+            metrics_data = json.load(f)
+        for isl, idata in metrics_data.get("islands", {}).items():
+            brier = idata["metrics"]["lr"]["brier"]
+            assert brier < 0.15, f"Calibrated LR Brier score too high on {isl}: {brier}"

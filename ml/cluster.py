@@ -209,15 +209,28 @@ def run_single_clustering_pipeline(df, prepare_fn, name="activity", seed=42):
 
 def run_clustering(df, seed=42):
     """
-    Run both activity and interest clusterings, returning combined structure.
+    Run both activity and interest clusterings strictly on train-set users
+    (deduplicated to 1 latest snapshot per user) to prevent test-set leakage.
     """
-    print("\n--- Running Activity Clustering ---")
-    activity_out, act_labels = run_single_clustering_pipeline(df, prepare_activity_features, name="activity", seed=seed)
+    from features import split_train_valid_test
+    if "uid" in df.columns and len(df["uid"].unique()) >= 20:
+        train_df, _, _ = split_train_valid_test(df, seed=seed)
+        if "T" in train_df.columns:
+            fit_df = train_df.sort_values("T").drop_duplicates("uid", keep="last").reset_index(drop=True)
+        else:
+            fit_df = train_df.drop_duplicates("uid", keep="last").reset_index(drop=True)
+    else:
+        fit_df = df.reset_index(drop=True)
 
-    print("\n--- Running Interest Structure Clustering ---")
-    interest_out, int_labels = run_single_clustering_pipeline(df, prepare_interest_features, name="interest", seed=seed)
+    print(f"\n--- Running Activity Clustering (train-only deduplicated n={len(fit_df)}) ---")
+    activity_out, act_labels = run_single_clustering_pipeline(fit_df, prepare_activity_features, name="activity", seed=seed)
+
+    print(f"\n--- Running Interest Structure Clustering (train-only deduplicated n={len(fit_df)}) ---")
+    interest_out, int_labels = run_single_clustering_pipeline(fit_df, prepare_interest_features, name="interest", seed=seed)
 
     combined_output = {
+        "fit_scope": "train_only_latest_snapshot_per_user",
+        "fit_n_users": int(len(fit_df)),
         "activity": activity_out,
         "interest": interest_out
     }

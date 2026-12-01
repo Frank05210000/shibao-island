@@ -50,15 +50,18 @@
       scaled[i] = (rawVal - mean) / scale;
     }
 
-    // 2. Categorical one-hot features
+    // 2. Categorical one-hot features (with most_frequent fallback matching Python SimpleImputer)
+    var catDefaults = islModel.cat_defaults || {};
+    var effPersona = (user.persona !== null && user.persona !== undefined && user.persona !== '') ? user.persona : catDefaults.persona;
+    var effGoal = (user.goal !== null && user.goal !== undefined && user.goal !== '') ? user.goal : catDefaults.goal;
     for (var c = numLen; c < totalFeats; c++) {
       var cfname = islModel.features[c];
       if (cfname.indexOf('persona_') === 0) {
         var pKey = cfname.substring(8);
-        scaled[c] = (user.persona === pKey) ? 1.0 : 0.0;
+        scaled[c] = (effPersona === pKey) ? 1.0 : 0.0;
       } else if (cfname.indexOf('goal_') === 0) {
         var gKey = cfname.substring(5);
-        scaled[c] = (user.goal === gKey) ? 1.0 : 0.0;
+        scaled[c] = (effGoal === gKey) ? 1.0 : 0.0;
       } else {
         scaled[c] = user[cfname] ? 1.0 : 0.0;
       }

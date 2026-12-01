@@ -133,7 +133,7 @@
     if (!user.consent_data) {
       finalAction = 'none';
     } else if (!gate.allowed) {
-      if (['M06-S02', 'M06-S05', 'D003-LOAN'].indexOf(gate.rule) !== -1) {
+      if (['CONSENT-MKT', 'M06-S02', 'M06-S03', 'M06-S04', 'M06-S05', 'D003-LOAN'].indexOf(gate.rule) !== -1) {
         finalAction = 'education';
       } else {
         finalAction = 'none';
