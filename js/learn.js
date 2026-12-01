@@ -450,6 +450,19 @@
 .ln-course-btn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--pill,#ECECEC);border:none;border-radius:14px;padding:10px 12px;font:500 13px var(--round);color:var(--ink,#333);transition:opacity .15s}
 .ln-course-btn:active{opacity:.8}
 .ln-course-btn.done{background:var(--p-mint,#DCF1F0);border-color:transparent;color:#1F7A6F}
+.ln-scn{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line,#EBEBEB)}
+.ln-scn-h{display:flex;align-items:center;gap:6px;font:600 13px var(--round);color:var(--ink-2,#666);margin-bottom:8px}
+.ln-scn-list{display:grid;gap:8px}
+.ln-scn-btn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card,#fff);border:1.5px solid var(--line,#EBEBEB);border-radius:14px;padding:9px 12px;font:500 13px var(--round);color:var(--ink,#333);cursor:pointer}
+.ln-scn-btn.cur{border-color:var(--chb-yellow,#FFC72C);background:#FFF8E1}
+.ln-scn-btn.done{background:var(--p-mint,#DCF1F0);border-color:transparent;color:#1F7A6F}
+.ln-scn-btn .scn-ic{font-size:18px}
+.ln-scn-btn .scn-t{flex:1;display:flex;flex-direction:column;gap:2px}
+.ln-scn-btn .scn-t small{font-size:11px;color:var(--ink-2,#666);font-weight:500}
+.ln-scn-btn .scn-st{font-size:11px;font-weight:600;white-space:nowrap}
+.ln-scn-more summary{cursor:pointer;font:600 12px var(--round);color:var(--ink-2,#666);padding:4px 2px;list-style:none}
+.ln-scn-more summary::-webkit-details-marker{display:none}
+.ln-scn-more[open] summary{margin-bottom:8px}
 .ln-course-btn .cr-badge{flex:none;margin-left:auto;font:600 11px var(--round);padding:2px 8px;border-radius:var(--r-pill,999px);background:var(--card,#fff);border:none;color:var(--ink-2,#666)}
 
 @media (max-width:350px){
@@ -1143,7 +1156,9 @@
     const S = SB.state;
     S.uniCourses = S.uniCourses || {};
     const content = h('div');
-    const ov = openOv({ title: '財寶大學（8 學院）', theme: 'ln-uni', content });
+    const ov = openOv({ title: '財寶大學（8 學院・48 單元）', theme: 'ln-uni', content });
+    // 情境模組進度改變（在播放器裡學完一步）時，大學頁跟著更新
+    const offQuest = SB.on('quest', () => { if (content.isConnected) renderUni(); else offQuest(); });
 
     function renderUni() {
       content.innerHTML = '';
@@ -1158,6 +1173,8 @@
         h('div', { class: 'ln-prog', style: 'max-width:280px;margin:0 auto;' },
           h('div', { class: 'ln-bar' }, h('i', { style: { width: (credits / 16) * 100 + '%' } })),
           h('span', null, `${credits} / 16 學分`)),
+        scnTotal() ? h('div', { class: 'sb-muted', style: 'font-size:12.5px;font-weight:600;margin:6px 0 2px;color:var(--ink-2,#666);' },
+          `⛵ 情境應用模組已完成 ${scnDone()} / ${scnTotal()}`) : null,
         deg.next ? h('small', { class: 'sb-muted', style: 'font-weight:500;color:var(--ink-2,#666);' }, deg.next) : h('small', { style: 'color:#1F7A6F;font-weight:600;' }, '🎉 恭喜達成財寶大學博士學位！'));
 
       // Colleges
@@ -1171,7 +1188,7 @@
           art,
           h('div', { class: 'ln-college-h', style: `color:${col.color}` },
             h('b', { style: 'color:var(--ink,#333)' }, col.name),
-            h('span', { class: 'sb-chip', style: 'margin-left:auto;font-size:11px;' }, '2 堂課')),
+            h('span', { class: 'sb-chip', style: 'margin-left:auto;font-size:11px;' }, scnTotal() ? '2 堂課＋4 情境' : '2 堂課')),
           h('div', { class: 'ln-college-courses' }, col.courses.map((c) => {
             const done = !!S.uniCourses[c.id];
             return h('button', {
@@ -1181,11 +1198,60 @@
             h('span', { style: 'font-size:20px;' }, c.icon),
             h('span', { style: 'flex:1;text-align:left;' }, c.title),
             h('span', { class: 'cr-badge' }, done ? '✓ 1 學分' : '+1 學分'));
-          })));
+          })),
+          scenarioSection(col));
         collegesWrap.append(colCard);
       });
 
       content.append(head, collegesWrap);
+    }
+
+    /* ---- D018 情境應用：32 個冒險模組依學院（島）歸類，和地圖共用同一份進度 ---- */
+    function scnIds() { return (SB.QUEST && SB.QUEST.SCENARIO_IDS) || []; }
+    function scnTotal() {
+      if (!SB.quest) return 0;
+      let n = 0;
+      scnIds().forEach((sc) => UNI_COLLEGES.forEach((col) => { if (SB.quest.module(col.id, sc)) n++; }));
+      return n;
+    }
+    function scnDone() {
+      if (!SB.quest) return 0;
+      let n = 0;
+      scnIds().forEach((sc) => UNI_COLLEGES.forEach((col) => {
+        if (SB.quest.module(col.id, sc) && SB.quest.progress(col.id, sc).done) n++;
+      }));
+      return n;
+    }
+    function scenarioButton(col, sc, isCur) {
+      const meta = SB.quest.scenario(sc) || {};
+      const mod = SB.quest.module(col.id, sc);
+      const p = SB.quest.progress(col.id, sc);
+      const role = SB.quest.roleOf(col.id, sc) === 'main' ? '主線第 ' + SB.quest.stopNo(col.id, sc) + ' 站' : '支線';
+      const stat = p.done ? '✓ 已點亮' : p.steps > 0 ? `學習中 ${p.pct}%` : '開始 →';
+      return h('button', {
+        type: 'button',
+        class: 'ln-scn-btn' + (p.done ? ' done' : '') + (isCur ? ' cur' : ''),
+        onclick: () => SB.questPlayer && SB.questPlayer.open(col.id, sc)
+      },
+      h('span', { class: 'scn-ic' }, meta.icon || '🧭'),
+      h('span', { class: 'scn-t' },
+        h('span', null, mod.title || meta.name),
+        h('small', null, `${meta.short || meta.name || ''}・${role}${isCur ? '・本航線' : ''}`)),
+      h('span', { class: 'scn-st' }, stat));
+    }
+    function scenarioSection(col) {
+      if (!SB.quest || !SB.questPlayer) return null;
+      const cur = SB.quest.scenarioId();
+      const ids = scnIds().filter((sc) => SB.quest.module(col.id, sc));
+      if (!ids.length) return null;
+      const first = ids.includes(cur) ? [cur] : ids.slice(0, 1);
+      const rest = ids.filter((sc) => !first.includes(sc));
+      return h('div', { class: 'ln-scn' },
+        h('div', { class: 'ln-scn-h' }, '⛵ 情境應用', h('span', { style: 'margin-left:auto;font-weight:500;font-size:11px;' }, '和冒險地圖同步點亮')),
+        h('div', { class: 'ln-scn-list' }, first.map((sc) => scenarioButton(col, sc, sc === cur))),
+        rest.length ? h('details', { class: 'ln-scn-more', open: focusId === col.id ? '' : null },
+          h('summary', null, `▸ 其他 ${rest.length} 個人生情境`),
+          h('div', { class: 'ln-scn-list' }, rest.map((sc) => scenarioButton(col, sc, false)))) : null);
     }
 
     function openCourseModal(col, course, onDone) {

@@ -113,6 +113,7 @@ flowchart LR
     direction TB
     l_bank["S0 bank.js"]
     l_core["S0 core.js"]
+    l_learn["S3/S4 learn.js"]
     l_ledger_ui["S4 ledger-ui.js"]
     l_map3d["S1 map3d.js"]
     l_marathon["S0 marathon.js"]
@@ -138,7 +139,7 @@ flowchart LR
   style none_planner fill:none,stroke:none
   ev_profile --> l_map3d
   ev_progress --> l_bank & l_map3d & l_panel
-  ev_quest --> l_map3d & l_panel
+  ev_quest --> l_learn & l_map3d & l_panel
   ev_reset --> l_bank & l_map3d & l_panel
   ev_track -.-> none_track["（沒人聽）"]
   style none_track fill:none,stroke:none
