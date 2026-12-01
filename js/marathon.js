@@ -279,21 +279,14 @@
   gap: 8px;
   margin-bottom: 10px;
 }
-.mr-story-who {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.mr-story-ico {
-  width: 40px;
-  height: 40px;
+.mr-story-static-art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
   border-radius: 14px;
+  margin-bottom: 12px;
   background: #EAF4FF;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
-  flex: none;
 }
 .mr-story-name {
   font-size: 15px;
