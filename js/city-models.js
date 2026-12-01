@@ -81,9 +81,39 @@ class Block {
 }
 
 
+function cliff(b, radius, top, height, zScale = 1) {
+  const cap = height * .12;
+  b.part('hex',white,0,top-cap,0,2*radius,cap,2*radius);
+  b.part('hex',white,0,top-height,0,1.78*radius,height-cap+.003,1.78*radius);
+  const offsets = [.016,.224,.065,.183,.035,.092];
+  const tops = [.14,.30,.19,.24,.135,.21];
+  const feet = [0,.21,.06,.14,.023,.18];
+  const widths = [.14,.18,.12,.16,.15,.14];
+  const apothem = Math.sqrt(3)/2*radius;
+  for(let side=0;side<6;side++) {
+    const yaw = (side+.5)*Math.PI/3;
+    const sin = Math.sin(yaw), cos = Math.cos(yaw);
+    let along = -.445*radius;
+    for(const [i,fraction] of widths.entries()) {
+      const shape = (i+side*2)%widths.length;
+      const width = fraction*radius;
+      const inset = offsets[shape]*radius/5;
+      const depth = radius*.14-inset;
+      const middle = apothem-inset-depth/2;
+      const bottom = top-height+height*feet[shape];
+      const columnTop = top-height*tops[shape];
+      const center = along+width/2;
+      b.box(white,center*cos+middle*sin,bottom,-center*sin+middle*cos,
+        width-.009,columnTop-bottom,depth,yaw);
+      along += width;
+    }
+  }
+  if (zScale !== 1) for (const part of b.parts) part.scale(1,1,zScale);
+}
+
 export function islandBase() {
   const b = new Block();
-  b.part('hex', white, 0, -2, 0, 10, 2, 10);
+  cliff(b,5,0,2);
   return b.mesh();
 }
 
@@ -93,7 +123,8 @@ export function islandFloor() {
   return b.mesh();
 }
 
-const districtYaw = { uni: -.18, savings: .22, payment: -.36, credit: .16,
+export const CAMPUS_YAW = -.18;
+const districtYaw = { uni: CAMPUS_YAW, savings: .22, payment: -.36, credit: .16,
   invest: -.27, loan: .3, insure: -.15, fx: .29, trust: -.36 };
 
 function tower(b, x, z, w, d, h, floors = 3) {
@@ -475,7 +506,7 @@ export function steppingStone(length, width, shape) {
 
 export function rockyIslet() {
   const b = new Block();
-  b.part('hex',white,0,-1.85,0,4.6,1.92,4.2);
+  cliff(b,2.3,.07,1.92,4.2/4.6);
   b.part('hex',0xffedcf,0,.071,0,3.65,.022,3.31);
   b.part('slab',white,-.58,.078,-.22,.85,.43,.82);
   b.part('hex',white,.52,.078,.49,.77,.29,.65);

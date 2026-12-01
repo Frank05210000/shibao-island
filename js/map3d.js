@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { islandBase, islandFloor, buildings, landscaping, steppingStone, plaza, ocean, WATER_Y,
-  sailboat, shibaJetSki, offerBalloon, paymentPier, lighthouseBeam, rockyIslet, seabird } from './city-models.js';
+  sailboat, shibaJetSki, offerBalloon, paymentPier, lighthouseBeam, rockyIslet, seabird, CAMPUS_YAW } from './city-models.js';
 import { createPixelRenderer, shoreGlow } from './pixel-renderer.js';
 import { createWalkers } from './walkers.js';
 
@@ -15,7 +15,7 @@ const GAP = 6.1;                  // 島與島之間的水道寬
 const D = Math.sqrt(3) * R + GAP; // 相鄰島中心距
 const DEG = Math.PI / 180;
 const ISO_EL = 34 * DEG;          // 2.5D 正交俯角
-const START_YAW = 45 * DEG;
+const START_YAW = CAMPUS_YAW;
 const ISO_DIST = 90;              // 相機離中心距離
 const DEFS = [
   { id: 'uni',     name: '財寶大學', a: null, r: 0 },
