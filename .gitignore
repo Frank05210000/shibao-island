@@ -1,6 +1,9 @@
 .agy-staff/
+.agy-briefs/
 .DS_Store
 assets/img/raw/
+assets/img/clay-raw/
+ml/.venv/
 .vercel
 __pycache__/
 *.pyc

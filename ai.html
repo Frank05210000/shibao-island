@@ -34,7 +34,7 @@
     <div class="ai-notice-banner">
       <div>
         <strong>⚖️ 銀行端可解釋 AI 審計示範：</strong>
-        分數未校準、不是機率；合成資料只示範流程。遵循金管會金融科技與公平待客原則，所有推薦皆具備可追溯規則與白話行為理由。
+        分數未校準、不是機率；合成資料只示範流程。遵循金管會金融科技與公平待客原則，所有推薦皆具備可追溯規則與白話行為理由。生成式 AI 只負責對話措辭，不參與決策。
       </div>
       <div class="ai-chip" style="background: rgba(0,0,0,0.06); font-size: 11px;">M08 §7.1 決策解釋架構</div>
     </div>
@@ -122,6 +122,9 @@
           </div>
         </div>
       </div>
+
+      <!-- AI 柴寶顧問（生成式 AI 對話層） -->
+      <div id="ai-nr-1" class="ai-nr-card"></div>
 
       <!-- 推薦清單與決策軌跡 -->
       <div class="ai-recs-section">
@@ -217,6 +220,9 @@
           </div>
         </div>
 
+        <!-- AI 柴寶顧問（生成式 AI 對話層） -->
+        <div id="ai-nr-2" class="ai-nr-card"></div>
+
         <!-- 本地推薦清單與決策軌跡 -->
         <div class="ai-recs-section">
           <div class="ai-recs-header">
@@ -237,6 +243,7 @@
   <script src="js/ai/rules.js"></script>
   <script src="js/ai/score.js"></script>
   <script src="js/ai/explain.js"></script>
+  <script src="js/ai/narrate.js"></script>
 
   <script>
     'use strict';
@@ -378,8 +385,13 @@
       var profiles = profile.profiles || {};
       renderRadarsFor(profiles, profile.recommendations, '1');
 
-      // 3. Render Recommendations & Decision Traces
-      renderRecommendationsList(profile.recommendations, 'recs-list-1');
+      // 3. Render AI Narrate & Recommendations & Decision Traces
+      var narrateCtx = {
+        persona: profile.persona,
+        consent_marketing: profile.consent_marketing
+      };
+      renderNarrate(narrateCtx, profile.recommendations, '1');
+      renderRecommendationsList(profile.recommendations, 'recs-list-1', narrateCtx);
     }
 
     function createChip(cls, text) {
@@ -570,8 +582,197 @@
       return svg.join('');
     }
 
+    function createShibaAvatarEl(isSmall) {
+      var wrap = document.createElement('div');
+      wrap.className = 'ai-nr-avatar' + (isSmall ? ' sm' : '');
+      var img = document.createElement('img');
+      img.src = 'assets/img/shiba-head.png';
+      img.alt = '柴寶';
+      var fallback = document.createElement('span');
+      fallback.className = 'ai-nr-avatar-fallback';
+      fallback.style.display = 'none';
+      fallback.textContent = '柴';
+      img.onerror = function () {
+        img.style.display = 'none';
+        fallback.style.display = 'flex';
+      };
+      wrap.appendChild(img);
+      wrap.appendChild(fallback);
+      return wrap;
+    }
+
+    function createBotMessageRow(text, delaySec) {
+      var row = document.createElement('div');
+      row.className = 'ai-nr-msg-row bot ai-nr-msg-fade';
+      if (typeof delaySec === 'number' && delaySec > 0) {
+        row.style.animationDelay = delaySec + 's';
+      }
+      row.appendChild(createShibaAvatarEl(true));
+      var bubble = document.createElement('div');
+      bubble.className = 'ai-nr-bubble bot';
+      bubble.textContent = text;
+      row.appendChild(bubble);
+      return row;
+    }
+
+    // 渲染 AI 柴寶顧問（生成式 AI 對話層）
+    function renderNarrate(ctx, recs, suffix) {
+      var container = document.getElementById('ai-nr-' + suffix);
+      if (!container) return;
+      container.innerHTML = '';
+
+      if (typeof AINarrate === 'undefined') {
+        return;
+      }
+
+      var input = AINarrate.buildInput(ctx, recs);
+      var result = AINarrate.generate(input);
+
+      // Header
+      var header = document.createElement('div');
+      header.className = 'ai-nr-header';
+
+      var titleWrap = document.createElement('div');
+      var titleEl = document.createElement('h2');
+      titleEl.className = 'ai-nr-title';
+      titleEl.textContent = 'AI 柴寶顧問（生成式 AI 對話層）';
+      var subEl = document.createElement('p');
+      subEl.className = 'ai-nr-subtitle';
+      subEl.textContent = '推什麼由步驟 1–4 決定；AI 只把結果說成白話，不能新增或改變推薦';
+      titleWrap.appendChild(titleEl);
+      titleWrap.appendChild(subEl);
+
+      var demoPill = document.createElement('span');
+      demoPill.className = 'ai-nr-demo-pill';
+      demoPill.textContent = '示範模式：以模板模擬語言模型輸出；正式版接彰銀內部部署的語言模型';
+
+      header.appendChild(titleWrap);
+      header.appendChild(demoPill);
+      container.appendChild(header);
+
+      // Three-column body
+      var grid = document.createElement('div');
+      grid.className = 'ai-nr-grid';
+
+      // Column A: AI 收到的資料
+      var colA = document.createElement('div');
+      colA.className = 'ai-nr-col';
+      var titleA = document.createElement('div');
+      titleA.className = 'ai-nr-col-title';
+      titleA.textContent = 'A. AI 收到的資料';
+      var preA = document.createElement('pre');
+      preA.className = 'ai-nr-pre';
+      preA.textContent = JSON.stringify(input, null, 2);
+      var noteA = document.createElement('div');
+      noteA.className = 'ai-nr-note';
+      noteA.textContent = '不含帳號、原始事件與分數';
+      colA.appendChild(titleA);
+      colA.appendChild(preA);
+      colA.appendChild(noteA);
+      grid.appendChild(colA);
+
+      // Column B: 手機對話預覽
+      var colB = document.createElement('div');
+      colB.className = 'ai-nr-col';
+      var titleB = document.createElement('div');
+      titleB.className = 'ai-nr-col-title';
+      titleB.textContent = 'B. 手機對話預覽';
+      colB.appendChild(titleB);
+
+      var phone = document.createElement('div');
+      phone.className = 'ai-nr-phone';
+
+      var phoneTop = document.createElement('div');
+      phoneTop.className = 'ai-nr-phone-top';
+      phoneTop.appendChild(createShibaAvatarEl(false));
+      var phoneMeta = document.createElement('div');
+      var phoneName = document.createElement('div');
+      phoneName.className = 'ai-nr-phone-name';
+      phoneName.textContent = '柴寶顧問';
+      var phoneRole = document.createElement('div');
+      phoneRole.className = 'ai-nr-phone-role';
+      phoneRole.textContent = '語氣：' + (input.persona_label || '社會新鮮人');
+      phoneMeta.appendChild(phoneName);
+      phoneMeta.appendChild(phoneRole);
+      phoneTop.appendChild(phoneMeta);
+      phone.appendChild(phoneTop);
+
+      var chatBody = document.createElement('div');
+      chatBody.className = 'ai-nr-chat-body';
+      var msgs = Array.isArray(result.messages) ? result.messages : [];
+      for (var mIdx = 0; mIdx < msgs.length; mIdx++) {
+        chatBody.appendChild(createBotMessageRow(msgs[mIdx], mIdx * 0.18));
+      }
+      phone.appendChild(chatBody);
+
+      var askBtn = document.createElement('button');
+      askBtn.type = 'button';
+      askBtn.className = 'ai-nr-ask-btn';
+      askBtn.textContent = '為什麼推這個給我？';
+      askBtn.onclick = function () {
+        if (askBtn.getAttribute('data-asked') === '1') return;
+        askBtn.setAttribute('data-asked', '1');
+        askBtn.disabled = true;
+
+        var userRow = document.createElement('div');
+        userRow.className = 'ai-nr-msg-row user ai-nr-msg-fade';
+        var userBubble = document.createElement('div');
+        userBubble.className = 'ai-nr-bubble user';
+        userBubble.textContent = '為什麼推這個給我？';
+        userRow.appendChild(userBubble);
+        chatBody.appendChild(userRow);
+
+        chatBody.appendChild(createBotMessageRow(result.why || '', 0.12));
+        chatBody.scrollTop = chatBody.scrollHeight;
+      };
+      phone.appendChild(askBtn);
+
+      colB.appendChild(phone);
+      grid.appendChild(colB);
+
+      // Column C: 護欄檢查
+      var colC = document.createElement('div');
+      colC.className = 'ai-nr-col';
+      var titleC = document.createElement('div');
+      titleC.className = 'ai-nr-col-title';
+      titleC.textContent = 'C. 護欄檢查';
+      var guardList = document.createElement('ul');
+      guardList.className = 'ai-nr-guardrails';
+      var guards = Array.isArray(result.guardrails) ? result.guardrails : [];
+      for (var gIdx = 0; gIdx < guards.length; gIdx++) {
+        var g = guards[gIdx];
+        var li = document.createElement('li');
+        li.className = 'ai-nr-guard-item';
+        var icon = document.createElement('span');
+        icon.className = 'ai-nr-guard-icon ' + (g.pass ? 'pass' : 'fail');
+        icon.textContent = g.pass ? '✓' : '✕';
+        var textSpan = document.createElement('span');
+        textSpan.textContent = g.label || '';
+        li.appendChild(icon);
+        li.appendChild(textSpan);
+        guardList.appendChild(li);
+      }
+      colC.appendChild(titleC);
+      colC.appendChild(guardList);
+      grid.appendChild(colC);
+
+      container.appendChild(grid);
+
+      // Bottom collapsible prompt
+      var details = document.createElement('details');
+      details.className = 'ai-nr-details';
+      var summary = document.createElement('summary');
+      summary.textContent = '查看送給語言模型的提示詞';
+      var promptPre = document.createElement('pre');
+      promptPre.className = 'ai-nr-pre';
+      promptPre.textContent = result.prompt || '';
+      details.appendChild(summary);
+      details.appendChild(promptPre);
+      container.appendChild(details);
+    }
+
     // 渲染推薦清單卡片
-    function renderRecommendationsList(recs, containerId) {
+    function renderRecommendationsList(recs, containerId, ctx) {
       var container = document.getElementById(containerId);
       if (!container) return;
       container.innerHTML = '';
@@ -650,6 +851,27 @@
           '<div class="ai-step-val">' + actionLabel + '</div>' +
           '<div class="ai-step-desc">' + (rec.action === 'service_info' ? '引導至商品詳細與開辦' : (rec.action === 'education' ? '引導至圖解與互動測驗' : '依法遵或狀態不推播')) + '</div>';
         traceBar.appendChild(step4);
+
+        // 步驟 5: AI 措辭
+        var step5 = document.createElement('div');
+        step5.className = 'ai-trace-step';
+        var step5Label = document.createElement('div');
+        step5Label.className = 'ai-step-label';
+        step5Label.innerHTML = '步驟 5：AI 措辭 <span class="ai-nr-step-pill">生成式 AI</span>';
+        var aiLine = (typeof AINarrate !== 'undefined' && AINarrate.lineFor)
+          ? AINarrate.lineFor(rec, ctx)
+          : null;
+        var step5Val = document.createElement('div');
+        if (aiLine) {
+          step5Val.className = 'ai-step-val ai-nr-step-quote';
+          step5Val.textContent = '「' + aiLine + '」';
+        } else {
+          step5Val.className = 'ai-step-val ai-nr-step-none';
+          step5Val.textContent = '不產生訊息';
+        }
+        step5.appendChild(step5Label);
+        step5.appendChild(step5Val);
+        traceBar.appendChild(step5);
 
         card.appendChild(traceBar);
 
@@ -875,8 +1097,14 @@
         holding_8d: holding8d
       };
 
+      var narrateCtx = {
+        persona: user.persona,
+        consent_marketing: user.consent_marketing
+      };
+
       renderRadarsFor(localProfiles, recs, '2');
-      renderRecommendationsList(recs, 'recs-list-2');
+      renderNarrate(narrateCtx, recs, '2');
+      renderRecommendationsList(recs, 'recs-list-2', narrateCtx);
     }
   </script>
 </body>

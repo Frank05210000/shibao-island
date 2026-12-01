@@ -90,6 +90,6 @@ if __name__ == "__main__":
     except Exception as e:   # hook 不能讓對話開不起來
         text = f"⚠ tools/start.py 執行失敗：{e}；請手動跑 python3 tools/start.py"
     if fmt == "agy":
-        print(json.dumps({"injectSteps": [{"systemMessage": text}]}, ensure_ascii=False))
+        print(json.dumps({"injectSteps": [{"systemMessage": {"systemMessage": text}}]}, ensure_ascii=False))
     else:
         print(text)

@@ -228,6 +228,8 @@ body {
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .ai-select {
@@ -242,6 +244,7 @@ body {
   outline: none;
   cursor: pointer;
   transition: border-color 0.2s;
+  max-width: 100%;
 }
 
 .ai-select:focus {
@@ -485,7 +488,7 @@ body {
 /* 決策軌跡步驟條 (Trace Step Bar) */
 .ai-trace-bar {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 12px;
   margin-bottom: 16px;
   background: #FAFAFA;
@@ -652,13 +655,367 @@ body {
   transform: translateY(-1px);
 }
 
+/* AI 柴寶顧問（生成式 AI 對話層） */
+.ai-nr-card {
+  background: var(--card);
+  border-radius: var(--r-card);
+  padding: 24px;
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--line);
+  margin-bottom: 28px;
+}
+
+.ai-nr-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.ai-nr-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.ai-nr-subtitle {
+  font-size: 13px;
+  color: var(--ink-2);
+  margin-top: 4px;
+}
+
+.ai-nr-demo-pill {
+  display: inline-block;
+  background: var(--p-yellow);
+  color: #7A5C00;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: var(--r-pill);
+  line-height: 1.4;
+  max-width: 100%;
+}
+
+.ai-nr-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: stretch;
+}
+
+.ai-nr-col {
+  background: #FAFAFA;
+  border-radius: var(--r-sm);
+  padding: 16px;
+  border: 1px solid var(--line);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ai-nr-col-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+
+.ai-nr-pre {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink);
+  white-space: pre-wrap;
+  word-break: break-all;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.ai-nr-note {
+  font-size: 12px;
+  color: var(--ink-3);
+  margin-top: 8px;
+}
+
+/* 手機對話預覽 */
+.ai-nr-phone {
+  width: 100%;
+  max-width: 320px;
+  margin: 0 auto;
+  background: #F5F7F8;
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  padding: 14px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.ai-nr-phone-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.ai-nr-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: var(--p-yellow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ai-nr-avatar.sm {
+  width: 26px;
+  height: 26px;
+}
+
+.ai-nr-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ai-nr-avatar-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--chb-red);
+  background: var(--p-yellow);
+}
+
+.ai-nr-phone-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.ai-nr-phone-role {
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.ai-nr-chat-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 150px;
+  max-height: 280px;
+  overflow-y: auto;
+  padding: 2px;
+  flex: 1;
+}
+
+.ai-nr-msg-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.ai-nr-msg-row.user {
+  justify-content: flex-end;
+}
+
+.ai-nr-bubble {
+  padding: 9px 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.ai-nr-bubble.bot {
+  background: #fff;
+  color: var(--ink);
+  border-radius: 4px 16px 16px 16px;
+  border: 1px solid var(--line);
+}
+
+.ai-nr-bubble.user {
+  background: var(--p-mint);
+  color: #165953;
+  border-radius: 16px 4px 16px 16px;
+  font-weight: 600;
+  max-width: 85%;
+}
+
+@keyframes aiNrFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ai-nr-msg-fade {
+  animation: aiNrFadeIn 0.3s ease both;
+}
+
+.ai-nr-ask-btn {
+  width: 100%;
+  background: var(--p-yellow);
+  color: var(--ink);
+  border: none;
+  border-radius: var(--r-pill);
+  padding: 9px 14px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, opacity 0.15s;
+}
+
+.ai-nr-ask-btn:hover:not(:disabled) {
+  background: var(--p-yellow-c);
+}
+
+.ai-nr-ask-btn:disabled {
+  background: var(--pill);
+  color: var(--ink-2);
+  cursor: default;
+  opacity: 0.75;
+}
+
+/* 護欄檢查 */
+.ai-nr-guardrails {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ai-nr-guard-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.ai-nr-guard-icon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  margin-top: 1px;
+}
+
+.ai-nr-guard-icon.pass {
+  background: #E6F4EA;
+  color: #137333;
+}
+
+.ai-nr-guard-icon.fail {
+  background: #FCE8E6;
+  color: var(--chb-red);
+}
+
+/* 提示詞折疊區 */
+.ai-nr-details {
+  margin-top: 16px;
+  background: #FAFAFA;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  padding: 10px 14px;
+}
+
+.ai-nr-details summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+  user-select: none;
+}
+
+.ai-nr-details[open] summary {
+  margin-bottom: 10px;
+  color: var(--ink);
+}
+
+/* 步驟 5：AI 措辭 */
+.ai-nr-step-pill {
+  display: inline-block;
+  background: var(--p-yellow);
+  color: #7A5C00;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: var(--r-pill);
+  letter-spacing: 0;
+  text-transform: none;
+  vertical-align: middle;
+  margin-left: 4px;
+}
+
+.ai-nr-step-quote {
+  font-size: 12.5px;
+  font-weight: 500;
+  font-style: italic;
+  color: var(--ink-2);
+  line-height: 1.45;
+}
+
+.ai-nr-step-none {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-nr-msg-fade {
+    animation: none !important;
+  }
+}
+
+@media (max-width: 1099px) {
+  .ai-nr-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* Responsive adjustments */
 @media (max-width: 900px) {
   .ai-trace-bar {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .ai-trace-step:nth-child(2)::after {
+  .ai-trace-step:nth-child(2n)::after {
     display: none;
+  }
+  .ai-trace-step:last-child {
+    grid-column: 1 / -1;
   }
 }
 
@@ -674,10 +1031,14 @@ body {
     grid-template-columns: 1fr;
     gap: 16px;
   }
+  .ai-trace-step:last-child {
+    grid-column: auto;
+  }
   .ai-trace-step::after {
     display: none !important;
   }
-  .ai-card {
+  .ai-card,
+  .ai-nr-card {
     padding: 16px;
   }
   .ai-rec-card {
