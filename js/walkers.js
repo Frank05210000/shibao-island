@@ -8,22 +8,6 @@ import * as THREE from 'three';
 
 const CAPACITY = 48;
 
-// 各島制服色（身體、帽子）
-const UNIFORMS = {
-  uni:     { body: 0x1b2841, hat: 0x1e1e24 }, // 藏青學士服 + 黑方帽
-  savings: { body: 0xb88242, hat: 0xdcc084 }, // 農夫土黃衣 + 草帽
-  payment: { body: 0x2b6cb0, hat: 0xeb5e28 }, // 碼頭工藍衣 + 橘安全帽
-  credit:  { body: 0xd9383a, hat: 0xd9383a }, // 紅衣 + 紅帽
-  invest:  { body: 0xe5e9ec, hat: 0x4f7d96 }, // 白袍 + 科技藍帽
-  loan:    { body: 0xf2a900, hat: 0xf5f5f5 }, // 工地黃背心 + 白安全帽
-  insure:  { body: 0x1f7a4d, hat: 0x134e30 }, // 彰銀綠制服 + 深綠帽
-  trust:   { body: 0x1f7a4d, hat: 0x134e30 }, // 彰銀綠制服 + 深綠帽
-  fx:      { body: 0x5c768d, hat: 0x3d566e }, // 灰藍 + 深灰藍帽
-};
-
-const DEFAULT_UNIFORM = { body: 0x3a6b88, hat: 0x223344 };
-const SKIN_COLOR = 0xf5c6a5;
-
 // 各島步道基準半徑（避開中央建築與邊緣路燈/瀑布）
 const ISLAND_RADII = {
   uni:     3.78,
@@ -45,18 +29,6 @@ function pseudoRandom(seed) {
     s = (s * 16807) % 2147483647;
     return (s - 1) / 2147483646;
   };
-}
-
-function jitterColor(hex, factor, targetColor) {
-  const r = ((hex >> 16) & 255) / 255;
-  const g = ((hex >> 8) & 255) / 255;
-  const b = (hex & 255) / 255;
-  targetColor.setRGB(
-    Math.min(1, Math.max(0, r * factor)),
-    Math.min(1, Math.max(0, g * factor)),
-    Math.min(1, Math.max(0, b * factor))
-  );
-  return targetColor;
 }
 
 /**
@@ -86,9 +58,9 @@ export function createWalkers(T = THREE, scene, islands = []) {
   const hatGeo = new T.CylinderGeometry(0.095, 0.10, 0.035, 6);
 
   // 共用材質（flatShading，roughness 1）
-  const bodyMat = new T.MeshStandardMaterial({ roughness: 1.0, flatShading: true });
-  const headMat = new T.MeshStandardMaterial({ roughness: 1.0, flatShading: true });
-  const hatMat  = new T.MeshStandardMaterial({ roughness: 1.0, flatShading: true });
+  const bodyMat = new T.MeshBasicMaterial();
+  const headMat = new T.MeshBasicMaterial();
+  const hatMat  = new T.MeshBasicMaterial();
 
   // 3 個 InstancedMesh
   const bodyMesh = new T.InstancedMesh(bodyGeo, bodyMat, CAPACITY);
@@ -96,6 +68,7 @@ export function createWalkers(T = THREE, scene, islands = []) {
   const hatMesh  = new T.InstancedMesh(hatGeo, hatMat, CAPACITY);
 
   [bodyMesh, headMesh, hatMesh].forEach((mesh) => {
+    mesh.layers.set(1);
     mesh.castShadow = false;
     mesh.receiveShadow = false;
     mesh.frustumCulled = false;
@@ -218,14 +191,13 @@ export function createWalkers(T = THREE, scene, islands = []) {
         }
 
         // 著色（身體制服、頭膚色、帽子）
-        const uniform = UNIFORMS[id] || DEFAULT_UNIFORM;
-        jitterColor(uniform.body, slot.jitter, _tmpColor);
+        _tmpColor.setHex(0xffffff);
         bodyMesh.setColorAt(currentIdx, _tmpColor);
 
-        jitterColor(SKIN_COLOR, (slot.jitter - 1) * 0.5 + 1, _tmpColor);
+        _tmpColor.setHex(0xff5809);
         headMesh.setColorAt(currentIdx, _tmpColor);
 
-        jitterColor(uniform.hat, slot.jitter, _tmpColor);
+        _tmpColor.setHex(0xff2800);
         hatMesh.setColorAt(currentIdx, _tmpColor);
 
         currentIdx++;
@@ -420,7 +392,7 @@ export function createWalkers(T = THREE, scene, islands = []) {
       }
 
       const s = slot.scale;
-      const currY = groundY + hop;
+      const currY = ground.position.y + groundY + hop;
 
       // 1. 身體矩陣 (中心高度 ≈ 0.165)
       _pos.set(worldX, currY + 0.165 * s, worldZ);

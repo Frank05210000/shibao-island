@@ -366,7 +366,7 @@
   }
 
   // ---------- 示範用等級調整條（D016 兩軸） ----------
-  const LV_ISLANDS = ['savings', 'payment', 'credit', 'invest', 'loan', 'insure'];
+  const LV_ISLANDS = ['savings', 'payment', 'credit', 'invest', 'loan', 'insure', 'fx', 'trust'];
   // 直接寫入里程碑讓 SB.envLevel 算出指定等級（D008：Lv1、Lv2 知識＋行動各一，Lv3 再加一項知識）
   function setEnvDemo(id, lv) {
     const s = SB.island(id);
@@ -375,8 +375,8 @@
     SB.save();
     SB.emit('progress', { island: id, key: 'demo', level: SB.envLevel(id) });
   }
-  const ENV_TXT = ['荒地', '小屋', '街區', '地標'];
-  const HOLD_TXT = ['白模', '上色', '路燈旗子', '鑲金'];
+  const ENV_TXT = ['素地', '綠地', '庭樹', '花園'];
+  const HOLD_TXT = ['空地', '小屋', '街區', '地標'];
   function openLevels() {
     const h = SB.h;
     const name = (id) => { const d = SB.islandData(id); return d ? d.name : id; };
@@ -391,8 +391,8 @@
       const sync = () => { r.value = get(); out.textContent = txt[get()]; };
       return { el: h('label', { class: 'lv-line' }, h('span', { class: 'lv-k' }, label), r, out), sync };
     };
-    const env = mk('🌱 等級', ENV_TXT, envOf, setEnvDemo);
-    const hold = mk('✨ 豪華', HOLD_TXT, holdOf, (id, v) => SB.setHolding(id, v));
+    const env = mk('🌱 環境', ENV_TXT, envOf, setEnvDemo);
+    const hold = mk('🏠 持有', HOLD_TXT, holdOf, (id, v) => SB.setHolding(id, v));
     const chips = h('div', { class: 'lv-chips' });
     const drawChips = () => {
       chips.innerHTML = '';
@@ -403,7 +403,7 @@
     };
     drawChips(); env.sync(); hold.sync();
     SB.openSheet(h('div', { class: 'lv-sheet' },
-      h('div', { class: 'lv-head' }, h('b', null, '🎚️ 等級調整'), h('span', { class: 'sb-muted' }, '等級＝知識＋行動・豪華＝真實帳戶')),
+      h('div', { class: 'lv-head' }, h('b', null, '🎚️ 等級調整'), h('span', { class: 'sb-muted' }, '環境培育植栽・持有發展建築')),
       chips, env.el, hold.el));
     // 不要暗色遮罩，邊調邊看得到地圖
     const back = document.querySelector('.sb-sheet-back'); if (back) back.style.background = 'transparent';
@@ -440,7 +440,7 @@
       ...Object.keys(DEMO_ACCOUNTS).map((id) => btn(
         (cur === id ? '✓ ' : '') + DEMO_ACCOUNTS[id].name, MENU_SUB[id], () => switchAccount(id), cur === id)),
       h('div', { style: 'height:6px' }),
-      btn('🎚️ 等級調整', '拉桿調整每座島的建築等級與豪華程度', openLevels),
+      btn('🎚️ 等級調整', '拉桿調整每座島的持有與環境等級', openLevels),
       btn('🏦 銀行端分群', '銀行內部視角・用戶看不到', openSegmentationOverlay),
       btn('🔄 重新開始（新用戶）', '從同意畫面與問卷重跑一次', confirmReset)));
   }

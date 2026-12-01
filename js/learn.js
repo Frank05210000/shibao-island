@@ -439,7 +439,6 @@
 
 /* ---------- university ---------- */
 .ln-uni-head{background:var(--card,#fff);padding:16px;border-bottom:1px solid var(--line,#EBEBEB);text-align:center}
-.ln-uni-motto{font-size:13px;font-weight:400;color:var(--ink-2,#666);margin:4px 0 10px;line-height:1.4}
 .ln-uni-degree{display:flex;align-items:center;justify-content:center;gap:8px;font:600 16px var(--round);color:var(--ink,#333);margin-bottom:8px}
 .ln-uni-degree .deg-badge{display:inline-flex;align-items:center;gap:4px;padding:4px 12px;background:var(--chb-yellow,#FFC72C);border:none;border-radius:var(--r-pill,999px);box-shadow:none;font-weight:600;color:var(--ink,#333)}
 .ln-uni-colleges{display:grid;gap:12px;padding:14px 12px 28px}
@@ -1133,7 +1132,6 @@
         h('div', { class: 'ln-prog', style: 'max-width:280px;margin:0 auto;' },
           h('div', { class: 'ln-bar' }, h('i', { style: { width: (credits / 12) * 100 + '%' } })),
           h('span', null, `${credits} / 12 學分`)),
-        h('p', { class: 'ln-uni-motto' }, '「財寶大學人人平等，只比學分，不看財富。」'),
         deg.next ? h('small', { class: 'sb-muted', style: 'font-weight:500;color:var(--ink-2,#666);' }, deg.next) : h('small', { style: 'color:#1F7A6F;font-weight:600;' }, '🎉 恭喜達成財寶大學博士學位！'));
 
       // Colleges
@@ -1222,7 +1220,6 @@
   function showBeginnerTasks() {
     const sSav = SB.island('savings');
     const t1 = !!sSav.uni, t2 = !!sSav.calc, t3 = !!sSav.alert;
-    const curEnv = SB.envLevel('savings');
 
     function taskButton(label, onclick) {
       return h('button', { type: 'button', class: 'sb-btn sun ln-btask-btn', 'aria-label': label, onclick }, '→');
@@ -1254,15 +1251,7 @@
               renderDock();
             })));
 
-    const content = h('div', { style: 'text-align:left;' },
-      h('p', { class: 'sb-muted', style: 'margin:0 0 8px;font-size:13.5px;font-weight:400;color:var(--ink-2,#666);' },
-        '上完課，選一項行動升級。'),
-      list,
-      h('div', { class: 'sb-card', style: 'background:var(--pill,#ECECEC);border-radius:16px;border:none;padding:10px 14px;margin-top:10px;' },
-        h('div', { style: 'font-weight:600;font-size:13.5px;color:var(--ink,#333);display:flex;align-items:center;gap:6px;' },
-          '🌿 存款島環境進度：',
-          h('span', { class: 'sb-chip' }, `Lv ${curEnv} / 3`),
-          curEnv >= 1 ? h('span', { style: 'color:#1F7A6F;' }, '🎉 已升級草地！') : h('span', { class: 'sb-muted' }, '（目前仍為荒地）'))));
+    const content = list;
 
     const close = SB.modal({
       title: '🐾 新手任務',
@@ -1471,27 +1460,30 @@
     const paragraph = (text) => h('p', null, text);
     const section = (name, ...items) => h('details', null, h('summary', null, name), ...items);
     const guide = h('div', null,
-      paragraph('每座島代表一種金融服務。讀懂一個觀念，再做一次模擬，看看你的島嶼如何從荒地變成森林。'),
+      paragraph('每座島代表一種金融服務。讀懂一個觀念，再做一次模擬，看空地上長出第一片綠意。'),
       h('h4', null, '第一次登島'),
       h('ol', null,
         h('li', null, '完成入島問卷，跟著新手任務到財寶大學上第一堂課。'),
         h('li', null, '設定儲蓄目標或開啟防詐通知，就能讓存錢果園升到 Lv1。'),
-        h('li', null, '跟著今日推薦繼續，或點選想探索的島嶼。灰色的金融服務島也可以學習。')),
+        h('li', null, '跟著今日推薦繼續，或點選想探索的島嶼。尚未持有服務也可以學習。')),
       section('地圖怎麼操作？', paragraph(classic ? '拖曳地圖瀏覽群島，點一下島嶼即可登島。點指南針可回到全景。' : '用單指或滑鼠左鍵拖曳來平移，點右下箭頭切換六個方位，用滑鼠滾輪可放大或縮小。點一下島嶼即可登島。')),
       section('「經營中！」是什麼？', paragraph('島名旁的綠色標記表示你已在原型中啟用該島對應的金融服務。點標記可查看服務；尚未啟用也可以登島學習。')),
       section('島嶼怎麼升級？',
         paragraph('每座島各自累計不同的知識與行動項目。同一項重做不會多算一次。'),
         paragraph('知識包含讀完圖解、測驗達 70%、完成情境應用，或修完該島的大學課程。行動包含小遊戲獲得至少一星、完成模擬任務、試算或開啟提醒。'),
         h('ul', null, h('li', null, 'Lv1：1 項知識＋1 項行動'), h('li', null, 'Lv2：2 項知識＋2 項行動'), h('li', null, 'Lv3：3 項知識＋2 項行動')),
-        paragraph('環境等級會讓島嶼更茂盛、建築長大。持有等級另外呈現服務使用狀態，會改變建築的顏色和裝飾。')),
+        paragraph('水下標著「未開發」的島也能點選學習。持有或環境任一達到 Lv1，島嶼就會浮出水面。持有等級讓小屋發展成城市地標，環境等級決定島上的樹木數量。')),
       section('財寶大學與我的成長', paragraph('從「我的成長」選擇「進入大學」。進入學院、讀完短課後點「我學會了」領取學分。每門課可領 1 學分，累積 4、8、12 學分，分別獲得學士、碩士、博士。'),
         paragraph('完成任務可獲得柴寶幣。打開「我的成長」可查看學分、能力、各島最佳成績與學習歷程；點徽章可看取得條件。')),
       h('h4', null, '各島玩法與冒險筆記'));
     for (const d of SB.DATA.islands) {
       const game = SB.games[d.game];
       guide.append(section(d.name + (d.preview ? '（預覽）' : ''),
-        paragraph(d.tagline), game && paragraph('情境遊戲：' + game.title),
+        paragraph(d.tagline),
+        game && paragraph(['情境遊戲：' + game.title, game.subtitle,
+          game.minutes ? '約 ' + game.minutes + ' 分鐘' : ''].filter(Boolean).join('・')),
         d.task && paragraph('模擬任務：' + d.task.title),
+        d.setting && paragraph([d.setting.title, d.setting.desc].filter(Boolean).join('・')),
         d.facts && h('ul', null, d.facts.map(fact => h('li', null, fact))),
         d.good && paragraph('適合誰：' + d.good), d.care && paragraph('要注意：' + d.care)));
     }

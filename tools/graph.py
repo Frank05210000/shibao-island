@@ -25,6 +25,7 @@ G08 = GRAPHS / "G08-subsystems.md"
 SUBSYS = {
     "js/core.js": ("S0", "平台核心"), "js/app.js": ("S0", "平台核心"), "js/bank.js": ("S0", "平台核心"), "css/app.css": ("S0", "平台核心"),
     "js/map.js": ("S1", "群島地圖"), "js/map3d.js": ("S1", "群島地圖"), "js/clay-models.js": ("S1", "群島地圖"), "js/walkers.js": ("S1", "群島地圖"),
+    "js/city-models.js": ("S1", "群島地圖"), "js/pixel-renderer.js": ("S1", "群島地圖"),
     "js/panel.js": ("S2", "島嶼頁"),
     "js/learn.js": ("S3/S4", "學習與適性（1–3 段）／成長畫面（4–6 段）"),
     "js/games/": ("S5", "小遊戲"),

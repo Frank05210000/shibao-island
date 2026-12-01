@@ -18,11 +18,7 @@
 .pn-art{width:100%;height:auto;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 4px 12px rgba(0,0,0,.08));animation:pnHop 3s ease-in-out infinite}
 span.pn-art{font-size:76px}
 @keyframes pnHop{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-.pn-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
-.pn-chips .sb-chip{font-size:11.5px;font-weight:500;padding:3px 10px;background:var(--card,#fff);border:none;border-radius:var(--r-pill,999px);color:var(--ink-2,#666)}
-.pn-chips .pn-route{background:var(--chb-yellow,#FFC72C);color:var(--ink,#333);font-weight:600}
-.pn-chips .pn-services{display:block;line-height:1.5}
-.pn-services span{display:inline-block;white-space:nowrap}
+.pn-services{margin:3px 0 0;font:italic 400 12px/1.5 var(--round);color:var(--ink-2,#666)}
 .pn-title{display:flex;align-items:center;flex-wrap:wrap;column-gap:8px;row-gap:4px;padding-block:4px}
 .pn-service{background:var(--pill);color:var(--ink-2);font:600 13px/1.4 var(--round);padding:6px 10px;border-radius:10px;white-space:nowrap}
 .pn-service.active{color:white;background:#207458}
@@ -61,42 +57,19 @@ span.pn-art{font-size:76px}
 .pn-sec .sb-chip{background:var(--pill,#ECECEC);color:var(--ink-2,#666);font-size:11.5px;font-weight:500;border:none;box-shadow:none;border-radius:var(--r-pill,999px);padding:3px 9px}
 .pn-sec small{margin-left:auto;font:400 12px var(--round);color:var(--ink-3,#9A9A9A)}
 
-.pn-car{position:relative;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;margin:0 -16px;padding:4px 16px 12px;
-  scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
-.pn-car::-webkit-scrollbar{display:none}
-.pn-step{flex:0 0 90%;scroll-snap-align:center;display:flex;flex-direction:column;background:var(--card,#fff);border:none;border-radius:var(--r-card,28px);overflow:hidden;box-shadow:var(--shadow-float,0 4px 20px rgba(0,0,0,.08))}
-.pn-step-art{position:relative;height:128px;display:grid;place-items:center;background:
-  radial-gradient(circle at 18% 78%,rgba(255,255,255,.7) 0 16px,transparent 17px),
-  radial-gradient(circle at 84% 22%,rgba(255,255,255,.6) 0 26px,transparent 27px),
-  radial-gradient(circle at 70% 85%,rgba(255,255,255,.45) 0 10px,transparent 11px),var(--p-card-bg,var(--pn-t));border-bottom:1px solid var(--line,#EBEBEB);overflow:hidden}
-.pn-step-ic,.pn-step-pic.sb-emoji{font-size:70px;line-height:1}
-img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
-.pn-step-art:has(img.pn-step-pic){height:168px}
-.pn-step-art .pn-step-n,.pn-step-art .pn-step-of{z-index:1}
-.pn-step.on .pn-step-pic.sb-emoji,.pn-step.on .pn-step-ic{animation:pnWiggle .7s cubic-bezier(.34,1.56,.64,1)}
-@keyframes pnWiggle{0%{transform:scale(.6) rotate(-12deg)}60%{transform:scale(1.12) rotate(6deg)}100%{transform:none}}
-.pn-step-n{position:absolute;top:10px;left:10px;width:32px;height:32px;border-radius:50%;background:var(--chb-red,#D9322B);color:#fff;border:none;
-  display:grid;place-items:center;font:700 15px var(--num);box-shadow:none}
-.pn-step-of{position:absolute;top:12px;right:12px;font:600 12px var(--num);background:rgba(255,255,255,.9);border:none;border-radius:var(--r-pill,999px);padding:2px 8px;color:var(--ink-2,#666)}
-.pn-step-txt{padding:14px 16px 18px}
-.pn-step h4{margin:0 0 6px;font:600 16px/1.35 var(--round);color:var(--ink,#333)}
-.pn-step p{margin:0;font:400 14px/1.65 var(--round);color:var(--ink-2,#666)}
-
-.pn-nav{display:flex;align-items:center;justify-content:center;gap:12px;margin:2px 0 4px}
-.pn-arrow{width:36px;height:36px;border-radius:50%;background:var(--pill,#ECECEC);border:none;box-shadow:none;font:600 20px/1 var(--num);color:var(--ink,#333);padding-bottom:2px;
-  transition:opacity .15s}
-.pn-arrow:active{opacity:.7}
-.pn-arrow[disabled]{opacity:.3;pointer-events:none}
-.pn-dots{display:flex;gap:7px}
-.pn-dots button{width:8px;height:8px;border-radius:var(--r-pill,999px);background:var(--line,#EBEBEB);border:none;transition:width .3s,background .3s;position:relative}
-.pn-dots button::before{content:"";position:absolute;inset:-14px -6px}
-.pn-dots button.on{width:22px;background:var(--chb-red,#D9322B)}
-.pn-dots button.seen:not(.on){background:var(--chb-yellow,#FFC72C)}
+.pn-step-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pn-step{display:flex;flex-direction:column;background:var(--card,#fff);border-radius:16px;overflow:hidden;box-shadow:var(--shadow-float,0 4px 20px rgba(0,0,0,.08))}
+.pn-step-art{position:relative;aspect-ratio:16/10;display:grid;place-items:center;background:var(--p-card-bg,var(--pn-t));overflow:hidden}
+.pn-step-pic.sb-emoji{font-size:clamp(29px,8vw,48px);line-height:1}
+img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pn-step-n{position:absolute;top:7px;left:7px;z-index:1;width:23px;height:23px;border-radius:50%;background:var(--chb-red,#D9322B);color:#fff;display:grid;place-items:center;font:700 12px var(--num)}
+.pn-step-txt{padding:9px 11px 12px}
+.pn-step h4{margin:0 0 4px;font:600 14px/1.35 var(--round);color:var(--ink,#333)}
+.pn-step p{margin:0;font:400 13px/1.45 var(--round);color:var(--ink-2,#666)}
 
 .pn-read{display:grid;justify-items:center;gap:6px;margin:10px 0 2px;min-height:0}
 .pn-read .sb-btn{min-width:200px;animation:pnRise .45s cubic-bezier(.34,1.56,.64,1)}
 @keyframes pnRise{from{opacity:0;transform:translateY(14px) scale(.9)}}
-.pn-read-hint{font:400 12.5px var(--round);color:var(--ink-3,#9A9A9A)}
 .pn-read-done{display:inline-flex;align-items:center;gap:6px;font:600 14px var(--round);color:#1F7A6F;background:var(--p-mint,#DCF1F0);border:none;border-radius:var(--r-pill,999px);padding:6px 16px}
 
 .pn-acts{display:grid;gap:10px}
@@ -122,12 +95,9 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
 .pn-apply-opts{display:grid;gap:6px}
 .pn-apply-opt{padding:10px 12px;border-radius:12px;border:1.5px solid var(--line,#EBEBEB);background:var(--card,#fff);color:var(--ink,#333);font:500 13px var(--round);text-align:left;transition:opacity .15s}
 .pn-apply-opt:active{opacity:.8}
-.pn-apply-done{background:var(--p-mint,#DCF1F0);border:none;border-radius:16px;padding:12px 14px;font:600 13px/1.5 var(--round);color:#1F7A6F}
 
 /* setting card */
-.pn-setting-card{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card,#fff);border:1.5px solid var(--line,#EBEBEB);border-radius:18px;padding:12px 14px;box-shadow:none}
-.pn-setting-t b{display:block;font:600 14.5px var(--round);color:var(--ink,#333)}
-.pn-setting-t small{display:block;font:400 12px var(--round);color:var(--ink-2,#666);margin-top:2px}
+.pn-setting-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 2px;font:400 12px/1.4 var(--round);color:var(--ink,#333)}
 .pn-switch{position:relative;width:48px;height:28px;border-radius:99px;background:var(--line,#EBEBEB);border:none;cursor:pointer;flex:none;transition:background .2s}
 .pn-switch.on{background:var(--p-mint,#DCF1F0)}
 .pn-switch i{position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:#fff;border:none;box-shadow:0 2px 6px rgba(0,0,0,.15);transition:transform .2s}
@@ -136,7 +106,7 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
 @media (max-width:359px){.pn-hero{gap:8px}.pn-name{font-size:21px}.pn-cond-group{padding:14px}.pn-act{gap:8px;padding-inline:10px}.pn-step-txt{padding-inline:12px}}
 `;
 
-  let cur = null; // { id, root, parts, d, isReached }
+  let cur = null;
 
   function stars(n) {
     return h('span', { class: 'pn-stars', 'aria-label': `最佳 ${n} 星` }, [1, 2, 3].map((i) => h('span', { class: i <= n ? 'on' : '' }, '★')));
@@ -147,7 +117,7 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
     const el = SB.envLevel(id);
 
     const holdLabels = ['未持有', '初階小屋', '繁榮分行', '總部大樓'];
-    const envLabels = ['荒地', '綠意草地', '花園造景', '繁茂森林'];
+    const envLabels = ['素地', '綠地', '庭樹', '花園'];
 
     return h('div', { class: 'sb-card pn-dual' },
       // 持有進度
@@ -205,23 +175,17 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
 
     // 情境應用卡
     let applyEl;
-    if (d.apply) {
-      if (kApply) {
-        applyEl = h('div', { class: 'pn-apply-done' },
-          '💡 情境應用：已完成！', h('br'),
-          h('small', { style: 'color:var(--ink-2,#666);font-weight:500;' }, d.apply.tip || ''));
-      } else {
-        applyEl = h('div', { class: 'pn-apply-card' },
-          h('div', { class: 'pn-apply-q' }, '💡 情境應用題：', d.apply.q),
-          h('div', { class: 'pn-apply-opts' }, d.apply.options.map((opt) =>
-            h('button', { class: 'pn-apply-opt', onclick: () => {
-              SB.markMilestone(id, 'apply');
-              SB.addCoins(10, '情境應用');
-              SB.toast('完成情境應用題！知識 +1', '💡');
-              SB.confetti && SB.confetti();
-              rerender();
-            } }, opt))));
-      }
+    if (d.apply && !kApply) {
+      applyEl = h('div', { class: 'pn-apply-card' },
+        h('div', { class: 'pn-apply-q' }, '💡 情境應用題：', d.apply.q),
+        h('div', { class: 'pn-apply-opts' }, d.apply.options.map((opt) =>
+          h('button', { class: 'pn-apply-opt', onclick: () => {
+            SB.markMilestone(id, 'apply');
+            SB.addCoins(10, '情境應用');
+            SB.toast('完成情境應用題！知識 +1', '💡');
+            SB.confetti && SB.confetti();
+            rerender();
+          } }, opt))));
     }
 
     const knowGroup = h('div', { class: 'pn-cond-group' },
@@ -233,29 +197,25 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
     // 2. 行動條件群
     const gameBtn = h('button', { class: 'pn-act g', onclick: () => { SB.closeSheet(); SB.startGame(gid); } },
       h('span', { class: 'pn-act-ic' }, '🎮'),
-      h('span', { class: 'pn-act-t' }, h('b', null, g ? g.title : '情境小遊戲'),
-        h('small', null, g ? [g.subtitle, g.minutes ? `約 ${g.minutes} 分鐘` : ''].filter(Boolean).join('・') : '遊戲建造中，敬請期待')),
+      h('span', { class: 'pn-act-t' }, h('b', null, g ? g.title : '情境小遊戲')),
       h('span', { class: 'pn-act-s' },
         !g ? h('span', { class: 'pn-badge wip' }, '🚧 建造中')
           : aGame ? [h('span', { class: 'pn-badge ok' }, '✓ 通關'), stars(s.game)]
           : h('span', { class: 'pn-badge go' }, '開始玩 ›')));
 
-    const task = d.task || {};
     const taskBtn = h('button', { class: 'pn-act t', onclick: () => (hasLearn('startTask') ? SB.learn.startTask(id) : SB.toast('e財寶 任務準備中', '🚧')) },
       h('span', { class: 'pn-act-ic' }, '📱'),
-      h('span', { class: 'pn-act-t' }, h('b', null, 'e財寶 模擬操作'), h('small', null, task.title || '模擬 e財寶 操作流程')),
+      h('span', { class: 'pn-act-t' }, h('b', null, 'e財寶 模擬操作')),
       h('span', { class: 'pn-act-s' }, aTask ? h('span', { class: 'pn-badge ok' }, '✓ 完成') : h('span', { class: 'pn-badge go' }, '去練習 ›')));
 
     // 真實設定開關
     let settingEl;
     if (d.setting) {
       settingEl = h('div', { class: 'pn-setting-card' },
-        h('div', { class: 'pn-setting-t' },
-          h('b', null, '⚙️ ' + d.setting.title),
-          h('small', null, d.setting.desc)),
+        h('span', null, d.setting.title),
         h('button', {
           class: 'pn-switch' + (aSetting ? ' on' : ''),
-          'aria-label': d.setting.title,
+          'aria-label': d.setting.title, role: 'switch', 'aria-checked': String(aSetting),
           onclick: () => {
             const next = !s.setting;
             SB.markMilestone(id, 'setting', next);
@@ -277,10 +237,10 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
     return wrap;
   }
 
-  function readPart(id, d, reached) {
+  function readPart(id, d) {
     const box = h('div', { class: 'pn-read' });
     if (SB.island(id).read) box.append(h('span', { class: 'pn-read-done' }, '✅ 已讀完圖解・知識達成一項'));
-    else if (reached) {
+    else if (d.steps?.length) {
       box.append(h('button', { class: 'sb-btn mint', onclick: () => {
         if (SB.island(id).read) return;
         SB.markMilestone(id, 'read');
@@ -288,62 +248,18 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
         SB.confetti && SB.confetti();
         SB.say && SB.say('太棒了！看懂圖解，小島環境開始長草囉！', 'cheer', 3200);
       } }, '我看懂了！ 👍'));
-    } else box.append(h('span', { class: 'pn-read-hint' }, '看完 4 張圖解卡，就能獲得這座島的基礎知識喔 →'));
+    }
     return box;
   }
 
-  function carousel(id, d, onReach) {
-    const steps = (d.steps && d.steps.length ? d.steps : [{ icon: '🚧', title: '圖解準備中', text: '柴寶正在畫這座島的圖解，等等再來看看吧！' }]);
-    const N = steps.length;
-    const car = h('div', { class: 'pn-car', role: 'region', 'aria-label': '圖解步驟（左右滑動）', tabindex: 0 });
-    const cards = steps.map((st, i) => h('article', { class: 'pn-step' + (i === 0 ? ' on' : ''), 'aria-label': `第 ${i + 1} 步：${st.title || ''}` },
-      h('div', { class: 'pn-step-art' },
-        h('span', { class: 'pn-step-n' }, String(i + 1)),
-        h('span', { class: 'pn-step-of' }, `${i + 1} / ${N}`),
-        d.steps && d.steps.length ? SB.img(`steps/${id}-${i + 1}`, '', 'pn-step-pic', st.icon || '✨') : h('span', { class: 'pn-step-ic', 'aria-hidden': 'true' }, st.icon || '✨')),
-      h('div', { class: 'pn-step-txt' }, h('h4', null, st.title || ''), h('p', null, st.text || ''))));
-    car.append(...cards);
-    const dots = h('div', { class: 'pn-dots' }, cards.map((c, i) => h('button', { 'aria-label': `看第 ${i + 1} 步`, onclick: () => go(i) })));
-    const prev = h('button', { class: 'pn-arrow', 'aria-label': '上一步', onclick: () => go((want == null ? idx : want) - 1) }, '‹');
-    const next = h('button', { class: 'pn-arrow', 'aria-label': '下一步', onclick: () => go((want == null ? idx : want) + 1) }, '›');
-    const nav = h('div', { class: 'pn-nav' }, prev, dots, next);
-    let idx = -1, want = null;
-    const seen = new Set();
-    function go(i) {
-      i = Math.max(0, Math.min(N - 1, i)); want = i;
-      const c = cards[i];
-      car.scrollTo({ left: c.offsetLeft - (car.clientWidth - c.offsetWidth) / 2, behavior: SB.REDUCED ? 'auto' : 'smooth' });
-    }
-    function set(i) {
-      if (i === want) want = null;
-      if (i === idx) return;
-      idx = i; seen.add(i);
-      cards.forEach((c, k) => c.classList.toggle('on', k === i));
-      [...dots.children].forEach((b, k) => { b.classList.toggle('on', k === i); b.classList.toggle('seen', seen.has(k)); });
-      prev.disabled = i === 0; next.disabled = i === N - 1;
-      if (i === N - 1 && d.steps && d.steps.length) onReach();
-    }
-    let raf = 0;
-    car.addEventListener('scroll', () => {
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        const max = car.scrollWidth - car.clientWidth;
-        if (max <= 0) return set(0);
-        if (car.scrollLeft >= max - 6) return set(N - 1);
-        const mid = car.scrollLeft + car.clientWidth / 2;
-        let best = 0, bd = Infinity;
-        cards.forEach((c, k) => { const dd = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (dd < bd) { bd = dd; best = k; } });
-        set(best);
-      });
-    }, { passive: true });
-    car.addEventListener('pointerdown', () => (want = null), { passive: true });
-    car.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight') { e.preventDefault(); go((want == null ? idx : want) + 1); }
-      if (e.key === 'ArrowLeft') { e.preventDefault(); go((want == null ? idx : want) - 1); }
-    });
-    set(0);
-    return { car, nav };
+  function storyboard(id, steps) {
+    if (!steps?.length) return h('p', { class: 'sb-muted' }, '圖解準備中');
+    return h('div', { class: 'pn-step-grid', role: 'region', 'aria-label': '圖解步驟' },
+      steps.map((step, i) => h('article', { class: 'pn-step' },
+        h('div', { class: 'pn-step-art' },
+          h('span', { class: 'pn-step-n' }, String(i + 1)),
+          SB.img(`steps/${id}-${i + 1}`, '', 'pn-step-pic', step.icon || '✨')),
+        h('div', { class: 'pn-step-txt' }, h('h4', null, step.title || ''), h('p', null, step.text || '')))));
   }
 
   function trackDetail(blockId, islandId = (cur ? cur.id : null)) {
@@ -559,8 +475,6 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
   function render(id) {
     const d = SB.islandData(id) || { id, name: id, steps: [], facts: [] };
     const color = d.color || '#5cc58a';
-    const route = SB.state.route || [];
-    const ri = route.indexOf(id);
     const pastelMap = {
       savings: { bg: 'var(--p-mint,#DCF1F0)', c: 'var(--p-mint-c,#C6E8E6)' },
       payment: { bg: 'var(--p-sky,#E2EEFA)', c: 'var(--p-sky-c,#CFE2F6)' },
@@ -580,11 +494,8 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
     root.append(h('header', { class: 'pn-hero' },
       SB.img(d.img || 'island-' + id, d.name, 'pn-art'),
       h('div', null,
-        h('div', { class: 'pn-chips' },
-          d.service ? h('span', { class: 'sb-chip pn-services' }, d.service.split('・').map((word, i) =>
-            h('span', null, (i ? '・' : '') + word))) : null,
-          ri >= 0 ? h('span', { class: 'sb-chip pn-route' }, `🧭 航線第 ${ri + 1} 站`) : null),
-        h('div', { class: 'pn-title' }, h('h2', { class: 'pn-name' }, d.name || id), service))));
+        h('div', { class: 'pn-title' }, h('h2', { class: 'pn-name' }, d.name || id), service),
+        d.service ? h('p', { class: 'pn-services' }, d.service) : null)));
 
     // 雙軸進度
     parts.dual = dualBarPart(id);
@@ -592,23 +503,16 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
 
     if (d.intro) root.append(h('div', { class: 'pn-say' }, SB.img('shiba-wave', '柴寶'), h('p', null, d.intro)));
 
-    // storyboard
-    let reached = false;
-    root.append(h('div', { class: 'pn-sec' }, '圖解 4 步驟', h('span', { class: 'sb-chip' }, '柴寶示範'), h('small', null, '左右滑動 ↔')));
-    const cr = carousel(id, d, () => {
-      if (reached) return;
-      reached = true;
-      if (cur && cur.root === root) { const nr = readPart(id, d, true); parts.read.replaceWith(nr); parts.read = nr; }
-    });
-    parts.read = readPart(id, d, false);
-    root.append(cr.car, cr.nav, parts.read);
+    root.append(h('div', { class: 'pn-sec' }, '圖解 4 步驟', h('span', { class: 'sb-chip' }, '柴寶示範')));
+    parts.read = readPart(id, d);
+    root.append(storyboard(id, d.steps), parts.read);
 
     // 升級條件（知識＋行動）
     root.append(h('div', { class: 'pn-sec pn-cond-sec' }, '島嶼升級條件', h('span', { class: 'sb-chip' }, `Lv ${SB.envLevel(id)} / 3`), h('small', null, '知識與行動各需一項')));
     parts.conditions = conditionsPart(id, d);
     root.append(parts.conditions);
 
-    return { root, parts, d, isReached: () => reached };
+    return { root, parts, d };
   }
 
   function rerender() {
@@ -620,7 +524,7 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
     const nd = dualBarPart(id); parts.dual.replaceWith(nd); parts.dual = nd;
     updateServiceButton(parts.service, id);
     const nc = conditionsPart(id, d); parts.conditions.replaceWith(nc); parts.conditions = nc;
-    const nr = readPart(id, d, cur.isReached()); parts.read.replaceWith(nr); parts.read = nr;
+    const nr = readPart(id, d); parts.read.replaceWith(nr); parts.read = nr;
   }
 
   SB.panel = {
@@ -632,7 +536,7 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
       const body = SB.sheetBody && SB.sheetBody();
       if (cur && cur.id === id && body && body.contains(cur.root)) return; // already showing
       const r = render(id);
-      const me = { id, root: r.root, parts: r.parts, d: r.d, isReached: r.isReached, detailsViewed: new Set() };
+      const me = { id, root: r.root, parts: r.parts, d: r.d, detailsViewed: new Set() };
       SB.openSheet(r.root, { onClose: () => { if (cur === me) cur = null; } });
       cur = me;
       if (body !== SB.sheetBody()) { const b = SB.sheetBody(); if (b) b.scrollTop = 0; }
