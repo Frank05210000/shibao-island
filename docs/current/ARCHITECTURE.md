@@ -1,0 +1,61 @@
+# 柴寶島現行系統架構與產品規格（Single Source of Truth）
+
+> 狀態：`Active`（現行權威規格）｜取代舊版 `SPEC.md`（已歸檔）
+> 產品願景：[VISION.md](../../VISION.md)｜合規限制：[CONSTRAINTS.md](../../CONSTRAINTS.md)
+
+---
+
+## 1. 入口與產品形態
+
+| 頁面 | 定位 | 主要受眾 |
+|---|---|---|
+| `index.html` | 產品總覽入口（Product Portal） | 評審、團隊、初次造訪者，一鍵進入使用者端或銀行端 |
+| `app.html` | **消費端主應用（B + C + A 融合）** | 一般使用者：個人化主頁（Dashboard）＋ AI 柴寶夥伴 ＋ 3D 柴寶群島 ＋ 8 島小遊戲與 8 學院大學 |
+| `ai.html` | **銀行端 Marketing Intelligence Platform** | 銀行行銷、產品、風控與稽核人員：客群總覽、單戶情報、行為旅程、推薦引擎與合規閘門、模型與評估 |
+| `classic/index.html` | 舊版 2D 離線原型（歸檔參考） | 歷史對照 |
+
+---
+
+## 2. 邏輯分層架構
+
+1. **Presentation Layer**：`index.html`, `app.html`, `ai.html`, `css/tokens.css`, `css/app.css`, `css/ai.css`, `js/home-hub.js`, `js/map3d.js`, `js/panel.js`, `js/ai/dashboard.js`
+2. **Application Layer**：`js/app.js`, `js/learn.js`, `js/demo.js`（引導流程、任務編排、頁籤路由）
+3. **Domain Layer**：`js/core.js`, `js/data.js`, `js/games/*.js`（八島模型、雙軸升級、獎勵、同意權管理、教育題庫與 8 款小遊戲）
+4. **Intelligence Layer**：`ml/{features,rules,cluster,train,explain,export}.py` 與 `js/ai/{features,rules,score,explain,narrate}.js`（特徵工程、八島輪廓、規則閘門、監督式與分群模型、機率校準、可解釋原因碼、受護欄約束的 AI 對話層）
+5. **Data Layer**：`ml/schema.json`、`localStorage` (`shibao-v1`, schema v2)、`assets/ml/*.json`（模型參數、測試集樣本、分析統計、評估報告）
+
+---
+
+## 3. 核心產品規則（現行有效）
+
+### 3.1 八大功能島（不鎖島，D014）
+全部八島均完整實作教學卡片、題庫、模擬任務、財寶大學學院與專屬小遊戲：
+`savings`（存款島／存錢果園）、`payment`（支付島／支付港口）、`credit`（卡片島／信用卡山）、`invest`（投資島／投資森林）、`loan`（貸款島／貸款峽谷）、`insure`（保險島／保險燈塔）、`fx`（外匯島）、`trust`（信託島）。
+
+### 3.2 雙軸視覺與升級模型（D008 + D016）
+- **知識＋行動軸（`envLevel` 0–3）**：決定島嶼環境茂盛度與**建築等級大小**。任何使用者不需持有金融商品即可完整升到 Lv3。
+- **真實持有軸（`holdLevel` 0–3）**：決定建築的**上色、細節裝飾與鑲金材質**（0＝素白模型，1＝上色，2＝旗幟街燈，3＝金飾），且僅本人可見（D004 / D011）。
+- **地圖介面**：不放文字廣告跑馬燈（D016）；提供可收合／無障礙的八島快速切換列，兼顧沉浸畫面與可操作性。
+
+### 3.3 四維使用者輪廓（Knowledge / Interest / Intent / Evidence）
+取代早期五維雷達（解決 Q19），消費端與銀行端統一採用八島概念：
+- **Knowledge**：測驗最佳分、知識點掌握率、學習里程碑。
+- **Interest**：近 30 天主動探索強度（`visit_organic`, `calc`, `detail_view`），採用有界飽和強度 `1 - exp(-raw / 3)` 與未持有島嶼相對佔比，避免被已持有島嶼壓縮。
+- **Intent（Conversion Proxy）**：未來 30 天主動點擊了解服務（`service_intent`）之**校準後預測傾向**（貸款島為教育完課傾向 `quiz >= 70`）。明確區分代理指標與真實申辦。
+- **Evidence / Confidence**：依有效互動事件數標示 `unmeasured` / `low` / `medium` / `high`，明確區分「未測量」與「低分」。
+
+### 3.4 分層同意與推薦決策管線（L02 + D012 + D017 提案）
+1. 必要同意（`consent_data`）：維持學習進度與基礎服務。
+2. 可選同意（`consent_marketing`）：預設 `false`；可隨時於消費端「成長護照／隱私設定」切換或清除本機資料。
+3. 推薦流程為五步可追溯管線：
+   `Step 1 特徵與輪廓 → Step 2 校準 ML 評分 → Step 3 硬性合規與適合度閘門（M06 / D003 / D009 / Consent）→ Step 4 知識門檻檢查 → Step 5 受護欄約束的 AI 柴寶措辭（無 PII、無分數、5 項即時檢查）`。
+   未同意行銷時，合規閘門自動降級為 `education`（僅推薦教育內容，絕不推銷商品）。
+
+---
+
+## 4. 技術與運行規格
+
+- **無建置零依賴前端 + 本地化 Three.js**：前端使用標準 HTML/CSS/JS（含 ES Modules for Three.js），Three.js 本地化於 `assets/vendor/three/`，不依賴外部 CDN 單點故障。
+- **本地開發**：`python3 serve.py 8791`（支援 `cleanUrls`）。
+- **離線 ML 管線**：Python 3.12（`ml/.venv`）執行 `bash ml/run_all.sh`，產出 `assets/ml/*.json` 與 `ml/reports/report.md`，並透過 `pytest ml/tests` 驗證防洩漏、機率校準與 Python↔JS 推理完全一致。
+- **狀態遷移**：`localStorage['shibao-v1']` 支援 `v: 1 → 2` 無痛遷移，不清除既有使用者的進度與事件。

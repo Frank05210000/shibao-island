@@ -1,4 +1,6 @@
-# 柴寶島 — 開發規格（給所有開發者：Claude subagents 與 agy）
+> **[ARCHIVED / SUPERSEDED]** 本文件為早期離線前端原型（6 島、禁 ES Modules、禁 fetch）的歷史規格，已由 [docs/current/ARCHITECTURE.md](docs/current/ARCHITECTURE.md)、[VISION.md](VISION.md) 與 [CONSTRAINTS.md](CONSTRAINTS.md) 取代。保留僅供歷史參考，請勿再將本文件的舊限制套用至現行開發。
+
+# 柴寶島 — 開發規格（歷史歸檔）
 
 彰化銀行 e財寶 App 中的新分頁「柴寶島」：個人化、遊戲式的金融學習介面。
 這是比賽展示用的**前端原型**，純 HTML/CSS/JS，不用建置工具，**必須能直接雙擊 `index.html`（file://）開啟**。
