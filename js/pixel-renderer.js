@@ -9,7 +9,7 @@ export function createPixelRenderer(renderer) {
   const shadowSize = 768;
   const shadow = new T.WebGLRenderTarget(shadowSize, shadowSize, filters);
   shadow.depthTexture = new T.DepthTexture(shadowSize, shadowSize, T.UnsignedIntType);
-  const shadowCamera = new T.OrthographicCamera(-48,48,48,-48,1,151);
+  const shadowCamera = new T.OrthographicCamera(-60,60,60,-60,1,175);
   shadowCamera.position.copy(sunlight).multiplyScalar(65);
   shadowCamera.lookAt(0,0,0);
   shadowCamera.updateMatrixWorld();
@@ -36,12 +36,19 @@ export function createPixelRenderer(renderer) {
         gl_FragColor=vec4(owner,n,gl_FragCoord.z);
       }`,
   });
+  const satData = new Uint8Array(256 * 4);
+  satData.fill(255);
+  const satTex = new T.DataTexture(satData, 256, 1, T.RGBAFormat);
+  satTex.minFilter = T.NearestFilter;
+  satTex.magFilter = T.NearestFilter;
+  satTex.generateMipmaps = false;
+  satTex.needsUpdate = true;
   const uniforms = {image:{value:color.texture}, mask:{value:surface.texture},
-    red:{value:new T.Color(0xe4544b)}, texel:{value:new T.Vector2()}};
+    satMap:{value:satTex}, red:{value:new T.Color(0xe4544b)}, texel:{value:new T.Vector2()}};
   const pass = new T.ShaderMaterial({
     uniforms, depthTest:false,depthWrite:false,
     vertexShader:`varying vec2 vUv; void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`,
-    fragmentShader:`varying vec2 vUv;uniform sampler2D image,mask;uniform vec2 texel;uniform vec3 red;
+    fragmentShader:`varying vec2 vUv;uniform sampler2D image,mask,satMap;uniform vec2 texel;uniform vec3 red;
       vec3 normalOf(vec4 p){
         vec2 xy=(p.gb-.54)/.45;
         return vec3(xy,sqrt(max(0.,1.-dot(xy,xy))));
@@ -73,6 +80,11 @@ export function createPixelRenderer(renderer) {
           vec2 e=max(max(edges(p,vec2(1,0)),edges(p,vec2(-1,0))),
                      max(edges(p,vec2(0,1)),edges(p,vec2(0,-1))));
           rgb=mix(rgb,red,e.y*.91*(1.-step(.1,e.x)))*(1.-e.x);
+          float sat=texture2D(satMap,vec2((floor(p.r*255.+.5)+.5)/256.,.5)).r;
+          if(sat<.999){
+            float luma=dot(rgb,vec3(.2126,.7152,.0722));
+            rgb=mix(vec3(luma),rgb,sat);
+          }
         }
         gl_FragColor=vec4(rgb,1.);
         #include <colorspace_fragment>
@@ -83,6 +95,15 @@ export function createPixelRenderer(renderer) {
   const flat = new T.Camera(), snapped = new T.OrthographicCamera();
   const right = new T.Vector3(), up = new T.Vector3();
   return {
+    setSaturation(id, value) {
+      const idx = Math.max(0, Math.min(255, id | 0));
+      const byte = Math.round(T.MathUtils.clamp(value, 0, 1) * 255);
+      const base = idx * 4;
+      if (satData[base] === byte) return;
+      satData[base] = satData[base + 1] = satData[base + 2] = byte;
+      satData[base + 3] = 255;
+      satTex.needsUpdate = true;
+    },
     tag(mesh,id,detail=true) {
       if (!mesh.isMesh) return;
       mesh.onBeforeRender = (renderer,scene,camera,geometry,material) => {

@@ -102,7 +102,7 @@
   setTimeout(() => {
     if (currentTab === 'island' && SB.homeHub && SB.homeHub.getMode() === 'world') {
       const n = SB.state.profile.name;
-      SB.say(`${n ? n + '，' : ''}歡迎來到 3D 柴寶群島！點選任何島嶼或使用上方切換列開始探索～`, 'wave');
+      SB.say(`${n ? n + '，' : ''}歡迎來到 3D 柴寶群島！點選任何島嶼開始探索，按左上角「主頁」可回到主頁～`, 'wave');
     }
   }, 450);
 })();

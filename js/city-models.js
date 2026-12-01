@@ -417,8 +417,8 @@ function rooftopEmblem(b, id, x, y, z) {
   }
 }
 
-export function landscaping(id, level, hold) {
-  if (!level && !hold) return new T.Group();
+export function landscaping(id, level, hold, showProp = false) {
+  if (!level && !hold && !showProp) return new T.Group();
   const b = new Block();
   const trees = [[-2.54,.76,1],[2.36,-1.49,.86],[1.52,2.22,.76],
     [-3.18,-.64,.77],[-1.44,-2.98,.71],[.04,-3.46,.75],[2.76,.75,.81],[.14,3.45,.65]];
@@ -536,6 +536,159 @@ export function shibaJetSki() {
   b.box(0x6f2925,0,.83,.16,.10,.07,.065);
   for (const x of [-.142,.142]) b.box(0x6f2925,x,.97,.04,.055,.066,.038);
   b.part('globe',white,.23,.47,-.45,.23,.23,.25);
+  return b.mesh();
+}
+
+export function shibaCaptainBoat() {
+  const b = new Block();
+  const navy = 0x243b5a, fur = 0xe8954a, dark = 0x6f2925;
+  // 帆船船身放大並加上船尾旗桿與船首飾條（+z 為船頭方向）
+  b.part('hex', white, 0, -.12, 0, 1.38, .48, 2.65);
+  b.box(red, 0, .24, -.04, .96, .16, 1.64);
+  b.box(gold, 0, .27, .82, .56, .10, .24);
+  b.box(white, 0, .34, .44, .12, .52, .12);
+  b.part('wheel', gold, 0, .62, .38, .42, .42, .42);
+  // 船尾小旗
+  b.box(white, 0, .36, -1.04, .09, 1.42, .09);
+  b.box(red, .34, 1.32, -1.04, .62, .38, .08);
+  b.box(gold, .34, 1.44, -1.04, .46, .10, .10);
+  // 柴犬船長（沿用 shibaJetSki 圓潤造型）
+  b.part('globe', fur, 0, .36, -.20, .70, .70, .64);
+  b.part('globe', white, 0, .44, .02, .46, .42, .30);
+  b.part('globe', fur, 0, .94, -.08, .92, .82, .78);
+  b.part('roof', fur, -.30, 1.50, -.14, .28, .32, .24, 0, .14);
+  b.part('roof', fur, .30, 1.50, -.14, .28, .32, .24, 0, -.14);
+  b.part('globe', white, 0, 1.00, .18, .62, .32, .38);
+  b.box(dark, 0, 1.14, .38, .14, .10, .09);
+  for (const x of [-.20, .20]) b.box(dark, x, 1.32, .22, .08, .09, .06);
+  b.part('globe', white, .30, .60, -.52, .30, .30, .32);
+  // 船長帽（深藍帽簷＋白色帽冠＋金色徽章）
+  b.round(navy, 0, 1.66, -.05, .74, .14, .72);
+  b.box(navy, 0, 1.66, .28, .54, .09, .30);
+  b.round(white, 0, 1.79, -.08, .86, .26, .82);
+  b.box(gold, 0, 1.82, .30, .22, .16, .08);
+  return b.mesh();
+}
+
+export function goalLandmark(type) {
+  const b = new Block();
+  const brick = 0xd84e47, dark = 0x5c2b26, wood = 0xb94a3e, sky = 0x4ca7b8;
+  switch (type) {
+    case 'chest': {
+      // 第一桶金：石階底座＋開啟的寶箱＋滿滿金幣堆
+      b.box(white, 0, .025, 0, 3.8, .36, 3.0);
+      b.box(wood, 0, .38, -.05, 2.75, 1.45, 1.95);
+      for (const x of [-1.22, 0, 1.22]) b.box(gold, x, .38, -.05, .24, 1.48, 2.02);
+      b.box(gold, 0, 1.12, .94, .46, .52, .18);
+      // 掀開的弧形箱蓋
+      b.part('box', wood, 0, 1.68, -1.06, 2.78, .66, 1.52, 0, 0);
+      b.part('round', wood, 0, .91, -1.06, 1.32, 2.78, 1.32, 0, Math.PI / 2);
+      for (const x of [-1.22, 1.22]) b.box(gold, x, 1.70, -1.06, .24, .98, 1.56);
+      // 湧出的金幣山與金幣柱
+      for (const [x, y, z, r] of [
+        [-.62, 1.74, .12, .68], [0, 1.84, -.04, .82], [.62, 1.76, .14, .68],
+        [-.28, 2.08, .22, .56], [.34, 2.04, .24, .54],
+      ]) b.part('globe', gold, x, y, z, r, r * .72, r);
+      for (const [x, z, n] of [[-1.78, .85, 4], [1.72, .72, 5], [1.46, -.96, 3]]) {
+        for (let i = 0; i < n; i++) {
+          b.round(i % 2 ? 0xf3ba48 : gold, x, .38 + i * .22, z, .66, .18, .66);
+        }
+      }
+      break;
+    }
+    case 'plane': {
+      // 出發去旅行：跑道＋機場塔台＋準備起飛的飛機
+      b.box(white, -.35, .025, .65, 4.7, .10, 1.55, .18);
+      for (let i = -1; i <= 1; i++) b.box(gold, -.35 + i * 1.2, .12, .65 - i * .22, .58, .05, .16, .18);
+      // 機場塔台
+      b.part('taper', white, 1.55, .025, -1.35, 1.45, 2.95, 1.45);
+      b.round(white, 1.55, 2.96, -1.35, 1.92, .26, 1.92);
+      b.round(sky, 1.55, 3.22, -1.35, 1.66, .58, 1.66);
+      b.round(coral, 1.55, 3.80, -1.35, 1.96, .22, 1.96);
+      b.box(white, 1.55, 4.02, -1.35, .14, .62, .14);
+      b.part('globe', gold, 1.55, 4.56, -1.35, .36, .36, .36);
+      // 飛機（機頭朝右前上方微仰）
+      const yaw = .42;
+      b.part('round', white, -.45, -.525, .48, .74, 3.15, .74, yaw, -Math.PI / 2 + .14);
+      b.part('globe', coral, .87, .96, -.11, .66, .58, .62);
+      b.box(sky, .52, 1.22, .05, .48, .26, .54, yaw);
+      b.box(red, -.45, .95, .48, .92, .14, 3.45, yaw);
+      b.box(coral, -1.68, .82, 1.03, .50, .12, 1.38, yaw);
+      b.part('gable', red, -1.64, .90, 1.01, .68, .88, .16, yaw + Math.PI / 2);
+      for (const side of [-1, 1]) {
+        b.part('round', gold, -.32 - side * .36, .57, .42 + side * .84, .30, .62, .30, yaw, Math.PI / 2);
+      }
+      break;
+    }
+    case 'house': {
+      // 住進自己的家：雙層紅頂洋房＋煙囪＋花園小樹
+      b.box(white, -.35, .025, -.35, 2.95, 2.25, 2.35);
+      b.part('gable', brick, -.35, 2.27, -.35, 3.28, 1.28, 2.62);
+      b.box(white, .66, 2.55, -.92, .48, 1.18, .48);
+      b.box(coral, .66, 3.72, -.92, .60, .14, .60);
+      // 門廊與大門
+      b.box(coral, -.35, .025, .86, .66, 1.08, .12);
+      b.box(coral, -.35, 1.16, 1.02, 1.36, .18, .52);
+      b.box(white, -.35, .025, 1.08, 1.56, .22, .64);
+      // 溫暖亮燈窗戶
+      for (const x of [-1.18, .48]) {
+        b.box(gold, x, .58, .84, .54, .54, .08);
+        b.box(gold, x, 1.48, .84, .54, .54, .08);
+      }
+      b.box(gold, -.35, 1.48, .84, .54, .54, .08);
+      // 側翼陽光房
+      b.box(white, 1.62, .025, .06, 1.12, 1.32, 1.48);
+      b.box(coral, 1.62, 1.34, .06, 1.26, .20, 1.62);
+      b.box(gold, 1.62, .52, .81, .68, .56, .08);
+      // 前院兩棵小樹
+      for (const [tx, tz] of [[-2.18, 1.25], [1.96, 1.48]]) {
+        b.round(teal, tx, .025, tz, .22, .55, .22);
+        b.part('crown', teal, tx, .42, tz, .92, 1.58, .92);
+      }
+      break;
+    }
+    case 'car': {
+      // 開上自己的車：現代車庫＋紅色小車
+      b.box(white, -.35, .025, -1.15, 3.45, 2.08, 1.95);
+      b.box(coral, -.35, 2.10, -.95, 3.82, .26, 2.42);
+      b.box(gold, -.35, 2.36, -.10, 1.95, .20, .14);
+      b.box(dark, -.35, .025, -.14, 2.38, 1.48, .12);
+      // 車道
+      b.box(white, .05, .025, 1.10, 3.15, .08, 2.10);
+      // 停在車道上的紅色小車
+      b.box(red, .15, .36, 1.05, 2.48, .66, 1.32);
+      b.box(white, -.02, 1.02, 1.05, 1.42, .56, 1.18);
+      b.box(sky, .64, 1.06, 1.05, .14, .44, 1.02);
+      b.box(sky, -.02, 1.06, 1.66, 1.12, .40, .06);
+      b.box(sky, -.02, 1.06, .44, 1.12, .40, .06);
+      for (const z of [.66, 1.44]) b.box(gold, 1.40, .56, z, .08, .22, .24);
+      for (const [wx, wz] of [[-.64, .38], [.86, .38], [-.64, 1.72], [.86, 1.72]]) {
+        b.part('round', dark, wx, .10, wz, .52, .22, .52, Math.PI / 2, Math.PI / 2);
+      }
+      break;
+    }
+    default:
+      b.part('globe', gold, 0, .5, 0, 1.8, 1.8, 1.8);
+  }
+  const mesh = b.mesh();
+  mesh.rotation.y = CAMPUS_YAW;
+  return mesh;
+}
+
+export function routeBuoy(passed = false) {
+  const b = new Block();
+  const cap = passed ? gold : orange;
+  b.round(white, 0, -.04, 0, .88, .28, .88);
+  b.part('globe', cap, 0, .14, 0, .68, .54, .68);
+  return b.mesh();
+}
+
+export function questFlag() {
+  const b = new Block();
+  b.round(white, 0, 0, 0, .18, 3.1, .18);
+  b.part('globe', gold, 0, 3.04, 0, .42, .42, .42);
+  b.box(red, .84, 2.02, 0, 1.56, .92, .14);
+  b.box(gold, .84, 2.36, .01, 1.24, .20, .18);
   return b.mesh();
 }
 

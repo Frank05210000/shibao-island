@@ -124,3 +124,11 @@
 - 擬修訂：[D015](#d015)（保留 M06 規則作為硬性合規閘門，新增可解釋、機率校準的監督式學習與雙軌分群作為決策排序與客群情報層）
 - 理由：單純規則無法學習跨島行為關聯與意向排序；透過合成資料完整展示 `Data Collection → Feature Engineering → Clustering / Calibrated LR & XGBoost → Compliance Gate → Explainability → Evaluation` 閉環，同時明確標示合成資料限制與合規紅線（見 [CONSTRAINTS.md](../CONSTRAINTS.md)）。
 - 影響：[M07](marketing/M07-data-dictionary.md)、[M08](marketing/M08-ml-proposal.md)、[L03](compliance/L03-ai-explainability.md)、`ml/`、`js/ai/`、`ai.html`
+
+## D018
+**地圖改為以理財馬拉松人生目標為主軸的 RPG 航海冒險航線，八島依情境分主線／支線，並建立 4 情境 × 8 島的情境式學習模組**
+- 狀態：`Experimental`（2026-12-02，使用者提出改版需求；實作於 `exp/ai-planning-cards` 分支，**尚未經全體團隊正式定案**）
+- 內容：取消財寶大學居中、八島環繞的固定排列；依情境（存錢與財富累積、出國旅遊、買房置產、買車計畫）排出主線航線與支線島，柴犬船長小船代表進度，完成島嶼依學習狀態點亮。同一座島依情境切換故事、NPC、知識、任務、模擬、測驗、服務推薦與獎勵。
+- 保留：[D014](#d014) 不鎖島（支線可自由學習，推薦路線只是建議）、[D016](#d016) 雙軸升級（學習點亮與環境／持有等級分開）、[D009](#d009) 不導流借錢投資、行銷同意分層。
+- 待辦：32 個模組內容標記 `review: 'draft'`，金融法規數字需組員核對後改為 `checked`。
+- 影響：`js/quest/`、`js/map3d.js`、`js/panel.js`、`js/home-hub.js`、`js/marathon.js`、`js/planning-cards.js`、[ARCHITECTURE §3.5](../docs/current/ARCHITECTURE.md)

@@ -123,24 +123,6 @@
       #hub-wrap * { box-sizing: border-box; min-width: 0; }
       #hub-wrap[hidden] { display: none !important; }
 
-      .hb-mode-bar {
-        position: absolute; top: 58px; left: 50%; transform: translateX(-50%);
-        z-index: 26; display: inline-flex; gap: 4px;
-        background: rgba(255,255,255,.94); backdrop-filter: blur(10px);
-        padding: 4px; border-radius: 999px;
-        border: 1px solid rgba(15,23,42,.08);
-        box-shadow: 0 4px 16px rgba(15,23,42,.10);
-      }
-      .hb-mode-btn {
-        border: 0; background: transparent; color: var(--ink-2, #4B5565);
-        font: 700 12.5px/1 var(--font-sans); padding: 8px 14px; border-radius: 999px;
-        cursor: pointer; transition: all .16s ease; white-space: nowrap;
-      }
-      .hb-mode-btn.on {
-        background: var(--chb-red, #C82B24); color: #fff;
-        box-shadow: 0 2px 8px rgba(200,43,36,.28);
-      }
-
       /* 1. Compact Header */
       .hb-top {
         display: flex; align-items: center; justify-content: space-between;
@@ -407,6 +389,27 @@
         display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
         cursor: pointer; text-align: left; box-shadow: var(--shadow-sm);
       }
+      .hb-quest { margin: 14px 0 4px; padding: 14px; border-radius: 18px; background: linear-gradient(160deg, #EAF4FF 0%, #FFFFFF 70%); border: 1px solid #D7E7F8; }
+      .hb-quest-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+      .hb-quest-head b { font-size: 14.5px; font-weight: 900; color: var(--ink-1); }
+      .hb-quest-head > span { font-size: 11.5px; color: var(--ink-3); }
+      .hb-quest-pick { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .hb-quest-chip { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; border-radius: 14px; border: 1px solid #D7E7F8; background: #fff; font-size: 13.5px; cursor: pointer; }
+      .hb-quest-chip span { font-size: 20px; }
+      .hb-quest-route { list-style: none; margin: 0 0 12px; padding: 0; display: flex; align-items: flex-start; gap: 0; }
+      .hb-quest-stop { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; position: relative; font-size: 11px; color: var(--ink-3); text-align: center; }
+      .hb-quest-stop + .hb-quest-stop::before { content: ''; position: absolute; top: 13px; right: 50%; width: 100%; border-top: 2px dashed #B9D4F0; z-index: 0; }
+      .hb-quest-stop i { position: relative; z-index: 1; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: 12px; background: #E3E8EF; color: #7A8597; }
+      .hb-quest-stop.is-learning i { background: #CFE4FB; color: #1D63B8; }
+      .hb-quest-stop.is-done i { background: #1D63B8; color: #fff; }
+      .hb-quest-stop.is-next i { box-shadow: 0 0 0 3px #FFC72C; }
+      .hb-quest-stop.is-next span { color: var(--ink-1); font-weight: 800; }
+      .hb-quest-stop.is-goal i { background: #FFF3CC; }
+      .hb-quest-next { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 14px; background: #fff; border: 1px solid #E5EEF8; }
+      .hb-quest-next small { display: block; font-size: 11px; font-weight: 700; color: #1D63B8; }
+      .hb-quest-next b { display: block; font-size: 14.5px; margin: 2px 0; color: var(--ink-1); }
+      .hb-quest-next span { display: block; font-size: 12px; color: var(--ink-3); line-height: 1.45; }
+      .hb-quest-btns { display: flex; gap: 8px; flex-wrap: wrap; }
       .hb-pass-cta b { font-size: 13px; }
       .hb-pass-cta span { font-size: 11px; color: var(--ink-3); line-height: 1.35; }
     `);
@@ -432,7 +435,6 @@
 
   let mode = 'hub'; // 'hub' (Marathon Finance Hub) | 'world' (3D Map)
   let hubEl = null;
-  let modeBar = null;
   let marqueeTimer = null;
   let marqueeIdx = 0;
 
@@ -684,6 +686,56 @@
     return wrap;
   }
 
+  function goToIsland(id) {
+    SB.homeHub.setMode('world');
+    setTimeout(() => SB.map && SB.map.focus && SB.map.focus(id), 250);
+  }
+
+  function questSection() {
+    const QS = SB.quest;
+    if (!QS) return null;
+    const sc = QS.scenario();
+    const islandName = (id) => { const d = SB.islandData(id); return d ? d.name : id; };
+    if (!sc) {
+      return h('section', { class: 'hb-quest', 'aria-label': '理財冒險航線' },
+        h('div', { class: 'hb-quest-head' },
+          h('b', null, '⛵ 選一條理財冒險航線'),
+          h('span', null, '柴犬船長會依你的目標排出島嶼順序')),
+        h('div', { class: 'hb-quest-pick' }, QS.scenarios().map((s) =>
+          h('button', { type: 'button', class: 'hb-quest-chip', onclick: () => SB.setQuestScenario(s.id, 'home') },
+            h('span', null, s.icon), h('b', null, s.short)))));
+    }
+    const route = QS.route();
+    const next = QS.next();
+    const stops = route.map((id, i) => {
+      const st = QS.status(id);
+      return h('li', { class: `hb-quest-stop is-${st}` + (id === next ? ' is-next' : '') },
+        h('i', null, st === 'done' ? '✓' : String(i + 1)),
+        h('span', null, islandName(id)));
+    });
+    stops.push(h('li', { class: 'hb-quest-stop is-goal' + (next === 'goal' ? ' is-next' : '') },
+      h('i', null, '🏁'), h('span', null, sc.goal.label)));
+    const mod = next !== 'goal' ? QS.module(next) : null;
+    const p = next !== 'goal' ? QS.progress(next) : null;
+    return h('section', { class: 'hb-quest', 'aria-label': '理財冒險航線' },
+      h('div', { class: 'hb-quest-head' },
+        h('b', null, `${sc.icon} 我的冒險航線：${sc.name}`),
+        h('button', { type: 'button', class: 'hb-sec-link', onclick: () => SB.questPlayer && SB.questPlayer.pickScenario() }, '換航線')),
+      h('ol', { class: 'hb-quest-route' }, stops),
+      next === 'goal'
+        ? h('div', { class: 'hb-quest-next' },
+          h('div', null, h('small', null, '已抵達終點'), h('b', null, `🎉 ${sc.goal.label}`), h('span', null, '主線全部點亮！支線島還可以繼續探索')),
+          h('button', { type: 'button', class: 'hb-btn primary', onclick: () => SB.homeHub.setMode('world') }, '看我的航線'))
+        : h('div', { class: 'hb-quest-next' },
+          h('div', null,
+            h('small', null, `下一站・主線第 ${QS.stopNo(next)}／${route.length} 站`),
+            h('b', null, `${islandName(next)}${mod && mod.title ? '・' + mod.title : ''}`),
+            h('span', null, p && p.steps ? `已完成 ${p.steps}／${p.total} 步` : (sc.route.find((r) => r.island === next) || {}).why || '')),
+          h('div', { class: 'hb-quest-btns' },
+            h('button', { type: 'button', class: 'hb-btn primary', onclick: () => goToIsland(next) }, '前往下一站 ⛵'),
+            mod && SB.questPlayer ? h('button', { type: 'button', class: 'hb-btn ghost', onclick: () => SB.questPlayer.open(next) }, '直接開始任務') : null)));
+  }
+
   function render() {
     if (!hubEl) return;
     const S = SB.state;
@@ -797,6 +849,10 @@
     );
     hubEl.append(heroCard);
 
+    // 2.5 RPG 冒險航線：路線進度與下一站
+    const questSec = questSection();
+    if (questSec) hubEl.append(questSec);
+
     // 3. Monthly Finance Actions (Matched to Marathon Plan)
     hubEl.append(
       h('div', { class: 'hb-sec-head' },
@@ -857,8 +913,8 @@
     hubEl.append(
       h('div', { class: 'hb-foot-grid' },
         h('button', { type: 'button', class: 'hb-world-cta', onclick: () => SB.homeHub.setMode('world') },
-          h('b', null, '🏝️ 進入 3D 群島'),
-          h('span', null, '逛 8 座金融島、看黏土建築成長 →')),
+          h('b', null, '🏝️ 進入冒險地圖'),
+          h('span', null, '跟著柴犬船長逐島點亮航線 →')),
         h('button', { type: 'button', class: 'hb-pass-cta', onclick: () => SB.learn && SB.learn.openGrowth && SB.learn.openGrowth() },
           h('b', null, '📊 8 島護照'),
           h('span', null, '檢視知識進度與隱私管理')))
@@ -871,7 +927,6 @@
     const dock = SB.$('#dock');
     const isIslandTab = SB.$('#tabbar button[data-tab="island"]')?.classList.contains('on');
 
-    if (modeBar) modeBar.style.display = isIslandTab ? 'inline-flex' : 'none';
     if (!isIslandTab) {
       if (hubEl) hubEl.hidden = true;
       return;
@@ -894,11 +949,6 @@
       });
       SB.emit('nav', { island: (SB.state && SB.state.current) || 'home' });
     }
-    if (modeBar) {
-      modeBar.querySelectorAll('button').forEach((b) => {
-        b.classList.toggle('on', b.dataset.mode === mode);
-      });
-    }
   }
 
   SB.homeHub = {
@@ -913,13 +963,8 @@
         stage.append(hubEl);
       }
 
-      modeBar = h('div', { class: 'hb-mode-bar', role: 'tablist', 'aria-label': '柴寶島檢視模式' },
-        h('button', { type: 'button', class: 'hb-mode-btn on', 'data-mode': 'hub', role: 'tab', onclick: () => SB.homeHub.setMode('hub') }, '🏠 我的主頁'),
-        h('button', { type: 'button', class: 'hb-mode-btn', 'data-mode': 'world', role: 'tab', onclick: () => SB.homeHub.setMode('world') }, '🏝️ 3D 群島')
-      );
-      stage.append(modeBar);
 
-      ['progress', 'holding', 'coins', 'profile', 'account', 'reset', 'consent', 'planner'].forEach((ev) => {
+      ['progress', 'holding', 'coins', 'profile', 'account', 'reset', 'consent', 'planner', 'quest'].forEach((ev) => {
         SB.on(ev, () => { if (mode === 'hub') render(); });
       });
       window.addEventListener('sb:marathon-updated', () => {

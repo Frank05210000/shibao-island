@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { islandBase, islandFloor, buildings, landscaping, steppingStone, plaza, ocean, WATER_Y,
-  sailboat, shibaJetSki, offerBalloon, paymentPier, lighthouseBeam, rockyIslet, seabird, CAMPUS_YAW } from './city-models.js';
+import { islandBase, islandFloor, buildings, landscaping, plaza, ocean, WATER_Y,
+  sailboat, shibaJetSki, shibaCaptainBoat, goalLandmark, routeBuoy, questFlag,
+  offerBalloon, paymentPier, lighthouseBeam, rockyIslet, seabird, CAMPUS_YAW } from './city-models.js';
 import { createPixelRenderer, shoreGlow } from './pixel-renderer.js';
 import { createWalkers } from './walkers.js';
 
@@ -27,10 +28,92 @@ const DEFS = [
   { id: 'insure',  name: '保險燈塔', a: 270,  r: 1 },
   { id: 'fx',      name: '外匯島',   a: 0,    r: Math.sqrt(3) },
   { id: 'trust',   name: '信託島',   a: 180,  r: Math.sqrt(3) },
+  { id: 'goal',    name: '人生目標', a: null, r: 0 },
 ];
+
+const START_COS = Math.cos(START_YAW);
+const START_SIN = Math.sin(START_YAW);
+function screenToWorld(sx, sy) {
+  // sx: 畫面右方為正；sy: 畫面上方（遠離相機）為正
+  return { x: sx * START_COS - sy * START_SIN, z: -sx * START_SIN - sy * START_COS };
+}
+
+// 固定 owner id 區間（1..255），避免情境切換重複遞增造成溢位
+const REEF_ID_BASE = 11;       // 11..29
+const VESSEL_ID_BASE = 30;     // 30..32
+const BALLOON_ID_BASE = 33;    // 33..34
+const BIRD_ID_BASE = 35;       // 35..37
+const CAPTAIN_BOAT_ID = 38;
+const FLAG_ID = 39;
+const BUOY_ID_BASE = 40;       // 40..120
+
+// 情境 S 形主線（下→上）與兩側支線座標（以畫面對齊座標計算，相鄰島心距均 >= 19.6 > D）
+const ROUTE_MAIN_SLOTS = [
+  [-5, -44], // 0: 起點港（財寶大學）
+  [ 6, -27], // 1: 主線第 1 站
+  [-6,  -9], // 2: 主線第 2 站
+  [ 6,   9], // 3: 主線第 3 站
+  [-6,  27], // 4: 主線第 4 站
+  [ 5,  45], // 5: 終點目標島
+];
+const ROUTE_SIDE_SLOTS = [
+  [-16, -26],
+  [ 17,  -9],
+  [-17,   9],
+  [ 16,  27],
+];
+// 未選情境時的鬆散群島座標（相鄰島心距均 >= 15.5 > D）
+const LOOSE_SLOTS = {
+  uni:     [  0,   0],
+  savings: [-12, -11],
+  payment: [ 12, -13],
+  credit:  [-15,   6],
+  invest:  [ 15,   4],
+  loan:    [-11,  21],
+  insure:  [ 11,  19],
+  fx:      [  1, -26],
+  trust:   [  0,  32],
+  goal:    [  0,  46],
+};
+
+function currentScenarioId() {
+  return (SB.quest && typeof SB.quest.scenarioId === 'function') ? SB.quest.scenarioId() : null;
+}
+
+function layoutFor(scenarioId) {
+  const sc = scenarioId && SB.quest && typeof SB.quest.scenario === 'function'
+    ? SB.quest.scenario(scenarioId)
+    : null;
+  const out = {};
+  if (sc && Array.isArray(sc.route) && sc.route.length) {
+    const mainIds = sc.route.map((r) => r.island);
+    const sideIds = FUNC_IDS.filter((id) => !mainIds.includes(id));
+    out.uni = screenToWorld(ROUTE_MAIN_SLOTS[0][0], ROUTE_MAIN_SLOTS[0][1]);
+    mainIds.forEach((id, i) => {
+      const slot = ROUTE_MAIN_SLOTS[i + 1] || [0, -10 + i * 16];
+      out[id] = screenToWorld(slot[0], slot[1]);
+    });
+    const goalSlot = ROUTE_MAIN_SLOTS[ROUTE_MAIN_SLOTS.length - 1];
+    out.goal = screenToWorld(goalSlot[0], goalSlot[1]);
+    sideIds.forEach((id, i) => {
+      const slot = ROUTE_SIDE_SLOTS[i] || [(i % 2 ? 17 : -17), -18 + i * 14];
+      out[id] = screenToWorld(slot[0], slot[1]);
+    });
+    return out;
+  }
+  for (const d of DEFS) {
+    const slot = LOOSE_SLOTS[d.id] || [0, 0];
+    out[d.id] = screenToWorld(slot[0], slot[1]);
+  }
+  return out;
+}
 
 function getIslandName(id) {
   if (id === 'uni') return '財寶大學';
+  if (id === 'goal') {
+    const sc = SB.quest && typeof SB.quest.scenario === 'function' ? SB.quest.scenario() : null;
+    return (sc && sc.goal && sc.goal.label) || '人生目標';
+  }
   if (id === 'fx') return '外匯島';
   if (id === 'trust') return '信託島';
   if (SB.DATA && Array.isArray(SB.DATA.islands)) {
@@ -132,6 +215,9 @@ const CSS = `
   box-shadow: var(--shadow-float, 0 4px 20px rgba(0,0,0,.08));
   padding: 4px 14px 4px 4px;
 }
+.m3-back { cursor: pointer; padding: 0 16px 0 10px; height: 40px; gap: 4px; font: inherit; }
+.m3-back:active { transform: scale(.96); }
+.m3-back-ic { font: 700 24px/1 var(--round, PingFang TC, system-ui, sans-serif); color: var(--chb-red, #C82B24); margin-top: -2px; }
 .m3-brand-pup {
   width: 36px;
   height: 36px;
@@ -214,50 +300,107 @@ const CSS = `
 .m3-offer:focus-visible{outline:2px solid #842e27;border-radius:50%;outline-offset:-4px}
 .m3-offer:focus-visible,.m3-offer:hover{font-weight:900}
 .m3-pill {
-  display:none !important;
   position: absolute;
-  transform: translate(-50%, -100%);
-  padding: 4px 10px;
-  background: #ffffff;
-  border: none;
-  border-radius: var(--r-pill, 999px);
-  box-shadow: var(--shadow-float, 0 4px 20px rgba(0,0,0,.08));
-  font: 600 12px/1.2 var(--round, PingFang TC, system-ui, sans-serif);
+  transform: translate(-50%, 0);
+  padding: 2px 7px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(51, 51, 51, 0.08);
+  border-radius: 11px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .09);
+  font: 600 10px/1.2 var(--round, PingFang TC, system-ui, sans-serif);
   color: var(--ink, #333333);
   white-space: nowrap;
   pointer-events: auto;
   cursor: pointer;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 4px;
-  transition: opacity .2s, transform .1s;
+  gap: 1px;
+  transition: opacity .2s, transform .1s, box-shadow .2s;
   user-select: none;
   -webkit-user-select: none;
 }
+.m3-pill[hidden] {
+  display: none !important;
+}
 .m3-pill:hover {
-  transform: translate(-50%, -105%);
+  transform: translate(-50%, -2px);
 }
 .m3-pill.m3-pill-dim {
-  opacity: 0.85;
-  background: rgba(255, 255, 255, 0.9);
+  opacity: 0.9;
+  background: rgba(255, 255, 255, 0.92);
+}
+.m3-pill.m3-pill-is-next {
+  box-shadow: 0 0 0 2px var(--chb-yellow, #FFC72C), 0 4px 12px rgba(0, 0, 0, .14);
+  z-index: 2;
+}
+.m3-pill-row {
+  display: flex;
+  align-items: center;
+  gap: 3px;
 }
 .m3-pill-stat {
   display: inline-flex;
   align-items: center;
-  font-size: 11px;
+  font-size: 10px;
+}
+.m3-pill-quest {
+  font-size: 9.5px;
+  line-height: 1.2;
+  color: #7c5c4b;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.m3-pill-quest.is-done {
+  color: #1f7a6f;
+  font-weight: 700;
+}
+.m3-pill-next {
+  color: var(--chb-red, #D9322B);
+  font-weight: 700;
 }
 .m3-pill-prev-btn {
   border: none;
   border-radius: var(--r-pill, 999px);
   background: var(--chb-yellow, #FFC72C);
-  font: 600 11px var(--round, PingFang TC, system-ui, sans-serif);
-  padding: 2px 8px;
+  font: 600 9.5px/1.1 var(--round, PingFang TC, system-ui, sans-serif);
+  padding: 2px 6px;
   cursor: pointer;
   color: var(--ink, #333333);
   transition: opacity .15s;
 }
 .m3-pill-prev-btn:active {
   opacity: .85;
+}
+
+.m3-quest-banner {
+  position: absolute;
+  top: 104px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 12;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 28px);
+  padding: 8px 16px;
+  border-radius: var(--r-pill, 999px);
+  background: rgba(255, 255, 255, 0.96);
+  border: 1.5px solid var(--chb-yellow, #FFC72C);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .10);
+  font: 700 12.5px/1.2 var(--round, PingFang TC, system-ui, sans-serif);
+  color: var(--ink, #333333);
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: transform .15s, box-shadow .15s;
+}
+.m3-quest-banner[hidden] {
+  display: none !important;
+}
+.m3-quest-banner:active {
+  transform: translateX(-50%) scale(.98);
 }
 
 .m3-rot-btns {
@@ -299,13 +442,19 @@ let highlighted = null, pixelRenderer = null;
 let walkers = null, sea = null, links = [];
 let vessels = [], balloons = [];
 let reefs = [], birds = [], flock = null, nextFlight = 10;
+let routeCurve = null, routeBuoys = [], routeWaypoints = [];
+let captainBoat = null, captainBoatStop = 0, captainBoatSailing = false;
+let nextFlag = null, nextIslandId = null;
+let activeScenarioId = null, currentLandmarkType = null;
+let bannerEl = null, pendingSail = null, sailTimer = null;
+let layoutExtentX = 24, layoutExtentZ = 44;
 const sunkY = WATER_Y - .35;
 const smooth = (a,b,v) => THREE.MathUtils.smoothstep(v,a,b);
 let labelsContainer = null, rotWrapEl = null, hudCoinEl = null;
 let dirty = true, ro = null;
 let animRaf = 0, simT = 0, lastTime = nowSec(), wheelGoal = null;
 let hudNameEl = null, draggingMap = false, settlingPan = false;
-const OVERVIEW_ZOOM = 1.2;
+const OVERVIEW_ZOOM = 1.0;
 const ZOOM_REBOUND = .035;
 
 function limitPan(dt) {
@@ -314,8 +463,10 @@ function limitPan(dt) {
   const cosine = Math.cos(yaw), sine = Math.sin(yaw);
   const across = target.x*cosine-target.z*sine;
   const forward = target.x*sine+target.z*cosine;
-  const limitX = Math.max(0,(ortho.right-ortho.left)/(2*ortho.zoom)-6.5);
-  const limitZ = Math.min(D*1.2,Math.max(0,(ortho.top-ortho.bottom)/(2*ortho.zoom)-5.7)/Math.sin(ISO_EL));
+  const halfW = (ortho.right-ortho.left)/(2*ortho.zoom);
+  const halfD = (ortho.top-ortho.bottom)/(2*ortho.zoom*Math.sin(ISO_EL));
+  const limitX = Math.max(4, layoutExtentX - halfW + 6);
+  const limitZ = Math.max(4, layoutExtentZ - halfD + 10);
   const extra = draggingMap && !SB.REDUCED ? .58/ortho.zoom : 0;
   const dx = THREE.MathUtils.clamp(across,-limitX-extra,limitX+extra)-across;
   const dz = THREE.MathUtils.clamp(forward,-limitZ-extra,limitZ+extra)-forward;
@@ -326,21 +477,35 @@ function limitPan(dt) {
   if (easing === 1) settlingPan = false;
 }
 
-function orthoFrame(cw, ch) {
-  // 依目前方位投影島心，並留出海岸、最高建築及上下方操作鈕的空間。
+function positionBanner() {
+  if (!bannerEl) return;
+  const hudBottom = hudBox ? (hudBox.offsetTop + hudBox.offsetHeight) : 48;
+  bannerEl.style.top = `${hudBottom + 8}px`;
+}
+
+function orthoFrame(cw, ch, targetPositions = null) {
+  // 依目前方位投影島心，並留出海岸、最高建築、頂部列與底部操作鈕的空間。
   const yaw = Math.atan2(ortho.position.x - ctl2.target.x, ortho.position.z - ctl2.target.z);
+  const cos = Math.cos(yaw), sin = Math.sin(yaw);
   let extentX = 0, extentZ = 0;
-  for (const { group, footprint } of islands) {
-    const { x, z } = group.position;
-    const cos = Math.cos(yaw), sin = Math.sin(yaw);
+  for (const s of islands) {
+    if (s.id === 'goal' && !activeScenarioId) continue;
+    const pos = (targetPositions && targetPositions[s.id]) || s.group.position;
+    const { x, z } = pos;
+    const { footprint } = s;
     extentX = Math.max(extentX, Math.abs(x * cos - z * sin) + footprint.x * Math.abs(cos) + footprint.z * Math.abs(sin));
     extentZ = Math.max(extentZ, Math.abs(x * sin + z * cos) + footprint.x * Math.abs(sin) + footprint.z * Math.abs(cos));
   }
-  const sky = extentZ * Math.sin(ISO_EL) + 8;
-  const shore = extentZ * Math.sin(ISO_EL) + 3;
-  const topInset = hudBox.offsetTop + hudBox.offsetHeight + 6;
-  const bottomInset = ch - rotWrapEl.offsetTop + 8;
-  const unit = Math.max(2 * extentX / Math.max(1, cw - 16),
+  layoutExtentX = Math.max(12, extentX);
+  layoutExtentZ = Math.max(12, extentZ);
+  positionBanner();
+  const sky = extentZ * Math.sin(ISO_EL) + 9.5;
+  const shore = extentZ * Math.sin(ISO_EL) + 6.0;
+  const hudBottom = hudBox ? (hudBox.offsetTop + hudBox.offsetHeight) : 48;
+  const bannerBottom = (bannerEl && !bannerEl.hidden) ? (bannerEl.offsetTop + bannerEl.offsetHeight) : 0;
+  const topInset = Math.max(hudBottom, bannerBottom) + 8;
+  const bottomInset = (rotWrapEl && rotWrapEl.offsetTop > 0) ? (ch - rotWrapEl.offsetTop + 12) : 108;
+  const unit = Math.max(2 * extentX / Math.max(1, cw - 28),
     (sky + shore) / Math.max(ch * 0.4, ch - topInset - bottomInset));
   const centerY = (sky - shore + (topInset - bottomInset) * unit) / 2;
   Object.assign(ortho, { left: -cw * unit / 2, right: cw * unit / 2,
@@ -406,6 +571,14 @@ function focus(id) {
 function onIslandClick(id) {
   const island = islandMap[id];
   if (!island) return;
+  if (id === 'goal') {
+    focus(id);
+    const sc = SB.quest && typeof SB.quest.scenario === 'function' ? SB.quest.scenario() : null;
+    if (sc && sc.goal && typeof SB.toast === 'function') {
+      SB.toast(`${sc.goal.label}：${sc.goal.desc}`, sc.icon || '🏁');
+    }
+    return;
+  }
   if (id === 'uni') {
     focus(id);
     if (SB.learn && typeof SB.learn.openUniversity === 'function') {
@@ -429,7 +602,7 @@ function onIslandClick(id) {
 
 function triggerPreview(id) {
   const s = islandMap[id];
-  if (!s || id === 'uni') return;
+  if (!s || id === 'uni' || id === 'goal') return;
   clearTimeout(s.previewTimer);
   s.previewTimer = setTimeout(() => {
     s.previewTimer = null;
@@ -444,23 +617,82 @@ function triggerPreview(id) {
 function updatePillContent(s) {
   if (!s.pillEl) return;
   const id = s.id;
+  const sid = currentScenarioId();
   const isUni = id === 'uni';
+  const isGoal = id === 'goal';
+  const nextId = sid && SB.quest ? SB.quest.next() : null;
+  const isNext = !!(nextId && nextId === id);
+
+  if (isGoal) {
+    const sc = sid && SB.quest ? SB.quest.scenario(sid) : null;
+    s.name = (sc && sc.goal && sc.goal.label) || '人生目標';
+    s.pillEl.hidden = !sc;
+    s.pillEl.classList.toggle('m3-pill-dim', false);
+    s.pillEl.classList.toggle('m3-pill-is-next', isNext);
+    if (!sc) return;
+    const sub = isNext
+      ? '<span class="m3-pill-quest"><span class="m3-pill-next">⚑ 下一站</span></span>'
+      : '<span class="m3-pill-quest">🏁 終點目標</span>';
+    s.pillEl.innerHTML = `<div class="m3-pill-row"><span class="m3-pill-name">${sc.icon || '🏁'} ${s.name}</span></div>${sub}`;
+    return;
+  }
+
   const isPreviewOnly = isPreviewIsland(id);
   const envLv = isUni ? getUniEnvLevel() : getEnvLevel(id);
   const holdLv = isUni ? 2 : (isPreviewOnly ? 0 : getHoldLevel(id));
   const held = isUni ? true : (isPreviewOnly ? false : isHeld(id));
 
   s.pillEl.classList.toggle('m3-pill-dim', !held && !isUni);
+  s.pillEl.classList.toggle('m3-pill-is-next', isNext);
 
+  let topRow = '';
   if (isUni) {
-    s.pillEl.innerHTML = `<span class="m3-pill-name">${s.name}</span><span class="m3-pill-stat">🌿${envLv}</span>`;
+    topRow = `<span class="m3-pill-name">${s.name}</span><span class="m3-pill-stat">🌿${envLv}</span>`;
   } else if (isPreviewOnly) {
-    s.pillEl.innerHTML = `<span class="m3-pill-name">${s.name}</span><button class="m3-pill-prev-btn" data-prev="${id}">預覽</button>`;
+    topRow = `<span class="m3-pill-name">${s.name}</span><button class="m3-pill-prev-btn" data-prev="${id}">預覽</button>`;
   } else if (held) {
-    s.pillEl.innerHTML = `<span class="m3-pill-name">${s.name}</span><span class="m3-pill-stat">🏠${holdLv}</span><span class="m3-pill-stat">🌿${envLv}</span>`;
+    topRow = `<span class="m3-pill-name">${s.name}</span><span class="m3-pill-stat">🏠${holdLv}</span><span class="m3-pill-stat">🌿${envLv}</span>`;
   } else {
-    s.pillEl.innerHTML = `<span class="m3-pill-name">${s.name}</span><span class="m3-pill-stat">🌿${envLv}</span><button class="m3-pill-prev-btn" data-prev="${id}">預覽</button>`;
+    topRow = `<span class="m3-pill-name">${s.name}</span><span class="m3-pill-stat">🌿${envLv}</span><button class="m3-pill-prev-btn" data-prev="${id}">預覽</button>`;
   }
+
+  let questRow = '';
+  if (sid && SB.quest) {
+    if (isUni) {
+      questRow = '<div class="m3-pill-quest">⚓ 起點港</div>';
+    } else {
+      const role = SB.quest.roleOf(id, sid);
+      const status = SB.quest.status(id, sid);
+      const prog = SB.quest.progress(id, sid);
+      const total = SB.quest.route(sid).length || 4;
+      let text = '';
+      if (role === 'main') {
+        const stopNo = SB.quest.stopNo(id, sid);
+        if (status === 'done') text = `主線 ${stopNo}／${total}・✓ 已點亮`;
+        else if (status === 'learning') text = `主線 ${stopNo}／${total}・學習中 ${prog.pct}%`;
+        else text = `主線 ${stopNo}／${total}`;
+      } else {
+        if (status === 'done') text = '支線・✓ 已點亮';
+        else if (status === 'learning') text = `支線・學習中 ${prog.pct}%`;
+        else text = '支線';
+      }
+      const nextBadge = isNext ? ' <span class="m3-pill-next">⚑ 下一站</span>' : '';
+      questRow = `<div class="m3-pill-quest${status === 'done' ? ' is-done' : ''}">${text}${nextBadge}</div>`;
+    }
+  }
+
+  s.pillEl.innerHTML = `<div class="m3-pill-row">${topRow}</div>${questRow}`;
+}
+
+function computeIslandTopY(s) {
+  let maxY = 0.2;
+  for (const slot of ['building', 'garden']) {
+    const m = s[slot];
+    if (!m || !m.isMesh || !m.geometry) continue;
+    if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+    if (m.geometry.boundingBox) maxY = Math.max(maxY, m.geometry.boundingBox.max.y * m.scale.y);
+  }
+  s.topY = maxY;
 }
 
 function replaceModel(island, slot, model, animate) {
@@ -475,6 +707,7 @@ function replaceModel(island, slot, model, animate) {
   pixelRenderer.tag(model, island.outlineId);
   island.group.add(model);
   island[slot] = model;
+  computeIslandTopY(island);
   if (animate && model.isMesh && !SB.REDUCED) {
     const height = model.scale.y;
     model.scale.y = height * .84;
@@ -483,7 +716,27 @@ function replaceModel(island, slot, model, animate) {
 }
 
 function updateIslandVisual(s, popAnimation = false) {
+  if (s.id === 'goal') {
+    const sid = currentScenarioId();
+    const sc = sid && SB.quest ? SB.quest.scenario(sid) : null;
+    const lmType = (sc && sc.goal && sc.goal.landmark) || null;
+    if (lmType && lmType !== currentLandmarkType) {
+      replaceModel(s, 'building', goalLandmark(lmType), popAnimation);
+      currentLandmarkType = lmType;
+    }
+    s.developed = !!sc;
+    s.rising = false;
+    s.elapsed = sc ? 3 : 0;
+    s.group.visible = !!sc;
+    s.hit.visible = false;
+    s.label.hidden = true;
+    s.road.visible = false;
+    updatePillContent(s);
+    dirty = true;
+    return;
+  }
   const campus = s.id === 'uni';
+  const hasScenario = !!currentScenarioId();
   const env = campus ? getUniEnvLevel() : getEnvLevel(s.id);
   const hold = campus ? 1 : (s.previewTimer ? 3 : getHoldLevel(s.id));
   const holdingChanged = hold !== s.hold;
@@ -500,13 +753,17 @@ function updateIslandVisual(s, popAnimation = false) {
     }
     s.hold = hold;
   }
-  if (env !== s.env || holdingChanged) {
-    replaceModel(s, 'garden', landscaping(s.id, env, hold), popAnimation);
+  const showProp = !campus && hasScenario;
+  if (env !== s.env || holdingChanged || s.showProp !== showProp) {
+    replaceModel(s, 'garden', landscaping(s.id, env, hold, showProp), popAnimation);
     s.env = env;
+    s.showProp = showProp;
   }
-  const developed = campus || hold > 0 || env > 0;
+  // D014 不鎖島＋D018 冒險航線：不論有沒有選航線，八座島都浮出水面可自由探索。
+  // 學習狀態改由飽和度、島名標籤與下一站旗子呈現，不再用沉在水下表示「未開發」。
+  const developed = true;
   if (s.developed !== developed) {
-    s.rising = s.developed === false && developed && !SB.REDUCED && !s.previewTimer;
+    s.rising = s.developed === false && developed && !hasScenario && !SB.REDUCED && !s.previewTimer;
     s.developed = developed;
     s.elapsed = s.rising ? 0 : 3;
     s.label.hidden = developed;
@@ -540,9 +797,428 @@ function queueGrow(id) {
 }
 function clearGrow() { pendingGrow.clear(); if (growTimer) { clearInterval(growTimer); growTimer = null; } }
 
+function clearSail() {
+  pendingSail = null;
+  if (sailTimer) { clearInterval(sailTimer); sailTimer = null; }
+  cancelTween('boat_sail');
+  captainBoatSailing = false;
+}
+
+function activeIslands() {
+  return islands.filter((s) => s.id !== 'goal' || !!activeScenarioId);
+}
+
+function rebuildOcean() {
+  if (sea) {
+    scene.remove(sea.mesh);
+    sea.mesh.geometry.dispose();
+    sea.mesh.material.dispose();
+    sea = null;
+  }
+  const list = activeIslands();
+  islands.forEach((s) => { s.seaIndex = -1; });
+  list.forEach((s, idx) => { s.seaIndex = idx; });
+  sea = ocean(list);
+  list.forEach((s, idx) => {
+    sea.shores[idx].w = s.developed ? smooth(.27, 1.98, s.elapsed ?? 3) : 0;
+  });
+  scene.add(sea.mesh);
+}
+
+function targetBoatStop() {
+  if (!activeScenarioId || !SB.quest) return 0;
+  const r = SB.quest.route(activeScenarioId);
+  if (SB.quest.next(activeScenarioId) === 'goal') return r.length + 1;
+  return SB.quest.boatStop(activeScenarioId);
+}
+
+function clearRouteBuoys() {
+  for (const b of routeBuoys) {
+    scene.remove(b.mesh);
+    if (b.mesh.geometry) b.mesh.geometry.dispose();
+  }
+  routeBuoys = [];
+}
+
+function rebuildRoute() {
+  clearRouteBuoys();
+  routeCurve = null;
+  routeWaypoints = [];
+  if (!activeScenarioId || !SB.quest) return;
+  const r = SB.quest.route(activeScenarioId);
+  if (!r || !r.length) return;
+  const stopIds = ['uni', ...r, 'goal'];
+  const pts = [];
+  for (const id of stopIds) {
+    const s = islandMap[id];
+    if (!s) continue;
+    pts.push({ id, s, pos: new THREE.Vector3(s.group.position.x, WATER_Y + .08, s.group.position.z) });
+  }
+  if (pts.length < 2) return;
+  routeWaypoints = pts;
+  routeCurve = new THREE.CatmullRomCurve3(pts.map((w) => w.pos), false, 'centripetal', .5);
+
+  // 找每個停靠站在曲線上的參數 u（以細密取樣定位，確保不偏離）
+  const samples = 240;
+  const sampled = routeCurve.getSpacedPoints(samples);
+  pts.forEach((w) => {
+    let bestI = 0, bestD = Infinity;
+    for (let i = 0; i <= samples; i++) {
+      const d = sampled[i].distanceToSquared(w.pos);
+      if (d < bestD) { bestD = d; bestI = i; }
+    }
+    w.u = bestI / samples;
+  });
+
+  const totalLen = routeCurve.getLength();
+  const count = Math.min(76, Math.max(24, Math.round(totalLen / 1.95)));
+  const passedStop = targetBoatStop();
+  const passedU = pts[Math.min(passedStop, pts.length - 1)]?.u ?? 0;
+  const active = activeIslands();
+  let buoyIdx = 0;
+  for (let i = 1; i < count; i++) {
+    const u = i / count;
+    const pt = routeCurve.getPointAt(u);
+    let inside = false;
+    for (const isl of active) {
+      const clearR = R * isl.group.scale.x + .95;
+      if (Math.hypot(pt.x - isl.group.position.x, pt.z - isl.group.position.z) < clearR) {
+        inside = true;
+        break;
+      }
+    }
+    if (inside) continue;
+    const mesh = routeBuoy(u <= passedU + .001);
+    mesh.position.set(pt.x, WATER_Y + .08, pt.z);
+    pixelRenderer.tag(mesh, BUOY_ID_BASE + buoyIdx);
+    scene.add(mesh);
+    routeBuoys.push({ mesh, baseY: WATER_Y + .08, phase: buoyIdx * .45 });
+    buoyIdx++;
+  }
+}
+
+function dockInfo(stopIdx, outgoing = true) {
+  if (!routeCurve || !routeWaypoints.length) {
+    return { pos: new THREE.Vector3(0, WATER_Y + .09, 0), heading: 0 };
+  }
+  const lastIdx = routeWaypoints.length - 1;
+  const idx = Math.max(0, Math.min(lastIdx, stopIdx));
+  const w = routeWaypoints[idx];
+  if (idx === 0) {
+    // 起點港（財寶大學）正上方偏右的開闊水域，避開第 1 站標籤
+    const off = screenToWorld(1.2, 8.6);
+    const pos = new THREE.Vector3(w.pos.x + off.x, WATER_Y + .09, w.pos.z + off.z);
+    const nextW = routeWaypoints[1];
+    const heading = nextW ? Math.atan2(nextW.pos.x - pos.x, nextW.pos.z - pos.z) : 0;
+    return { pos, heading, u: .04 };
+  }
+  const dir = (idx < lastIdx && outgoing) ? 1 : -1;
+  const clearR = R * w.s.group.scale.x + (idx === lastIdx ? 2.15 : 1.95);
+  const step = .004;
+  let u = w.u;
+  for (let n = 0; n < 80; n++) {
+    const nextU = THREE.MathUtils.clamp(u + dir * step, 0, 1);
+    const pt = routeCurve.getPointAt(nextU);
+    u = nextU;
+    if (Math.hypot(pt.x - w.pos.x, pt.z - w.pos.z) >= clearR || nextU === 0 || nextU === 1) break;
+  }
+  const pos = routeCurve.getPointAt(u);
+  pos.y = WATER_Y + .09;
+  const tan = routeCurve.getTangentAt(u);
+  const heading = Math.atan2(tan.x, tan.z);
+  return { pos, heading, u };
+}
+
+function placeCaptainBoat(stopIdx) {
+  if (!captainBoat) return;
+  if (!activeScenarioId || !routeCurve) {
+    captainBoat.visible = false;
+    captainBoatStop = 0;
+    return;
+  }
+  const info = dockInfo(stopIdx, true);
+  captainBoat.visible = true;
+  captainBoat.position.copy(info.pos);
+  captainBoat.rotation.set(0, info.heading, 0);
+  captainBoat.userData.baseX = info.pos.x;
+  captainBoat.userData.baseZ = info.pos.z;
+  captainBoat.userData.baseHeading = info.heading;
+  captainBoatStop = stopIdx;
+}
+
+function buildSailCurve(fromStop, toStop) {
+  const pts = [];
+  const lastIdx = routeWaypoints.length - 1;
+  const startPos = captainBoat && captainBoat.visible
+    ? captainBoat.position.clone().setY(WATER_Y + .09)
+    : dockInfo(fromStop, true).pos.clone();
+  pts.push(startPos);
+
+  const stepDir = toStop >= fromStop ? 1 : -1;
+  for (let s = fromStop; s !== toStop; s += stepDir) {
+    const next = s + stepDir;
+    const wCurr = routeWaypoints[s];
+    const wNext = routeWaypoints[next];
+    if (!wCurr || !wNext) break;
+    // 加入兩島之間航線中點，確保緊貼 S 形浮標路線航行
+    const midU = (wCurr.u + wNext.u) * .5;
+    const midPt = routeCurve.getPointAt(midU);
+    midPt.y = WATER_Y + .09;
+    pts.push(midPt);
+    // 若下一站不是終點（next < lastIdx），先到進站岸邊再沿島外緣平滑繞到出站停泊點，避免穿過岩壁
+    if (stepDir > 0 && next < lastIdx) {
+      const inDock = dockInfo(next, false);
+      const outDock = dockInfo(next, true);
+      const center = wNext.pos;
+      const vIn = inDock.pos.clone().sub(center).setY(0).normalize();
+      const vOut = outDock.pos.clone().sub(center).setY(0).normalize();
+      const midDir = vIn.clone().add(vOut);
+      if (midDir.lengthSq() < .05) {
+        const perpA = new THREE.Vector3(-vIn.z, 0, vIn.x);
+        const toCenter = center.clone().multiplyScalar(-1).setY(0);
+        midDir.copy(perpA.dot(toCenter) >= 0 ? perpA : perpA.negate());
+      }
+      midDir.normalize();
+      const bypass = center.clone().addScaledVector(midDir, R * wNext.s.group.scale.x + 1.95);
+      bypass.y = WATER_Y + .09;
+      pts.push(inDock.pos.clone(), bypass, outDock.pos.clone());
+    } else {
+      pts.push(dockInfo(next, true).pos.clone());
+    }
+  }
+  return new THREE.CatmullRomCurve3(pts, false, 'centripetal', .5);
+}
+
+function sailCaptainBoat(destStop, celebrateGoal) {
+  if (!captainBoat || !activeScenarioId || !routeCurve) return;
+  cancelTween('boat_sail');
+  const fromStop = captainBoatStop;
+  if (destStop === fromStop) {
+    placeCaptainBoat(destStop);
+    return;
+  }
+  const onArrive = () => {
+    captainBoatSailing = false;
+    placeCaptainBoat(destStop);
+    rebuildRoute();
+    const nextId = SB.quest && typeof SB.quest.next === 'function' ? SB.quest.next(activeScenarioId) : null;
+    if (celebrateGoal || nextId === 'goal') {
+      focus('goal');
+      if (typeof SB.confetti === 'function') SB.confetti();
+    } else if (nextId) {
+      focus(nextId);
+    }
+    dirty = true;
+  };
+  if (SB.REDUCED) {
+    onArrive();
+    return;
+  }
+  const sailCurve = buildSailCurve(fromStop, destStop);
+  captainBoat.visible = true;
+  captainBoatSailing = true;
+  tween(2.5, 0, (p) => {
+    const e = easeInOut(p);
+    const pt = sailCurve.getPointAt(e);
+    const tan = sailCurve.getTangentAt(e);
+    captainBoat.position.set(pt.x, WATER_Y + .09 + .075 * Math.sin(simT * 5.2), pt.z);
+    captainBoat.rotation.y = Math.atan2(tan.x, tan.z);
+    captainBoat.rotation.z = .065 * Math.sin(simT * 4.4);
+    captainBoat.rotation.x = .04 * Math.cos(simT * 3.6);
+    dirty = true;
+  }, onArrive, 'boat_sail');
+}
+
+function queueSail(destStop, celebrateGoal) {
+  pendingSail = { destStop, celebrateGoal };
+  const tryStart = () => {
+    if (mapCovered()) return false;
+    const job = pendingSail;
+    pendingSail = null;
+    if (sailTimer) { clearInterval(sailTimer); sailTimer = null; }
+    if (job) sailCaptainBoat(job.destStop, job.celebrateGoal);
+    return true;
+  };
+  if (tryStart()) return;
+  if (sailTimer) return;
+  sailTimer = setInterval(tryStart, 300);
+}
+
+function repositionEnvironment() {
+  const active = activeIslands();
+  const isClear = (x, z, minIsl = 10.2, minBuoy = 4.2) => {
+    for (const s of active) {
+      if (Math.hypot(x - s.group.position.x, z - s.group.position.z) < minIsl * s.group.scale.x) return false;
+    }
+    for (const b of routeBuoys) {
+      if (Math.hypot(x - b.mesh.position.x, z - b.mesh.position.z) < minBuoy) return false;
+    }
+    return true;
+  };
+
+  // 礁石：環繞目前版面外緣，避開所有島嶼與航線
+  const rxBase = activeScenarioId ? 28 : 26;
+  const rzBase = activeScenarioId ? 56 : 38;
+  reefs.forEach((reef, i) => {
+    const angle = i * 2.399963;
+    const ring = [1.0, 1.14, 1.28, 1.42, 1.56][i % 5];
+    let placed = false;
+    for (let k = 0; k < 6; k++) {
+      const sx = Math.cos(angle + k * .22) * rxBase * (ring + k * .08);
+      const sy = Math.sin(angle + k * .22) * rzBase * (ring + k * .08);
+      const w = screenToWorld(sx, sy);
+      if (isClear(w.x, w.z, 10.5, 5.0)) {
+        reef.mesh.position.set(w.x, reef.height, w.z);
+        reef.mesh.visible = true;
+        placed = true;
+        break;
+      }
+    }
+    if (!placed) reef.mesh.visible = false;
+  });
+
+  // 裝飾帆船與柴犬水上摩托：放在版面外圍安全水域
+  const vesselSlots = activeScenarioId
+    ? [[-18, -36, 1.25], [20, 9, -.7], [-19, 25, .95]]
+    : [[-20, -24, 1.2], [21, -8, -.65], [16, 28, 1.1]];
+  vessels.forEach((v, i) => {
+    const [sx, sy, heading] = vesselSlots[i] || [20, 0, 0];
+    const w = screenToWorld(sx, sy);
+    v.x = w.x;
+    v.z = w.z;
+    v.heading = heading;
+  });
+
+  // 優惠氣球：放在畫面左右不遮主線島的空中
+  const balloonSlots = activeScenarioId
+    ? [[-15, -35, 13.8], [15, 11, 14.6]]
+    : [[-10, 11, 14.3], [12, -10, 15.0]];
+  balloons.forEach((b, i) => {
+    const [sx, sy, y] = balloonSlots[i] || [0, 0, 14.5];
+    const w = screenToWorld(sx, sy);
+    b.x = w.x;
+    b.z = w.z;
+    b.y = y;
+  });
+}
+
+function syncQuestVisuals() {
+  const sid = currentScenarioId();
+  if (bannerEl) bannerEl.hidden = !!sid;
+  positionBanner();
+  nextIslandId = sid && SB.quest ? SB.quest.next(sid) : null;
+  for (const s of islands) {
+    let sat = 1;
+    if (sid && SB.quest && s.id !== 'uni' && s.id !== 'goal') {
+      const status = SB.quest.status(s.id, sid);
+      if (status === 'done') sat = 1;
+      else if (status === 'learning') {
+        const p = SB.quest.progress(s.id, sid);
+        sat = .35 + .65 * (p.total ? p.steps / p.total : 0);
+      } else {
+        sat = .22;
+      }
+    }
+    pixelRenderer.setSaturation(s.outlineId, sat);
+    updatePillContent(s);
+  }
+  dirty = true;
+}
+
+function onScenarioChange(nextSid, animate = true) {
+  cancelTween('layout');
+  clearSail();
+  activeScenarioId = nextSid || null;
+  const targets = layoutFor(activeScenarioId);
+
+  // 更新目標島狀態與地標
+  const goalIsl = islandMap.goal;
+  if (goalIsl) {
+    updateIslandVisual(goalIsl, false);
+    if (activeScenarioId && !goalIsl.wasActive) {
+      goalIsl.group.position.set(targets.goal.x, 0, targets.goal.z);
+      goalIsl.hit.position.set(targets.goal.x, WATER_Y, targets.goal.z);
+    }
+    goalIsl.wasActive = !!activeScenarioId;
+  }
+
+  // 更新其他島嶼視覺（情境啟用時讓全島浮出水面、顯示主題小物件）
+  for (const s of islands) {
+    if (s.id !== 'goal') updateIslandVisual(s, false);
+  }
+  syncQuestVisuals();
+
+  const finishLayout = () => {
+    for (const s of islands) {
+      const dst = targets[s.id];
+      if (!dst) continue;
+      s.group.position.x = dst.x;
+      s.group.position.z = dst.z;
+      s.hit.position.set(dst.x, WATER_Y, dst.z);
+      // 強制 walkers 在靜止模式或切換後立刻重算矩陣
+      s.crew = -1;
+    }
+    rebuildOcean();
+    rebuildRoute();
+    repositionEnvironment();
+    placeCaptainBoat(targetBoatStop());
+    syncQuestVisuals();
+    if (wrapEl) orthoFrame(wrapEl.clientWidth || 390, wrapEl.clientHeight || 700);
+    flyToOverview();
+    dirty = true;
+  };
+
+  if (!animate || SB.REDUCED) {
+    finishLayout();
+    return;
+  }
+
+  // 動畫期間先收起舊航線與船，完成後重建
+  clearRouteBuoys();
+  if (captainBoat) captainBoat.visible = false;
+  if (wrapEl) orthoFrame(wrapEl.clientWidth || 390, wrapEl.clientHeight || 700, targets);
+  flyToOverview();
+
+  const starts = {};
+  for (const s of islands) {
+    starts[s.id] = { x: s.group.position.x, z: s.group.position.z };
+  }
+  tween(1.2, 0, (p) => {
+    const e = easeInOut(p);
+    for (const s of islands) {
+      const a = starts[s.id], b = targets[s.id];
+      if (!a || !b) continue;
+      const x = THREE.MathUtils.lerp(a.x, b.x, e);
+      const z = THREE.MathUtils.lerp(a.z, b.z, e);
+      s.group.position.x = x;
+      s.group.position.z = z;
+      s.hit.position.set(x, WATER_Y, z);
+      if (sea && s.seaIndex >= 0 && sea.shores[s.seaIndex]) {
+        sea.shores[s.seaIndex].x = x;
+        sea.shores[s.seaIndex].y = z;
+      }
+    }
+    dirty = true;
+  }, finishLayout, 'layout');
+}
+
 function refresh() {
   clearGrow();
+  const sid = currentScenarioId();
+  if (sid !== activeScenarioId) {
+    onScenarioChange(sid, false);
+    renderHud();
+    return;
+  }
   islands.forEach((s) => updateIslandVisual(s, false));
+  syncQuestVisuals();
+  if (!captainBoatSailing) {
+    rebuildRoute();
+    placeCaptainBoat(targetBoatStop());
+  }
+  if (wrapEl && wrapEl.clientWidth > 0 && wrapEl.clientHeight > 0) {
+    orthoFrame(wrapEl.clientWidth, wrapEl.clientHeight);
+  }
   renderHud();
   dirty = true;
 }
@@ -563,6 +1239,13 @@ function setupScene() {
   scene = new THREE.Scene();
   scene.background = new THREE.Color(0xfff3ee);
   links = [];
+  routeBuoys = [];
+  routeCurve = null;
+  routeWaypoints = [];
+  currentLandmarkType = null;
+  activeScenarioId = currentScenarioId();
+  const initialLayout = layoutFor(activeScenarioId);
+
   const hitShape = new THREE.CircleGeometry(R,6,Math.PI/2).rotateX(-Math.PI/2);
   const hitMat = new THREE.MeshBasicMaterial({visible:false});
   islandRoot = new THREE.Group();
@@ -571,9 +1254,11 @@ function setupScene() {
   const floor = islandFloor();
   islands = DEFS.map((d,index) => {
     const outlineId = index + 1;
-    const group = new THREE.Group(), angle = d.a * DEG;
-    group.position.set(Math.sin(angle) * D * d.r, 0, Math.cos(angle) * D * d.r);
+    const group = new THREE.Group();
+    const pos = initialLayout[d.id] || { x: 0, z: 0 };
+    group.position.set(pos.x, 0, pos.z);
     if (d.id === 'uni') group.scale.setScalar(1.36);
+    else if (d.id === 'goal') group.scale.setScalar(1.12);
     group.userData.islandId = d.id;
     const glow = shoreGlow(R);
     const road = plaza();
@@ -601,66 +1286,53 @@ function setupScene() {
     labelsContainer.appendChild(pillEl);
     const reach = R * 1.08 * group.scale.x;
     return { id: d.id, outlineId, name: getIslandName(d.id), def: d, group, glow, pillEl, road, pier, hit, label,
+      topY: .4, seaIndex: -1, wasActive: d.id === 'goal' ? !!activeScenarioId : true,
       footprint: { x: reach * .866, z: reach } };
   });
   islandMap = Object.fromEntries(islands.map(s => [s.id, s]));
-  sea=ocean(islands);
-  scene.add(sea.mesh);
-  // Connect neighbouring quays, including the two outer districts.
-  let stoneId = islands.length;
-  for (const [i, a] of islands.entries()) {
-    for (const b of islands.slice(i + 1)) {
-      const start = a.group.position, end = b.group.position;
-      const length = start.distanceTo(end);
-      if (length > D + .01) continue;
-      const direction = end.clone().sub(start).normalize();
-      const pierA = start.clone().addScaledVector(direction, 4.55 * a.group.scale.x);
-      const pierB = end.clone().addScaledVector(direction, -4.55 * b.group.scale.x);
-      const types = ['box', 'hex', 'slab'];
-      const pattern = (a.outlineId * 3 + b.outlineId * 5) % 7;
-      const count = 2 + pattern % 3;
-      const stones = [];
-      for (let i = 0; i < count; i++) {
-        const variant = (pattern + i) % types.length;
-        const length = pierA.distanceTo(pierB) / count * [.61,.73,.55][variant];
-        const stone = steppingStone(length, [.80,1.15,.98][variant], types[variant]);
-        pixelRenderer.tag(stone, ++stoneId);
-        stone.position.lerpVectors(pierA,pierB,(i+.5)/count);
-        stone.rotation.y=Math.atan2(direction.x,direction.z)+(variant-1)*.12;
-        scene.add(stone); stones.push(stone);
-      }
-      links.push({a,b,stones});
-    }
-  }
+  rebuildOcean();
+
   const islet = rockyIslet();
   reefs = [];
   for (let i=0;i<19;i++) {
     const angle = i*2.399963;
-    const radius = [29,34,40,47,54][i%5];
     const scale = [.46,1.12,.66,1.36,.84,.55][i%6];
     const rock = islet.clone();
-    rock.position.set(Math.sin(angle)*radius,WATER_Y+.27*scale,Math.cos(angle)*radius);
+    rock.position.set(0, WATER_Y+.27*scale, 0);
     rock.rotation.y = angle+.38;
     rock.scale.set(scale,scale*(.56+i%3*.18),scale);
-    pixelRenderer.tag(rock,++stoneId);
+    pixelRenderer.tag(rock, REEF_ID_BASE + i);
     scene.add(rock);
     reefs.push({mesh:rock, height:rock.position.y, phase:angle});
   }
   vessels = [
     { mesh:sailboat(), x:-8, z:22, heading:1.57, travel:1.25, phase:0 },
     { mesh:sailboat(), x:18, z:-8, heading:-.6, travel:1.65, phase:2 },
-    { mesh:shibaJetSki(), x:6.9, z:-22, heading:1.23, travel:2.9, phase:.5 },
+    { mesh:shibaJetSki(), x:6.9, z:-22, heading:1.23, travel:2.4, phase:.5 },
   ];
-  for (const vessel of vessels) {
-    pixelRenderer.tag(vessel.mesh, ++stoneId);
+  vessels.forEach((vessel, idx) => {
+    pixelRenderer.tag(vessel.mesh, VESSEL_ID_BASE + idx);
     scene.add(vessel.mesh);
-  }
+  });
+
+  // 柴犬船長小船與下一站彈跳旗子
+  captainBoat = shibaCaptainBoat();
+  captainBoat.scale.setScalar(1.18);
+  pixelRenderer.tag(captainBoat, CAPTAIN_BOAT_ID);
+  captainBoat.visible = false;
+  scene.add(captainBoat);
+
+  nextFlag = questFlag();
+  pixelRenderer.tag(nextFlag, FLAG_ID);
+  nextFlag.visible = false;
+  scene.add(nextFlag);
+
   balloons = [
     { x:-8, z:6, y:14.3, stripe:0xf88e83, base:0xcc4d48, title:'行動支付回饋', detail:'模擬活動期間，首次用 e 財寶完成一筆行動支付，可領 50 點體驗點數。' },
     { x:11.6, z:-9, y:15.2, stripe:0x82bbc8, base:0x357f92, title:'數位帳戶轉帳優惠', detail:'模擬活動期間，每月提供 3 次跨行轉帳手續費折抵。' },
-  ].map(offer => {
+  ].map((offer, idx) => {
     const mesh = offerBalloon(offer.stripe,offer.base);
-    pixelRenderer.tag(mesh, ++stoneId);
+    pixelRenderer.tag(mesh, BALLOON_ID_BASE + idx);
     scene.add(mesh);
     const button = SB.h('button', { type:'button', class:'m3-offer',
       'aria-label':`銀行優惠：${offer.title}`, onclick:() => SB.modal({
@@ -675,13 +1347,17 @@ function setupScene() {
   flock = null; nextFlight = 10;
   birds = Array.from({length:3},(_,index)=>{
     const bird=seabird();
-    const id=++stoneId;
+    const id=BIRD_ID_BASE + index;
     bird.group.traverse(mesh=>pixelRenderer.tag(mesh,id));
     bird.group.visible=false;
     bird.group.scale.setScalar(1.12-.09*index);
     scene.add(bird.group);
     return bird;
   });
+
+  rebuildRoute();
+  repositionEnvironment();
+  placeCaptainBoat(targetBoatStop());
 }
 
 // Only an emerging model gets a private fading material; steady districts share paint.
@@ -704,22 +1380,32 @@ function reveal(model,alpha) {
   }
 }
 
+const GLOW_HOVER_TINT = new THREE.Color(0xffab67);
+const GLOW_NEXT_TINT = new THREE.Color(0xff7a1a);
+
 function updateAnims(t, dt) {
   const motionTime = SB.REDUCED ? 0 : t;
   sea.time.value = motionTime;
   for (const [i,s] of islands.entries()) {
+    if (s.id === 'goal' && !activeScenarioId) {
+      s.group.visible = false;
+      s.hit.visible = false;
+      continue;
+    }
     if (s.rising && !mapCovered()) {
       s.elapsed = Math.min(3,s.elapsed+dt);
       s.rising = s.elapsed < 3;
     }
     const p = s.elapsed, up = s.developed ? smooth(.27,1.98,p) : 0;
-    s.hit.visible = !s.developed || (s.rising && up < .3);
+    s.hit.visible = s.id !== 'goal' && (!s.developed || (s.rising && up < .3));
     const settle = .075*Math.sin(Math.PI*smooth(1.63,2.28,p));
     const bob = SB.REDUCED ? 0 : .067*Math.sin(t*(.82+i%3*.08)+i*.91)*smooth(2.28,3,p);
     s.group.position.y = THREE.MathUtils.lerp(sunkY,0,up) + (s.developed ? settle+bob : 0);
     s.group.visible = s.developed && up > 0;
-    sea.shores[i].w=up;
-    sea.pulses[i]=s.rising ? Math.min(1,p/2.5) : 0;
+    if (s.seaIndex >= 0 && sea.shores[s.seaIndex]) {
+      sea.shores[s.seaIndex].w = up;
+      sea.pulses[s.seaIndex] = s.rising ? Math.min(1, p / 2.5) : 0;
+    }
     const gardenAlpha = smooth(1.93,2.36,p), houseAlpha=smooth(2.23,2.94,p);
     reveal(s.garden,gardenAlpha);
     reveal(s.building,houseAlpha);
@@ -728,23 +1414,43 @@ function updateAnims(t, dt) {
       s.beam.position.y = s.beam.userData.lampHeight * s.building.scale.y;
       s.beam.rotation.y = -motionTime*.72-.64;
     }
-    const crew = s.developed && houseAlpha >= 1 ? Math.min(2,s.hold) : 0;
-    if (crew !== s.crew) { walkers?.setCrew(s.id,crew); s.crew=crew; }
+    if (s.id !== 'goal') {
+      const crew = s.developed && houseAlpha >= 1 ? Math.min(2,s.hold) : 0;
+      if (crew !== s.crew) { walkers?.setCrew(s.id,crew); s.crew=crew; }
+    }
     const opacity = s.glow.material.uniforms.opacity;
-    const target = s === highlighted || s.touchGlowUntil > lastTime ? .48 : 0;
+    const isNext = !!(nextIslandId && s.id === nextIslandId && activeScenarioId);
+    const hoverGlow = s === highlighted || s.touchGlowUntil > lastTime;
+    const pulseGlow = isNext ? (SB.REDUCED ? .82 : .55 + .40 * (.5 + .5 * Math.sin(t * 3.4))) : 0;
+    s.glow.material.uniforms.tint.value.copy(isNext ? GLOW_NEXT_TINT : GLOW_HOVER_TINT);
+    s.glow.scale.setScalar(isNext ? 1.15 : 1.0);
+    const target = hoverGlow ? Math.max(.62, pulseGlow) : pulseGlow;
     opacity.value = SB.REDUCED ? target : THREE.MathUtils.damp(opacity.value,target,target?12:9,dt);
     s.glow.visible = opacity.value>.006;
     if (!s.developed) s.label.style.opacity = (.64+opacity.value*.6).toFixed(2);
   }
-  for(const {a,b,stones} of links) {
-    const latest = a.elapsed <= b.elapsed ? a : b;
-    stones.forEach((stone,i) => {
-      const order=latest===a ? stones.length-1-i : i;
-      const p=smooth(1.56+order*.19,2.34+order*.19,latest.elapsed);
-      stone.visible = a.developed && b.developed && p>0;
-      const shoreHeight=THREE.MathUtils.lerp(a.group.position.y,b.group.position.y,(i+.5)/stones.length);
-      stone.position.y = THREE.MathUtils.lerp(sunkY,-.04+shoreHeight,p);
-    });
+  for (const b of routeBuoys) {
+    b.mesh.position.y = b.baseY + (SB.REDUCED ? 0 : .055 * Math.sin(motionTime * 2.1 + b.phase));
+  }
+  if (captainBoat && captainBoat.visible && !captainBoatSailing) {
+    captainBoat.position.y = WATER_Y + .09 + (SB.REDUCED ? 0 : .065 * Math.sin(motionTime * 1.9));
+    captainBoat.rotation.z = SB.REDUCED ? 0 : .04 * Math.sin(motionTime * 1.4);
+  }
+  if (nextFlag) {
+    const targetIsl = activeScenarioId && nextIslandId ? islandMap[nextIslandId] : null;
+    if (targetIsl && targetIsl.group.visible) {
+      const bounce = SB.REDUCED ? 0 : .55 * Math.abs(Math.sin(t * 3.4));
+      const baseH = (targetIsl.topY || .4) * targetIsl.group.scale.y;
+      nextFlag.visible = true;
+      nextFlag.position.set(
+        targetIsl.group.position.x,
+        targetIsl.group.position.y + baseH + .45 + bounce,
+        targetIsl.group.position.z
+      );
+      nextFlag.rotation.y = START_YAW + (SB.REDUCED ? 0 : .18 * Math.sin(t * 2.6));
+    } else {
+      nextFlag.visible = false;
+    }
   }
   for (const {mesh,x,z,heading,travel,phase} of vessels) {
     const progress = Math.sin(motionTime*.33+phase);
@@ -791,14 +1497,32 @@ function updateLabels() {
   if (!wrapEl || !labelsContainer) return;
   const cw = wrapEl.clientWidth || 390;
   const ch = wrapEl.clientHeight || 700;
+  const hudBottom = hudBox ? (hudBox.offsetTop + hudBox.offsetHeight) : 48;
   for (const s of islands) {
-    if (s.developed) continue;
-    _p.copy(s.hit.position);
+    if (s.id === 'goal' && !activeScenarioId) {
+      s.pillEl.hidden = true;
+      continue;
+    }
+    if (!s.developed) {
+      _p.copy(s.hit.position);
+      _p.project(ortho);
+      const screenX = ((_p.x + 1) / 2) * cw;
+      const screenY = ((1 - _p.y) / 2) * ch;
+      s.label.style.left = `${screenX.toFixed(1)}px`;
+      s.label.style.top = `${screenY.toFixed(1)}px`;
+    }
+    _p.set(s.group.position.x, WATER_Y + .25, s.group.position.z);
     _p.project(ortho);
-    const screenX = ((_p.x + 1) / 2) * cw;
-    const screenY = ((1 - _p.y) / 2) * ch;
-    s.label.style.left = `${screenX.toFixed(1)}px`;
-    s.label.style.top = `${screenY.toFixed(1)}px`;
+    const px = ((_p.x + 1) / 2) * cw;
+    const py = ((1 - _p.y) / 2) * ch + 9;
+    const offscreen = Math.abs(_p.z) > 1 || px < -36 || px > cw + 36 || py < hudBottom || py > ch - 52;
+    s.pillEl.hidden = offscreen;
+    if (!offscreen) {
+      const halfW = Math.min(cw * .45, (s.pillEl.offsetWidth || 88) * .5 + 6);
+      const clampedX = THREE.MathUtils.clamp(px, halfW, cw - halfW);
+      s.pillEl.style.left = `${clampedX.toFixed(1)}px`;
+      s.pillEl.style.top = `${py.toFixed(1)}px`;
+    }
   }
   for (const {mesh,button} of balloons) {
     _p.copy(mesh.position);
@@ -806,7 +1530,7 @@ function updateLabels() {
     _p.project(ortho);
     const x = (_p.x + 1) * cw / 2;
     const y = (1 - _p.y) * ch / 2;
-    button.hidden = x < 19 || x > cw-19 || y < hudBox.offsetHeight+16 || y > ch-52 || Math.abs(_p.z)>1;
+    button.hidden = x < 19 || x > cw-19 || y < hudBottom+16 || y > ch-52 || Math.abs(_p.z)>1;
     button.style.left = `${x.toFixed(1)}px`;
     button.style.top = `${y.toFixed(1)}px`;
   }
@@ -958,18 +1682,21 @@ function bindInteractions() {
 }
 
 /* ============================================================
-   HUD 建立（柴寶頭像、標題「柴寶島」、柴寶幣、「我的成長」）
+   HUD 建立（返回主頁、柴寶幣、「我的成長」）
    ============================================================ */
 function buildHud(hudEl) {
   if (!hudEl) return;
   hudEl.innerHTML = '';
   const coins = SB.state && SB.state.coins != null ? SB.state.coins : 0;
-  const pupImg = typeof SB.img === 'function' ? SB.img('shiba-head', '柴寶') : '🐶';
 
-  hudNameEl = SB.h('span', { class: 'm3-brand-t' });
-  const brand = SB.h('div', { class: 'm3-brand' },
-    SB.h('span', { class: 'm3-brand-pup' }, pupImg),
-    hudNameEl
+  // 左上角改為「返回主頁」按鈕（原本的頭貼＋名字在群島裡不重要）
+  hudNameEl = null;
+  const brand = SB.h('button', {
+    type: 'button', class: 'm3-brand m3-back', 'aria-label': '返回我的主頁',
+    onclick: () => { if (SB.homeHub && typeof SB.homeHub.setMode === 'function') SB.homeHub.setMode('hub'); }
+  },
+    SB.h('span', { class: 'm3-back-ic', 'aria-hidden': 'true' }, '‹'),
+    SB.h('span', { class: 'm3-brand-t' }, '主頁')
   );
 
   hudCoinEl = SB.h('b', { class: 'm3-coin-num' }, typeof SB.fmt === 'function' ? SB.fmt(coins) : String(coins));
@@ -1059,6 +1786,26 @@ function bindEvents() {
       flyToOverview();
     }
   });
+
+  SB.on('quest', (data) => {
+    if (!data) return;
+    if (data.type === 'scenario') {
+      onScenarioChange(data.scenario, true);
+      return;
+    }
+    if (data.type === 'step') {
+      syncQuestVisuals();
+      if (data.justDone && data.scenario && data.scenario === activeScenarioId) {
+        const destStop = targetBoatStop();
+        const isGoal = !!(SB.quest && SB.quest.next(activeScenarioId) === 'goal');
+        if (destStop > captainBoatStop) {
+          queueSail(destStop, isGoal);
+        } else {
+          rebuildRoute();
+        }
+      }
+    }
+  });
 }
 
 /* ============================================================
@@ -1079,6 +1826,17 @@ function init(mapWrapEl, hudEl) {
   labelsContainer = document.createElement('div');
   labelsContainer.className = 'm3-labels';
   wrapEl.appendChild(labelsContainer);
+
+  // 未選情境時顯示的頂部理財馬拉松橫幅
+  bannerEl = SB.h('button', {
+    type: 'button',
+    class: 'm3-quest-banner',
+    onclick: (e) => {
+      e.stopPropagation();
+      if (SB.marathon && typeof SB.marathon.open === 'function') SB.marathon.open();
+    },
+  }, '🧭 選擇理財馬拉松，畫出你的航線 ›');
+  wrapEl.appendChild(bannerEl);
 
   // 建立左右視角旋轉按鈕
   rotWrapEl = SB.h('div', { class: 'm3-rot-btns' },

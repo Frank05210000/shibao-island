@@ -36,6 +36,23 @@ span.pn-art{font-size:76px}
 .pn-dual-bar.hold i{background:var(--chb-yellow,#FFC72C)}
 .pn-dual-bar.env i{background:var(--chb-red,#D9322B)}
 
+/* quest card */
+.pn-quest{margin:0 0 12px;padding:16px;background:var(--card,#fff);border:1.5px solid var(--border-1,#E3E8EF);border-radius:var(--r-card,28px);box-shadow:var(--shadow-float,0 4px 20px rgba(0,0,0,.08));display:flex;flex-direction:column;gap:10px}
+.pn-q-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pn-q-sc{display:inline-flex;align-items:center;gap:6px;font:700 13.5px/1.3 var(--round);color:var(--ink,#333)}
+.pn-q-badges{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pn-q-role{padding:3px 9px;border-radius:var(--r-pill,999px);font:700 11.5px var(--round);background:var(--p-sky,#E2EEFA);color:#1D4ED8;white-space:nowrap}
+.pn-q-role.main{background:var(--chb-red-soft,#FDECEB);color:var(--chb-red,#C82B24)}
+.pn-q-next{padding:3px 9px;border-radius:var(--r-pill,999px);font:700 11.5px var(--round);background:var(--chb-yellow,#FFC72C);color:var(--ink,#333);white-space:nowrap}
+.pn-q-title{font:700 16px/1.35 var(--round);color:var(--ink,#333)}
+.pn-q-prog{display:flex;align-items:center;gap:10px}
+.pn-q-bar{flex:1;height:8px;border-radius:var(--r-pill,999px);background:var(--pill,#ECECEC);overflow:hidden}
+.pn-q-bar i{display:block;height:100%;border-radius:var(--r-pill,999px);background:var(--chb-red,#C82B24);transition:width .35s ease}
+.pn-q-bar.done i{background:#1F7A6F}
+.pn-q-step{font:700 12px var(--num);color:var(--ink-2,#666);white-space:nowrap}
+.pn-q-empty{margin:0;font:500 13.5px/1.55 var(--round);color:var(--ink-2,#666)}
+.pn-q-btn{min-height:46px;padding:10px 16px;font-size:14.5px;width:100%}
+
 
 /* conditions section */
 .pn-cond-sec{margin:12px 0 6px}
@@ -134,6 +151,52 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
           h('span', { class: 'lv' + (el === 3 ? ' full' : '') }, `Lv ${el}/3・${envLabels[el] || ''}`)),
         h('div', { class: 'pn-dual-bar env', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 3, 'aria-valuenow': el },
           h('i', { style: { width: (el / 3) * 100 + '%' } }))));
+  }
+
+  function questPart(id) {
+    if (!SB.quest) return h('div', { style: 'display:none' });
+    const sid = SB.quest.scenarioId();
+    if (!sid) {
+      return h('div', { class: 'sb-card pn-quest' },
+        h('div', { class: 'pn-q-top' },
+          h('span', { class: 'pn-q-sc' }, '🧭 本次冒險')),
+        h('p', { class: 'pn-q-empty' }, '選擇理財馬拉松，開啟這座島的情境任務'),
+        h('button', {
+          type: 'button',
+          class: 'sb-btn pn-q-btn',
+          onclick: () => SB.questPlayer && SB.questPlayer.pickScenario(() => SB.questPlayer.open(id))
+        }, '選擇理財馬拉松 ›'));
+    }
+
+    const sc = SB.quest.scenario(sid) || { icon: '🧭', name: sid, route: [] };
+    const role = SB.quest.roleOf(id, sid);
+    const stopNo = SB.quest.stopNo(id, sid);
+    const routeLen = (sc.route && sc.route.length) || 4;
+    const mod = SB.quest.module(id, sid);
+    const prog = SB.quest.progress(id, sid);
+    const status = SB.quest.status(id, sid);
+    const isNext = SB.quest.next(sid) === id;
+
+    const roleText = role === 'main' ? `主線第 ${stopNo}／${routeLen} 站` : '支線任務';
+    const btnText = status === 'done' ? '✓ 已點亮・複習' : status === 'learning' ? '繼續任務' : '開始任務';
+    const btnCls = status === 'done' ? 'sb-btn mint pn-q-btn' : 'sb-btn pn-q-btn';
+
+    return h('div', { class: 'sb-card pn-quest' },
+      h('div', { class: 'pn-q-top' },
+        h('span', { class: 'pn-q-sc' }, `🧭 本次冒險・${sc.icon || ''} ${sc.name}`),
+        h('span', { class: 'pn-q-badges' },
+          h('span', { class: 'pn-q-role' + (role === 'main' ? ' main' : '') }, roleText),
+          isNext ? h('span', { class: 'pn-q-next' }, '下一站') : null)),
+      h('div', { class: 'pn-q-title' }, (mod && mod.title) || '情境學習任務'),
+      h('div', { class: 'pn-q-prog' },
+        h('div', { class: 'pn-q-bar' + (prog.done ? ' done' : ''), role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': prog.total, 'aria-valuenow': prog.steps },
+          h('i', { style: { width: prog.pct + '%' } })),
+        h('span', { class: 'pn-q-step' }, `${prog.steps}／${prog.total} 步`)),
+      h('button', {
+        type: 'button',
+        class: btnCls,
+        onclick: () => SB.questPlayer && SB.questPlayer.open(id)
+      }, btnText));
   }
 
   function updateServiceButton(button, id) {
@@ -501,6 +564,10 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
     parts.dual = dualBarPart(id);
     root.append(parts.dual);
 
+    // 本次冒險
+    parts.quest = questPart(id);
+    root.append(parts.quest);
+
     if (d.intro) root.append(h('div', { class: 'pn-say' }, SB.img('shiba-wave', '柴寶'), h('p', null, d.intro)));
 
     root.append(h('div', { class: 'pn-sec' }, '圖解 4 步驟', h('span', { class: 'sb-chip' }, '柴寶示範')));
@@ -522,6 +589,7 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
     const { id, parts, d } = cur;
 
     const nd = dualBarPart(id); parts.dual.replaceWith(nd); parts.dual = nd;
+    if (parts.quest) { const nq = questPart(id); parts.quest.replaceWith(nq); parts.quest = nq; }
     updateServiceButton(parts.service, id);
     const nc = conditionsPart(id, d); parts.conditions.replaceWith(nc); parts.conditions = nc;
     const nr = readPart(id, d); parts.read.replaceWith(nr); parts.read = nr;
@@ -574,5 +642,6 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
   SB.on && SB.on('progress', rerender);
   SB.on && SB.on('holding', rerender);
   SB.on && SB.on('account', rerender);
+  SB.on && SB.on('quest', rerender);
   SB.on && SB.on('reset', () => { if (cur) SB.closeSheet(); });
 })();

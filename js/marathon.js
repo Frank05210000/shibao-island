@@ -4328,6 +4328,7 @@
               <span>新增另一個馬拉松存錢計畫</span>
             </button>
           </div>
+          <div class="mrp-pc-slot" id="mrp-pc-slot"></div>
         </div>
 
         <!-- Tab 2: Reference Other People's Plans (4 Cards) -->
@@ -4767,6 +4768,16 @@
     });
   }
 
+  // 「我的馬拉松」分頁底部：AI 財務規劃工作台（含個人化分析與服務推薦開關，見 js/planning-cards.js）
+  function renderPlanningCards() {
+    const slot = document.getElementById('mrp-pc-slot');
+    if (!slot || !SB.planningCards || typeof SB.planningCards.render !== 'function') return;
+    slot.replaceChildren(SB.planningCards.render());
+  }
+  if (typeof SB.on === 'function') {
+    ['consent', 'planner', 'quest', 'reset'].forEach((ev) => SB.on(ev, renderPlanningCards));
+  }
+
   function openPlanner(referencePlanId) {
     const host = document.getElementById('bk-marathon');
     if (!host) return;
@@ -4782,6 +4793,7 @@
     }
     overlay.hidden = false;
     renderSavedGoalPlans(overlay);
+    renderPlanningCards();
     if (referencePlanId) {
       const tab = overlay.querySelector('[data-mrp-tab="templates"]');
       if (tab) tab.click();
@@ -5816,6 +5828,24 @@
         <p class="mr-disclaimer">以上收支與積木試算僅供個人理財馬拉松規劃使用，資料保留於本機，不代表實際扣款或銀行核貸承諾。</p>
       </div>
     `;
+  }
+
+  // 儲存計畫後，依計畫或自訂目標文字切換 RPG 冒險情境；判斷不出來就請使用者自己選
+  function bindQuestScenario(planId, title) {
+    if (!SB.quest || typeof SB.setQuestScenario !== 'function') return;
+    const sc = SB.quest.scenarioForPlan(planId) || SB.quest.classifyGoal(title);
+    const announce = (id) => {
+      const s = SB.quest.scenario(id);
+      if (s && typeof SB.toast === 'function') {
+        setTimeout(() => SB.toast(`已畫出「${s.short}」冒險航線，到地圖看看下一站吧`, '⛵'), 1200);
+      }
+    };
+    if (sc) {
+      SB.setQuestScenario(sc, 'marathon');
+      announce(sc);
+    } else if (SB.questPlayer && typeof SB.questPlayer.pickScenario === 'function') {
+      setTimeout(() => SB.questPlayer.pickScenario(() => announce(SB.quest.scenarioId())), 900);
+    }
   }
 
   function openPlanWorkflow(planId, mode, opts) {
@@ -6897,6 +6927,7 @@
         }
 
         window.dispatchEvent(new CustomEvent('sb:marathon-updated', { detail: record }));
+        bindQuestScenario(cfg.id, planTitle);
 
         closeStudentPlan();
         openPlanner();

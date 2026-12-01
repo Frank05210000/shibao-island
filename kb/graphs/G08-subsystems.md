@@ -22,7 +22,7 @@ flowchart TB
     direction LR
     S1["S1 群島地圖<br/><small>map.js・map3d.js・city-models.js・pixel-renderer.js・walkers.js</small>"]
     S2["S2 島嶼頁<br/><small>panel.js</small>"]
-    S3["S3 學習與適性<br/><small>learn.js 第 1–3 段</small>"]
+    S3["S3 學習與適性<br/><small>learn.js 第 1–3 段・RPG 冒險 js/quest/quest.js、js/quest/module-player.js</small>"]
     S4["S4 成長與獎勵（畫面）<br/><small>learn.js 第 4–6 段</small>"]
     S5["S5 小遊戲 ×6<br/><small>games/*.js</small>"]
     S6["S6 示範與銀行端<br/><small>demo.js、ai/*.js</small>"]
@@ -37,7 +37,7 @@ flowchart TB
     REG["遊戲註冊<br/>registerGame"]
   end
 
-  S7[("S7 內容資料<br/><small>data.js：8 島、題庫、任務、問卷</small>")]
+  S7[("S7 內容資料<br/><small>data.js：8 島、題庫、任務、問卷<br/>js/quest/registry.js、js/quest/scenarios.js：情境與航線<br/>js/quest/modules/wealth.js、travel.js、house.js、car.js：4 情境 × 8 島學習模組</small>")]
   LS[("瀏覽器儲存<br/>localStorage 'shibao-v1'")]
 
   S2 -->|startQuiz / startTask| S3
@@ -104,6 +104,7 @@ flowchart LR
     ev_planner(["planner<br/>規劃卡片變動"])
     ev_profile(["profile<br/>問卷完成"])
     ev_progress(["progress<br/>里程碑變動"])
+    ev_quest(["quest<br/>冒險情境或模組進度變動"])
     ev_reset(["reset<br/>清空進度"])
     ev_track(["track"])
   end
@@ -115,7 +116,7 @@ flowchart LR
     l_panel["S2 panel.js"]
   end
   e_app --> ev_nav
-  e_core --> ev_badge & ev_coins & ev_consent & ev_holding & ev_planner & ev_profile & ev_progress & ev_reset & ev_track
+  e_core --> ev_badge & ev_coins & ev_consent & ev_holding & ev_planner & ev_profile & ev_progress & ev_quest & ev_reset & ev_track
   e_demo --> ev_account & ev_coins & ev_holding & ev_profile & ev_progress
   e_home_hub --> ev_nav
   e_learn --> ev_coins & ev_nav & ev_profile
@@ -133,6 +134,7 @@ flowchart LR
   style none_planner fill:none,stroke:none
   ev_profile --> l_map3d
   ev_progress --> l_bank & l_map3d & l_panel
+  ev_quest --> l_map3d & l_panel
   ev_reset --> l_bank & l_map3d & l_panel
   ev_track -.-> none_track["（沒人聽）"]
   style none_track fill:none,stroke:none

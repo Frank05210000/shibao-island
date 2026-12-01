@@ -51,6 +51,13 @@
    `Step 1 特徵與輪廓 → Step 2 校準 ML 評分 → Step 3 硬性合規與適合度閘門（M06 / D003 / D009 / Consent）→ Step 4 知識門檻檢查 → Step 5 受護欄約束的 AI 柴寶措辭（無 PII、無分數、5 項即時檢查）`。
    未同意行銷時，合規閘門自動降級為 `education`（僅推薦教育內容，絕不推銷商品）。
 
+### 3.5 RPG 情境式理財冒險航線（D018，`Experimental`）
+- **以人生目標為主軸**：使用者在理財馬拉松選定情境（`wealth` 存錢與財富累積、`travel` 出國旅遊、`house` 買房置產、`car` 買車計畫），3D 地圖依情境排成航線：財寶大學為起點港 → 4 座主線島（Main Quest）→ 終點目標島；其餘 4 島為支線（Side Quest），仍可自由點選與完整學習（不鎖島，D014）。推薦路線是學習建議，不是關卡限制。
+- **資料分層**（`js/quest/`）：Island（沿用 `data.js`）、Scenario 與 Recommended Route（`scenarios.js`）、Learning Module（`modules/<scenario>.js`，4 × 8 = 32 個，以 `scenarioId:islandId` 載入，格式見 `registry.js`）、User Progress（`SB.state.quest`）、Recommendation（`scenarios.js` 的 `RECOMMEND`）。新增人生目標只需加情境設定與 8 個模組。
+- **進度與狀態寫入**：只透過 `SB.setQuestScenario` / `SB.markQuestStep`（`core.js`）。模組五步：故事 → 知識 → 任務 → 模擬 → 測驗（≥ 60 分）；完成時發柴寶幣並標記島嶼里程碑 `apply`（情境應用）。學習完成狀態（點亮）與環境等級、持有等級分開保存與顯示。`SB.quest`（`quest.js`）提供唯讀查詢：角色、狀態、下一站、小船停靠站。
+- **點亮視覺**：未學習低飽和半灰、學習中依進度恢復色彩、完成全彩、下一站光圈與旗幟；柴犬船長小船依進度沿航線前進。
+- **推薦**：情境服務推薦只在開啟「個人化分析與服務推薦」後顯示，並與理財規劃頁共用合規閘門（`SB.recGate` → `AIRules`）；推薦卡使用深色品牌色，申辦任何商品都不是完成學習的條件。
+
 ---
 
 ## 4. 技術與運行規格

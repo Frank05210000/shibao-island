@@ -73,6 +73,12 @@
     dismissed: {},
   });
 
+  // RPG 冒險：目前情境與各「情境:島」學習模組進度（與島嶼環境等級分開保存）
+  // 展示用：還沒選理財馬拉松的人，先假裝選了「財富累積」航線（source:'default'），
+  // 之後在馬拉松或主頁選別的情境就會覆蓋。
+  const DEFAULT_QUEST_SCENARIO = 'wealth';
+  const defaultQuest = () => ({ scenario: DEFAULT_QUEST_SCENARIO, source: 'default', since: null, modules: {} });
+
   const fresh = () => ({
     v: 2,
     uid: genUid(),
@@ -86,6 +92,7 @@
     account: null,
     uniCourses: {},
     planner: defaultPlanner(),
+    quest: defaultQuest(),
     events: [],
     session: { source: 'unknown', ref: null },
   });
@@ -108,6 +115,11 @@
       dca: Object.assign({}, dp.dca, sp.dca || {}),
       dismissed: Object.assign({}, sp.dismissed || {}),
     };
+    const sq = (s && s.quest && typeof s.quest === 'object') ? s.quest : {};
+    res.quest = Object.assign(defaultQuest(), sq, {
+      modules: (sq.modules && typeof sq.modules === 'object') ? Object.assign({}, sq.modules) : {},
+    });
+    if (!res.quest.scenario) { res.quest.scenario = DEFAULT_QUEST_SCENARIO; res.quest.source = 'default'; }
     res.route = Array.isArray(s.route) && s.route.length ? [...new Set([...s.route, ...ISLAND_IDS])] : ISLAND_IDS.slice();
     return res;
   }
@@ -398,6 +410,46 @@
     SB.track('uni', islandId, null, { meta: { course: courseId } });
     SB.markMilestone(islandId, 'uni');
   };
+  /* ---------------- RPG 冒險進度（唯一寫入 SB.state.quest 的地方） ---------------- */
+  SB.setQuestScenario = function (id, source) {
+    const QD = SB.QUEST || {};
+    if (id && !(QD.SCENARIOS && QD.SCENARIOS[id])) return false;
+    const q = SB.state.quest;
+    if (q.scenario === (id || null)) return true;
+    q.scenario = id || null;
+    q.source = source || null;
+    q.since = Date.now();
+    SB.save();
+    SB.emit('quest', { type: 'scenario', scenario: q.scenario });
+    return true;
+  };
+  /** step: story | knowledge | task | sim | quiz(分數 0~100)。全部完成時發獎勵並標記島嶼「情境應用」 */
+  SB.markQuestStep = function (scenarioId, islandId, step, value) {
+    const QD = SB.QUEST;
+    const mod = QD && QD.module && QD.module(scenarioId, islandId);
+    if (!mod || !QD.STEPS.includes(step)) return null;
+    const key = scenarioId + ':' + islandId;
+    const m = SB.state.quest.modules[key] = SB.state.quest.modules[key] || {};
+    const wasDone = !!m.done;
+    if (step === 'quiz') m.quiz = Math.max(m.quiz || 0, value | 0);
+    else m[step] = true;
+    m.t = Date.now();
+    const complete = QD.STEPS.every((s) => (s === 'quiz' ? (m.quiz || 0) >= QD.QUIZ_PASS : !!m[s]));
+    const justDone = complete && !wasDone;
+    if (justDone) m.done = true;
+    SB.save();
+    if (justDone) {
+      const d = SB.islandData(islandId);
+      log('quest', islandId, `${d ? d.name : islandId}・${mod.title || '情境任務'}`);
+      SB.save();
+      const coins = (mod.reward && mod.reward.coins) || 30;
+      setTimeout(() => SB.addCoins(coins, mod.title || '冒險任務完成'), 400);
+      SB.markMilestone(islandId, 'apply');
+    }
+    SB.emit('quest', { type: 'step', scenario: scenarioId, island: islandId, step, done: !!m.done, justDone });
+    return m;
+  };
+
   SB.setConsent = function ({ data, marketing } = {}) {
     SB.state.consent = {
       data: !!data,

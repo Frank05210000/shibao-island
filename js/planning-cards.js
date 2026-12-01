@@ -80,6 +80,35 @@
     },
   };
 
+  // RPG 冒險情境觸發的服務卡（與上方目標卡共用同一個同意開關與合規閘門）
+  const SCN = (recId, island, scName, serviceTitle, serviceDesc, eduTitle, eduDesc, islandName) => ({
+    recId, island, triggerLabel: `冒險航線「${scName}」`, serviceTitle, serviceDesc, eduTitle, eduDesc,
+    ctaService: `前往${islandName}了解 →`, ctaEdu: `先去${islandName}學習 →`,
+  });
+  Object.assign(REC_CATALOG, {
+    'scn-wealth-invest': SCN('scn-wealth-invest', 'invest', '存錢與財富累積',
+      '預備金到位後：認識基金定期定額', '完成風險屬性評估後，了解長期分散、定期投入的方式；投資有風險，不保證獲利。',
+      '投資前先練功：投資森林風險與複利入門', '先完成投資森林的情境任務與測驗，再評估是否需要投資服務。', '投資森林'),
+    'scn-travel-credit': SCN('scn-travel-credit', 'credit', '出國旅遊',
+      '海外刷卡：比較回饋與國外交易手續費', '出國前確認海外消費回饋、國外交易手續費與帳單全額繳清的習慣。',
+      '海外刷卡必修：信用卡山手續費與循環利息', '先看懂國外交易手續費與循環利息，再決定付款方式。', '信用卡山'),
+    'scn-house-insure': SCN('scn-house-insure', 'insure', '買房置產',
+      '交屋前：住宅火險與地震基本保險', '房屋是大筆資產，確認住宅火險與地震基本保險的保障範圍與額度。',
+      '買房保障先修：保險燈塔住宅保險圖解', '先認識住宅火險與地震基本保險的差別，再評估保障缺口。', '保險燈塔'),
+    'scn-car-loan': SCN('scn-car-loan', 'loan', '買車計畫',
+      '買車付款方式：車貸與分期總成本試算', '比較現金、車貸與分期的利息總成本與每月負擔，確認收支比健康再決定。',
+      '責任金融先修：貸款峽谷車貸成本試算', '先用透明試算比較總成本，不以借款金額作為任何獎勵條件。', '貸款峽谷'),
+    'scn-car-insure': SCN('scn-car-insure', 'insure', '買車計畫',
+      '新車上路：強制險以外的車險規劃', '依用車習慣補足第三人責任險與車體損失保障。',
+      '行車保障先修：保險燈塔車險圖解', '先認識強制汽車責任保險的保障範圍，再看任意險缺口。', '保險燈塔'),
+  });
+  const SCENARIO_RECS = {
+    wealth: ['goal-emergency-savings', 'scn-wealth-invest'],
+    travel: ['goal-abroad-fx', 'goal-abroad-insure', 'scn-travel-credit'],
+    house: ['goal-housing-loan', 'scn-house-insure'],
+    car: ['scn-car-loan', 'scn-car-insure'],
+  };
+
   const seenImpressions = new Set();
 
   function injectCSS() {
@@ -324,6 +353,16 @@
     };
   }
 
+  /** 給 RPG 冒險推薦共用的合規閘門：回傳 { allowed, rule, reason } */
+  SB.recGate = function (island) {
+    const S = SB.state || {};
+    if (!(S.consent && S.consent.marketing)) return { allowed: false, rule: 'CONSENT-MKT', reason: '未開啟個人化推薦' };
+    if (window.AIRules && typeof window.AIRules.allowed === 'function') {
+      return window.AIRules.allowed(buildUserVecFromState(S), island, 'service');
+    }
+    return { allowed: true, rule: 'OK', reason: '通過合規檢查' };
+  };
+
   function renderRecCard(evaluated) {
     if (!evaluated) return null;
     const { spec, mode, gate } = evaluated;
@@ -510,6 +549,8 @@
     if (pl.goals.includes('abroad')) goalRecIds.push('goal-abroad-fx', 'goal-abroad-insure');
     if (pl.goals.includes('housing')) goalRecIds.push('goal-housing-loan');
     if (pl.goals.includes('emergency')) goalRecIds.push('goal-emergency-savings');
+    const questSc = S.quest && S.quest.scenario;
+    (SCENARIO_RECS[questSc] || []).forEach((id) => { if (!goalRecIds.includes(id)) goalRecIds.push(id); });
 
     const goalRecCards = goalRecIds
       .map((id) => renderRecCard(evaluateRec(id, S)))
