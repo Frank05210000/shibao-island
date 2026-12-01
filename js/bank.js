@@ -318,18 +318,38 @@
 }
 .bk-banner-card:active { opacity: .9; }
 .bk-banner-art {
-  height: 150px;
+  height: 172px;
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
-  padding: 10px;
+  padding: 0;
+  overflow: hidden;
 }
 .bk-banner-art img {
-  height: 120px;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.bk-banner-art img.contain {
   width: auto;
+  height: 126px;
   object-fit: contain;
   filter: drop-shadow(0 6px 12px rgba(0,0,0,.08));
+}
+.bk-banner-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: rgba(217, 50, 43, 0.92);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: var(--r-pill, 999px);
+  letter-spacing: .03em;
+  box-shadow: 0 3px 10px rgba(217, 50, 43, .25);
 }
 .bk-banner-pill-card {
   background: #ffffff;
@@ -486,6 +506,200 @@
   margin: 16px 0 8px;
   line-height: 1.5;
 }
+
+/* Pay (收付) view */
+#bk-pay {
+  padding: 0;
+  background: linear-gradient(180deg, #FFFCE8 0%, #FFF6CE 42%, #FFD84D 42%, #FFE268 100%);
+  display: flex;
+  flex-direction: column;
+}
+.bk-pay-shell {
+  position: relative;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding-top: calc(var(--status-h, 0px) + 18px);
+  padding-bottom: calc(var(--tab-h, 88px) + 18px);
+}
+.bk-pay-acct {
+  position: relative;
+  z-index: 2;
+  margin: 0 16px;
+  background: #ffffff;
+  border-radius: 28px;
+  padding: 20px 20px 18px;
+  box-shadow: 0 10px 28px rgba(173, 134, 18, 0.12);
+}
+.bk-pay-acct-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+}
+.bk-pay-acct-num {
+  font-size: 16.5px;
+  font-weight: 700;
+  color: var(--ink, #222222);
+  letter-spacing: .01em;
+}
+.bk-pay-acct-chev {
+  color: var(--ink-2, #666666);
+  font-size: 16px;
+  line-height: 1;
+}
+.bk-pay-acct-branch {
+  font-size: 14px;
+  color: var(--ink-2, #555555);
+  margin: 6px 0 14px;
+}
+.bk-pay-acct-btns {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.bk-pay-cbtn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: none;
+  background: #FFC72C;
+  color: #222222;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform .12s, opacity .15s;
+}
+.bk-pay-cbtn:active { transform: scale(.94); opacity: .88; }
+
+.bk-pay-scene {
+  position: relative;
+  height: 106px;
+  overflow: visible;
+  pointer-events: none;
+}
+.bk-pay-coins-left {
+  position: absolute;
+  left: -6px;
+  bottom: -6px;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  z-index: 1;
+}
+.bk-pay-stack {
+  width: 54px;
+  border-radius: 10px 10px 4px 4px;
+  background: repeating-linear-gradient(
+    180deg,
+    #FFE57F 0px,
+    #FFE57F 7px,
+    #E6AD1E 7px,
+    #E6AD1E 10px
+  );
+  border-top: 6px solid #FFF2AE;
+  box-shadow: 0 4px 10px rgba(173, 120, 0, .18);
+}
+.bk-pay-stack.tall { height: 64px; }
+.bk-pay-stack.short { height: 42px; width: 48px; }
+.bk-pay-shiba {
+  position: absolute;
+  right: 12px;
+  bottom: -14px;
+  width: 124px;
+  height: 124px;
+  object-fit: contain;
+  z-index: 2;
+  filter: drop-shadow(0 6px 12px rgba(155, 108, 0, .18));
+}
+
+.bk-pay-hill {
+  position: relative;
+  z-index: 3;
+  flex: 1;
+  background: linear-gradient(180deg, #FFD43B 0%, #FFE066 100%);
+  border-radius: 50% 50% 0 0 / 28px 28px 0 0;
+  margin-top: -14px;
+  padding: 26px 16px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.bk-pay-sec-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #3A3214;
+  margin: 0 0 14px;
+}
+.bk-pay-recents {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.bk-pay-recent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  color: #3A3214;
+}
+.bk-pay-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid rgba(255, 255, 255, .9);
+  box-shadow: 0 4px 12px rgba(163, 122, 0, .14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #CFCFCF;
+}
+.bk-pay-recent span {
+  font: 600 13px var(--num, ui-rounded, sans-serif);
+  color: #3A3214;
+}
+
+.bk-pay-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-top: auto;
+  padding-bottom: 8px;
+}
+.bk-pay-tile {
+  background: #ffffff;
+  border: none;
+  border-radius: 20px 6px 20px 20px;
+  padding: 16px 6px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 6px 16px rgba(168, 125, 0, .14);
+  color: #222222;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform .12s, opacity .15s;
+}
+.bk-pay-tile:active { transform: translateY(1px); opacity: .9; }
+.bk-pay-tile.pink {
+  background: linear-gradient(145deg, #F755A8 0%, #EB3E98 100%);
+  color: #ffffff;
+  box-shadow: 0 8px 18px rgba(235, 62, 152, .32);
+}
+.bk-pay-tile svg {
+  width: 24px;
+  height: 24px;
+}
 `;
 
   // Inline SVG icons
@@ -501,6 +715,13 @@
     heart: `<svg viewBox="0 0 24 24" width="22" height="22" stroke="#000" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>`,
     card: `<svg viewBox="0 0 24 24" width="22" height="22" stroke="#000" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>`,
     dollar: `<svg viewBox="0 0 24 24" width="28" height="28"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm1 3.5v1.2c1.4.3 2.5 1.4 2.6 2.8h-2c-.1-.7-.6-1.2-1.6-1.2-1 0-1.6.5-1.6 1.2 0 .6.4 1 1.5 1.3l1.1.3c1.8.4 3 1.4 3 3 0 1.6-1.2 2.8-2.9 3.1v1.1h-1.8v-1.1c-1.5-.3-2.7-1.4-2.8-3h2c.1.8.7 1.3 1.7 1.3 1.1 0 1.7-.5 1.7-1.3 0-.7-.5-1.1-1.6-1.4l-1.1-.3c-1.8-.4-2.9-1.4-2.9-2.9 0-1.6 1.2-2.8 2.8-3.1V5.5H13z"/></svg>`,
+    copy: `<svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`,
+    share: `<svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>`,
+    swap: `<svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 2 21 6 17 10"></polyline><line x1="3" y1="6" x2="21" y2="6"></line><polyline points="7 22 3 18 7 14"></polyline><line x1="21" y1="18" x2="3" y2="18"></line></svg>`,
+    phone: `<svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>`,
+    scanPay: `<svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><line x1="7" y1="12" x2="17" y2="12"></line></svg>`,
+    wallet: `<svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path><path d="M18 12a2 2 0 0 0 0 4h4v-4z"></path></svg>`,
+    paw: `<svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><circle cx="7.5" cy="9.5" r="2.1"/><circle cx="12" cy="7.5" r="2.1"/><circle cx="16.5" cy="9.5" r="2.1"/><circle cx="18.8" cy="13.8" r="1.8"/><path d="M12 12.2c-2.9 0-5.2 2.1-5.2 4.6 0 1.4 1.1 2.2 2.4 2.2 1 0 1.8-.4 2.8-.4s1.8.4 2.8.4c1.3 0 2.4-.8 2.4-2.2 0-2.5-2.3-4.6-5.2-4.6z"/></svg>`,
     bankPillars: `<svg viewBox="0 0 100 100" class="bk-watermark-bank" aria-hidden="true"><polygon points="50,15 10,40 90,40" fill="currentColor"/><rect x="18" y="44" width="10" height="40" fill="currentColor"/><rect x="36" y="44" width="10" height="40" fill="currentColor"/><rect x="54" y="44" width="10" height="40" fill="currentColor"/><rect x="72" y="44" width="10" height="40" fill="currentColor"/><rect x="10" y="86" width="80" height="8" fill="currentColor"/></svg>`
   };
 
@@ -510,10 +731,8 @@
   };
 
   function toIsland() {
-    if (SB.app && typeof SB.app.goTab === 'function') {
-      SB.app.goTab('island');
-    } else if (typeof SB.emit === 'function') {
-      SB.emit('nav', { island: (SB.state && SB.state.current) || 'home' });
+    if (typeof SB.toast === 'function') {
+      SB.toast('「理財馬拉松」即將接上此入口！', '🏃');
     }
   }
 
@@ -654,21 +873,59 @@
   }
 
   /* Render Offers View */
+  let offersTimer = null;
+  let offersSlideIdx = 0;
+
+  const OFFER_SLIDES = [
+    {
+      id: 'marathon',
+      badge: '🔥 青年理財計畫',
+      img: 'banner-marathon',
+      imgMode: 'cover',
+      bg: 'linear-gradient(145deg, #FFF4D4 0%, #FFE399 100%)',
+      title: '彰銀理財馬拉松開跑',
+      desc: '跟 AI 規劃專屬開源節流路線，層層達標最高領 100 點柴寶幣！',
+      action: 'marathon'
+    },
+    {
+      id: 'twqr',
+      badge: '💳 掃碼回饋',
+      img: 'shiba-wave',
+      imgMode: 'contain',
+      bg: 'linear-gradient(145deg, #E2F4F3 0%, #C6E8E6 100%)',
+      title: '台灣Pay × TWQR 日常回饋',
+      desc: '生活消費掃碼付款，筆筆累積柴寶幣與會員等級！',
+      action: '台灣Pay × TWQR 日常回饋'
+    },
+    {
+      id: 'diamond',
+      badge: '⭐ 會員專屬',
+      img: 'shiba-head',
+      imgMode: 'contain',
+      bg: 'linear-gradient(145deg, #ECEEFF 0%, #DADEF3 100%)',
+      title: '柴好鑽會員月月升等',
+      desc: '完成數位交易累積筆數，解鎖更多跨行轉帳免手續費！',
+      action: '柴好鑽會員月月升等'
+    }
+  ];
+
   function renderOffers(container) {
     if (!container) return;
+    const s = OFFER_SLIDES[offersSlideIdx % OFFER_SLIDES.length];
     container.innerHTML = `
       <h2 class="bk-head-title">探索優惠</h2>
 
-      <div class="bk-banner-card" id="bk-banner-island" role="button" tabindex="0" aria-label="柴寶島開島探索計劃">
+      <div class="bk-banner-card" id="bk-banner-carousel" style="background:${s.bg};" role="button" tabindex="0" aria-label="${s.title}">
         <div class="bk-banner-art">
-          <img src="${getImgPath('island-home')}" alt="柴寶島" onerror="this.parentElement.textContent='🏝️'">
+          <span class="bk-banner-badge" id="bk-b-badge">${s.badge}</span>
+          <img id="bk-b-img" class="${s.imgMode === 'contain' ? 'contain' : ''}" src="${getImgPath(s.img)}" alt="${s.title}" onerror="this.style.display='none'">
         </div>
         <div class="bk-banner-pill-card">
-          <div class="bk-banner-dots">
-            <i class="on"></i><i></i><i></i><i></i><i></i>
+          <div class="bk-banner-dots" id="bk-b-dots">
+            ${OFFER_SLIDES.map((_, i) => `<i data-slide="${i}" class="${i === offersSlideIdx ? 'on' : ''}"></i>`).join('')}
           </div>
-          <div class="bk-banner-t">柴寶島開島探索計劃</div>
-          <div class="bk-banner-d">登島探索 6 大金融主題，挑戰賺柴寶幣！</div>
+          <div class="bk-banner-t" id="bk-b-title">${s.title}</div>
+          <div class="bk-banner-d" id="bk-b-desc">${s.desc}</div>
         </div>
       </div>
 
@@ -715,13 +972,129 @@
       <p class="bk-note">非官方概念原型 · 優惠內容為學生競賽示意</p>
     `;
 
-    const banner = container.querySelector('#bk-banner-island');
-    if (banner) banner.addEventListener('click', toIsland);
+    function applySlide(idx) {
+      offersSlideIdx = (idx + OFFER_SLIDES.length) % OFFER_SLIDES.length;
+      const cur = OFFER_SLIDES[offersSlideIdx];
+      const card = container.querySelector('#bk-banner-carousel');
+      const badge = container.querySelector('#bk-b-badge');
+      const img = container.querySelector('#bk-b-img');
+      const title = container.querySelector('#bk-b-title');
+      const desc = container.querySelector('#bk-b-desc');
+      if (card) {
+        card.style.background = cur.bg;
+        card.setAttribute('aria-label', cur.title);
+      }
+      if (badge) badge.textContent = cur.badge;
+      if (img) {
+        img.style.display = '';
+        img.className = cur.imgMode === 'contain' ? 'contain' : '';
+        img.src = getImgPath(cur.img);
+        img.alt = cur.title;
+      }
+      if (title) title.textContent = cur.title;
+      if (desc) desc.textContent = cur.desc;
+      container.querySelectorAll('#bk-b-dots i').forEach((dot, i) => {
+        dot.classList.toggle('on', i === offersSlideIdx);
+      });
+    }
+
+    const banner = container.querySelector('#bk-banner-carousel');
+    if (banner) {
+      banner.addEventListener('click', (e) => {
+        const dot = e.target.closest('#bk-b-dots i');
+        if (dot) {
+          e.stopPropagation();
+          applySlide(Number(dot.dataset.slide) || 0);
+          return;
+        }
+        const cur = OFFER_SLIDES[offersSlideIdx];
+        if (cur.action === 'marathon') {
+          if (SB.marathon && typeof SB.marathon.open === 'function') {
+            SB.marathon.open();
+          } else {
+            toIsland();
+          }
+        } else {
+          mockToast(cur.action);
+        }
+      });
+    }
+
+    if (offersTimer) clearInterval(offersTimer);
+    offersTimer = setInterval(() => {
+      if (!container.hidden) applySlide(offersSlideIdx + 1);
+    }, 4500);
 
     container.querySelectorAll('[data-act]').forEach((el) => {
       el.addEventListener('click', (e) => {
         e.stopPropagation();
         mockToast(el.dataset.act || '優惠');
+      });
+    });
+  }
+
+  /* Render Pay (收付) View */
+  function renderPay(container) {
+    if (!container) return;
+    container.innerHTML = `
+      <div class="bk-pay-shell">
+        <div class="bk-pay-acct">
+          <div class="bk-pay-acct-row" data-act="切換帳戶" role="button" tabindex="0">
+            <span class="bk-pay-acct-num">數位帳戶 5185-86-****00-00</span>
+            <span class="bk-pay-acct-chev">⌄</span>
+          </div>
+          <div class="bk-pay-acct-branch">009 彰化銀行｜彰銀和平分行</div>
+          <div class="bk-pay-acct-btns">
+            <button class="bk-pay-cbtn" data-act="複製帳號" aria-label="複製帳號">${SVG.copy}</button>
+            <button class="bk-pay-cbtn" data-act="分享帳號" aria-label="分享帳號">${SVG.share}</button>
+          </div>
+        </div>
+
+        <div class="bk-pay-scene" aria-hidden="true">
+          <div class="bk-pay-coins-left">
+            <div class="bk-pay-stack tall"></div>
+            <div class="bk-pay-stack short"></div>
+          </div>
+          <img class="bk-pay-shiba" src="${getImgPath('shiba-wave')}" alt="" onerror="this.style.display='none'">
+        </div>
+
+        <div class="bk-pay-hill">
+          <div>
+            <h3 class="bk-pay-sec-title">最近轉帳對象</h3>
+            <div class="bk-pay-recents">
+              <button class="bk-pay-recent" data-act="轉帳給 **25172">
+                <span class="bk-pay-avatar">${SVG.paw}</span>
+                <span>**25172</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="bk-pay-tiles">
+            <button class="bk-pay-tile" data-act="轉帳">
+              ${SVG.swap}
+              <span>轉帳</span>
+            </button>
+            <button class="bk-pay-tile" data-act="手機轉帳">
+              ${SVG.phone}
+              <span>手機轉帳</span>
+            </button>
+            <button class="bk-pay-tile" data-act="掃碼轉帳">
+              ${SVG.scanPay}
+              <span>掃碼轉帳</span>
+            </button>
+            <button class="bk-pay-tile pink" data-act="彰銀錢包">
+              ${SVG.wallet}
+              <span>彰銀錢包</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    container.querySelectorAll('[data-act]').forEach((el) => {
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        mockToast(el.dataset.act || '收付');
       });
     });
   }
@@ -768,10 +1141,12 @@
 
     const homeEl = document.getElementById('bk-home');
     const offersEl = document.getElementById('bk-offers');
+    const payEl = document.getElementById('bk-pay');
     const financeEl = document.getElementById('bk-finance');
 
     if (homeEl) renderHome(homeEl);
     if (offersEl) renderOffers(offersEl);
+    if (payEl) renderPay(payEl);
     if (financeEl) renderFinance(financeEl);
 
     if (typeof SB.on === 'function') {
@@ -790,6 +1165,9 @@
     } else if (tab === 'offers') {
       const el = document.getElementById('bk-offers');
       if (el && !el.children.length) renderOffers(el);
+    } else if (tab === 'pay') {
+      const el = document.getElementById('bk-pay');
+      if (el && !el.children.length) renderPay(el);
     } else if (tab === 'finance') {
       const el = document.getElementById('bk-finance');
       if (el && !el.children.length) renderFinance(el);
