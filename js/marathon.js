@@ -215,21 +215,14 @@
   gap: 8px;
   margin-bottom: 10px;
 }
-.mr-story-who {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.mr-story-ico {
-  width: 40px;
-  height: 40px;
+.mr-story-static-art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
   border-radius: 14px;
+  margin-bottom: 12px;
   background: #EAF4FF;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
-  flex: none;
 }
 .mr-story-name {
   font-size: 15px;
@@ -2578,7 +2571,6 @@
       id: 'xiaoming',
       featured: true,
       ep: 'EP.01｜學生篇',
-      ico: '🎓',
       name: '大三生・小明',
       title: '畢業前的第一桶金：小明的 2 年理財馬拉松',
       role: '目標：畢業前存到 $300,000（2 年路線）',
@@ -2588,7 +2580,8 @@
     },
     {
       id: 'xiaoya',
-      ico: '💼',
+      img: 'assets/img/marathon/xiaoya/ch3-auto-savings.webp',
+      imgAlt: '小雅在窗邊用手機設定發薪日自動分帳',
       name: '上班族・小雅',
       role: '目標：3 年資產成長計畫（3 年長跑）',
       reward: '🪙 最高 100 點',
@@ -2597,7 +2590,8 @@
     },
     {
       id: 'ahao',
-      ico: '👷',
+      img: 'assets/img/marathon/ahao/ch1-city-lights.webp',
+      imgAlt: '阿豪捧著熱茶，望向夜晚的城市燈火',
       name: '工程師・阿豪',
       role: '目標：3 個月無痛儲蓄挑戰（短期衝刺）',
       reward: '🪙 完賽 10 點',
@@ -3076,13 +3070,11 @@
             </article>
           ` : `
             <article class="mr-story-card">
+              <img class="mr-story-static-art" src="${st.img}" alt="${st.imgAlt}" loading="lazy">
               <div class="mr-story-top">
-                <div class="mr-story-who">
-                  <div class="mr-story-ico">${st.ico}</div>
-                  <div>
-                    <div class="mr-story-name">${st.name}</div>
-                    <div class="mr-story-role">${st.role}</div>
-                  </div>
+                <div>
+                  <div class="mr-story-name">${st.name}</div>
+                  <div class="mr-story-role">${st.role}</div>
                 </div>
                 <span class="mr-reward-pill">${st.reward}</span>
               </div>

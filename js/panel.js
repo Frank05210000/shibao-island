@@ -77,6 +77,7 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
   transition:opacity .15s;min-height:72px}
 .pn-act:active{opacity:.85}
 .pn-act-ic{width:46px;height:46px;flex:none;border-radius:14px;border:none;display:grid;place-items:center;font-size:24px}
+.pn-act-ic.pn-game-art{object-fit:cover}
 .pn-act.g .pn-act-ic{background:var(--p-peach,#FDECE5)}.pn-act.q .pn-act-ic{background:var(--p-yellow,#FFF6DA)}.pn-act.t .pn-act-ic{background:var(--p-sky,#E2EEFA)}
 .pn-act-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .pn-act-t b{font:600 15px/1.3 var(--round);color:var(--ink,#333)}
@@ -196,7 +197,9 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
 
     // 2. 行動條件群
     const gameBtn = h('button', { class: 'pn-act g', onclick: () => { SB.closeSheet(); SB.startGame(gid); } },
-      h('span', { class: 'pn-act-ic' }, '🎮'),
+      gid === 'payment' || gid === 'savings'
+        ? SB.img(`games/${gid}`, '', 'pn-act-ic pn-game-art', '🎮')
+        : h('span', { class: 'pn-act-ic', 'aria-hidden': 'true' }, '🎮'),
       h('span', { class: 'pn-act-t' }, h('b', null, g ? g.title : '情境小遊戲')),
       h('span', { class: 'pn-act-s' },
         !g ? h('span', { class: 'pn-badge wip' }, '🚧 建造中')

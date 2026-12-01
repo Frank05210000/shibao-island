@@ -443,6 +443,8 @@
 .ln-uni-degree .deg-badge{display:inline-flex;align-items:center;gap:4px;padding:4px 12px;background:var(--chb-yellow,#FFC72C);border:none;border-radius:var(--r-pill,999px);box-shadow:none;font-weight:600;color:var(--ink,#333)}
 .ln-uni-colleges{display:grid;gap:12px;padding:14px 12px 28px}
 .ln-college{background:var(--card,#fff);border:none;border-radius:var(--r-card,24px);padding:16px;box-shadow:var(--shadow-float,0 4px 20px rgba(0,0,0,.08))}
+.ln-college-art{display:block;width:100%;height:clamp(88px,25vw,120px);object-fit:contain;padding:5px;border-radius:14px;background:var(--ln-college-bg,#eff6fb);margin-bottom:10px}
+.ln-college-art.sb-emoji{display:grid;place-items:center;font-size:40px}
 .ln-college-h{display:flex;align-items:center;gap:8px;font:600 16px var(--round);margin-bottom:10px}
 .ln-college-courses{display:grid;gap:8px}
 .ln-course-btn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--pill,#ECECEC);border:none;border-radius:14px;padding:10px 12px;font:500 13px var(--round);color:var(--ink,#333);transition:opacity .15s}
@@ -1162,9 +1164,12 @@
       const collegesWrap = h('div', { class: 'ln-uni-colleges' });
       UNI_COLLEGES.forEach((col) => {
         const isFocus = focusId === col.id;
+        const art = SB.img(isl(col.id).img, '', 'ln-college-art', col.emoji);
+        art.loading = 'lazy';
+        art.style.setProperty('--ln-college-bg', `${col.color}22`);
         const colCard = h('div', { class: 'ln-college', style: isFocus ? 'border:1.5px solid var(--chb-red,#D9322B);box-shadow:0 0 0 2px var(--chb-yellow,#FFC72C);' : '' },
+          art,
           h('div', { class: 'ln-college-h', style: `color:${col.color}` },
-            h('span', { style: 'font-size:24px' }, col.emoji),
             h('b', { style: 'color:var(--ink,#333)' }, col.name),
             h('span', { class: 'sb-chip', style: 'margin-left:auto;font-size:11px;' }, '2 堂課')),
           h('div', { class: 'ln-college-courses' }, col.courses.map((c) => {

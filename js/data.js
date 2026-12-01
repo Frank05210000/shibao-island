@@ -382,7 +382,7 @@
   /* =============== 7. 外匯島 =============== */
   islands.push({
     id: 'fx', name: '外匯島', service: '外幣買賣・匯率・外幣存款', dim: 'invest',
-    color: '#8da4c4', emoji: '💱', img: 'island-payment', map: { x: 0, y: 0 },
+    color: '#8da4c4', emoji: '💱', img: 'island-fx', map: { x: 0, y: 0 },
     tagline: '看懂牌告匯率、分批換匯，認識外幣存款的匯率風險',
     intro: '汪！要出國玩還是想存外幣？先跟柴寶看懂銀行的匯率牌告，換匯不再當冤大頭～',
     steps: [
@@ -442,7 +442,7 @@
   /* =============== 8. 信託島 =============== */
   islands.push({
     id: 'trust', name: '信託島', service: '安養信託・子女教育信託', dim: 'protect',
-    color: '#a3907c', emoji: '📜', img: 'island-savings', map: { x: 0, y: 0 },
+    color: '#a3907c', emoji: '📜', img: 'island-trust', map: { x: 0, y: 0 },
     tagline: '把錢交給契約守護：專款專用、資產保全與安養照護',
     intro: '汪汪！信託就像幫錢請一位守門員，照著你寫好的規則花錢，騙子想動都動不了！',
     steps: [
