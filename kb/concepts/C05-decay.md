@@ -1,7 +1,7 @@
 ---
 id: C05
 title: 衰退與降級
-status: 提案
+status: 已取代（D019）
 depends: [C01, C02]
 related: [C03]
 decisions: [D005]

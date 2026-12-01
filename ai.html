@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>柴寶島 Marketing Intelligence Platform — 銀行端可解釋 AI 與客戶情報</title>
+  <title>柴寶島 理財馬拉松營運與陪跑平台</title>
+  <link rel="icon" href="assets/img/shiba-head.png">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/ai.css">
 </head>
@@ -13,8 +14,8 @@
       <div class="mi-brand">
         <img src="assets/img/shiba-head.png" alt="柴寶">
         <div>
-          <div class="mi-brand-t">柴寶島 Marketing Intelligence Platform</div>
-          <div class="mi-brand-s" id="mi-version-line">彰化銀行概念原型・載入模型與分析數據中…</div>
+          <div class="mi-brand-t">柴寶島 理財馬拉松營運與陪跑平台</div>
+          <div class="mi-brand-s" id="mi-version-line">以記帳與學習行為預測中途放棄・分數只用於陪跑（D020）｜載入分析數據中…</div>
         </div>
       </div>
       <div class="mi-top-links">
@@ -26,47 +27,35 @@
 
   <div class="mi-banner" role="note">
     <div class="mi-banner-inner">
-      <strong>⚠️ 合成資料與法遵邊界聲明：</strong>
-      <span>本平台客群統計與訓練模型源自 20,000 位合成模擬使用者，僅用於驗證特徵管線、機率校準、合規閘門與可解釋 AI 流程，不代表真實銀行轉換率或營收；硬性合規規則永遠優先於模型分數，生成式 AI 僅負責對話措辭且不得接觸 PII。</span>
+      <strong>⚠️ 合成資料與用途聲明：</strong>
+      <span>本平台所有統計、分群與模型指標皆源自 20,000 名合成模擬跑者（<code>synthetic: true</code>），僅用於驗證特徵管線、分數校準與可解釋陪跑流程，不代表真實銀行客戶數據；流失風險分數受 D020 閘門保護，只用於理財馬拉松陪跑。</span>
     </div>
   </div>
 
-  <nav class="mi-nav-wrap" aria-label="情報平台工作區">
+  <nav class="mi-nav-wrap" aria-label="理財馬拉松營運工作區">
     <div class="mi-nav" role="tablist">
-      <button class="mi-tab on" data-panel="audience" role="tab" aria-selected="true">1. 客群總覽</button>
-      <button class="mi-tab" data-panel="customer" role="tab" aria-selected="false">2. 單戶情報（四維輪廓）</button>
-      <button class="mi-tab" data-panel="journey" role="tab" aria-selected="false">3. 行為旅程與跨島流向</button>
-      <button class="mi-tab" data-panel="engine" role="tab" aria-selected="false">4. 推薦引擎與合規閘門</button>
-      <button class="mi-tab" data-panel="models" role="tab" aria-selected="false">5. 模型校準與評估</button>
+      <button class="mi-tab on" data-panel="overview" role="tab" aria-selected="true">1. 營運總覽</button>
+      <button class="mi-tab" data-panel="coaching" role="tab" aria-selected="false">2. 陪跑名單</button>
+      <button class="mi-tab" data-panel="learning" role="tab" aria-selected="false">3. 學習成效</button>
+      <button class="mi-tab" data-panel="clusters" role="tab" aria-selected="false">4. 跑者分群</button>
+      <button class="mi-tab" data-panel="models" role="tab" aria-selected="false">5. 模型</button>
     </div>
   </nav>
 
   <main class="mi-main">
-    <!-- Shared User Selector Bar (shown on Customer & Engine tabs) -->
-    <div class="mi-toolbar" id="mi-user-bar" hidden>
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-        <div class="mi-src-switch" role="group" aria-label="資料來源切換">
-          <button type="button" class="mi-src-btn on" data-src="test">🧪 Held-out 測試集（80 筆）</button>
-          <button type="button" class="mi-src-btn" data-src="live">🎮 我的本機遊戲紀錄</button>
-        </div>
-        <select id="mi-user-select" class="mi-select" aria-label="選擇測試集客戶"></select>
-      </div>
-      <div id="mi-user-badges" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"></div>
-    </div>
+    <!-- Panel 1: 營運總覽 -->
+    <section id="panel-overview" class="mi-panel"></section>
 
-    <!-- Panel 1: Audience Overview -->
-    <section id="panel-audience" class="mi-panel"></section>
+    <!-- Panel 2: 陪跑名單 -->
+    <section id="panel-coaching" class="mi-panel" hidden></section>
 
-    <!-- Panel 2: Customer Intelligence -->
-    <section id="panel-customer" class="mi-panel" hidden></section>
+    <!-- Panel 3: 學習成效 -->
+    <section id="panel-learning" class="mi-panel" hidden></section>
 
-    <!-- Panel 3: Customer Journey -->
-    <section id="panel-journey" class="mi-panel" hidden></section>
+    <!-- Panel 4: 跑者分群 -->
+    <section id="panel-clusters" class="mi-panel" hidden></section>
 
-    <!-- Panel 4: Recommendation Engine & Compliance Gate -->
-    <section id="panel-engine" class="mi-panel" hidden></section>
-
-    <!-- Panel 5: Model & Evaluation -->
+    <!-- Panel 5: 模型 -->
     <section id="panel-models" class="mi-panel" hidden></section>
   </main>
 

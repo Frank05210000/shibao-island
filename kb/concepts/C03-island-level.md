@@ -1,7 +1,7 @@
 ---
 id: C03
 title: 功能島等級（知識＋行動）
-status: 定案
+status: 已取代（D019）
 depends: [C01]
 related: [C04, I01, I02, I03, I04, I05, I06, I07, I08, L01, G02]
 decisions: [D008]

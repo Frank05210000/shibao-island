@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#62c6dd">
-<title>柴寶島｜遊戲化金融教育與 AI 個人化服務平台</title>
+<title>柴寶島｜理財馬拉松陪跑平台</title>
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/app.css">
 </head>
@@ -13,33 +13,24 @@
   <aside id="pitch" aria-label="產品介紹">
     <p class="pitch-kicker">Project Renaissance · 競賽概念原型</p>
     <h1>柴寶島</h1>
-    <p class="pitch-lead">個人化金融主頁 × AI 柴寶學習夥伴 × 3D 沉浸群島，<br>不買金融商品也能完整升級。</p>
+    <p class="pitch-lead">以理財馬拉松為主線的理財陪跑：選目標、記帳、每月複盤，需要的金融知識在航線上補齊。</p>
     <ul class="pitch-list">
-      <li><b>🌿 知識＋行動＝環境等級</b>讀圖解、玩小遊戲、過測驗即可讓島上長出庭樹。持有或環境達 Lv1，島嶼就會浮出水面。點選水下島影也能學習。</li>
-      <li><b>🏠 持有等級＝建築外觀（僅本人可見）</b>各島的建築隨持有等級呈現不同的主題造型。</li>
+      <li><b>⛵ 跟著馬拉松航線點亮</b>選定理財馬拉松目標後，柴犬船長沿主線逐島帶你學；完成情境任務，島就從霧色恢復全彩。</li>
+      <li><b>🏝️ 每座島都是完整樣貌</b>理財馬拉松不分階級，大家看到的都是滿級島嶼，有沒有開戶都一樣。</li>
       <li><b>🏛️ 財寶大學人人平等</b>8 大學院 16 門實用短課（含外匯與信託），只看學分不看財富。</li>
       <li><b>🛡️ 分層同意與可撤回隱私</b>行銷同意預設不勾選；拒絕行銷者仍享有完整金融教育，並可一鍵清除本機紀錄。</li>
-      <li><b>🏦 銀行端可解釋 AI 情報平台</b>校準監督式 ML＋硬性合規閘門＋5 項對話護欄，完全透明可稽核。</li>
+      <li><b>🏦 銀行端馬拉松陪跑平台</b>用記帳行為預測誰可能中途放棄，分數只用來陪跑，不做行銷。</li>
     </ul>
 
     <div class="pitch-demo-block">
-      <h3 class="pitch-demo-title">🎮 示範帳號與視角切換</h3>
-      <div class="pitch-demo-btns">
-        <button class="sb-btn alt" data-demo="rookie">👤 新手小柴</button>
-        <button class="sb-btn alt" data-demo="star">⭐ 潛力新星阿明</button>
-        <button class="sb-btn alt" data-demo="vip">💼 有錢不懂王董</button>
-      </div>
+      <h3 class="pitch-demo-title">🎮 展示工具</h3>
       <div class="pitch-demo-row2" style="margin-top:8px;display:flex;gap:8px;">
-        <a class="sb-btn mint" href="ai.html" style="flex:1;text-decoration:none;text-align:center;">📊 銀行端 AI 情報平台</a>
+        <a class="sb-btn mint" href="ai.html" style="flex:1;text-decoration:none;text-align:center;">📊 銀行端陪跑平台</a>
         <button class="sb-btn sun" id="btn-demo-reset" style="flex:1;">🔄 重置新用戶</button>
-      </div>
-      <div class="pitch-demo-row2" style="margin-top:8px;display:flex;gap:8px;">
-        <button class="sb-btn alt" id="btn-open-segment" style="flex:1;">🏦 M06 規則分群</button>
-        <button class="sb-btn alt" id="btn-demo-levels" style="flex:1;">🎚️ 雙軸等級微調</button>
       </div>
     </div>
 
-    <p class="pitch-foot">右邊是可操作的手機原型，可從主頁進入「3D 群島」冒險→</p>
+    <p class="pitch-foot">右邊是可操作的手機原型，從首頁開始你的理財馬拉松→</p>
     <p class="pitch-note">本網站為學生競賽概念原型，<b>非官方網站</b>；所有銀行端展示數據均為合成模擬資料。<br><a href="index.html">← 回到產品總覽入口</a></p>
   </aside>
 
@@ -67,34 +58,36 @@
   </div>
 </div>
 
-<script src="js/core.js"></script>
-<script src="js/data.js"></script>
-<script src="js/quest/registry.js"></script>
-<script src="js/quest/scenarios.js"></script>
-<script src="js/quest/modules/wealth.js"></script>
-<script src="js/quest/modules/travel.js"></script>
-<script src="js/quest/modules/house.js"></script>
-<script src="js/quest/modules/car.js"></script>
-<script src="js/quest/quest.js"></script>
-<script src="js/map.js"></script>
-<script src="js/panel.js"></script>
-<script src="js/quest/module-player.js"></script>
-<script src="js/learn.js"></script>
-<script src="js/games/savings.js"></script>
-<script src="js/games/payment.js"></script>
-<script src="js/games/credit.js"></script>
-<script src="js/games/invest.js"></script>
-<script src="js/games/loan.js"></script>
-<script src="js/games/insure.js"></script>
-<script src="js/games/fx.js"></script>
-<script src="js/games/trust.js"></script>
-<script src="js/demo.js"></script>
-<script src="js/bank.js"></script>
-<script src="js/marathon.js"></script>
-<script src="js/ai/rules.js"></script>
-<script src="js/planning-cards.js"></script>
-<script src="js/home-hub.js"></script>
-<script src="js/app.js"></script>
+<script src="js/core.js?v=quest-20261202"></script>
+<script src="js/data.js?v=quest-20261202"></script>
+<script src="js/quest/registry.js?v=quest-20261202"></script>
+<script src="js/quest/scenarios.js?v=quest-20261202"></script>
+<script src="js/quest/modules/wealth.js?v=quest-20261202"></script>
+<script src="js/quest/modules/travel.js?v=quest-20261202"></script>
+<script src="js/quest/modules/house.js?v=quest-20261202"></script>
+<script src="js/quest/modules/car.js?v=quest-20261202"></script>
+<script src="js/quest/quest.js?v=quest-20261202"></script>
+<script src="js/ledger/ledger.js?v=quest-20261202"></script>
+<script src="js/map.js?v=quest-20261202"></script>
+<script src="js/panel.js?v=quest-20261202"></script>
+<script src="js/quest/module-player.js?v=quest-20261202"></script>
+<script src="js/learn.js?v=quest-20261202"></script>
+<script src="js/games/savings.js?v=quest-20261202"></script>
+<script src="js/games/payment.js?v=quest-20261202"></script>
+<script src="js/games/credit.js?v=quest-20261202"></script>
+<script src="js/games/invest.js?v=quest-20261202"></script>
+<script src="js/games/loan.js?v=quest-20261202"></script>
+<script src="js/games/insure.js?v=quest-20261202"></script>
+<script src="js/games/fx.js?v=quest-20261202"></script>
+<script src="js/games/trust.js?v=quest-20261202"></script>
+<script src="js/demo.js?v=quest-20261202"></script>
+<script src="js/bank.js?v=quest-20261202"></script>
+<script src="js/marathon.js?v=quest-20261202"></script>
+<script src="js/ai/rules.js?v=quest-20261202"></script>
+<script src="js/ledger/ledger-ui.js?v=quest-20261202"></script>
+<script src="js/planning-cards.js?v=quest-20261202"></script>
+<script src="js/home-hub.js?v=quest-20261202"></script>
+<script src="js/app.js?v=quest-20261202"></script>
 <script type="importmap">
 { "imports": {
   "three": "./assets/vendor/three/three.module.js",
@@ -102,6 +95,6 @@
   "three/addons/utils/BufferGeometryUtils.js": "./assets/vendor/three/BufferGeometryUtils.js"
 } }
 </script>
-<script type="module" src="js/map3d.js"></script>
+<script type="module" src="js/map3d.js?v=quest-20261202"></script>
 </body>
 </html>

@@ -415,18 +415,16 @@
   }
 
   function renderBookkeepingBlock(S, pl) {
-    const bk = pl.bookkeeping || { income: '', expense: '', note: '' };
+    const m = SB.ledger ? SB.ledger.month() : { income: 0, expense: 0, balance: 0 };
     const summaryEl = h('div', { class: 'pc-tool-summary' });
 
     const updateSummary = () => {
-      const inc = Number(bk.income) || 0;
-      const exp = Number(bk.expense) || 0;
-      const diff = inc - exp;
+      const cur = SB.ledger ? SB.ledger.month() : m;
       summaryEl.innerHTML = '';
       summaryEl.append(
-        h('span', null, '本月收支結餘（僅存於本機）'),
-        h('b', { style: { color: diff >= 0 ? '#0B5E44' : '#B91C1C' } },
-          (inc || exp) ? `NT$ ${SB.fmt(diff)}` : '尚未輸入')
+        h('span', null, `本月收入 NT$${SB.fmt(cur.income)} ・ 支出 NT$${SB.fmt(cur.expense)}`),
+        h('b', { style: { color: cur.balance >= 0 ? '#0B5E44' : '#B91C1C' } },
+          `結餘 ${cur.balance < 0 ? '-' : ''}NT$ ${SB.fmt(Math.abs(cur.balance))}`)
       );
     };
     updateSummary();
@@ -442,30 +440,20 @@
             class: 'pc-tool-close',
             onclick: () => SB.togglePlannerCard('bookkeeping', false),
           }, '收合')),
-        h('div', { class: 'pc-fields' },
-          h('div', { class: 'pc-field' },
-            h('label', null, '本月收入（元）'),
-            h('input', {
-              type: 'number', inputmode: 'numeric', placeholder: '例如 42000',
-              value: bk.income,
-              oninput: (e) => {
-                bk.income = e.target.value;
-                SB.updatePlannerData('bookkeeping', { income: bk.income });
-                updateSummary();
-              },
-            })),
-          h('div', { class: 'pc-field' },
-            h('label', null, '本月支出（元）'),
-            h('input', {
-              type: 'number', inputmode: 'numeric', placeholder: '例如 26000',
-              value: bk.expense,
-              oninput: (e) => {
-                bk.expense = e.target.value;
-                SB.updatePlannerData('bookkeeping', { expense: bk.expense });
-                updateSummary();
-              },
-            }))),
-        summaryEl),
+        summaryEl,
+        h('div', { style: 'margin-top:10px;display:flex;gap:8px;' },
+          h('button', {
+            type: 'button',
+            class: 'pc-add-btn on',
+            style: 'flex:1;',
+            onclick: () => SB.ledgerUI && SB.ledgerUI.openBook(),
+          }, '📒 開啟帳本'),
+          h('button', {
+            type: 'button',
+            class: 'pc-add-btn',
+            style: 'flex:1;',
+            onclick: () => SB.ledgerUI && SB.ledgerUI.openAdd(),
+          }, '✏️ 記一筆'))),
       recEl ? h('div', { class: 'pc-rec-stack' }, recEl) : null
     );
   }

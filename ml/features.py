@@ -1,413 +1,456 @@
 """
-ml/features.py: Feature engineering and snapshot building from events.
-Follows M07 §6.1, §6.2 and G10 specifications.
-Pure functions designed for offline training and parity with JS runtime.
+ml/features.py: Feature engineering and day-60 snapshot construction for
+Shibao Island Financial Marathon Dropout Prediction.
+
+Provides:
+  1. dropout_features(...): Pure function computing exact 14 features from
+     frontend state (ledger, quest, consent, plan, now) — 1:1 parity with js/ai/features.js.
+  2. build_snapshots(runners_df, monthly_df): Vectorized day-60 snapshot &
+     dropout_6m label builder from synthetic parquet tables.
+  3. split_train_valid_test(df, seed): Deterministic 70/15/15 split by uid.
 """
 
 import os
-import json
+import math
+import argparse
+from datetime import date
 import numpy as np
 import pandas as pd
-from datetime import datetime, timezone
-from sklearn.model_selection import train_test_split
 
 ISLANDS = ["savings", "payment", "credit", "invest", "loan", "insure", "fx", "trust"]
+
+SCENARIOS = ["wealth", "travel", "house", "car"]
+
+SCENARIO_ROUTES = {
+    "wealth": ["savings", "credit", "invest", "loan"],
+    "travel": ["savings", "insure", "fx", "credit"],
+    "house": ["savings", "loan", "insure", "trust"],
+    "car": ["savings", "loan", "insure", "payment"],
+}
+
+NUMERIC_FEATURES = [
+    "log_days_m1",
+    "log_days_m2",
+    "hit_m1",
+    "hit_m2",
+    "save_ratio_m1",
+    "save_ratio_m2",
+    "save_slope",
+    "days_since_last_log",
+    "main_modules_done",
+    "quiz_avg",
+    "has_budget",
+    "consent_service",
+    "target_months",
+]
+
+CATEGORICAL_FEATURES = ["scenario"]
+
+FEATURE_SPEC = [
+    {
+        "name": "log_days_m1",
+        "label": "第 1 月記帳天數",
+        "desc": "計畫開始第 0–29 天內有記帳紀錄的不同日期天數（0–30）",
+        "source": "ledger",
+    },
+    {
+        "name": "log_days_m2",
+        "label": "第 2 月記帳天數",
+        "desc": "計畫開始第 30–59 天內有記帳紀錄的不同日期天數（0–30）",
+        "source": "ledger",
+    },
+    {
+        "name": "hit_m1",
+        "label": "第 1 月是否達標",
+        "desc": "第 1 個月記帳結餘（收入減支出）是否達到每月儲蓄目標（0 或 1）",
+        "source": "ledger",
+    },
+    {
+        "name": "hit_m2",
+        "label": "第 2 月是否達標",
+        "desc": "第 2 個月記帳結餘（收入減支出）是否達到每月儲蓄目標（0 或 1）",
+        "source": "ledger",
+    },
+    {
+        "name": "save_ratio_m1",
+        "label": "第 1 月儲蓄達成率",
+        "desc": "第 1 個月結餘除以每月儲蓄目標，裁切至 [-1, 3]",
+        "source": "ledger",
+    },
+    {
+        "name": "save_ratio_m2",
+        "label": "第 2 月儲蓄達成率",
+        "desc": "第 2 個月結餘除以每月儲蓄目標，裁切至 [-1, 3]",
+        "source": "ledger",
+    },
+    {
+        "name": "save_slope",
+        "label": "儲蓄達成率變化斜率",
+        "desc": "第 2 月與第 1 月儲蓄達成率之差（save_ratio_m2 − save_ratio_m1）",
+        "source": "ledger",
+    },
+    {
+        "name": "days_since_last_log",
+        "label": "距最後一次記帳天數",
+        "desc": "快照日距離最近一筆記帳紀錄的天數，若無記帳紀錄則為 60",
+        "source": "ledger",
+    },
+    {
+        "name": "main_modules_done",
+        "label": "主線學習模組完成數",
+        "desc": "該馬拉松情境 4 座主線島中，快照日前已完成的模組數（0–4）",
+        "source": "quest",
+    },
+    {
+        "name": "quiz_avg",
+        "label": "學習測驗平均分數",
+        "desc": "快照日前已作答學習模組的測驗平均分（0–100，未作答為 0）",
+        "source": "quest",
+    },
+    {
+        "name": "has_budget",
+        "label": "是否設定消費預算",
+        "desc": "記帳本中是否已針對任一支出類別設定大於 0 的月預算（0 或 1）",
+        "source": "ledger",
+    },
+    {
+        "name": "consent_service",
+        "label": "是否同意陪跑與個人化服務",
+        "desc": "使用者是否同意開啟服務分析與陪跑提醒（0 或 1）",
+        "source": "consent",
+    },
+    {
+        "name": "target_months",
+        "label": "計畫目標月數",
+        "desc": "理財馬拉松計畫預計執行的總月數",
+        "source": "plan",
+    },
+    {
+        "name": "scenario",
+        "label": "理財馬拉松情境",
+        "desc": "使用者選擇的人生目標情境（wealth／travel／house／car）",
+        "source": "plan",
+    },
+]
+
 ONE_DAY_MS = 86_400_000
+_EPOCH = date(1970, 1, 1)
 
-def calc_island_env_level(island_state):
+
+def _parse_utc_day(val):
+    """Parse 'YYYY-MM-DD' string or epoch ms integer into integer UTC day number."""
+    if val is None:
+        return None
+    if isinstance(val, (int, float)) and not isinstance(val, bool):
+        if math.isnan(val):
+            return None
+        return int(math.floor(float(val) / ONE_DAY_MS))
+    s = str(val).strip()
+    if not s:
+        return None
+    # Support 'YYYY-MM-DD' or ISO string 'YYYY-MM-DDTHH:MM:SS...'
+    date_part = s[:10]
+    parts = date_part.split("-")
+    if len(parts) == 3:
+        y, m, d = int(parts[0]), int(parts[1]), int(parts[2])
+        return (date(y, m, d) - _EPOCH).days
+    return None
+
+
+def _clip(val, lo, hi):
+    return max(lo, min(hi, val))
+
+
+def dropout_features(payload=None, *, ledger=None, quest=None, consent=None, plan=None, now=None):
     """
-    Pure function implementing SB.envLevel(id) from js/core.js:
-    know = read + (quiz >= 70) + apply + uni
-    act = (game > 0) + task + setting + calc + alert
-    if know >= 3 and act >= 2: return 3
-    return min(know, act, 2)
+    Compute the 14 marathon dropout features from frontend state objects:
+      - ledger: { entries: [{ id, type:'expense'|'income', amount, cat, pay, date:'YYYY-MM-DD', note, t }], budgets: { cat: amount } }
+      - quest:  { scenario, modules: { 'travel:fx': { story, knowledge, task, sim, quiz, done, t } } }
+      - consent: { service: bool }
+      - plan:   { monthlySavingsTarget, totalMonths, scenario, startDate }
+      - now:    'YYYY-MM-DD' or ms timestamp (defaults to startDate + 60 days)
+
+    Matches js/ai/features.js AIFeatures.dropoutFeatures identically.
     """
-    know = (
-        (1 if island_state.get("read", False) else 0) +
-        (1 if (island_state.get("quiz_best", 0) or 0) >= 70 else 0) +
-        (1 if island_state.get("apply", False) else 0) +
-        (1 if island_state.get("uni", False) else 0)
-    )
-    act = (
-        (1 if (island_state.get("game_best", 0) or 0) > 0 else 0) +
-        (1 if island_state.get("task", False) else 0) +
-        (1 if island_state.get("setting", False) else 0) +
-        (1 if island_state.get("calc", False) else 0) +
-        (1 if island_state.get("alert", False) else 0)
-    )
-    if know >= 3 and act >= 2:
-        return 3
-    return min(know, act, 2)
+    if isinstance(payload, dict):
+        ledger = payload.get("ledger", ledger)
+        quest = payload.get("quest", quest)
+        consent = payload.get("consent", consent)
+        plan = payload.get("plan", plan)
+        now = payload.get("now", now)
 
-def compute_user_snapshot(user, past_events, T, window_days=30):
-    """
-    Compute features for a single user at observation time T using only events where t < T.
-    window_days: 30 days window [T - 30d, T) for windowed metrics.
-    """
-    uid = user["uid"]
-    onboarded_at = user["onboarded_at"]
-    T_30d_ago = T - window_days * ONE_DAY_MS
+    ledger = ledger or {}
+    quest = quest or {}
+    consent = consent or {}
+    plan = plan or {}
 
-    row = {
-        "uid": uid,
-        "T": T,
-        "persona": user.get("persona", "starter"),
-        "goal": user.get("goal", "save"),
-        "level": int(user.get("level", 1)),
-        "consent_data": bool(user.get("consent_data", True)),
-        "consent_marketing": bool(user.get("consent_marketing", False)),
-        "days_since_onboard": max(0.0, (T - onboarded_at) / ONE_DAY_MS)
-    }
+    scenario = plan.get("scenario") or quest.get("scenario") or "wealth"
+    if scenario not in SCENARIO_ROUTES:
+        scenario = "wealth"
 
-    # Include latent variables if present in user (for validation/evaluation only)
-    if "dominant_latent_interest" in user:
-        row["dominant_latent_interest"] = user["dominant_latent_interest"]
-    for latent_k in ["latent_literacy", "latent_learning", "latent_activity", "latent_consent"]:
-        if latent_k in user:
-            row[latent_k] = user[latent_k]
-    for isl in ISLANDS:
-        lat_isl_k = f"latent_interest_{isl}"
-        if lat_isl_k in user:
-            row[lat_isl_k] = user[lat_isl_k]
-        row[f"initial_holding_{isl}"] = int(user.get(f"initial_holding_{isl}", user.get(f"holding_{isl}", 0)))
+    monthly_target = float(plan.get("monthlySavingsTarget") or 0.0)
+    total_months = int(plan.get("totalMonths") if plan.get("totalMonths") is not None else 12)
 
-    # Ensure chronological order so latest-event lookups are deterministic
-    past_events = sorted(past_events, key=lambda e: e.get("t", 0))
+    start_day = _parse_utc_day(plan.get("startDate"))
+    if start_day is None:
+        start_day = 0
 
-    # Global windowed metrics in [T_30d_ago, T)
-    win_events = [e for e in past_events if e["t"] >= T_30d_ago]
-    
-    # Active days in last 30d (exclude passive/system events)
-    PASSIVE_TYPES = {"rec_impression", "consent_change"}
-    event_days = {
-        int((e["t"] - onboarded_at) // ONE_DAY_MS)
-        for e in win_events
-        if e.get("type") not in PASSIVE_TYPES
-    }
-    row["active_days_30d"] = len(event_days)
+    now_day = _parse_utc_day(now)
+    if now_day is None:
+        now_day = start_day + 60
 
-    # Recommendation CTR and dismissals in last 30d
-    rec_impressions_30d = sum(1 for e in win_events if e["type"] == "rec_impression")
-    rec_clicks_30d = sum(1 for e in win_events if e["type"] == "rec_click")
-    rec_dismiss_30d = sum(1 for e in win_events if e["type"] == "rec_dismiss")
-    row["rec_ctr_30d"] = (rec_clicks_30d / rec_impressions_30d) if rec_impressions_30d > 0 else 0.0
-    row["rec_dismiss_30d"] = rec_dismiss_30d
+    snap_day = min(now_day, start_day + 60)
+    if snap_day < start_day:
+        snap_day = start_day
 
-    # Per-island feature aggregation
-    islands_read_count = 0
-    islands_task_count = 0
-    islands_lv3_count = 0
-    total_uni_credits = 0
-    unheld_interest_raw_sum = 0.0
+    entries = ledger.get("entries") or []
+    m1_days = set()
+    m2_days = set()
+    m1_income = 0.0
+    m1_expense = 0.0
+    m2_income = 0.0
+    m2_expense = 0.0
+    last_entry_day = None
 
-    for isl in ISLANDS:
-        isl_past = [e for e in past_events if e["island"] == isl]
-        isl_win = [e for e in win_events if e["island"] == isl]
+    for entry in entries:
+        if not isinstance(entry, dict):
+            continue
+        entry_day = _parse_utc_day(entry.get("date"))
+        if entry_day is None:
+            entry_day = _parse_utc_day(entry.get("t"))
+        if entry_day is None:
+            continue
 
-        # Milestone & status tracking (all events prior to T)
-        read_done = any(e["type"] == "read" for e in isl_past)
-        task_done = any(e["type"] == "task" for e in isl_past)
-        apply_done = any(e["type"] == "apply" for e in isl_past)
-        uni_done = any(e["type"] == "uni" for e in isl_past)
-        calc_any = any(e["type"] == "calc" for e in isl_past)
-        alert_any = any(e["type"] == "alert" and (e["value"] == 1 or e["value"] is None) for e in isl_past)
-        
-        # Setting: latest setting value before T, or True if any setting event
-        setting_events = [e for e in isl_past if e["type"] == "setting"]
-        setting_val = bool(setting_events[-1]["value"] == 1) if setting_events else False
+        offset = entry_day - start_day
+        # m1=[0,30), m2=[30,60), never beyond snap_day
+        if offset < 0 or offset >= 60 or entry_day > snap_day:
+            continue
 
-        # Games
-        game_events = [e for e in isl_past if e["type"] == "game" and e["value"] is not None]
-        game_best = max((int(e["value"]) for e in game_events), default=0)
+        if last_entry_day is None or entry_day > last_entry_day:
+            last_entry_day = entry_day
 
-        # Quizzes
-        quiz_events = [e for e in isl_past if e["type"] == "quiz" and e["value"] is not None]
-        quiz_attempted = int(len(quiz_events) > 0)
-        quiz_best = float(max((e["value"] for e in quiz_events))) if quiz_attempted else np.nan
+        amt = float(entry.get("amount") or 0.0)
+        etype = entry.get("type")
 
-        # University courses for this island (all 8 islands supported; deduplicate by meta.course)
-        uni_events = [e for e in isl_past if e["type"] == "uni"]
-        uni_course_ids = set()
-        for ue in uni_events:
-            meta = ue.get("meta")
-            if isinstance(meta, dict) and meta.get("course"):
-                uni_course_ids.add(str(meta["course"]))
-        if uni_course_ids:
-            uni_credits = min(2, len(uni_course_ids))
+        if offset < 30:
+            m1_days.add(entry_day)
+            if etype == "income":
+                m1_income += amt
+            elif etype == "expense":
+                m1_expense += amt
         else:
-            uni_credits = min(2, len(uni_events))
-        total_uni_credits += uni_credits
+            m2_days.add(entry_day)
+            if etype == "income":
+                m2_income += amt
+            elif etype == "expense":
+                m2_expense += amt
 
-        # Environment level
-        isl_state = {
-            "read": read_done,
-            "game_best": game_best,
-            "quiz_best": quiz_best,
-            "apply": apply_done,
-            "uni": uni_done,
-            "task": task_done,
-            "setting": setting_val,
-            "calc": calc_any,
-            "alert": alert_any
-        }
-        env_level = calc_island_env_level(isl_state)
-        if env_level == 3:
-            islands_lv3_count += 1
-        if read_done:
-            islands_read_count += 1
-        if task_done:
-            islands_task_count += 1
+    log_days_m1 = len(m1_days)
+    log_days_m2 = len(m2_days)
+    bal_m1 = m1_income - m1_expense
+    bal_m2 = m2_income - m2_expense
 
-        # Visits
-        visit_past = [e for e in isl_past if e["type"] == "visit"]
-        visit_total = len(visit_past)
-        
-        visit_win = [e for e in isl_win if e["type"] == "visit"]
-        visit_organic_30d = sum(1 for e in visit_win if e["source"] == "organic")
-        visit_guided_30d = sum(1 for e in visit_win if e["source"] in ["recommendation", "mission"])
+    hit_m1 = 1 if (monthly_target > 0 and bal_m1 >= monthly_target) else 0
+    hit_m2 = 1 if (monthly_target > 0 and bal_m2 >= monthly_target) else 0
 
-        # Organic recency (avoid 999 linear leverage spike; keep bounded recency score + has_organic_visit)
-        organic_past = [e for e in visit_past if e["source"] == "organic"]
-        has_organic_visit = int(len(organic_past) > 0)
-        if organic_past:
-            last_org_t = max(e["t"] for e in organic_past)
-            days_since_organic = min(90.0, max(0.0, (T - last_org_t) / ONE_DAY_MS))
-            organic_recency = float(np.exp(-days_since_organic / 14.0))
-        else:
-            days_since_organic = 90.0
-            organic_recency = 0.0
+    save_ratio_m1 = _clip(bal_m1 / monthly_target, -1.0, 3.0) if monthly_target > 0 else 0.0
+    save_ratio_m2 = _clip(bal_m2 / monthly_target, -1.0, 3.0) if monthly_target > 0 else 0.0
+    save_slope = save_ratio_m2 - save_ratio_m1
 
-        # Calc and detail_view 30d
-        calc_30d = sum(1 for e in isl_win if e["type"] == "calc")
-        detail_view_30d = sum(1 for e in isl_win if e["type"] == "detail_view")
+    if last_entry_day is None:
+        days_since_last_log = 60
+    else:
+        days_since_last_log = int(_clip(snap_day - last_entry_day, 0, 60))
 
-        # 3-day sequential pattern: read -> calc -> quiz within 3 days
-        seq_rcq_3d = 0
-        read_ts = [e["t"] for e in isl_win if e["type"] == "read"]
-        calc_ts = [e["t"] for e in isl_win if e["type"] == "calc"]
-        quiz_ts = [e["t"] for e in isl_win if e["type"] == "quiz"]
-        if read_ts and calc_ts and quiz_ts:
-            three_d = 3 * ONE_DAY_MS
-            for rt in read_ts:
-                if any(0 <= ct - rt <= three_d for ct in calc_ts) and any(0 <= qt - rt <= three_d for qt in quiz_ts):
-                    seq_rcq_3d = 1
-                    break
+    # Budgets
+    budgets = ledger.get("budgets") or {}
+    has_budget = 0
+    if isinstance(budgets, dict):
+        for v in budgets.values():
+            if isinstance(v, (int, float)) and not isinstance(v, bool) and not math.isnan(v) and v > 0:
+                has_budget = 1
+                break
 
-        # Bounded active interest intensity + evidence count (distinguishes unmeasured vs low)
-        interest_raw = 1.0 * visit_organic_30d + 2.0 * calc_30d + 1.5 * detail_view_30d
-        interest_intensity = float(1.0 - np.exp(-interest_raw / 3.0)) if interest_raw > 0 else 0.0
-        if row[f"initial_holding_{isl}"] == 0:
-            unheld_interest_raw_sum += interest_raw
+    # Quest modules (main route completion + quiz average)
+    route = SCENARIO_ROUTES[scenario]
+    main_keys = {f"{scenario}:{isl}" for isl in route}
+    modules = quest.get("modules") or {}
 
-        evidence_count = (
-            visit_total + calc_30d + detail_view_30d + len(quiz_events) + len(game_events)
-            + int(read_done) + int(task_done) + int(apply_done) + uni_credits
-        )
-        if evidence_count == 0:
-            confidence = "unmeasured"
-        elif evidence_count <= 2:
-            confidence = "low"
-        elif evidence_count <= 6:
-            confidence = "medium"
-        else:
-            confidence = "high"
+    # Cutoff timestamp for quest module records
+    if now_day >= start_day + 60:
+        cutoff_ms = snap_day * ONE_DAY_MS
+    else:
+        cutoff_ms = (snap_day + 1) * ONE_DAY_MS
 
-        # Concept accuracy on quiz_item
-        quiz_items = [e for e in isl_past if e["type"] == "quiz_item" and e["value"] is not None]
-        if quiz_items:
-            n_correct = sum(1 for e in quiz_items if e["value"] == 1)
-            concept_acc = n_correct / len(quiz_items)
-        else:
-            concept_acc = np.nan
-
-        # Service intent before T (determines eligibility)
-        intent_before_T = any(e["type"] == "service_intent" for e in isl_past)
-
-        # Store island features
-        row[f"{isl}_env_level"] = env_level
-        row[f"{isl}_read"] = int(read_done)
-        row[f"{isl}_game_best"] = game_best
-        row[f"{isl}_quiz_best"] = quiz_best
-        row[f"{isl}_quiz_attempted"] = quiz_attempted
-        row[f"{isl}_task"] = int(task_done)
-        row[f"{isl}_apply"] = int(apply_done)
-        row[f"{isl}_setting"] = int(setting_val)
-        row[f"{isl}_uni_credits"] = uni_credits
-        row[f"{isl}_visit_total"] = visit_total
-        row[f"{isl}_visit_organic_30d"] = visit_organic_30d
-        row[f"{isl}_visit_guided_30d"] = visit_guided_30d
-        row[f"{isl}_has_organic_visit"] = has_organic_visit
-        row[f"{isl}_days_since_organic"] = days_since_organic
-        row[f"{isl}_organic_recency"] = round(organic_recency, 6)
-        row[f"{isl}_calc_30d"] = calc_30d
-        row[f"{isl}_detail_view_30d"] = detail_view_30d
-        row[f"{isl}_seq_rcq_3d"] = seq_rcq_3d
-        row[f"{isl}_interest_raw"] = round(interest_raw, 4)
-        row[f"{isl}_interest_intensity"] = round(interest_intensity, 4)
-        row[f"{isl}_evidence_count"] = evidence_count
-        row[f"{isl}_confidence"] = confidence
-        row[f"{isl}_concept_acc"] = concept_acc
-        row[f"{isl}_intent_before_T"] = int(intent_before_T)
-
-    # Relative interest share strictly among unheld islands (held islands never crush unheld axes)
-    for isl in ISLANDS:
-        if row[f"initial_holding_{isl}"] == 0 and unheld_interest_raw_sum > 0:
-            row[f"{isl}_interest_share_unheld"] = round(row[f"{isl}_interest_raw"] / unheld_interest_raw_sum, 4)
-        else:
-            row[f"{isl}_interest_share_unheld"] = 0.0
-
-    # Badges count approximation
-    badges = 0
-    if islands_read_count >= 3:
-        badges += 1 # reader
-    if islands_task_count >= 3:
-        badges += 1 # ecaibao
-    if islands_lv3_count >= 1:
-        badges += 1 # builder
-    if islands_lv3_count == 8:
-        badges += 1 # master
-    if row.get("payment_env_level", 0) == 3:
-        badges += 1 # fraud-buster
-    if all(row.get(f"{isl}_visit_total", 0) > 0 for isl in ISLANDS):
-        badges += 1 # explorer
-    row["badges_count"] = badges
-
-    return row
-
-def build_snapshots(events_df, users_df, T_list, window_days=30):
-    """
-    Build feature snapshot table for all users at specified T_list.
-    Only uses events where t < T.
-    """
-    print(f"Building snapshots for {len(users_df)} users at T = {T_list}...")
-    
-    # Pre-index events by uid
-    events_by_uid = {}
-    for ev in events_df.to_dict(orient="records"):
-        uid = ev["uid"]
-        if uid not in events_by_uid:
-            events_by_uid[uid] = []
-        events_by_uid[uid].append(ev)
-
-    user_dicts = users_df.to_dict(orient="records")
-    snapshots = []
-
-    for T in T_list:
-        for u in user_dicts:
-            uid = u["uid"]
-            if u["onboarded_at"] >= T:
-                # User has not onboarded before T
+    main_modules_done = 0
+    quiz_scores = []
+    if isinstance(modules, dict):
+        for key, mod in modules.items():
+            if not isinstance(mod, dict):
                 continue
-            all_u_events = events_by_uid.get(uid, [])
-            past_events = [e for e in all_u_events if e["t"] < T]
-            snap = compute_user_snapshot(u, past_events, T, window_days=window_days)
-            snapshots.append(snap)
+            mod_t = mod.get("t")
+            if isinstance(mod_t, (int, float)) and not isinstance(mod_t, bool) and not math.isnan(mod_t):
+                if mod_t >= cutoff_ms:
+                    continue
+            if key in main_keys and bool(mod.get("done")):
+                main_modules_done += 1
+            q_val = mod.get("quiz")
+            if isinstance(q_val, (int, float)) and not isinstance(q_val, bool) and not math.isnan(q_val):
+                quiz_scores.append(float(q_val))
 
-    snap_df = pd.DataFrame(snapshots)
-    print(f"Generated {len(snap_df)} snapshot rows.")
+    quiz_avg = (sum(quiz_scores) / len(quiz_scores)) if quiz_scores else 0.0
+
+    consent_service = 1 if bool(consent.get("service")) else 0
+
+    return {
+        "log_days_m1": int(log_days_m1),
+        "log_days_m2": int(log_days_m2),
+        "hit_m1": int(hit_m1),
+        "hit_m2": int(hit_m2),
+        "save_ratio_m1": round(float(save_ratio_m1), 6),
+        "save_ratio_m2": round(float(save_ratio_m2), 6),
+        "save_slope": round(float(save_slope), 6),
+        "days_since_last_log": int(days_since_last_log),
+        "main_modules_done": int(main_modules_done),
+        "quiz_avg": round(float(quiz_avg), 6),
+        "has_budget": int(has_budget),
+        "consent_service": int(consent_service),
+        "target_months": int(total_months),
+        "scenario": str(scenario),
+    }
+
+
+def split_train_valid_test(df, seed=42, train_frac=0.70, valid_frac=0.15):
+    """
+    Deterministic user-level (uid) 70/15/15 split.
+    Ensures zero uid overlap across train, valid, and test splits.
+    """
+    unique_uids = np.array(sorted(df["uid"].unique()))
+    rng = np.random.default_rng(seed)
+    perm = rng.permutation(len(unique_uids))
+    shuffled_uids = unique_uids[perm]
+
+    n = len(shuffled_uids)
+    n_train = int(n * train_frac)
+    n_valid = int(n * valid_frac)
+
+    train_set = set(shuffled_uids[:n_train])
+    valid_set = set(shuffled_uids[n_train : n_train + n_valid])
+
+    splits = np.where(
+        df["uid"].isin(train_set),
+        "train",
+        np.where(df["uid"].isin(valid_set), "valid", "test"),
+    )
+    out = df.copy()
+    out["split"] = splits
+    return out
+
+
+def build_snapshots(runners_df, monthly_df, seed=42):
+    """
+    Build day-60 (end of month 2) feature snapshot + dropout_6m label
+    from runners.parquet and monthly.parquet.
+
+    Label dropout_6m = 1 if:
+      - runner aborted plan before/at month 6 (0 < dropout_month <= min(6, months)), OR
+      - runner had a full month (30 consecutive days) with log_days == 0 within months 1..min(6, months).
+    """
+    m1 = monthly_df[monthly_df["month"] == 1].set_index("uid")
+    m2 = monthly_df[monthly_df["month"] == 2].set_index("uid")
+
+    r = runners_df.set_index("uid")
+    uids = r.index
+
+    log_days_m1 = m1.loc[uids, "log_days"].to_numpy(dtype=int)
+    log_days_m2 = m2.loc[uids, "log_days"].to_numpy(dtype=int)
+    hit_m1 = m1.loc[uids, "hit"].to_numpy(dtype=int)
+    hit_m2 = m2.loc[uids, "hit"].to_numpy(dtype=int)
+    sr_m1 = np.clip(m1.loc[uids, "save_ratio"].to_numpy(dtype=float), -1.0, 3.0)
+    sr_m2 = np.clip(m2.loc[uids, "save_ratio"].to_numpy(dtype=float), -1.0, 3.0)
+    save_slope = sr_m2 - sr_m1
+
+    lld_m1 = m1.loc[uids, "last_log_day"].to_numpy(dtype=int)
+    lld_m2 = m2.loc[uids, "last_log_day"].to_numpy(dtype=int)
+    # Day 1 of month 1 = offset 0; day 30 of month 2 = offset 59; snapshot day = offset 60
+    days_since_last = np.where(
+        log_days_m2 > 0,
+        31 - lld_m2,
+        np.where(log_days_m1 > 0, 61 - lld_m1, 60),
+    )
+    days_since_last = np.clip(days_since_last, 0, 60).astype(int)
+
+    # Learning features strictly up to month 2 (day 60)
+    main_m = r[["main_s1_month", "main_s2_month", "main_s3_month", "main_s4_month"]].to_numpy(dtype=int)
+    main_q = r[["main_s1_quiz", "main_s2_quiz", "main_s3_quiz", "main_s4_quiz"]].to_numpy(dtype=float)
+
+    main_modules_done = np.sum((main_m > 0) & (main_m <= 2), axis=1).astype(int)
+
+    q_mask = (main_m > 0) & (main_m <= 2) & (~np.isnan(main_q))
+    # Partial attempt on station 1 before month 2 if not yet completed
+    q_s1_partial = (main_m[:, 0] == 0) & (~np.isnan(main_q[:, 0]))
+    q_mask[:, 0] = q_mask[:, 0] | q_s1_partial
+    q_sum = np.where(q_mask, np.nan_to_num(main_q, nan=0.0), 0.0).sum(axis=1)
+    q_cnt = q_mask.sum(axis=1)
+    quiz_avg = np.where(q_cnt > 0, q_sum / np.maximum(q_cnt, 1), 0.0)
+
+    # Label dropout_6m: inactive >= 30 days (log_days == 0 in any month 1..min(6, plan_months)) or aborted <= 6
+    m_first6 = monthly_df[monthly_df["month"] <= 6].merge(
+        runners_df[["uid", "months"]], on="uid", how="left"
+    )
+    m_first6_active_win = m_first6[m_first6["month"] <= np.minimum(6, m_first6["months"])]
+    zero_log_6m = (
+        m_first6_active_win.groupby("uid")["log_days"]
+        .apply(lambda s: int((s == 0).any()))
+        .reindex(uids, fill_value=0)
+        .to_numpy(dtype=int)
+    )
+    dropout_m = r["dropout_month"].to_numpy(dtype=int)
+    plan_m = r["months"].to_numpy(dtype=int)
+    aborted_6m = ((dropout_m > 0) & (dropout_m <= np.minimum(6, plan_m))).astype(int)
+    dropout_6m = np.maximum(zero_log_6m, aborted_6m).astype(int)
+
+    snap_df = pd.DataFrame({
+        "uid": uids.to_numpy(),
+        "log_days_m1": log_days_m1,
+        "log_days_m2": log_days_m2,
+        "hit_m1": hit_m1,
+        "hit_m2": hit_m2,
+        "save_ratio_m1": np.round(sr_m1, 6),
+        "save_ratio_m2": np.round(sr_m2, 6),
+        "save_slope": np.round(save_slope, 6),
+        "days_since_last_log": days_since_last,
+        "main_modules_done": main_modules_done,
+        "quiz_avg": np.round(quiz_avg, 6),
+        "has_budget": r["has_budget"].to_numpy(dtype=int),
+        "consent_service": r["consent_service"].to_numpy(dtype=int),
+        "target_months": plan_m.astype(int),
+        "scenario": r["scenario"].to_numpy(dtype=str),
+        "dropout_6m": dropout_6m,
+    })
+
+    snap_df = split_train_valid_test(snap_df, seed=seed)
     return snap_df
 
-def build_labels(snapshots_df, events_df, users_df, max_dataset_t=None, label_window_days=30):
-    """
-    Build ground truth labels and eligibility masks for snapshots.
-    - Window: [T, T + 30d)
-    - Service intent label: whether service_intent occurred for island in [T, T + 30d)
-    - Education label: whether quiz with value >= 70 occurred in [T, T + 30d)
-    - Eligibility: T + 30d <= max_dataset_t AND holding at T == 0 AND no intent before T
-    - Samples where T + 30d > max_dataset_t are DROPPED!
-    """
-    if max_dataset_t is None:
-        max_dataset_t = events_df["t"].max()
 
-    label_win_ms = label_window_days * ONE_DAY_MS
-    
-    # 1. Drop snapshots where T + 30d exceeds data end time
-    valid_mask = (snapshots_df["T"] + label_win_ms) <= max_dataset_t
-    df = snapshots_df[valid_mask].copy()
-    dropped_count = len(snapshots_df) - len(df)
-    if dropped_count > 0:
-        print(f"Dropped {dropped_count} snapshot rows where T + {label_window_days}d > max_event_t.")
+def main():
+    parser = argparse.ArgumentParser(description="Build day-60 feature snapshots and dropout_6m labels.")
+    parser.add_argument("--data-dir", type=str, default="ml/data", help="Input/output data directory")
+    parser.add_argument("--seed", type=int, default=42, help="Random seed for uid split")
+    args = parser.parse_args()
 
-    # Pre-index events by uid
-    events_by_uid = {}
-    for ev in events_df.to_dict(orient="records"):
-        uid = ev["uid"]
-        if uid not in events_by_uid:
-            events_by_uid[uid] = []
-        events_by_uid[uid].append(ev)
+    runners_df = pd.read_parquet(os.path.join(args.data_dir, "runners.parquet"))
+    monthly_df = pd.read_parquet(os.path.join(args.data_dir, "monthly.parquet"))
 
-    # Attach labels and eligibility for each island
-    snap_records = df.to_dict(orient="records")
-    for r in snap_records:
-        uid = r["uid"]
-        T = r["T"]
-        T_end = T + label_win_ms
-        u_events = events_by_uid.get(uid, [])
-        win_evs = [e for e in u_events if T <= e["t"] < T_end]
+    snap_df = build_snapshots(runners_df, monthly_df, seed=args.seed)
+    out_path = os.path.join(args.data_dir, "snapshots.parquet")
+    snap_df.to_parquet(out_path, index=False)
 
-        for isl in ISLANDS:
-            # Check eligibility:
-            # 1. Initial holding was 0
-            init_held = (r.get(f"initial_holding_{isl}", 0) == 1)
-            # 2. No intent occurred before T
-            intent_before = (r.get(f"{isl}_intent_before_T", 0) == 1)
-            
-            # Eligible for first-time intent prediction if NOT held initially and NO intent before T
-            is_eligible_intent = (not init_held) and (not intent_before)
-            r[f"eligible_intent_{isl}"] = int(is_eligible_intent)
+    print(f"Saved {len(snap_df)} day-60 snapshots to {out_path}")
+    for sp in ["train", "valid", "test"]:
+        sub = snap_df[snap_df["split"] == sp]
+        print(f"  - {sp:5s}: n={len(sub):5d} | dropout_6m={sub['dropout_6m'].mean():.4f}")
 
-            # Did service_intent occur in [T, T_end)?
-            has_intent = any(e["type"] == "service_intent" and e["island"] == isl for e in win_evs)
-            r[f"label_intent_{isl}"] = 1 if (is_eligible_intent and has_intent) else 0
-
-            # Education label: quiz >= 70 in [T, T_end)
-            has_edu = any(e["type"] == "quiz" and e["island"] == isl and (e["value"] or 0) >= 70 for e in win_evs)
-            r[f"label_edu_{isl}"] = 1 if has_edu else 0
-
-    labeled_df = pd.DataFrame(snap_records)
-    return labeled_df
-
-def split_train_valid_test(df, test_size=0.15, valid_size=0.15, seed=42):
-    """
-    Split snapshot dataframe by user (same uid only appears in one split).
-    Returns train_df, valid_df, test_df.
-    """
-    unique_uids = np.array(list(df["uid"].unique()))
-    train_valid_uids, test_uids = train_test_split(unique_uids, test_size=test_size, random_state=seed)
-    
-    # Calculate proportion for valid among train_valid
-    adjusted_valid_size = valid_size / (1.0 - test_size)
-    train_uids, valid_uids = train_test_split(train_valid_uids, test_size=adjusted_valid_size, random_state=seed)
-
-    train_set = set(train_uids)
-    valid_set = set(valid_uids)
-    test_set = set(test_uids)
-
-    train_df = df[df["uid"].isin(train_set)].copy().reset_index(drop=True)
-    valid_df = df[df["uid"].isin(valid_set)].copy().reset_index(drop=True)
-    test_df = df[df["uid"].isin(test_set)].copy().reset_index(drop=True)
-
-    print(f"Data split by user ({len(unique_uids)} unique uids):")
-    print(f"- Train: {len(train_df)} rows ({len(train_set)} users)")
-    print(f"- Valid: {len(valid_df)} rows ({len(valid_set)} users)")
-    print(f"- Test:  {len(test_df)} rows ({len(test_set)} users)")
-
-    return train_df, valid_df, test_df
 
 if __name__ == "__main__":
-    # Test run
-    data_dir = "ml/data/"
-    users = pd.read_parquet(os.path.join(data_dir, "users.parquet"))
-    events = pd.read_parquet(os.path.join(data_dir, "events.parquet"))
-
-    base_t = events["t"].min()
-    # T at day 30, day 45, day 60
-    T_list = [base_t + d * ONE_DAY_MS for d in [30, 45, 60]]
-
-    snaps = build_snapshots(events, users, T_list)
-    labeled = build_labels(snaps, events, users)
-    train, val, test = split_train_valid_test(labeled)
-    
-    out_snap_path = os.path.join(data_dir, "snapshots.parquet")
-    labeled.to_parquet(out_snap_path, index=False)
-    print(f"Saved labeled snapshots to {out_snap_path}")
+    main()

@@ -8,7 +8,6 @@
     {
       id: 'xiaoming',
       badge: '學生篇',
-      icon: '🎓',
       name: '小明・2年存 30 萬',
       sub: '30 天記帳抓漏起跑',
       img: 'assets/img/marathon/xiaoming/ch6-finish-line.jpg?v=2',
@@ -16,7 +15,6 @@
     {
       id: 'xiaomei',
       badge: '出國篇',
-      icon: '✈️',
       name: '小美・半年存 6 萬',
       sub: '日本自由行專戶',
       img: 'assets/img/marathon/xiaomei/japan-dream.png',
@@ -24,10 +22,16 @@
     {
       id: 'xiaoya',
       badge: '上班族',
-      icon: '💼',
       name: '小雅・2年買車夢',
       sub: '薪轉分帳＋養車試算',
       img: 'assets/img/marathon/xiaoya/ch1-rainy-commute.jpg',
+    },
+    {
+      id: 'ahao',
+      badge: '工程師篇',
+      name: '阿豪・5年買房計畫',
+      sub: '購屋專戶＋房貸試算',
+      img: 'assets/img/marathon/ahao/ch1-city-lights.webp',
     },
   ];
 
@@ -146,85 +150,104 @@
         border-color: #C7DBFE; background: var(--info-soft, #EAF2FF); color: #1E40AF;
       }
 
-      /* 1.5 Top Dynamic Marquee Banner */
+      /* Homepage recommendations */
       .hb-marquee {
-        position: relative;
-        border-radius: 18px;
-        padding: 11px 13px 10px;
         margin-bottom: 12px;
-        color: #ffffff;
-        background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%);
-        box-shadow: 0 8px 20px rgba(30, 58, 138, 0.22);
+        border: 1px solid #E5E8EC;
+        border-radius: 20px;
+        background: #fff;
+        box-shadow: 0 7px 20px rgba(34, 44, 56, .09);
         overflow: hidden;
-        transition: background .35s ease;
       }
-      .hb-marquee--fx { background: linear-gradient(135deg, #0369A1 0%, #0EA5E9 100%); box-shadow: 0 8px 20px rgba(3, 105, 161, 0.22); }
-      .hb-marquee--insure { background: linear-gradient(135deg, #0F766E 0%, #14B8A6 100%); box-shadow: 0 8px 20px rgba(15, 118, 110, 0.22); }
-      .hb-marquee--credit { background: linear-gradient(135deg, #B45309 0%, #F59E0B 100%); box-shadow: 0 8px 20px rgba(180, 83, 9, 0.22); }
-      .hb-marquee--invest { background: linear-gradient(135deg, #4338CA 0%, #6366F1 100%); box-shadow: 0 8px 20px rgba(67, 56, 202, 0.22); }
-      .hb-marquee--loan { background: linear-gradient(135deg, #9F1239 0%, #E11D48 100%); box-shadow: 0 8px 20px rgba(159, 18, 57, 0.22); }
-      .hb-marquee--savings { background: linear-gradient(135deg, #166534 0%, #22C55E 100%); box-shadow: 0 8px 20px rgba(22, 101, 52, 0.22); }
+      .hb-mq-visual {
+        position: relative;
+        aspect-ratio: 12 / 5;
+        overflow: hidden;
+        background: #F1ECE5;
+      }
+      .hb-mq-poster {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
       .hb-mq-top {
-        display: flex; align-items: center; justify-content: space-between; gap: 6px;
-        margin-bottom: 6px;
+        position: absolute;
+        inset: 8px 9px auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .hb-mq-trigger,
+      .hb-mq-nav {
+        border: 1px solid rgba(255, 255, 255, .65);
+        border-radius: 999px;
+        color: #293442;
+        background: rgba(255, 255, 255, .94);
+        box-shadow: 0 2px 9px rgba(35, 42, 47, .12);
       }
       .hb-mq-trigger {
-        display: inline-flex; align-items: center; gap: 4px;
-        font-size: 10.5px; font-weight: 800; letter-spacing: .02em;
-        padding: 3px 8px; border-radius: 999px;
-        background: rgba(255, 255, 255, 0.22);
-        color: #ffffff;
-        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        min-width: 0;
+        padding: 5px 9px;
+        font-size: 11px;
+        font-weight: 800;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
-      .hb-mq-nav {
-        display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;
-      }
-      .hb-mq-dot {
-        width: 6px; height: 6px; border-radius: 999px; border: 0; padding: 0;
-        background: rgba(255, 255, 255, 0.38); cursor: pointer;
-        transition: width .2s ease, background .2s ease;
-      }
-      .hb-mq-dot.is-on { width: 16px; background: #ffffff; }
+      .hb-mq-nav { display: flex; align-items: center; flex: none; padding: 0 2px 0 4px; }
+      .hb-mq-dot,
       .hb-mq-arrow {
-        width: 22px; height: 22px; border-radius: 50%; border: 0;
-        background: rgba(255, 255, 255, 0.2); color: #ffffff;
-        font-size: 12px; font-weight: 900; line-height: 1;
-        display: inline-flex; align-items: center; justify-content: center;
-        cursor: pointer; margin-left: 2px;
+        border: 0;
+        padding: 0;
+        background: transparent;
+        color: #293442;
+        cursor: pointer;
       }
-      .hb-mq-body {
-        display: flex; align-items: center; gap: 10px;
-        animation: hbMqFade .28s ease;
+      .hb-mq-dot { display: grid; place-items: center; width: 20px; height: 32px; }
+      .hb-mq-dot::before { content: ''; width: 6px; height: 6px; border-radius: 10px; background: #7D8996; }
+      .hb-mq-dot.is-on::before { width: 12px; background: #A22B2B; }
+      .hb-mq-arrow {
+        width: 28px;
+        height: 32px;
+        border-radius: 50%;
+        font-size: 20px;
+        line-height: 1;
       }
-      @keyframes hbMqFade {
-        from { opacity: 0; transform: translateX(8px); }
-        to { opacity: 1; transform: translateX(0); }
+      .hb-mq-body { padding: 12px 14px 14px; }
+      .hb-mq-title {
+        margin: 0 0 4px;
+        color: #1D2836;
+        font-size: clamp(15px, 4vw, 18px);
+        line-height: 1.3;
+        font-weight: 850;
+        text-wrap: balance;
       }
-      .hb-mq-ico {
-        width: 40px; height: 40px; border-radius: 13px; flex-shrink: 0;
-        background: rgba(255, 255, 255, 0.2);
-        display: flex; align-items: center; justify-content: center;
-        font-size: 21px;
-      }
-      .hb-mq-copy { flex: 1; min-width: 0; }
-      .hb-mq-copy b {
-        display: block; font-size: 13.5px; font-weight: 900; line-height: 1.3;
-        color: #ffffff; margin-bottom: 2px;
-      }
-      .hb-mq-copy span {
-        display: block; font-size: 11px; line-height: 1.4;
-        color: rgba(255, 255, 255, 0.9);
+      .hb-mq-desc {
+        margin: 0;
+        color: #4B5665;
+        font-size: 12px;
+        line-height: 1.45;
       }
       .hb-mq-actions {
-        display: flex; gap: 6px; margin-top: 8px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin-top: 10px;
       }
       .hb-mq-btn {
-        border: 0; border-radius: 999px;
-        padding: 5px 11px; font: 800 11px/1.2 var(--font-sans);
-        cursor: pointer; white-space: nowrap;
+        min-height: 36px;
+        border: 1px solid transparent;
+        border-radius: 999px;
+        padding: 5px 12px;
+        font: 800 11.5px/1.2 var(--font-sans);
+        cursor: pointer;
+        white-space: nowrap;
       }
-      .hb-mq-btn--solid { background: #ffffff; color: #142238; }
-      .hb-mq-btn--ghost { background: rgba(255, 255, 255, 0.2); color: #ffffff; }
+      .hb-mq-btn--solid { background: #A22B2B; color: #fff; }
+      .hb-mq-btn--ghost { background: #fff; border-color: #D5DAE0; color: #354254; }
+      .hb-marquee button:focus-visible { outline: 2px solid #2367A2; outline-offset: 2px; }
 
       /* 2. Marathon Main Stage */
       .hb-mr-hero {
@@ -389,13 +412,36 @@
         display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
         cursor: pointer; text-align: left; box-shadow: var(--shadow-sm);
       }
+      .hb-ledger { margin: 14px 0 4px; padding: 14px; border-radius: 18px; background: var(--surface-0); border: 1px solid var(--border-1); box-shadow: var(--shadow-sm); }
+      .hb-ledger-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+      .hb-ledger-head b { font-size: 14.5px; font-weight: 900; color: var(--ink-1); }
+      .hb-ledger-head span { font-size: 11.5px; color: var(--ink-3); font-weight: 700; }
+      .hb-ledger-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+      .hb-ledger-cell { background: var(--surface-1); border-radius: 12px; padding: 8px 6px; text-align: center; }
+      .hb-ledger-cell small { display: block; font-size: 11px; color: var(--ink-3); font-weight: 700; margin-bottom: 2px; }
+      .hb-ledger-cell b { font-family: var(--font-num); font-size: 14px; font-weight: 900; color: var(--ink-1); }
+      .hb-ledger-cell b.is-pos { color: #0F766E; }
+      .hb-ledger-cell b.is-neg { color: var(--danger); }
+      .hb-ledger-goal { margin-bottom: 10px; }
+      .hb-ledger-goal-txt { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700; color: var(--ink-2); margin-bottom: 4px; }
+      .hb-ledger-goal-bar { height: 6px; border-radius: 999px; background: #CCFBF1; overflow: hidden; }
+      .hb-ledger-goal-bar > i { display: block; height: 100%; border-radius: 999px; background: #0D9488; }
+      .hb-ledger-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .hb-ledger-btn { min-height: 44px; border-radius: 13px; border: 1.5px solid #99F6E4; background: #F0FDFA; color: #0F766E; font: inherit; font-size: 13.5px; font-weight: 900; cursor: pointer; }
+      .hb-ledger-btn.primary { border-color: #0D9488; background: #0D9488; color: #fff; }
       .hb-quest { margin: 14px 0 4px; padding: 14px; border-radius: 18px; background: linear-gradient(160deg, #EAF4FF 0%, #FFFFFF 70%); border: 1px solid #D7E7F8; }
       .hb-quest-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
       .hb-quest-head b { font-size: 14.5px; font-weight: 900; color: var(--ink-1); }
       .hb-quest-head > span { font-size: 11.5px; color: var(--ink-3); }
+      .hb-quest-pick-head { flex-direction: column; align-items: flex-start; gap: 3px; }
       .hb-quest-pick { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-      .hb-quest-chip { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; border-radius: 14px; border: 1px solid #D7E7F8; background: #fff; font-size: 13.5px; cursor: pointer; }
-      .hb-quest-chip span { font-size: 20px; }
+      .hb-quest-chip { display: grid; grid-template-rows: auto 1fr; min-width: 0; padding: 0; overflow: hidden; border-radius: 14px; border: 1px solid #D7E7F8; background: #fff; font-size: 13.5px; cursor: pointer; text-align: left; }
+      .hb-quest-chip b { padding: 7px 10px; }
+      .hb-quest-art { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #edf5fa; }
+      .hb-quest-art.sb-emoji { display: grid; place-items: center; font-size: 27px; }
+      .hb-quest-active-art { width: 72px; flex: none; border-radius: 8px; }
+      .hb-quest-active-art + b { flex: 1; min-width: 0; }
+      .hb-quest-head .hb-sec-link { flex: none; }
       .hb-quest-route { list-style: none; margin: 0 0 12px; padding: 0; display: flex; align-items: flex-start; gap: 0; }
       .hb-quest-stop { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; position: relative; font-size: 11px; color: var(--ink-3); text-align: center; }
       .hb-quest-stop + .hb-quest-stop::before { content: ''; position: absolute; top: 13px; right: 50%; width: 100%; border-top: 2px dashed #B9D4F0; z-index: 0; }
@@ -438,6 +484,15 @@
   let marqueeTimer = null;
   let marqueeIdx = 0;
 
+  const MARQUEE_POSTERS = {
+    fx: 'travel',
+    insure: 'travel',
+    credit: 'credit',
+    invest: 'invest',
+    savings: 'invest',
+    loan: 'loan',
+  };
+
   function buildMarqueeItems() {
     const savedMap = (SB.marathon && SB.marathon.savedPlans) || {};
     const plans = Object.values(savedMap);
@@ -478,8 +533,7 @@
     if (hasTravel) {
       items.push({
         theme: 'fx',
-        trigger: '✈️ 偵測到：出國存錢馬拉松',
-        icon: '💱',
+        trigger: '出國旅行',
         title: '準備出國？來外匯島上「分批換匯」課程',
         desc: '看懂即期與現金匯差、設定匯率提醒，出國前分批換匯更省心。',
         island: 'fx',
@@ -489,8 +543,7 @@
       });
       items.push({
         theme: 'insure',
-        trigger: '✈️ 偵測到：出國存錢馬拉松',
-        icon: '🛡️',
+        trigger: '出國旅行',
         title: '海外行程守護：來保險島看旅平險與保障課',
         desc: '出發前先認識海外突發疾病、班機延誤與基礎險種觀念。',
         island: 'insure',
@@ -502,10 +555,9 @@
     if (hasBookkeeping) {
       items.push({
         theme: 'credit',
-        trigger: '📝 偵測到：已開啟每日記帳',
-        icon: '💳',
-        title: '開始記帳了！來卡片／支付島看懂信用卡帳單與回饋',
-        desc: '整合日常消費與全額繳清紀律，邊記帳邊累積信用分數與回饋。',
+        trigger: '每日記帳',
+        title: '從記帳開始，看懂信用卡帳單與回饋',
+        desc: '對照日常消費和信用卡帳單，掌握繳款日、全額繳清和回饋條件。',
         island: 'credit',
         college: 'credit',
         ctaCourse: '去信用學院上課 →',
@@ -515,8 +567,7 @@
     if (hasDca) {
       items.push({
         theme: 'invest',
-        trigger: '📈 偵測到：開啟定期定額積木',
-        icon: '🌱',
+        trigger: '長期理財',
         title: '開啟定期定額模組！來投資島學微笑曲線與配置',
         desc: '零門檻先學懂長期紀律投入與風險屬性（教育資訊，不保證獲利）。',
         island: 'invest',
@@ -528,8 +579,7 @@
     if (hasLoan) {
       items.push({
         theme: 'loan',
-        trigger: '🧮 偵測到：購車／購屋與貸款試算',
-        icon: '⚖️',
+        trigger: '購車與購屋',
         title: '規劃大額目標？來貸款島學 APR 與負債比',
         desc: '先算清楚總費用年百分率與收支比 35% 紅線（純責任金融試算）。',
         island: 'loan',
@@ -541,8 +591,7 @@
     if (hasEmergency) {
       items.push({
         theme: 'savings',
-        trigger: '🛡️ 偵測到：緊急預備金積木',
-        icon: '🐷',
+        trigger: '緊急預備金',
         title: '打造安全緩衝金：來存款島學分帳與階梯定存',
         desc: '把預備金與日常開銷分開存放，兼顧緊急動用彈性與複利累積。',
         island: 'savings',
@@ -556,18 +605,16 @@
       items.push(
         {
           theme: 'fx',
-          trigger: '📢 柴寶島個人化跑馬燈',
-          icon: '🏃',
-          title: '設定你的存錢馬拉松，即時解鎖專屬島嶼課程推薦',
-          desc: '開啟出國、記帳或定期定額積木，這裡會自動推播對應島嶼攻略。',
+          trigger: '存錢計畫',
+          title: '想去的地方，從一個存錢計畫開始',
+          desc: '選定你的目標，探索相關的理財課程與練習。',
           actionKind: 'marathon',
           ctaCourse: '去設定存錢計畫 →',
           ctaIsland: '逛財寶大學'
         },
         {
           theme: 'credit',
-          trigger: '📢 熱門必看課程',
-          icon: '💳',
+          trigger: '帳單與記帳',
           title: '記帳新手必修：看懂信用卡帳單與全額繳清',
           desc: '遠離循環利率陷阱，把日常消費變成累積信用的起點。',
           island: 'credit',
@@ -577,8 +624,7 @@
         },
         {
           theme: 'invest',
-          trigger: '📢 財寶大學精選',
-          icon: '📈',
+          trigger: '長期理財',
           title: '定期定額微笑曲線：3 分鐘懂紀律投資',
           desc: '不用猜高低點，先搞懂複利與風險分散再出發。',
           island: 'invest',
@@ -588,8 +634,7 @@
         },
         {
           theme: 'loan',
-          trigger: '📢 責任金融必學',
-          icon: '⚖️',
+          trigger: '購車與購屋',
           title: '買車買房先修：看懂貸款 APR 與收支比試算',
           desc: '不被低月付誤導，先算清總費用年百分率與合理還款水位。',
           island: 'loan',
@@ -607,67 +652,69 @@
     const items = buildMarqueeItems();
     if (marqueeIdx >= items.length) marqueeIdx = 0;
 
-    const wrap = h('section', { class: 'hb-marquee', 'aria-label': '依存錢馬拉松動態推薦跑馬燈' });
+    const wrap = h('section', { class: 'hb-marquee', 'aria-label': '首頁理財推薦' });
+    const poster = h('img', { class: 'hb-mq-poster', alt: '', decoding: 'async', width: 1200, height: 500 });
+    const trigger = h('span', { class: 'hb-mq-trigger' });
+    const body = h('div', { class: 'hb-mq-body' });
+    const dots = items.map((_, idx) => h('button', {
+      type: 'button',
+      class: 'hb-mq-dot',
+      'aria-label': `切換至第 ${idx + 1} 則推薦`,
+      onclick: () => { marqueeIdx = idx; paint(); }
+    }));
+    const nav = items.length > 1 ? h('div', { class: 'hb-mq-nav', role: 'group', 'aria-label': '切換推薦' },
+      dots,
+      h('button', {
+        type: 'button',
+        class: 'hb-mq-arrow',
+        'aria-label': '下一則推薦',
+        onclick: () => { marqueeIdx = (marqueeIdx + 1) % items.length; paint(); }
+      }, '›')) : null;
     let paused = false;
 
+    wrap.append(h('div', { class: 'hb-mq-visual' }, poster,
+      h('div', { class: 'hb-mq-top' }, trigger, nav)), body);
+
     function paint() {
-      const item = items[marqueeIdx % items.length];
-      wrap.className = 'hb-marquee' + (item.theme ? ` hb-marquee--${item.theme}` : '');
-      wrap.innerHTML = '';
-
-      const nav = h('div', { class: 'hb-mq-nav' },
-        items.map((_, idx) => h('button', {
-          type: 'button',
-          class: 'hb-mq-dot' + (idx === marqueeIdx ? ' is-on' : ''),
-          'aria-label': `切換至第 ${idx + 1} 則推薦`,
-          onclick: () => { marqueeIdx = idx; paint(); }
-        })),
-        items.length > 1 ? h('button', {
-          type: 'button',
-          class: 'hb-mq-arrow',
-          'aria-label': '下一則推薦',
-          onclick: () => { marqueeIdx = (marqueeIdx + 1) % items.length; paint(); }
-        }, '›') : null
-      );
-
-      wrap.append(
-        h('div', { class: 'hb-mq-top' },
-          h('span', { class: 'hb-mq-trigger' }, item.trigger),
-          nav),
-        h('div', { class: 'hb-mq-body' },
-          h('div', { class: 'hb-mq-ico' }, item.icon),
-          h('div', { class: 'hb-mq-copy' },
-            h('b', null, item.title),
-            h('span', null, item.desc),
-            h('div', { class: 'hb-mq-actions' },
-              h('button', {
-                type: 'button',
-                class: 'hb-mq-btn hb-mq-btn--solid',
-                onclick: () => {
-                  if (item.actionKind === 'marathon' && SB.marathon && SB.marathon.open) {
-                    SB.marathon.open();
-                    if (typeof SB.marathon.openPlanner === 'function') SB.marathon.openPlanner();
-                    return;
-                  }
-                  if (item.college && SB.learn && SB.learn.openUniversity) {
-                    SB.learn.openUniversity(item.college);
-                  }
-                }
-              }, item.ctaCourse),
-              h('button', {
-                type: 'button',
-                class: 'hb-mq-btn hb-mq-btn--ghost',
-                onclick: () => {
-                  if (item.actionKind === 'marathon') {
-                    if (SB.learn && SB.learn.openUniversity) SB.learn.openUniversity();
-                    return;
-                  }
-                  if (item.island) {
-                    SB.track('visit', item.island, null, { source: 'home_marquee' });
-                    SB.panel && SB.panel.open(item.island);
-                  }
-                }
-              }, item.ctaIsland))))
+      const item = items[marqueeIdx];
+      poster.src = `assets/img/home-posters/${MARQUEE_POSTERS[item.theme]}.webp`;
+      trigger.textContent = item.trigger;
+      dots.forEach((dot, idx) => {
+        dot.classList.toggle('is-on', idx === marqueeIdx);
+        dot.setAttribute('aria-pressed', String(idx === marqueeIdx));
+      });
+      body.replaceChildren(
+        h('h3', { class: 'hb-mq-title' }, item.title),
+        h('p', { class: 'hb-mq-desc' }, item.desc),
+        h('div', { class: 'hb-mq-actions' },
+          h('button', {
+            type: 'button',
+            class: 'hb-mq-btn hb-mq-btn--solid',
+            onclick: () => {
+              if (item.actionKind === 'marathon' && SB.marathon && SB.marathon.open) {
+                SB.marathon.open();
+                if (typeof SB.marathon.openPlanner === 'function') SB.marathon.openPlanner();
+                return;
+              }
+              if (item.college && SB.learn && SB.learn.openUniversity) {
+                SB.learn.openUniversity(item.college);
+              }
+            }
+          }, item.ctaCourse),
+          h('button', {
+            type: 'button',
+            class: 'hb-mq-btn hb-mq-btn--ghost',
+            onclick: () => {
+              if (item.actionKind === 'marathon') {
+                if (SB.learn && SB.learn.openUniversity) SB.learn.openUniversity();
+                return;
+              }
+              if (item.island) {
+                SB.track('visit', item.island, null, { source: 'home_marquee' });
+                SB.panel && SB.panel.open(item.island);
+              }
+            }
+          }, item.ctaIsland))
       );
     }
 
@@ -675,9 +722,9 @@
     wrap.addEventListener('mouseleave', () => { paused = false; });
     paint();
 
-    if (items.length > 1) {
+    if (items.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       marqueeTimer = setInterval(() => {
-        if (!paused && mode === 'hub' && document.body.contains(wrap)) {
+        if (!paused && !wrap.contains(document.activeElement) && mode === 'hub' && document.body.contains(wrap)) {
           marqueeIdx = (marqueeIdx + 1) % items.length;
           paint();
         }
@@ -698,12 +745,12 @@
     const islandName = (id) => { const d = SB.islandData(id); return d ? d.name : id; };
     if (!sc) {
       return h('section', { class: 'hb-quest', 'aria-label': '理財冒險航線' },
-        h('div', { class: 'hb-quest-head' },
+        h('div', { class: 'hb-quest-head hb-quest-pick-head' },
           h('b', null, '⛵ 選一條理財冒險航線'),
           h('span', null, '柴犬船長會依你的目標排出島嶼順序')),
         h('div', { class: 'hb-quest-pick' }, QS.scenarios().map((s) =>
           h('button', { type: 'button', class: 'hb-quest-chip', onclick: () => SB.setQuestScenario(s.id, 'home') },
-            h('span', null, s.icon), h('b', null, s.short)))));
+            SB.img(s.img, '', 'hb-quest-art', s.icon), h('b', null, s.short)))));
     }
     const route = QS.route();
     const next = QS.next();
@@ -719,7 +766,8 @@
     const p = next !== 'goal' ? QS.progress(next) : null;
     return h('section', { class: 'hb-quest', 'aria-label': '理財冒險航線' },
       h('div', { class: 'hb-quest-head' },
-        h('b', null, `${sc.icon} 我的冒險航線：${sc.name}`),
+        SB.img(sc.img, '', 'hb-quest-art hb-quest-active-art', sc.icon),
+        h('b', null, `我的冒險航線：${sc.name}`),
         h('button', { type: 'button', class: 'hb-sec-link', onclick: () => SB.questPlayer && SB.questPlayer.pickScenario() }, '換航線')),
       h('ol', { class: 'hb-quest-route' }, stops),
       next === 'goal'
@@ -840,14 +888,42 @@
           },
             h('img', {
               src: st.img,
-              alt: st.name,
+              alt: '',
+              loading: 'lazy',
               onerror: function () { this.style.display = 'none'; }
             }),
             h('div', null,
-              h('b', null, `${st.icon} ${st.name}`),
+              h('b', null, st.name),
               h('small', null, st.sub))))))
     );
     hubEl.append(heroCard);
+
+    // 2.3 本月收支記帳卡
+    if (SB.ledger) {
+      const m = SB.ledger.month();
+      const ap = SB.ledgerUI && SB.ledgerUI.activePlan ? SB.ledgerUI.activePlan() : null;
+      const prog = ap ? SB.ledger.planProgress(ap) : null;
+      hubEl.append(
+        h('section', { class: 'hb-ledger', 'aria-label': '本月收支' },
+          h('div', { class: 'hb-ledger-head' },
+            h('b', null, '📒 本月收支'),
+            h('span', null, m.logDays ? `已記 ${m.logDays} 天` : '尚未記帳')),
+          h('div', { class: 'hb-ledger-grid' },
+            h('div', { class: 'hb-ledger-cell' }, h('small', null, '本月收入'), h('b', { class: 'is-pos' }, `NT$${SB.fmt(m.income)}`)),
+            h('div', { class: 'hb-ledger-cell' }, h('small', null, '本月支出'), h('b', null, `NT$${SB.fmt(m.expense)}`)),
+            h('div', { class: 'hb-ledger-cell' }, h('small', null, '本月結餘'),
+              h('b', { class: m.balance < 0 ? 'is-neg' : 'is-pos' },
+                `${m.balance < 0 ? '-' : ''}NT$${SB.fmt(Math.abs(m.balance))}`))),
+          prog ? h('div', { class: 'hb-ledger-goal' },
+            h('div', { class: 'hb-ledger-goal-txt' },
+              h('span', null, `理財目標進度 NT$${SB.fmt(prog.saved)} / NT$${SB.fmt(prog.target)}`),
+              h('span', null, `${Math.round(prog.pct * 100)}%`)),
+            h('div', { class: 'hb-ledger-goal-bar' }, h('i', { style: { width: Math.max(4, Math.round(prog.pct * 100)) + '%' } }))) : null,
+          h('div', { class: 'hb-ledger-btns' },
+            h('button', { type: 'button', class: 'hb-ledger-btn primary', onclick: () => SB.ledgerUI && SB.ledgerUI.openAdd() }, '✏️ 記一筆'),
+            h('button', { type: 'button', class: 'hb-ledger-btn', onclick: () => SB.ledgerUI && SB.ledgerUI.openBook() }, '📒 我的帳本')))
+      );
+    }
 
     // 2.5 RPG 冒險航線：路線進度與下一站
     const questSec = questSection();
@@ -964,7 +1040,7 @@
       }
 
 
-      ['progress', 'holding', 'coins', 'profile', 'account', 'reset', 'consent', 'planner', 'quest'].forEach((ev) => {
+      ['progress', 'holding', 'coins', 'profile', 'account', 'reset', 'consent', 'planner', 'quest', 'ledger'].forEach((ev) => {
         SB.on(ev, () => { if (mode === 'hub') render(); });
       });
       window.addEventListener('sb:marathon-updated', () => {

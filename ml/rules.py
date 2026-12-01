@@ -270,6 +270,75 @@ def rule_predict_edu_score(user, island) -> float:
 
     return float(np.clip(score, 0.0, 1.0))
 
+
+def dropout_usage_allowed(purpose) -> dict:
+    """
+    D020 流失風險分數用途閘門：
+    理財馬拉松流失預測分數僅可用於陪跑（coaching），
+    嚴禁用於行銷（marketing）、商品推薦（recommendation）或授信（credit）等用途。
+    """
+    p = str(purpose).strip().lower() if purpose is not None else ""
+    if p == "coaching":
+        return {
+            "allowed": True,
+            "rule": "D020-COACHING-ONLY",
+            "reason": "符合 D020 規範：流失風險分數僅用於理財馬拉松陪跑協助（提醒、調降月目標、推薦學習模組）"
+        }
+    return {
+        "allowed": False,
+        "rule": "D020-COACHING-ONLY",
+        "reason": f"違反 D020 規範：流失風險分數僅限用於陪跑（coaching），禁止用於「{p or 'unknown'}」等行銷、商品推薦或授信用途"
+    }
+
+
+def rule_dropout_score(features) -> float:
+    """
+    理財馬拉松第 6 個月前流失風險之規則基準分數（0.0–1.0）。
+    與 js/ai/rules.js 的 ruleDropoutScore / rule_dropout_score 完全一致。
+    """
+    features = features or {}
+    score = 0.10
+
+    log_days_m2 = float(features.get("log_days_m2", 0) or 0)
+    if log_days_m2 < 3:
+        score += 0.30
+    elif log_days_m2 < 6:
+        score += 0.22
+    elif log_days_m2 < 10:
+        score += 0.10
+
+    days_since_last = float(features.get("days_since_last_log", 60) if features.get("days_since_last_log") is not None else 60)
+    if days_since_last > 21:
+        score += 0.25
+    elif days_since_last > 14:
+        score += 0.18
+    elif days_since_last > 7:
+        score += 0.08
+
+    save_slope = float(features.get("save_slope", 0.0) or 0.0)
+    if save_slope < -0.4:
+        score += 0.14
+    elif save_slope < -0.15:
+        score += 0.07
+
+    hit_m2 = int(features.get("hit_m2", 0) or 0)
+    hit_m1 = int(features.get("hit_m1", 0) or 0)
+    if hit_m2 == 0:
+        score += 0.08
+    if hit_m1 == 0:
+        score += 0.04
+
+    main_done = int(features.get("main_modules_done", 0) or 0)
+    if main_done == 0:
+        score += 0.06
+
+    has_budget = int(features.get("has_budget", 0) or 0)
+    if has_budget == 0:
+        score += 0.03
+
+    return float(max(0.0, min(1.0, score)))
+
+
 if __name__ == "__main__":
     # Test cases
     test_user_s02 = {
@@ -290,3 +359,6 @@ if __name__ == "__main__":
     print(f"- Allowed invest product: {res_invest}")
     res_savings = allowed(test_user_s02, 'savings', 'product')
     print(f"- Allowed savings product: {res_savings}")
+    print(f"- Dropout coaching gate: {dropout_usage_allowed('coaching')}")
+    print(f"- Dropout marketing gate: {dropout_usage_allowed('marketing')}")
+    print(f"- Rule dropout score (high risk): {rule_dropout_score({'log_days_m2': 4, 'days_since_last_log': 18, 'save_slope': -0.5, 'hit_m1': 1, 'hit_m2': 0, 'main_modules_done': 0, 'has_budget': 0}):.4f}")

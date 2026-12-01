@@ -1,10 +1,10 @@
 ---
 id: M06
 title: 內部分群定義表
-status: 提案
+status: 已取代（D019、D020：使用者端不再分等級，銀行端改為流失陪跑分群）
 depends: [M02, M03, C02]
 related: [M01, M05, L01, L02, L03]
-decisions: [D011, D015]
+decisions: [D011, D015, D019, D020]
 updated: 2026-11-24
 ---
 

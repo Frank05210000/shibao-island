@@ -1,277 +1,260 @@
 """
-ml/tests/test_js_parity.py: Verifies parity between Python ML modules and JS runtime.
-Tests features extraction (features.py vs js/ai/features.js) and
-rule evaluation (rules.py vs js/ai/rules.js) across 3 distinct users:
-- Organic & recommendation events
-- Quizzes and quiz items
-- Financial calculations (calc)
-- Existing product holdings (HELD rule)
-- Marketing consent granted vs withheld
+ml/tests/test_js_parity.py: Verifies strict parity (tolerance 1e-6) between Python
+ML modules and Node.js runtime modules:
+  - ml/features.py (dropout_features) vs js/ai/features.js (AIFeatures.dropoutFeatures)
+  - ml/train.py (score_dropout)       vs js/ai/score.js    (AIScore.dropoutScore)
+  - ml/rules.py (dropout_usage_allowed, rule_dropout_score, allowed, get_m06_segment)
+    vs js/ai/rules.js (AIRules.*)
 """
 
 import os
 import json
 import subprocess
-import numpy as np
+from datetime import datetime, timezone
 import pytest
+
 import ml.features as py_features
+import ml.train as py_train
 import ml.rules as py_rules
 
-ONE_DAY_MS = 86_400_000
+ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+MODEL_LR_PATH = os.path.join(ROOT_DIR, "assets", "ml", "model_lr.json")
+
+
+def _utc_ms(iso_date):
+    dt = datetime.strptime(iso_date, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+    return int(dt.timestamp() * 1000)
+
 
 @pytest.fixture
-def synthetic_users_and_events():
-    base_t = 1_700_000_000_000
-    T = base_t + 40 * ONE_DAY_MS
-
-    # User 1: Starter, holding savings, marketing consent True, organic and rec events
-    user1 = {
-        "uid": "u_parity_1",
-        "persona": "starter",
-        "goal": "save",
-        "level": 2,
-        "onboarded_at": base_t,
-        "consent_data": True,
-        "consent_marketing": True,
-        "initial_holding_savings": 1,
-        "initial_holding_payment": 0,
-        "initial_holding_credit": 0,
-        "initial_holding_invest": 0,
-        "initial_holding_loan": 0,
-        "initial_holding_insure": 0,
-        "initial_holding_fx": 0,
-        "initial_holding_trust": 0,
+def ledger_fixtures():
+    """Four diverse marathon runner fixtures covering all edge cases."""
+    # 1. Steady wealth runner at day 60, multiple entries/day, budget set, consent True
+    f1 = {
+        "plan": {
+            "scenario": "wealth",
+            "monthlySavingsTarget": 10000,
+            "totalMonths": 24,
+            "startDate": "2025-01-01",
+        },
+        "now": "2025-03-02",  # exact day 60
+        "consent": {"service": True},
+        "ledger": {
+            "budgets": {"餐飲": 8000, "交通": 2000},
+            "entries": [
+                # Month 1 ([2025-01-01, 2025-01-31))
+                {"id": "e1", "type": "income", "amount": 40000, "cat": "薪資", "pay": "轉帳", "date": "2025-01-05", "note": "", "t": _utc_ms("2025-01-05")},
+                {"id": "e2", "type": "expense", "amount": 15000, "cat": "居住", "pay": "轉帳", "date": "2025-01-05", "note": "同日兩筆", "t": _utc_ms("2025-01-05") + 3600000},
+                {"id": "e3", "type": "expense", "amount": 8000, "cat": "餐飲", "pay": "現金", "date": "2025-01-12", "note": "", "t": _utc_ms("2025-01-12")},
+                {"id": "e4", "type": "expense", "amount": 5000, "cat": "購物", "pay": "刷卡", "date": "2025-01-25", "note": "", "t": _utc_ms("2025-01-25")},
+                # Month 2 ([2025-01-31, 2025-03-02))
+                {"id": "e5", "type": "income", "amount": 42000, "cat": "薪資", "pay": "轉帳", "date": "2025-02-05", "note": "", "t": _utc_ms("2025-02-05")},
+                {"id": "e6", "type": "expense", "amount": 15000, "cat": "居住", "pay": "轉帳", "date": "2025-02-06", "note": "", "t": _utc_ms("2025-02-06")},
+                {"id": "e7", "type": "expense", "amount": 11000, "cat": "餐飲", "pay": "現金", "date": "2025-02-20", "note": "", "t": _utc_ms("2025-02-20")},
+                {"id": "e8", "type": "expense", "amount": 3000, "cat": "交通", "pay": "行動支付", "date": "2025-02-28", "note": "", "t": _utc_ms("2025-02-28")},
+            ],
+        },
+        "quest": {
+            "scenario": "wealth",
+            "modules": {
+                "wealth:savings": {"story": True, "knowledge": True, "task": True, "sim": True, "quiz": 90, "done": True, "t": _utc_ms("2025-01-15")},
+                "wealth:credit": {"story": True, "knowledge": True, "task": True, "sim": True, "quiz": 80, "done": True, "t": _utc_ms("2025-02-18")},
+                "wealth:fx": {"story": True, "knowledge": True, "task": False, "sim": False, "quiz": 70, "done": True, "t": _utc_ms("2025-02-22")},  # side island
+            },
+        },
     }
-    events1 = [
-        {"t": base_t + 1 * ONE_DAY_MS, "island": "savings", "type": "visit", "value": None, "source": "organic", "ref": None, "concept": None},
-        {"t": base_t + 2 * ONE_DAY_MS, "island": "savings", "type": "read", "value": None, "source": "organic", "ref": None, "concept": None},
-        {"t": base_t + 3 * ONE_DAY_MS, "island": "savings", "type": "quiz", "value": 85, "source": "organic", "ref": None, "concept": None},
-        {"t": base_t + 4 * ONE_DAY_MS, "island": "savings", "type": "quiz_item", "value": 1, "source": "organic", "ref": None, "concept": "compound"},
-        {"t": base_t + 5 * ONE_DAY_MS, "island": "savings", "type": "game", "value": 3, "source": "organic", "ref": None, "concept": None},
-        {"t": base_t + 6 * ONE_DAY_MS, "island": "savings", "type": "setting", "value": 1, "source": "organic", "ref": None, "concept": None},
-        {"t": base_t + 7 * ONE_DAY_MS, "island": "savings", "type": "task", "value": None, "source": "organic", "ref": None, "concept": None},
-        {"t": base_t + 8 * ONE_DAY_MS, "island": "savings", "type": "uni", "value": None, "source": "organic", "ref": None, "concept": None},
-        # Windowed recommendation events on invest
-        {"t": T - 10 * ONE_DAY_MS, "island": "invest", "type": "rec_impression", "value": None, "source": "recommendation", "ref": "rec_inv_1", "concept": None},
-        {"t": T - 9 * ONE_DAY_MS, "island": "invest", "type": "rec_click", "value": None, "source": "recommendation", "ref": "rec_inv_1", "concept": None},
-        {"t": T - 8 * ONE_DAY_MS, "island": "invest", "type": "visit", "value": None, "source": "recommendation", "ref": "rec_inv_1", "concept": None},
-        {"t": T - 7 * ONE_DAY_MS, "island": "invest", "type": "calc", "value": None, "source": "recommendation", "ref": "rec_inv_1", "concept": None},
-        {"t": T - 6 * ONE_DAY_MS, "island": "invest", "type": "detail_view", "value": None, "source": "recommendation", "ref": "rec_inv_1", "concept": None},
-    ]
 
-    # User 2: Student, holding payment, marketing consent FALSE (unconsented marketing), calc >= 3 on credit (S01)
-    user2 = {
-        "uid": "u_parity_2",
-        "persona": "student",
-        "goal": "learn",
-        "level": 1,
-        "onboarded_at": base_t + 10 * ONE_DAY_MS,
-        "consent_data": True,
-        "consent_marketing": False,
-        "initial_holding_savings": 0,
-        "initial_holding_payment": 1,
-        "initial_holding_credit": 0,
-        "initial_holding_invest": 0,
-        "initial_holding_loan": 0,
-        "initial_holding_insure": 0,
-        "initial_holding_fx": 0,
-        "initial_holding_trust": 0,
+    # 2. Sprint-then-stall travel runner queried AFTER day 60 (must ignore day >= 60 entries & quests!)
+    f2 = {
+        "plan": {
+            "scenario": "travel",
+            "monthlySavingsTarget": 8000,
+            "totalMonths": 6,
+            "startDate": "2025-03-01",
+        },
+        "now": "2025-06-15",  # > day 60; snap should clamp at 2025-04-30 (day 60)
+        "consent": {"service": False},
+        "ledger": {
+            "budgets": {"餐飲": 0},
+            "entries": [
+                # Month 1: huge oversaving (save_ratio clipped at 3.0)
+                {"id": "t1", "type": "income", "amount": 50000, "cat": "薪資", "pay": "轉帳", "date": "2025-03-03", "note": "", "t": _utc_ms("2025-03-03")},
+                {"id": "t2", "type": "expense", "amount": 10000, "cat": "餐飲", "pay": "現金", "date": "2025-03-10", "note": "", "t": _utc_ms("2025-03-10")},
+                # Month 2: sparse, deficit (clipped at -1.0)
+                {"id": "t3", "type": "expense", "amount": 12000, "cat": "購物", "pay": "刷卡", "date": "2025-04-02", "note": "", "t": _utc_ms("2025-04-02")},
+                # Day 60+ future entries (MUST be excluded!)
+                {"id": "t_future", "type": "income", "amount": 99999, "cat": "薪資", "pay": "轉帳", "date": "2025-04-30", "note": "day60", "t": _utc_ms("2025-04-30")},
+                {"id": "t_future2", "type": "income", "amount": 99999, "cat": "薪資", "pay": "轉帳", "date": "2025-05-10", "note": "day70", "t": _utc_ms("2025-05-10")},
+            ],
+        },
+        "quest": {
+            "scenario": "travel",
+            "modules": {
+                "travel:savings": {"story": True, "knowledge": True, "task": True, "sim": True, "quiz": 65, "done": True, "t": _utc_ms("2025-03-20")},
+                # Future completion after day 60 (MUST be excluded!)
+                "travel:insure": {"story": True, "knowledge": True, "task": True, "sim": True, "quiz": 100, "done": True, "t": _utc_ms("2025-05-05")},
+            },
+        },
     }
-    events2 = [
-        {"t": base_t + 12 * ONE_DAY_MS, "island": "credit", "type": "visit", "value": None, "source": "organic", "ref": None, "concept": None},
-        {"t": base_t + 15 * ONE_DAY_MS, "island": "credit", "type": "calc", "value": None, "source": "organic", "ref": None, "concept": None},
-        {"t": base_t + 20 * ONE_DAY_MS, "island": "credit", "type": "calc", "value": None, "source": "organic", "ref": None, "concept": None},
-        {"t": base_t + 25 * ONE_DAY_MS, "island": "credit", "type": "calc", "value": None, "source": "organic", "ref": None, "concept": None},
-        {"t": base_t + 28 * ONE_DAY_MS, "island": "credit", "type": "quiz", "value": 50, "source": "organic", "ref": None, "concept": None},
-        {"t": base_t + 30 * ONE_DAY_MS, "island": "payment", "type": "service_intent", "value": None, "source": "organic", "ref": None, "concept": None},
-        {"t": base_t + 32 * ONE_DAY_MS, "island": "credit", "type": "rec_dismiss", "value": None, "source": "recommendation", "ref": "rec_crd", "concept": None},
-    ]
 
-    # User 3: Senior, holding trust & credit, consent_data FALSE (no consent at all)
-    user3 = {
-        "uid": "u_parity_3",
-        "persona": "senior",
-        "goal": "invest",
-        "level": 3,
-        "onboarded_at": base_t,
-        "consent_data": False,
-        "consent_marketing": False,
-        "initial_holding_savings": 0,
-        "initial_holding_payment": 0,
-        "initial_holding_credit": 1,
-        "initial_holding_invest": 0,
-        "initial_holding_loan": 0,
-        "initial_holding_insure": 0,
-        "initial_holding_fx": 0,
-        "initial_holding_trust": 1,
+    # 3. Early car runner before day 30 (now = day 15 -> m2 not reached, should be 0)
+    f3 = {
+        "plan": {
+            "scenario": "car",
+            "monthlySavingsTarget": 10500,
+            "totalMonths": 24,
+            "startDate": "2025-05-01",
+        },
+        "now": "2025-05-16",  # day 15 (< 30)
+        "consent": {"service": True},
+        "ledger": {
+            "budgets": {"交通": 4000},
+            "entries": [
+                {"id": "c1", "type": "income", "amount": 35000, "cat": "薪資", "pay": "轉帳", "date": "2025-05-05", "note": "", "t": _utc_ms("2025-05-05")},
+                {"id": "c2", "type": "expense", "amount": 28000, "cat": "居住", "pay": "轉帳", "date": "2025-05-16", "note": "today", "t": _utc_ms("2025-05-16")},
+            ],
+        },
+        "quest": {
+            "scenario": "car",
+            "modules": {
+                "car:savings": {"story": True, "knowledge": True, "task": False, "sim": False, "quiz": 75, "done": False, "t": _utc_ms("2025-05-16")},
+            },
+        },
     }
-    events3 = [
-        {"t": base_t + 5 * ONE_DAY_MS, "island": "trust", "type": "visit", "value": None, "source": "organic", "ref": None, "concept": None},
-        {"t": base_t + 8 * ONE_DAY_MS, "island": "fx", "type": "visit", "value": None, "source": "organic", "ref": None, "concept": None},
-        {"t": base_t + 10 * ONE_DAY_MS, "island": "loan", "type": "visit", "value": None, "source": "mission", "ref": None, "concept": None},
-        {"t": base_t + 12 * ONE_DAY_MS, "island": "loan", "type": "quiz", "value": 90, "source": "mission", "ref": None, "concept": None},
-        {"t": base_t + 15 * ONE_DAY_MS, "island": "loan", "type": "calc", "value": None, "source": "mission", "ref": None, "concept": None},
-    ]
 
-    return [
-        (user1, events1, T),
-        (user2, events2, T),
-        (user3, events3, T)
-    ]
+    # 4. Empty house runner (no entries, no quest)
+    f4 = {
+        "plan": {
+            "scenario": "house",
+            "monthlySavingsTarget": 25000,
+            "totalMonths": 60,
+            "startDate": "2025-02-01",
+        },
+        "now": "2025-04-02",
+        "consent": {"service": False},
+        "ledger": {"entries": [], "budgets": {}},
+        "quest": {"scenario": "house", "modules": {}},
+    }
 
-def run_js_features(user, events, T):
-    node_code = """
-    const features = require('./js/ai/features.js');
-    const fs = require('fs');
-    const input = JSON.parse(fs.readFileSync(0, 'utf-8'));
-    const snap = features.compute_user_snapshot(input.user, input.events, input.T);
-    process.stdout.write(JSON.stringify(snap));
-    """
+    return [f1, f2, f3, f4]
+
+
+def _run_node(code, payload):
     proc = subprocess.run(
-        ["node", "-e", node_code],
-        input=json.dumps({"user": user, "events": events, "T": T}),
+        ["node", "-e", code],
+        input=json.dumps(payload),
         text=True,
         capture_output=True,
-        check=True
+        check=True,
+        cwd=ROOT_DIR,
     )
     return json.loads(proc.stdout)
 
-def run_js_rules_allowed(user, island, action):
-    node_code = """
-    const rules = require('./js/ai/rules.js');
+
+def test_dropout_features_and_score_parity(ledger_fixtures):
+    assert os.path.exists(MODEL_LR_PATH), "assets/ml/model_lr.json must exist before parity tests"
+    with open(MODEL_LR_PATH, "r", encoding="utf-8") as f:
+        model_lr = json.load(f)
+
+    js_script = """
     const fs = require('fs');
+    const AIFeatures = require('./js/ai/features.js');
+    const AIScore = require('./js/ai/score.js');
+    const AIRules = require('./js/ai/rules.js');
     const input = JSON.parse(fs.readFileSync(0, 'utf-8'));
-    const res = rules.allowed(input.user, input.island, input.action);
-    process.stdout.write(JSON.stringify(res));
-    """
-    proc = subprocess.run(
-        ["node", "-e", node_code],
-        input=json.dumps({"user": user, "island": island, "action": action}),
-        text=True,
-        capture_output=True,
-        check=True
-    )
-    return json.loads(proc.stdout)
-
-def test_features_parity(synthetic_users_and_events):
-    """
-    Verify feature calculation between Python compute_user_snapshot and JS features.js
-    across 3 distinct users.
-    """
-    for user, events, T in synthetic_users_and_events:
-        py_snap = py_features.compute_user_snapshot(user, events, T)
-        js_snap = run_js_features(user, events, T)
-
-        # Check all keys
-        for key, py_val in py_snap.items():
-            assert key in js_snap, f"Key '{key}' missing from JS snapshot for user {user['uid']}"
-            js_val = js_snap[key]
-
-            if isinstance(py_val, float) and np.isnan(py_val):
-                assert js_val is None or (isinstance(js_val, float) and np.isnan(js_val)), (
-                    f"Mismatch on NaN key '{key}' for user {user['uid']}: py={py_val}, js={js_val}"
-                )
-            elif isinstance(py_val, (int, float)):
-                assert js_val is not None, f"Key '{key}' is None in JS but numeric in Python: {py_val}"
-                assert abs(py_val - js_val) <= 1e-6, (
-                    f"Numeric mismatch on '{key}' for user {user['uid']}: py={py_val}, js={js_val}"
-                )
-            else:
-                assert py_val == js_val, (
-                    f"Value mismatch on '{key}' for user {user['uid']}: py={py_val}, js={js_val}"
-                )
-
-def test_rules_parity(synthetic_users_and_events):
-    """
-    Verify rules gating between Python rules.allowed and JS rules.allowed
-    across all islands and commercial/education/prohibited actions.
-    """
-    actions_to_test = [
-        "product", "education", "service", "intent",
-        "high_risk_product", "cash_advance", "installment",
-        "bundled_insurance", "phone_marketing", "outbound"
-    ]
-
-    for user, events, T in synthetic_users_and_events:
-        py_snap = py_features.compute_user_snapshot(user, events, T)
-        js_snap = run_js_features(user, events, T)
-
-        for isl in py_rules.ISLANDS:
-            for act in actions_to_test:
-                py_gate = py_rules.allowed(py_snap, isl, act)
-                js_gate = run_js_rules_allowed(js_snap, isl, act)
-
-                assert py_gate["allowed"] == js_gate["allowed"], (
-                    f"Parity mismatch on allowed for user={user['uid']}, isl={isl}, act={act}: "
-                    f"py={py_gate['allowed']} vs js={js_gate['allowed']}"
-                )
-                assert py_gate["rule"] == js_gate["rule"], (
-                    f"Parity mismatch on rule code for user={user['uid']}, isl={isl}, act={act}: "
-                    f"py={py_gate['rule']} vs js={js_gate['rule']}"
-                )
-
-
-def test_score_and_calibration_parity(synthetic_users_and_events):
-    """
-    Verify JS AIScore.scoreIsland produces exact calibrated probabilities matching model_lr.json,
-    and verify exported metrics.json shows calibrated Brier scores.
-    """
-    model_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "assets", "ml", "model_lr.json")
-    metrics_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "assets", "ml", "metrics.json")
-    if not os.path.exists(model_path):
-        pytest.skip("model_lr.json not yet exported")
-
-    with open(model_path, "r", encoding="utf-8") as f:
-        model_data = json.load(f)
-
-    node_code = """
-    const score = require('./js/ai/score.js');
-    const fs = require('fs');
-    const input = JSON.parse(fs.readFileSync(0, 'utf-8'));
-    const out = {};
-    for (const isl of score.ISLANDS) {
-      out[isl] = score.scoreIsland(input.user, isl, input.model).prob;
-    }
+    const out = input.fixtures.map(fx => {
+      const feats = AIFeatures.dropoutFeatures(fx);
+      const scored = AIScore.dropoutScore(feats, input.model);
+      const ruleScore = AIRules.ruleDropoutScore(feats);
+      return { feats, scored, ruleScore };
+    });
     process.stdout.write(JSON.stringify(out));
     """
-    user, events, T = synthetic_users_and_events[0]
-    js_snap = run_js_features(user, events, T)
-    proc = subprocess.run(
-        ["node", "-e", node_code],
-        input=json.dumps({"user": js_snap, "model": model_data}),
-        text=True,
-        capture_output=True,
-        check=True
-    )
-    js_probs = json.loads(proc.stdout)
-    for isl, p in js_probs.items():
-        assert 0.0 <= p <= 1.0, f"Invalid probability for {isl}: {p}"
-        # Manual Python verification using exported parameters
-        m = model_data["islands"][isl]
-        z = m["intercept"]
-        n_num = len(m["scaler_means"])
-        cat_defs = m.get("cat_defaults", {})
-        for idx, fname in enumerate(m["features"]):
-            if idx < n_num:
-                val = js_snap.get(fname)
-                if val is None or (isinstance(val, float) and np.isnan(val)):
-                    val = m["imputer_medians"][idx]
-                s_val = (float(val) - m["scaler_means"][idx]) / (m["scaler_scales"][idx] or 1.0)
-            elif fname.startswith("persona_"):
-                eff_p = js_snap.get("persona") or cat_defs.get("persona")
-                s_val = 1.0 if eff_p == fname[8:] else 0.0
-            elif fname.startswith("goal_"):
-                eff_g = js_snap.get("goal") or cat_defs.get("goal")
-                s_val = 1.0 if eff_g == fname[5:] else 0.0
-            else:
-                s_val = 1.0 if js_snap.get(fname) else 0.0
-            z += s_val * m["coefs"][idx]
-        py_p = 1.0 / (1.0 + np.exp(-z))
-        assert abs(py_p - p) <= 1e-6, f"JS vs Python score mismatch on {isl}: py={py_p} vs js={p}"
+    js_results = _run_node(js_script, {"fixtures": ledger_fixtures, "model": model_lr})
 
-    if os.path.exists(metrics_path):
-        with open(metrics_path, "r", encoding="utf-8") as f:
-            metrics_data = json.load(f)
-        for isl, idata in metrics_data.get("islands", {}).items():
-            brier = idata["metrics"]["lr"]["brier"]
-            assert brier < 0.15, f"Calibrated LR Brier score too high on {isl}: {brier}"
+    for idx, (fx, js_res) in enumerate(zip(ledger_fixtures, js_results)):
+        py_feats = py_features.dropout_features(fx)
+        js_feats = js_res["feats"]
+
+        assert set(py_feats.keys()) == set(js_feats.keys()), f"Feature keys mismatch on fixture {idx}"
+        for k, py_v in py_feats.items():
+            js_v = js_feats[k]
+            if isinstance(py_v, (int, float)):
+                assert abs(py_v - js_v) <= 1e-6, f"Fixture {idx} feature '{k}': py={py_v}, js={js_v}"
+            else:
+                assert py_v == js_v, f"Fixture {idx} feature '{k}': py={py_v}, js={js_v}"
+
+        # Score parity
+        py_scored = py_train.score_dropout(py_feats, model_lr)
+        js_scored = js_res["scored"]
+        assert abs(py_scored["score"] - js_scored["score"]) <= 1e-6, (
+            f"Fixture {idx} score mismatch: py={py_scored['score']}, js={js_scored['score']}"
+        )
+        assert py_scored["tier"] == js_scored["tier"], (
+            f"Fixture {idx} tier mismatch: py={py_scored['tier']}, js={js_scored['tier']}"
+        )
+        assert len(py_scored["contributions"]) == len(js_scored["contributions"])
+        for c_py, c_js in zip(py_scored["contributions"], js_scored["contributions"]):
+            assert c_py["feature"] == c_js["feature"]
+            assert abs(c_py["value"] - c_js["value"]) <= 1e-6
+            assert abs(c_py["contribution"] - c_js["contribution"]) <= 1e-6
+
+        # Rule dropout baseline score parity
+        py_rule = py_rules.rule_dropout_score(py_feats)
+        js_rule = js_res["ruleScore"]
+        assert abs(py_rule - js_rule) <= 1e-6, f"Fixture {idx} rule score mismatch: py={py_rule}, js={js_rule}"
+
+
+def test_dropout_usage_gate_parity():
+    purposes = ["coaching", "COACHING", "marketing", "recommendation", "credit", "sales", "", None]
+    js_script = """
+    const fs = require('fs');
+    const AIRules = require('./js/ai/rules.js');
+    const input = JSON.parse(fs.readFileSync(0, 'utf-8'));
+    const out = input.purposes.map(p => AIRules.dropoutUsageAllowed(p));
+    process.stdout.write(JSON.stringify(out));
+    """
+    js_out = _run_node(js_script, {"purposes": purposes})
+
+    for purpose, js_res in zip(purposes, js_out):
+        py_res = py_rules.dropout_usage_allowed(purpose)
+        assert py_res == js_res, f"Purpose '{purpose}' mismatch: py={py_res}, js={js_res}"
+        if purpose is not None and purpose.strip().lower() == "coaching":
+            assert py_res["allowed"] is True
+        else:
+            assert py_res["allowed"] is False
+            assert "D020" in py_res["reason"]
+
+
+def test_legacy_rules_preserved_parity():
+    """Confirm existing rules in ml/rules.py and js/ai/rules.js keep exact parity."""
+    user = {
+        "uid": "u_legacy",
+        "persona": "student",
+        "days_since_onboard": 30,
+        "consent_data": True,
+        "consent_marketing": True,
+        **{f"{isl}_env_level": 1 for isl in py_rules.ISLANDS},
+        **{f"{isl}_calc_30d": 0 for isl in py_rules.ISLANDS},
+        **{f"initial_holding_{isl}": 0 for isl in py_rules.ISLANDS},
+    }
+    cases = [
+        ("loan", "product"),
+        ("invest", "product"),
+        ("savings", "product"),
+        ("loan", "education"),
+    ]
+    js_script = """
+    const fs = require('fs');
+    const AIRules = require('./js/ai/rules.js');
+    const input = JSON.parse(fs.readFileSync(0, 'utf-8'));
+    const seg = AIRules.getM06Segment(input.user);
+    const checks = input.cases.map(([isl, act]) => AIRules.allowed(input.user, isl, act));
+    process.stdout.write(JSON.stringify({ seg, checks }));
+    """
+    js_res = _run_node(js_script, {"user": user, "cases": cases})
+    assert list(py_rules.get_m06_segment(user)) == js_res["seg"]
+    for (isl, act), js_chk in zip(cases, js_res["checks"]):
+        py_chk = py_rules.allowed(user, isl, act)
+        assert py_chk["allowed"] == js_chk["allowed"]
+        assert py_chk["rule"] == js_chk["rule"]

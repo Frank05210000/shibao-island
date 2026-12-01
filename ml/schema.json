@@ -1,39 +1,79 @@
 {
-  "version": 1,
-  "doc": "柴寶島事件格式的唯一定義（kb/marketing/M07 §5、kb/graphs/G10）。js/core.js 的 SB.track 與 ml/ 的 Python 都照這份；改這份要同時改兩邊並跑一致性測試。",
+  "version": 2,
+  "doc": "柴寶島「理財馬拉松流失預測」資料與特徵規格唯一定義。前端 js/ai/features.js 與離線 ml/*.py 均照此規格實作並通過一致性測試。",
+  "model_type": "marathon_dropout",
+  "usage_policy": {
+    "rule": "D020-COACHING-ONLY",
+    "allowed_purposes": ["coaching"],
+    "note": "流失風險分數僅限用於理財馬拉松陪跑協助（提醒、調整月目標、推薦學習模組），嚴禁作為行銷、商品推薦或授信依據。"
+  },
   "islands": ["savings", "payment", "credit", "invest", "loan", "insure", "fx", "trust"],
-  "sources": ["organic", "recommendation", "mission", "unknown"],
-  "event": {
-    "t": "int，毫秒時間戳記",
-    "island": "islands 之一，全域事件為 null",
-    "type": "event_types 之一",
-    "value": "number 或 null，意義見 event_types",
-    "source": "sources 之一；島嶼頁開著期間的事件沿用進島時的 source",
-    "ref": "string 或 null；推薦事件的 rec_id，或由推薦帶來的後續事件所沿用的 rec_id",
-    "concept": "string 或 null；只有 quiz_item 使用"
+  "island_names": {
+    "savings": "存錢果園",
+    "payment": "支付港口",
+    "credit": "信用卡山",
+    "invest": "投資森林",
+    "loan": "貸款峽谷",
+    "insure": "保險燈塔",
+    "fx": "外匯島",
+    "trust": "信託島"
   },
-  "event_types": {
-    "onboard": { "island": false, "value": "null；完成入島問卷" },
-    "consent_change": { "island": false, "value": "null；meta 另存 {data, marketing}" },
-    "visit": { "island": true, "value": "null" },
-    "read": { "island": true, "value": "null；讀完圖解" },
-    "game": { "island": true, "value": "星數 0..3（每次結算都記，不只最佳）" },
-    "quiz": { "island": true, "value": "百分比 0..100（每次交卷都記）" },
-    "quiz_item": { "island": true, "value": "1 答對 / 0 答錯；concept 欄位必填" },
-    "task": { "island": true, "value": "null；完成 e財寶 模擬任務" },
-    "apply": { "island": true, "value": "null；完成情境應用題" },
-    "setting": { "island": true, "value": "1 開 / 0 關" },
-    "uni": { "island": true, "value": "null；meta.course 為課程 id" },
-    "calc": { "island": true, "value": "null；完成一次試算（含貸款峽谷）" },
-    "alert": { "island": true, "value": "1 開 / 0 關" },
-    "detail_view": { "island": true, "value": "null；打開服務介紹、適合／注意、APR 揭露" },
-    "service_intent": { "island": true, "value": "null；按「前往 e財寶」。原型裡的申辦代理標籤" },
-    "rec_impression": { "island": true, "value": "null；今日推薦卡片出現，ref 必填" },
-    "rec_click": { "island": true, "value": "null；ref 必填" },
-    "rec_dismiss": { "island": true, "value": "null；收合推薦卡，ref 必填" }
+  "scenarios": ["wealth", "travel", "house", "car"],
+  "scenario_routes": {
+    "wealth": ["savings", "credit", "invest", "loan"],
+    "travel": ["savings", "insure", "fx", "credit"],
+    "house": ["savings", "loan", "insure", "trust"],
+    "car": ["savings", "loan", "insure", "payment"]
   },
-  "retention_days": 90,
-  "max_events": 5000,
-  "label_window_days": 30,
-  "feature_window_days": [30]
+  "plan_templates": {
+    "wealth": { "plan_id": "student-first-pot", "target": 300000, "saved": 100000, "months": 24 },
+    "travel": { "plan_id": "travel-japan", "target": 60000, "saved": 12000, "months": 6 },
+    "car": { "plan_id": "office-car-downpayment", "target": 250000, "saved": 0, "months": 24 },
+    "house": { "plan_id": "engineer-home-downpayment", "target": 1500000, "saved": 0, "months": 60 }
+  },
+  "expense_categories": ["餐飲", "交通", "購物", "娛樂", "居住", "醫療", "學習", "其他"],
+  "snapshot_day": 60,
+  "dropout_horizon_days": 180,
+  "inactivity_dropout_days": 30,
+  "frontend_inputs": {
+    "ledger": {
+      "entries": [{ "id": "string", "type": "expense|income", "amount": "number", "cat": "string", "pay": "string", "date": "YYYY-MM-DD", "note": "string", "t": "int ms" }],
+      "budgets": "{ [category]: number }"
+    },
+    "quest": {
+      "scenario": "wealth|travel|house|car",
+      "modules": "{ ['scenario:island']: { story, knowledge, task, sim, quiz: '0..100|null', done: 'bool', t: 'int ms' } }"
+    },
+    "consent": {
+      "service": "boolean"
+    },
+    "plan": {
+      "monthlySavingsTarget": "number",
+      "totalMonths": "int",
+      "scenario": "wealth|travel|house|car",
+      "startDate": "YYYY-MM-DD"
+    }
+  },
+  "features": {
+    "numeric": [
+      "log_days_m1",
+      "log_days_m2",
+      "hit_m1",
+      "hit_m2",
+      "save_ratio_m1",
+      "save_ratio_m2",
+      "save_slope",
+      "days_since_last_log",
+      "main_modules_done",
+      "quiz_avg",
+      "has_budget",
+      "consent_service",
+      "target_months"
+    ],
+    "categorical": ["scenario"]
+  },
+  "label": {
+    "name": "dropout_6m",
+    "definition": "計畫開始後第 180 天前出現連續 30 天沒記帳，或計畫中止（不含原訂月數內已達標完賽者）"
+  }
 }

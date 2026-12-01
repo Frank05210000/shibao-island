@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { WATER_Y, shadowUniforms, sunlight } from './city-models.js';
+import { WATER_Y, shadowUniforms, sunlight } from './city-models.js?v=quest-20261202';
 
 // Layer 0 contains architecture. Water, highlights and tiny residents need colour only.
 export function createPixelRenderer(renderer) {

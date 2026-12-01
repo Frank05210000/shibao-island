@@ -443,6 +443,8 @@
 .ln-uni-degree .deg-badge{display:inline-flex;align-items:center;gap:4px;padding:4px 12px;background:var(--chb-yellow,#FFC72C);border:none;border-radius:var(--r-pill,999px);box-shadow:none;font-weight:600;color:var(--ink,#333)}
 .ln-uni-colleges{display:grid;gap:12px;padding:14px 12px 28px}
 .ln-college{background:var(--card,#fff);border:none;border-radius:var(--r-card,24px);padding:16px;box-shadow:var(--shadow-float,0 4px 20px rgba(0,0,0,.08))}
+.ln-college-art{display:block;width:100%;height:clamp(88px,25vw,120px);object-fit:contain;padding:5px;border-radius:14px;background:var(--ln-college-bg,#eff6fb);margin-bottom:10px}
+.ln-college-art.sb-emoji{display:grid;place-items:center;font-size:40px}
 .ln-college-h{display:flex;align-items:center;gap:8px;font:600 16px var(--round);margin-bottom:10px}
 .ln-college-courses{display:grid;gap:8px}
 .ln-course-btn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--pill,#ECECEC);border:none;border-radius:14px;padding:10px 12px;font:500 13px var(--round);color:var(--ink,#333);transition:opacity .15s}
@@ -474,8 +476,8 @@
       ? normOpts(pItem.options).map((o) => Object.assign({}, P[o.value] || {}, o))
       : Object.entries(P).map(([k, v]) => ({ value: k, label: v.label, emoji: v.emoji, desc: v.desc }));
 
-    const ob = { name: prev.name || '', persona: null, goal: null, prefs: {}, answers: [] };
-    const steps = ['consent', 'welcome', 'persona', 'goal', ...extra.map((_, i) => 'x' + i), ...know.map((_, i) => 'k' + i), 'result'];
+    const ob = { name: prev.name || '', persona: 'starter', goal: null, prefs: {}, answers: [] };
+    const steps = ['consent', 'welcome', 'goal', ...extra.map((_, i) => 'x' + i), ...know.map((_, i) => 'k' + i), 'result'];
     const total = steps.length - 2;
     let done = false;
     obActive = true; renderDock();
@@ -494,7 +496,6 @@
       const s = steps[i];
       if (s === 'consent') return swap(box, consentStep());
       if (s === 'welcome') return swap(box, welcome());
-      if (s === 'persona') return swap(box, cardStep(i, pItem ? pItem.q : '你現在的身分比較接近？', personaOpts, 'grid', (v) => { ob.persona = v; }, ob.persona, pItem ? pItem.say : `${ob.name ? ob.name + '，' : ''}先認識一下你是哪一種冒險者吧？`));
       if (s === 'goal') return swap(box, cardStep(i, gItem.q, normOpts(gItem.options), 'list', (v) => { ob.goal = v; }, ob.goal, gItem.say));
       if (s[0] === 'x') { const it = extra[+s.slice(1)]; return swap(box, cardStep(i, it.q, normOpts(it.options), 'list', (v) => { ob.prefs[it.id] = v; }, ob.prefs[it.id], it.say)); }
       if (s[0] === 'k') return swap(box, knowStep(i, know[+s.slice(1)], +s.slice(1)));
@@ -524,7 +525,7 @@
             reqCb,
             h('div', { class: 'ln-consent-txt' },
               h('b', null, h('span', { class: 'req' }, '【必要】'), '使用帳戶與交易資料讓小島運作'),
-              h('small', null, '讓柴寶島即時同步你的開戶與各項服務持有狀態，長出對應建築與島嶼建設。'))),
+              h('small', null, '讓柴寶島即時同步你的帳戶與服務狀態，提供更貼近你的學習內容。'))),
           h('hr', { style: 'border:0;border-top:1.5px dashed var(--line,#EBEBEB);margin:4px 0;' }),
           h('label', { class: 'ln-consent-row' },
             mktCb,
@@ -598,14 +599,13 @@
     function calc() {
       const score = ob.answers.filter((a) => a && a.ok).length;
       const level = Math.max(1, Math.min(3, Math.round((score * 3) / know.length)));
-      const persona = ob.persona && P[ob.persona] ? ob.persona : (P.starter ? 'starter' : Object.keys(P)[0]);
+      const persona = 'starter';
       const goal = ob.goal || 'basic';
       return { score, level, persona, goal, route: buildRoute(P, persona, goal) };
     }
 
     function result() {
       const r = calc();
-      const p = P[r.persona] || {};
       const route = h('div', { class: 'ln-route' });
       r.route.forEach((id, n) => {
         const d = isl(id);
@@ -618,11 +618,13 @@
         h('div', { class: 'ln-center', style: 'display:flex;flex-direction:column;gap:4px' },
           SB.img('shiba-cheer', '柴寶歡呼', 'ln-pup'), h('h2', { class: 'ln-title' }, '你的專屬航線'),
           h('p', { class: 'ln-sub' }, `知識檢查答對 ${r.score} / ${know.length} 題`)),
-        h('div', { class: 'sb-card ln-res-head' }, SB.img('icons/persona-' + r.persona, '', 'em', p.emoji || '🙂'),
-          h('div', { style: 'flex:1' }, h('b', null, (ob.name ? ob.name + '・' : '') + (p.label || '島民')),
-            h('div', { class: 'ln-chips', style: 'justify-content:flex-start;margin-top:4px' }, lvBadge(r.level), h('span', { class: 'sb-chip' }, '🎯 ' + goalLabel(r.goal))))),
+        h('div', { class: 'sb-card ln-res-head' }, SB.img('shiba-head', '柴寶', 'em', '🐾'),
+          h('div', { style: 'flex:1' }, h('b', null, (ob.name ? ob.name + '，' : '') + '一起展開理財馬拉松吧！'),
+            h('div', { class: 'ln-chips', style: 'justify-content:flex-start;margin-top:4px' }, h('span', { class: 'sb-chip' }, '🎯 ' + goalLabel(r.goal))))),
         route,
-        h('div', { class: 'ln-btns' }, h('button', { class: 'sb-btn block', onclick: finish }, '出發！登上第一座島 ⛵')),
+        h('div', { class: 'ln-btns' },
+          h('button', { class: 'sb-btn block', onclick: () => { finish(); if (SB.marathon && typeof SB.marathon.open === 'function') setTimeout(() => SB.marathon.open(), 420); } }, '🏃 選擇理財馬拉松'),
+          h('button', { class: 'sb-btn alt block', onclick: finish }, '出發！登上第一座島 ⛵')),
         h('button', { class: 'ln-link', onclick: () => go(0) }, '重新填寫'));
     }
 
@@ -630,7 +632,7 @@
 
     function applyProfile(skipped) {
       const r = skipped
-        ? { level: prev.level || 1, persona: ob.persona || prev.persona || 'starter', goal: ob.goal || prev.goal || 'basic' }
+        ? { level: prev.level || 1, persona: 'starter', goal: ob.goal || prev.goal || 'basic' }
         : calc();
       if (!r.route) r.route = buildRoute(P, r.persona, r.goal);
       SB.setProfile(Object.assign({ name: ob.name, persona: r.persona, goal: r.goal, level: r.level },
@@ -665,7 +667,7 @@
       renderDock();
       setTimeout(() => {
         const n = SB.state.profile.name;
-        SB.say(`${n ? n + '，' : ''}專屬理財學習航線準備好了！零持有也能免費把八座島升到滿級 🌿`, 'cheer', 5000);
+        SB.say(`${n ? n + '，' : ''}專屬理財學習航線準備好了！跟著航線一起完成八座島的挑戰吧 🌿`, 'cheer', 5000);
         SB.emit('nav', { island: first || 'savings' });
       }, 360);
     }
@@ -1162,9 +1164,12 @@
       const collegesWrap = h('div', { class: 'ln-uni-colleges' });
       UNI_COLLEGES.forEach((col) => {
         const isFocus = focusId === col.id;
+        const art = SB.img(isl(col.id).img, '', 'ln-college-art', col.emoji);
+        art.loading = 'lazy';
+        art.style.setProperty('--ln-college-bg', `${col.color}22`);
         const colCard = h('div', { class: 'ln-college', style: isFocus ? 'border:1.5px solid var(--chb-red,#D9322B);box-shadow:0 0 0 2px var(--chb-yellow,#FFC72C);' : '' },
+          art,
           h('div', { class: 'ln-college-h', style: `color:${col.color}` },
-            h('span', { style: 'font-size:24px' }, col.emoji),
             h('b', { style: 'color:var(--ink,#333)' }, col.name),
             h('span', { class: 'sb-chip', style: 'margin-left:auto;font-size:11px;' }, '2 堂課')),
           h('div', { class: 'ln-college-courses' }, col.courses.map((c) => {
@@ -1488,15 +1493,12 @@
       h('h4', null, '第一次登島'),
       h('ol', null,
         h('li', null, '完成入島問卷，跟著新手任務到財寶大學上第一堂課。'),
-        h('li', null, '設定儲蓄目標或開啟防詐通知，就能讓存錢果園升到 Lv1。'),
-        h('li', null, '跟著今日推薦繼續，或點選想探索的島嶼。尚未持有服務也可以學習。')),
+        h('li', null, '設定儲蓄目標或開啟防詐通知，就能完成存錢果園的行動里程碑。'),
+        h('li', null, '跟著今日推薦繼續，或點選想探索的島嶼。還沒使用過銀行服務也能先來學習。')),
       section('地圖怎麼操作？', paragraph(classic ? '拖曳地圖瀏覽群島，點一下島嶼即可登島。點指南針可回到全景。' : '用單指或滑鼠左鍵拖曳來平移，點右下箭頭切換六個方位，用滑鼠滾輪可放大或縮小。點一下島嶼即可登島。')),
-      section('「經營中！」是什麼？', paragraph('島名旁的綠色標記表示你已在原型中啟用該島對應的金融服務。點標記可查看服務；尚未啟用也可以登島學習。')),
-      section('島嶼怎麼升級？',
+      section('學習里程碑怎麼累積？',
         paragraph('每座島各自累計不同的知識與行動項目。同一項重做不會多算一次。'),
-        paragraph('知識包含讀完圖解、測驗達 70%、完成情境應用，或修完該島的大學課程。行動包含小遊戲獲得至少一星、完成模擬任務、試算或開啟提醒。'),
-        h('ul', null, h('li', null, 'Lv1：1 項知識＋1 項行動'), h('li', null, 'Lv2：2 項知識＋2 項行動'), h('li', null, 'Lv3：3 項知識＋2 項行動')),
-        paragraph('水下標著「未開發」的島也能點選學習。持有或環境任一達到 Lv1，島嶼就會浮出水面。持有等級讓小屋發展成城市地標，環境等級決定島上的樹木數量。')),
+        paragraph('知識包含讀完圖解、測驗達 70%、完成情境應用，或修完該島的大學課程。行動包含小遊戲獲得至少一星、完成模擬任務、試算或開啟提醒。')),
       section('財寶大學與我的成長', paragraph('從「我的成長」選擇「進入大學」。進入學院、讀完短課後點「我學會了」領取學分。每門課可領 1 學分，累積 4、8、12 學分，分別獲得學士、碩士、博士。'),
         paragraph('完成任務可獲得柴寶幣。打開「我的成長」可查看學分、能力、各島最佳成績與學習歷程；點徽章可看取得條件。')),
       h('h4', null, '各島玩法與冒險筆記'));
@@ -1527,12 +1529,11 @@
     // header
     content.append(h('div', { class: 'sb-card' },
       h('div', { class: 'ln-gh' }, h('div', { class: 'av' }, SB.img('shiba-head', '頭像')),
-        h('div', { class: 'nm' }, h('b', null, pf.name || '柴寶島民'),
-          h('div', { class: 'ln-chips' }, h('span', { class: 'sb-chip' }, (p.emoji || '🙂') + ' ' + (p.label || '島民')), lvBadge(pf.level || 1)))),
+        h('div', { class: 'nm' }, h('b', null, pf.name || '柴寶島民'))),
       h('div', { class: 'ln-gstats' },
         h('div', null, h('b', { class: 'sb-coin-num' }, SB.fmt(S.coins)), h('small', null, '🪙 柴寶幣')),
         h('div', null, h('b', null, `${S.badges.length}`), h('small', null, '🏅 徽章')),
-        h('div', null, h('b', null, `${Math.round((totalEnv / (ids.length * 3)) * 100)}%`), h('small', null, '🌿 環境茂盛')))));
+        h('div', null, h('b', null, `${Math.round((totalEnv / (ids.length * 3)) * 100)}%`), h('small', null, '📚 學習進度')))));
 
     // university degree card
     content.append(h('h3', { class: 'ln-sec' }, '🏛️ 財寶大學學歷'),
@@ -1553,15 +1554,16 @@
           : h('span', { class: 'sb-muted' }, '去島上讀圖解、玩遊戲，雷達圖就會長大喔！'))));
 
     // islands
-    content.append(h('h3', { class: 'ln-sec' }, '🏝️ 島嶼環境等級'),
+    content.append(h('h3', { class: 'ln-sec' }, '🏝️ 島嶼學習進度'),
       h('div', { class: 'ln-island-grid' }, ids.map((id) => {
-        const d = isl(id), s = SB.island(id), elv = SB.envLevel(id), hlv = SB.holdLevel(id);
+        const d = isl(id), s = SB.island(id);
+        const doneCount = (s.read ? 1 : 0) + (s.quiz >= 70 ? 1 : 0) + (s.apply ? 1 : 0) + (s.uni ? 1 : 0)
+          + (s.game > 0 ? 1 : 0) + (s.task ? 1 : 0) + (s.setting ? 1 : 0) + (s.calc ? 1 : 0) + (s.alert ? 1 : 0);
         return h('button', { class: 'ln-irow sb-card', onclick: () => { SB.closeOverlay(ov); setTimeout(() => SB.emit('nav', { island: id }), 320); } },
           SB.img(d.img, '', 'im'),
           h('div', { class: 'mid' },
             h('b', null, d.name),
-            h('small', null, `環境 Lv${elv}・持有 Lv${hlv}`),
-            h('div', { class: 'ln-segs', 'aria-label': `環境等級 ${elv}/3` }, [0, 1, 2].map((k) => h('i', { class: k < elv ? 'on' : '' })))),
+            h('small', null, doneCount ? `已完成 ${doneCount} 項` : '尚未開始')),
           h('div', { class: 'rt' }, stars(s.game || 0), h('small', null, s.quiz ? `測驗 ${s.quiz}%` : '測驗 —')));
       })));
 

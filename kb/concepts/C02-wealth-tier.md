@@ -1,7 +1,7 @@
 ---
 id: C02
 title: 財富（建築）
-status: 提案
+status: 已取代（D019）
 depends: [C01]
 related: [I05, L04, M01, M06]
 decisions: [D001, D003, D011, D016]

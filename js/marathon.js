@@ -424,6 +424,7 @@
   font-size: 16.5px;
   font-weight: 900;
   line-height: 1.25;
+  text-wrap: balance;
   text-shadow: 0 2px 10px rgba(10, 24, 46, 0.55);
 }
 .mr-thumb-sub {
@@ -615,46 +616,6 @@
   object-position: 51% 23%;
   transform: scale(2.05);
 }
-.mrs-panel--art-slot {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 14px;
-  color: #ffffff;
-}
-.mrs-panel--office-warm {
-  background: radial-gradient(circle at 78% 22%, rgba(255, 224, 150, 0.36), transparent 46%),
-              linear-gradient(135deg, #0F766E 0%, #14B8A6 55%, #F59E0B 100%);
-}
-.mrs-panel--office-gold {
-  background: radial-gradient(circle at 24% 22%, rgba(255, 241, 180, 0.48), transparent 48%),
-              linear-gradient(135deg, #1E5F8A 0%, #2D9CDB 52%, #F6C26B 100%);
-}
-.mrs-panel--eng-night {
-  background: radial-gradient(circle at 80% 24%, rgba(251, 191, 36, 0.34), transparent 44%),
-              linear-gradient(145deg, #172554 0%, #1E3A8A 55%, #3B5998 100%);
-}
-.mrs-panel--eng-warm {
-  background: radial-gradient(circle at 75% 25%, rgba(254, 240, 138, 0.42), transparent 48%),
-              linear-gradient(135deg, #9A3412 0%, #EA580C 56%, #FBBF24 100%);
-}
-.mrs-slot-tag {
-  align-self: flex-start;
-  font-size: 10.5px;
-  font-weight: 800;
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: rgba(15, 23, 42, 0.45);
-  backdrop-filter: blur(4px);
-}
-.mrs-slot-mid {
-  text-align: center;
-  margin: auto 0;
-  padding: 4px 8px;
-}
-.mrs-slot-ico { font-size: 28px; line-height: 1; margin-bottom: 6px; }
-.mrs-slot-txt { font-size: 12px; font-weight: 800; line-height: 1.45; text-shadow: 0 2px 8px rgba(15, 23, 42, 0.35); }
-.mrs-slot-foot { font-size: 10px; opacity: .82; text-align: right; }
 .mr-story-read-btn--office {
   background: linear-gradient(135deg, #0D9488 0%, #0F766E 100%);
   box-shadow: 0 6px 14px rgba(13, 148, 136, 0.24);
@@ -3012,7 +2973,6 @@
       featured: true,
       theme: 'student',
       ep: 'EP.01｜學生篇',
-      ico: '🎓',
       name: '大三生・小明',
       title: '畢業前的第一桶金：小明的 2 年理財馬拉松',
       role: '目標：畢業前存到 $300,000（2 年路線）',
@@ -3028,7 +2988,6 @@
       featured: true,
       theme: 'travel',
       ep: 'EP.02｜出國篇',
-      ico: '✈️',
       name: '社會新鮮人・小美',
       title: '把收藏清單變成登機證：小美的半年日本旅行計畫',
       role: '目標：日本自由行旅費 $60,000（半年路線）',
@@ -3044,7 +3003,6 @@
       featured: true,
       theme: 'office',
       ep: 'EP.03｜上班族篇',
-      ico: '💼',
       name: '上班族・小雅',
       title: '告別雨天擠公車：小雅的 2 年買車頭期款計畫',
       role: '目標：存到購車頭期款 $250,000（2 年路線）',
@@ -3060,15 +3018,12 @@
       featured: true,
       theme: 'engineer',
       ep: 'EP.04｜工程師篇',
-      ico: '👷',
       name: '工程師・阿豪',
       title: '從租屋到擁有自己的家：阿豪的 5 年買房長跑',
       role: '目標：存到買房頭期款 $1,500,000（5 年長跑）',
       reward: '🪙 最高 120 點',
-      thumbImg: '',
-      thumbClass: 'mrs-panel--eng-night',
-      thumbIco: '🌃🏠🔑',
-      thumbHint: '日系彩漫插畫待額度重置後補上（工程師阿豪夜望城市燈火）',
+      thumbImg: 'assets/img/marathon/ahao/ch1-city-lights.webp',
+      thumbAlt: '工程師阿豪在租屋處的陽台捧著熱茶，望向夜裡的城市燈火',
       ctaText: '🎧 聽聽阿豪的買房故事',
       goal: '把每月結餘與工程獎金分層存入購屋專戶，先留 6 個月緊急預備金再算清裝潢與代書成本，踏實迎來新家鑰匙。',
       steps: ['① 購屋頭期專戶', '② 獎金分層累積', '③ 隱藏成本與房貸試算']
@@ -3203,9 +3158,13 @@
   ];
 
   function buildXiaomingStoryHTML() {
+    const streak = SB.ledger ? SB.ledger.streak() : 0;
+    const logDays = SB.ledger ? SB.ledger.month().logDays : 0;
+    const doneDays = Math.min(30, streak);
+    const pct = Math.round((doneDays / 30) * 100);
     const calCells = Array.from({ length: 30 }, (_, i) => {
       const day = i + 1;
-      const done = day <= 18 ? ' is-done' : '';
+      const done = day <= doneDays ? ' is-done' : '';
       return `<div class="mrs-cal-day${done}" data-day="${day}">${day}</div>`;
     }).join('');
 
@@ -3288,16 +3247,16 @@
           </div>
           <div class="mrs-data-card">
             <div class="mrs-data-title">
-              <span>30 天記帳挑戰（拖動進度體驗）</span>
-              <span id="mrs-cal-count">18 / 30 天</span>
+              <span>30 天記帳挑戰（即時紀錄）</span>
+              <span id="mrs-cal-count">${doneDays} / 30 天</span>
             </div>
             <div class="mrs-cal-grid" id="mrs-cal-grid">${calCells}</div>
-            <div class="mrs-slider-row">
-              <span style="font-size:11px;font-weight:700;color:#64748B;">Day 1</span>
-              <input class="mrs-slider" id="mrs-cal-slider" type="range" min="1" max="30" value="18" aria-label="模擬記帳天數">
-              <span style="font-size:11px;font-weight:700;color:#64748B;">Day 30</span>
+            <div class="mrs-bar-track" style="margin:10px 0 8px;"><div class="mrs-bar-fill" id="mrs-cal-bar" style="width:${pct}%;background:#0D9488;"></div></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:12px;color:#475569;font-weight:700;">
+              <span id="mrs-cal-month">本月已記帳 ${logDays} 天</span>
+              <button class="mrp-my-btn mrp-my-btn--view" id="mrs-go-ledger" type="button" style="padding:6px 12px;font-size:12px;">去記帳</button>
             </div>
-            <div class="mrs-cal-status" id="mrs-cal-status">再堅持 12 天就能領取 +20 柴寶幣！</div>
+            <div class="mrs-cal-status${doneDays >= 30 ? ' is-win' : ''}" id="mrs-cal-status">${doneDays >= 30 ? '🎉 完成 30 天記帳挑戰！解鎖 +20 柴寶幣' : `已連續 ${streak} 天，再堅持 ${30 - doneDays} 天就能領取 +20 柴寶幣！`}</div>
           </div>
         </section>
 
@@ -3463,7 +3422,7 @@
         <section class="mrs-ch" data-ch="6">
           <span class="mrs-ch-kicker">CHAPTER 06｜這次，真的出發了</span>
           <h2 class="mrs-ch-h">走進照片裡的風景，也帶著安心回家</h2>
-          <div class="mrs-panel mrs-panel--16x9"><img src="assets/img/marathon/xiaomei/japan-dream.png" loading="lazy" alt="半年後，小美靠規律儲蓄完成第一次日本自由行"></div>
+          <div class="mrs-panel mrs-panel--16x9"><img src="assets/img/marathon/xiaomei/ch6-airport.webp" loading="lazy" alt="半年後，小美在機場拉著行李，準備搭機前往日本"></div>
           <p class="mrs-narration">拉著行李走過京都街道，小美終於拍下自己的旅行照片。回國後，她把未使用的緩衝金留給下一次旅行，也保留了每月分帳的習慣。原來，夢想可以從下一次發薪開始。</p>
           <button class="mrs-final-cta" id="mrs-use-plan-btn" type="button">參考小美的半年旅行計畫 →</button>
           <p class="mr-disclaimer">可以依你的收支調整金額與日期。此為規劃示範，不會實際扣款、換匯或申辦金融服務。</p>
@@ -3535,13 +3494,8 @@
         <section class="mrs-ch" data-ch="3">
           <span class="mrs-ch-kicker">CHAPTER 03｜自動累積</span>
           <h2 class="mrs-ch-h">發薪日自動分帳，讓買車進度自己長大</h2>
-          <div class="mrs-panel mrs-panel--4x3 mrs-panel--art-slot mrs-panel--office-warm">
-            <span class="mrs-slot-tag">日系彩漫插畫位 2 / 4（待額度重置後補上）</span>
-            <div class="mrs-slot-mid">
-              <div class="mrs-slot-ico">☕📱🚗</div>
-              <div class="mrs-slot-txt">午後陽光灑進辦公室咖啡角，小雅微笑著用手機設定「發薪日自動分帳」</div>
-            </div>
-            <span class="mrs-slot-foot">下方滑桿可直接試算 24 個月累積進度</span>
+          <div class="mrs-panel mrs-panel--4x3">
+            <img src="assets/img/marathon/xiaoya/ch3-auto-savings.webp" loading="lazy" alt="小雅在辦公室的休息區用手機設定發薪日自動分帳">
           </div>
           <div class="mrs-data-card">
             <div class="mrs-data-title">
@@ -3563,13 +3517,8 @@
         <section class="mrs-ch" data-ch="4">
           <span class="mrs-ch-kicker">CHAPTER 04｜年終抉擇</span>
           <h2 class="mrs-ch-h">年終獎金入帳！全拿去犒賞還是加速交車？</h2>
-          <div class="mrs-panel mrs-panel--16x9 mrs-panel--art-slot mrs-panel--office-gold">
-            <span class="mrs-slot-tag">日系彩漫插畫位 3 / 4（待額度重置後補上）</span>
-            <div class="mrs-slot-mid">
-              <div class="mrs-slot-ico">✨✈️👜 vs 🚗</div>
-              <div class="mrs-slot-txt">年終入帳的驚喜瞬間，小雅在「出國血拚」與「加速牽新車」間露出會心一笑</div>
-            </div>
-            <span class="mrs-slot-foot">試著切換下方兩種年終分配方式</span>
+          <div class="mrs-panel mrs-panel--16x9">
+            <img src="assets/img/marathon/xiaoya/ch4-bonus.webp" loading="lazy" alt="小雅分配年終獎金，留一部分旅行，也把一部分存進購車專戶">
           </div>
           <div class="mrs-chat">
             <div class="mrs-bubble-row">
@@ -3622,13 +3571,8 @@
         <section class="mrs-ch" data-ch="6">
           <span class="mrs-ch-kicker">CHAPTER 06｜衝過終點</span>
           <h2 class="mrs-ch-h">晴空下的第一把車鑰匙，自己存出來的自由！</h2>
-          <div class="mrs-panel mrs-panel--16x9 mrs-panel--art-slot mrs-panel--office-gold">
-            <span class="mrs-slot-tag">日系彩漫插畫位 4 / 4（待額度重置後補上）</span>
-            <div class="mrs-slot-mid">
-              <div class="mrs-slot-ico">☀️🔑🚙🎉</div>
-              <div class="mrs-slot-txt">陽光灑落的林蔭大道旁，小雅站在白色休旅車前高舉新車鑰匙露出燦爛笑容</div>
-            </div>
-            <span class="mrs-slot-foot">完賽解鎖 +100 柴寶幣</span>
+          <div class="mrs-panel mrs-panel--16x9">
+            <img src="assets/img/marathon/xiaoya/ch6-car-keys.webp" loading="lazy" alt="晴天的小雅站在白色休旅車旁，舉起新車鑰匙">
           </div>
           <p class="mrs-narration">兩年後的週末，小雅開著自己的新車帶家人去海邊兜風。不用再怕突如其來的大雨，也因為養成了自動分帳習慣，她決定繼續跑下一段資產成長馬拉松。</p>
           <div class="mrs-finish-card">
@@ -3664,13 +3608,8 @@
         <section class="mrs-ch is-visible" data-ch="1">
           <span class="mrs-ch-kicker">CHAPTER 01｜起點</span>
           <h2 class="mrs-ch-h">看著窗外萬家燈火，哪一盞會是我的家？</h2>
-          <div class="mrs-panel mrs-panel--16x9 mrs-panel--art-slot mrs-panel--eng-night">
-            <span class="mrs-slot-tag">日系彩漫插畫位 1 / 4（待額度重置後補上）</span>
-            <div class="mrs-slot-mid">
-              <div class="mrs-slot-ico">🌃☕🏠</div>
-              <div class="mrs-slot-txt">夜晚租屋處陽台旁，戴著眼鏡的工程師阿豪端著熱茶望向城市萬家燈火</div>
-            </div>
-            <span class="mrs-slot-foot">5 年買房頭期款長跑起點</span>
+          <div class="mrs-panel mrs-panel--16x9">
+            <img src="assets/img/marathon/ahao/ch1-city-lights.webp" alt="阿豪在租屋處的陽台捧著熱茶，望向夜裡的城市燈火">
           </div>
           <p class="mrs-narration">30 歲的工程師阿豪工作穩定、月薪 $75,000 加上年終與專案獎金，每月雖有結餘卻一直擺在一般活存裡。看著每年上漲的房租，他決定給自己 5 年時間，系統化存出 $150 萬買房頭期款。</p>
           <div class="mrs-chat">
@@ -3715,13 +3654,8 @@
         <section class="mrs-ch" data-ch="3">
           <span class="mrs-ch-kicker">CHAPTER 03｜五年配速</span>
           <h2 class="mrs-ch-h">一年解鎖一座里程碑，見證頭期款長大</h2>
-          <div class="mrs-panel mrs-panel--4x3 mrs-panel--art-slot mrs-panel--eng-warm">
-            <span class="mrs-slot-tag">日系彩漫插畫位 2 / 4（待額度重置後補上）</span>
-            <div class="mrs-slot-mid">
-              <div class="mrs-slot-ico">💻📓☕</div>
-              <div class="mrs-slot-txt">週末陽光咖啡廳，阿豪邊喝黑咖啡邊核對購屋頭期進度與看房筆記</div>
-            </div>
-            <span class="mrs-slot-foot">拖動下方拉桿模擬 5 年累積進度</span>
+          <div class="mrs-panel mrs-panel--4x3">
+            <img src="assets/img/marathon/ahao/ch3-savings.webp" loading="lazy" alt="阿豪在咖啡廳核對購屋頭期款的儲蓄進度">
           </div>
           <div class="mrs-data-card">
             <div class="mrs-data-title">
@@ -3745,13 +3679,8 @@
         <section class="mrs-ch" data-ch="4">
           <span class="mrs-ch-kicker">CHAPTER 04｜看房做功課</span>
           <h2 class="mrs-ch-h">別只存頭期款！裝潢、代書與家電也先算進去</h2>
-          <div class="mrs-panel mrs-panel--16x9 mrs-panel--art-slot mrs-panel--eng-warm">
-            <span class="mrs-slot-tag">日系彩漫插畫位 3 / 4（待額度重置後補上）</span>
-            <div class="mrs-slot-mid">
-              <div class="mrs-slot-ico">📐🏡✨</div>
-              <div class="mrs-slot-txt">明亮採光的樣品屋客廳裡，阿豪拿著筆記本認真記錄格局與裝潢預算</div>
-            </div>
-            <span class="mrs-slot-foot">切換下方檢核，比較買房前後資金安全感</span>
+          <div class="mrs-panel mrs-panel--16x9">
+            <img src="assets/img/marathon/ahao/ch4-viewing.webp" loading="lazy" alt="阿豪在樣品屋記錄格局與裝潢預算">
           </div>
           <div class="mrs-data-card">
             <div class="mrs-data-title"><span>交屋前隱藏成本檢核</span><span>避免交屋變月光</span></div>
@@ -3798,13 +3727,8 @@
         <section class="mrs-ch" data-ch="6">
           <span class="mrs-ch-kicker">CHAPTER 06｜衝過終點</span>
           <h2 class="mrs-ch-h">晨光灑進客廳，終於拿到屬於自己的家門鑰匙！</h2>
-          <div class="mrs-panel mrs-panel--16x9 mrs-panel--art-slot mrs-panel--eng-warm">
-            <span class="mrs-slot-tag">日系彩漫插畫位 4 / 4（待額度重置後補上）</span>
-            <div class="mrs-slot-mid">
-              <div class="mrs-slot-ico">🌅🔑🏡🎉</div>
-              <div class="mrs-slot-txt">溫暖晨光灑進寬敞新家客廳，阿豪站在落地窗前舉著新家鑰匙露出踏實微笑</div>
-            </div>
-            <span class="mrs-slot-foot">完賽解鎖 +120 柴寶幣</span>
+          <div class="mrs-panel mrs-panel--16x9">
+            <img src="assets/img/marathon/ahao/ch6-home-keys.webp" loading="lazy" alt="阿豪在新家窗邊舉起自己的家門鑰匙">
           </div>
           <p class="mrs-narration">五年後，阿豪先完成 $150 萬頭期款。確認另有 $25 萬交屋與裝潢缺口後，他調整購屋日期、繼續儲蓄，等相關費用備妥才交屋。真正打開新家大門的那一刻，他知道這套理財節奏會陪他走得更遠。</p>
           <div class="mrs-finish-card">
@@ -3895,30 +3819,41 @@
       chapters.forEach((c) => c.classList.add('is-visible'));
     }
 
-    // Xiaoming: Interactive 30-day calendar slider
-    const slider = overlay.querySelector('#mrs-cal-slider');
+    // Xiaoming: Real 30-day ledger challenge progress
     const calCount = overlay.querySelector('#mrs-cal-count');
+    const calBar = overlay.querySelector('#mrs-cal-bar');
+    const calMonth = overlay.querySelector('#mrs-cal-month');
     const calStatus = overlay.querySelector('#mrs-cal-status');
     const calDays = Array.from(overlay.querySelectorAll('.mrs-cal-day'));
-    if (slider) {
-      slider.addEventListener('input', () => {
-        const val = Number(slider.value);
-        if (calCount) calCount.textContent = `${val} / 30 天`;
-        calDays.forEach((d) => {
-          const day = Number(d.getAttribute('data-day'));
-          d.classList.toggle('is-done', day <= val);
-        });
-        if (calStatus) {
-          if (val >= 30) {
-            calStatus.textContent = '🎉 完成 30 天記帳挑戰！解鎖 +20 柴寶幣';
-            calStatus.classList.add('is-win');
-          } else {
-            calStatus.textContent = `再堅持 ${30 - val} 天就能領取 +20 柴寶幣！`;
-            calStatus.classList.remove('is-win');
-          }
+    const goLedgerBtn = overlay.querySelector('#mrs-go-ledger');
+    const syncCalChallenge = () => {
+      if (!SB.ledger) return;
+      const st = SB.ledger.streak();
+      const ld = SB.ledger.month().logDays;
+      const done = Math.min(30, st);
+      if (calCount) calCount.textContent = `${done} / 30 天`;
+      if (calBar) calBar.style.width = `${Math.round((done / 30) * 100)}%`;
+      if (calMonth) calMonth.textContent = `本月已記帳 ${ld} 天`;
+      calDays.forEach((d) => {
+        const day = Number(d.getAttribute('data-day'));
+        d.classList.toggle('is-done', day <= done);
+      });
+      if (calStatus) {
+        if (done >= 30) {
+          calStatus.textContent = '🎉 完成 30 天記帳挑戰！解鎖 +20 柴寶幣';
+          calStatus.classList.add('is-win');
+        } else {
+          calStatus.textContent = `已連續 ${st} 天，再堅持 ${30 - done} 天就能領取 +20 柴寶幣！`;
+          calStatus.classList.remove('is-win');
         }
+      }
+    };
+    if (goLedgerBtn) {
+      goLedgerBtn.addEventListener('click', () => {
+        if (SB.ledgerUI && typeof SB.ledgerUI.openAdd === 'function') SB.ledgerUI.openAdd();
       });
     }
+    if (typeof SB.on === 'function') SB.on('ledger', syncCalChallenge);
 
     // Xiaoming: Before / After savings toggle
     const toggleBtns = Array.from(overlay.querySelectorAll('.mrs-toggle-btn[data-plan]'));
@@ -4118,11 +4053,8 @@
         <div class="mr-story-list">
           ${STORIES.map((st) => `
             <article class="mr-story-card mr-story-card--featured" data-story-id="${st.id}" role="button" tabindex="0" aria-label="${st.ctaText}">
-              <div class="mr-story-thumb${st.thumbImg ? '' : ' ' + (st.thumbClass || '')}">
-                ${st.thumbImg
-                  ? `<img class="mr-story-thumb-img" src="${st.thumbImg}" alt="${st.thumbAlt || st.title}">`
-                  : `<div class="mrs-slot-mid" style="position:relative;z-index:2;"><div class="mrs-slot-ico">${st.thumbIco || st.ico}</div><div class="mrs-slot-txt">${st.thumbHint || ''}</div></div>`
-                }
+              <div class="mr-story-thumb">
+                <img class="mr-story-thumb-img" src="${st.thumbImg}" alt="${st.thumbAlt}" loading="lazy">
                 <div class="mr-thumb-top">
                   <span class="mr-thumb-ep">${st.ep}</span>
                   <span class="mr-reward-pill">${st.reward}</span>
@@ -4328,6 +4260,7 @@
               <span>新增另一個馬拉松存錢計畫</span>
             </button>
           </div>
+          <div id="mrp-goal-slot" style="margin-bottom:12px;"></div>
           <div class="mrp-pc-slot" id="mrp-pc-slot"></div>
         </div>
 
@@ -4768,6 +4701,15 @@
     });
   }
 
+  function renderGoalSlot() {
+    const gslot = document.getElementById('mrp-goal-slot');
+    if (!gslot || !SB.ledgerUI || typeof SB.ledgerUI.goalCard !== 'function') return;
+    const plan = SB.ledgerUI.activePlan ? SB.ledgerUI.activePlan() : null;
+    const card = plan ? SB.ledgerUI.goalCard(plan) : null;
+    if (card) gslot.replaceChildren(card);
+    else gslot.innerHTML = '';
+  }
+
   // 「我的馬拉松」分頁底部：AI 財務規劃工作台（含個人化分析與服務推薦開關，見 js/planning-cards.js）
   function renderPlanningCards() {
     const slot = document.getElementById('mrp-pc-slot');
@@ -4776,7 +4718,9 @@
   }
   if (typeof SB.on === 'function') {
     ['consent', 'planner', 'quest', 'reset'].forEach((ev) => SB.on(ev, renderPlanningCards));
+    SB.on('ledger', renderGoalSlot);
   }
+  window.addEventListener('sb:marathon-updated', renderGoalSlot);
 
   function openPlanner(referencePlanId) {
     const host = document.getElementById('bk-marathon');
@@ -4793,6 +4737,7 @@
     }
     overlay.hidden = false;
     renderSavedGoalPlans(overlay);
+    renderGoalSlot();
     renderPlanningCards();
     if (referencePlanId) {
       const tab = overlay.querySelector('[data-mrp-tab="templates"]');
@@ -6887,6 +6832,7 @@
             }))
           : [];
 
+        const prevRecord = savedWorkflowPlans[saveKey];
         const record = {
           saveKey,
           baseId: cfg.id,
@@ -6905,6 +6851,7 @@
           expenses: readRows(expenseList),
           breakdownItems: readRows(bdList),
           checks: checkStates,
+          startDate: (prevRecord && prevRecord.startDate) ? prevRecord.startDate : (SB.ledger ? SB.ledger.today() : new Date().toISOString().slice(0, 10)),
           updatedAt: Date.now()
         };
 

@@ -1,1877 +1,230 @@
 {
-  "model_version": "2026-11-30-seed42-n20000-e55aa43c",
-  "summary_table": [
+  "model_version": "2026-12-02-marathon-v1",
+  "synthetic": true,
+  "base_rate": 0.304,
+  "n_test": 3000,
+  "models": [
     {
-      "Island": "savings",
-      "Label": "Service Intent",
-      "Samples": 550,
-      "Positives": 7,
-      "Rule PR-AUC": "0.1977 (0.0451 - 0.5362)",
-      "Rule F1": 0.1905,
-      "LR AUROC": 0.7982,
-      "LR PR-AUC (95% CI)": "0.1413 (0.0266 - 0.6667)",
-      "LR F1": 0.16,
-      "LR Lift@10%": 5.71,
-      "XGB AUROC": 0.85,
-      "XGB PR-AUC (95% CI)": "0.0841 (0.0257 - 0.3254)",
-      "XGB F1": 0.1053,
-      "XGB Lift@10%": 4.29
+      "id": "rule",
+      "label": "規則基準",
+      "pr_auc": 0.615,
+      "ci_lo": 0.5842,
+      "ci_hi": 0.6454,
+      "roc_auc": 0.7716,
+      "brier": 0.17
     },
     {
-      "Island": "payment",
-      "Label": "Service Intent",
-      "Samples": 1063,
-      "Positives": 9,
-      "Rule PR-AUC": "0.0346 (0.0154 - 0.0848)",
-      "Rule F1": 0.0825,
-      "LR AUROC": 0.7911,
-      "LR PR-AUC (95% CI)": "0.0375 (0.0148 - 0.1346)",
-      "LR F1": 0.087,
-      "LR Lift@10%": 3.34,
-      "XGB AUROC": 0.845,
-      "XGB PR-AUC (95% CI)": "0.0567 (0.0201 - 0.1607)",
-      "XGB F1": 0.0682,
-      "XGB Lift@10%": 5.57
+      "id": "lr_cal",
+      "label": "校準邏輯斯迴歸",
+      "pr_auc": 0.7261,
+      "ci_lo": 0.6991,
+      "ci_hi": 0.7529,
+      "roc_auc": 0.8441,
+      "brier": 0.1416
     },
     {
-      "Island": "credit",
-      "Label": "Service Intent",
-      "Samples": 1596,
-      "Positives": 9,
-      "Rule PR-AUC": "0.0444 (0.0121 - 0.1222)",
-      "Rule F1": 0.0,
-      "LR AUROC": 0.8562,
-      "LR PR-AUC (95% CI)": "0.0368 (0.0135 - 0.0884)",
-      "LR F1": 0.0513,
-      "LR Lift@10%": 6.69,
-      "XGB AUROC": 0.8477,
-      "XGB PR-AUC (95% CI)": "0.0499 (0.0081 - 0.2348)",
-      "XGB F1": 0.087,
-      "XGB Lift@10%": 4.46
-    },
-    {
-      "Island": "invest",
-      "Label": "Service Intent",
-      "Samples": 2045,
-      "Positives": 10,
-      "Rule PR-AUC": "0.0698 (0.0279 - 0.1606)",
-      "Rule F1": 0.0988,
-      "LR AUROC": 0.965,
-      "LR PR-AUC (95% CI)": "0.1296 (0.0424 - 0.3850)",
-      "LR F1": 0.186,
-      "LR Lift@10%": 10.02,
-      "XGB AUROC": 0.9631,
-      "XGB PR-AUC (95% CI)": "0.0970 (0.0375 - 0.2807)",
-      "XGB F1": 0.125,
-      "XGB Lift@10%": 10.02
-    },
-    {
-      "Island": "loan",
-      "Label": "Education (Lv3/Quiz70)",
-      "Samples": 2516,
-      "Positives": 116,
-      "Rule PR-AUC": "0.2298 (0.1504 - 0.3381)",
-      "Rule F1": 0.3358,
-      "LR AUROC": 0.8732,
-      "LR PR-AUC (95% CI)": "0.4053 (0.2953 - 0.5211)",
-      "LR F1": 0.4279,
-      "LR Lift@10%": 5.53,
-      "XGB AUROC": 0.8871,
-      "XGB PR-AUC (95% CI)": "0.4271 (0.3046 - 0.5428)",
-      "XGB F1": 0.3858,
-      "XGB Lift@10%": 5.96
-    },
-    {
-      "Island": "insure",
-      "Label": "Service Intent",
-      "Samples": 1896,
-      "Positives": 12,
-      "Rule PR-AUC": "0.0623 (0.0277 - 0.1475)",
-      "Rule F1": 0.1074,
-      "LR AUROC": 0.9385,
-      "LR PR-AUC (95% CI)": "0.0585 (0.0276 - 0.1139)",
-      "LR F1": 0.0,
-      "LR Lift@10%": 8.36,
-      "XGB AUROC": 0.9515,
-      "XGB PR-AUC (95% CI)": "0.0916 (0.0447 - 0.2191)",
-      "XGB F1": 0.15,
-      "XGB Lift@10%": 8.36
-    },
-    {
-      "Island": "fx",
-      "Label": "Service Intent",
-      "Samples": 2224,
-      "Positives": 15,
-      "Rule PR-AUC": "0.0865 (0.0307 - 0.2171)",
-      "Rule F1": 0.1122,
-      "LR AUROC": 0.8791,
-      "LR PR-AUC (95% CI)": "0.0747 (0.0248 - 0.1980)",
-      "LR F1": 0.1538,
-      "LR Lift@10%": 6.68,
-      "XGB AUROC": 0.9359,
-      "XGB PR-AUC (95% CI)": "0.0915 (0.0267 - 0.2390)",
-      "XGB F1": 0.08,
-      "XGB Lift@10%": 8.68
-    },
-    {
-      "Island": "trust",
-      "Label": "Service Intent",
-      "Samples": 2409,
-      "Positives": 11,
-      "Rule PR-AUC": "0.0865 (0.0205 - 0.3021)",
-      "Rule F1": 0.1509,
-      "LR AUROC": 0.9326,
-      "LR PR-AUC (95% CI)": "0.0727 (0.0285 - 0.1697)",
-      "LR F1": 0.0909,
-      "LR Lift@10%": 8.21,
-      "XGB AUROC": 0.9597,
-      "XGB PR-AUC (95% CI)": "0.0999 (0.0402 - 0.3281)",
-      "XGB F1": 0.1429,
-      "XGB Lift@10%": 8.21
+      "id": "xgb",
+      "label": "XGBoost（離線對照）",
+      "pr_auc": 0.7535,
+      "ci_lo": 0.7284,
+      "ci_hi": 0.7771,
+      "roc_auc": 0.8597,
+      "brier": 0.134
     }
   ],
-  "islands": {
-    "savings": {
-      "target": "label_intent_savings",
-      "is_education_label": false,
-      "metrics": {
-        "rule": {
-          "auroc": 0.9299,
-          "pr_auc": 0.1977,
-          "pr_auc_ci": [
-            0.0451,
-            0.5362
-          ],
-          "pr_auc_ci_str": "0.1977 (0.0451 - 0.5362)",
-          "precision": 0.1429,
-          "recall": 0.2857,
-          "f1": 0.1905,
-          "confusion": {
-            "tp": 2,
-            "fp": 12,
-            "tn": 531,
-            "fn": 5
-          },
-          "threshold": 0.7859,
-          "top_10_precision": 0.0727,
-          "lift_10": 5.71,
-          "lift_20": 5.0,
-          "brier": 0.0759,
-          "naive_brier": 0.0126,
-          "base_rate": 0.0127,
-          "n_samples": 550,
-          "n_positives": 7,
-          "calibration": {
-            "prob_true": [
-              0.0,
-              0.0,
-              0.0673
-            ],
-            "prob_pred": [
-              0.1217,
-              0.2148,
-              0.5347
-            ]
-          }
-        },
-        "lr": {
-          "auroc": 0.7982,
-          "pr_auc": 0.1413,
-          "pr_auc_ci": [
-            0.0266,
-            0.6667
-          ],
-          "pr_auc_ci_str": "0.1413 (0.0266 - 0.6667)",
-          "precision": 0.1111,
-          "recall": 0.2857,
-          "f1": 0.16,
-          "confusion": {
-            "tp": 2,
-            "fp": 16,
-            "tn": 527,
-            "fn": 5
-          },
-          "threshold": 0.0503,
-          "top_10_precision": 0.0727,
-          "lift_10": 5.71,
-          "lift_20": 2.86,
-          "brier": 0.0124,
-          "naive_brier": 0.0126,
-          "base_rate": 0.0127,
-          "n_samples": 550,
-          "n_positives": 7,
-          "calibration": {
-            "prob_true": [
-              0.0,
-              0.0091,
-              0.0091,
-              0.0091,
-              0.0364
-            ],
-            "prob_pred": [
-              0.0,
-              0.0003,
-              0.0016,
-              0.0058,
-              0.0427
-            ]
-          }
-        },
-        "xgb": {
-          "auroc": 0.85,
-          "pr_auc": 0.0841,
-          "pr_auc_ci": [
-            0.0257,
-            0.3254
-          ],
-          "pr_auc_ci_str": "0.0841 (0.0257 - 0.3254)",
-          "precision": 0.0833,
-          "recall": 0.1429,
-          "f1": 0.1053,
-          "confusion": {
-            "tp": 1,
-            "fp": 11,
-            "tn": 532,
-            "fn": 6
-          },
-          "threshold": 0.0496,
-          "top_10_precision": 0.0545,
-          "lift_10": 4.29,
-          "lift_20": 3.57,
-          "brier": 0.0125,
-          "naive_brier": 0.0126,
-          "base_rate": 0.0127,
-          "n_samples": 550,
-          "n_positives": 7,
-          "calibration": {
-            "prob_true": [
-              0.0,
-              0.0,
-              0.0,
-              0.0182,
-              0.0455
-            ],
-            "prob_pred": [
-              0.0005,
-              0.0008,
-              0.0014,
-              0.0033,
-              0.022
-            ]
-          }
-        }
-      },
-      "fairness": {
-        "by_persona": {
-          "family": {
-            "n": 40,
-            "actual_rate": 0.05,
-            "mean_pred": 0.0022
-          },
-          "senior": {
-            "n": 18,
-            "actual_rate": 0.0,
-            "mean_pred": 0.0114
-          },
-          "starter": {
-            "n": 126,
-            "actual_rate": 0.0,
-            "mean_pred": 0.0144
-          },
-          "student": {
-            "n": 366,
-            "actual_rate": 0.0137,
-            "mean_pred": 0.0094
-          }
-        },
-        "by_consent": {
-          "unconsented": {
-            "n": 309,
-            "actual_rate": 0.0065,
-            "mean_pred": 0.0097
-          },
-          "consented": {
-            "n": 241,
-            "actual_rate": 0.0207,
-            "mean_pred": 0.0106
-          }
-        }
-      },
-      "top_features": [
-        {
-          "feature": "credit_env_level",
-          "coef": -1.0
-        },
-        {
-          "feature": "insure_visit_organic_30d",
-          "coef": -0.6894
-        },
-        {
-          "feature": "credit_visit_organic_30d",
-          "coef": 0.6802
-        },
-        {
-          "feature": "fx_env_level",
-          "coef": -0.6683
-        },
-        {
-          "feature": "days_since_onboard",
-          "coef": -0.6434
-        },
-        {
-          "feature": "savings_visit_organic_30d",
-          "coef": 0.5321
-        },
-        {
-          "feature": "loan_visit_organic_30d",
-          "coef": -0.4986
-        },
-        {
-          "feature": "savings_organic_recency",
-          "coef": 0.4969
-        },
-        {
-          "feature": "active_days_30d",
-          "coef": -0.4939
-        },
-        {
-          "feature": "savings_visit_guided_30d",
-          "coef": -0.4866
-        }
-      ],
-      "xgb_tuned_params": {
-        "max_depth": 5,
-        "learning_rate": 0.03,
-        "min_child_weight": 3,
-        "subsample": 0.8,
-        "scale_pos_weight": 8.063808033429368
-      }
+  "calibration": [
+    {
+      "bin": 1,
+      "pred": 0.0536,
+      "obs": 0.0455,
+      "n": 835
     },
-    "payment": {
-      "target": "label_intent_payment",
-      "is_education_label": false,
-      "metrics": {
-        "rule": {
-          "auroc": 0.8087,
-          "pr_auc": 0.0346,
-          "pr_auc_ci": [
-            0.0154,
-            0.0848
-          ],
-          "pr_auc_ci_str": "0.0346 (0.0154 - 0.0848)",
-          "precision": 0.0455,
-          "recall": 0.4444,
-          "f1": 0.0825,
-          "confusion": {
-            "tp": 4,
-            "fp": 84,
-            "tn": 970,
-            "fn": 5
-          },
-          "threshold": 0.5577,
-          "top_10_precision": 0.0377,
-          "lift_10": 4.46,
-          "lift_20": 3.9,
-          "brier": 0.0862,
-          "naive_brier": 0.0084,
-          "base_rate": 0.0085,
-          "n_samples": 1063,
-          "n_positives": 9,
-          "calibration": {
-            "prob_true": [
-              0.0024,
-              0.0,
-              0.0,
-              0.0053,
-              0.0361
-            ],
-            "prob_pred": [
-              0.05,
-              0.09,
-              0.13,
-              0.2167,
-              0.587
-            ]
-          }
-        },
-        "lr": {
-          "auroc": 0.7911,
-          "pr_auc": 0.0375,
-          "pr_auc_ci": [
-            0.0148,
-            0.1346
-          ],
-          "pr_auc_ci_str": "0.0375 (0.0148 - 0.1346)",
-          "precision": 0.0541,
-          "recall": 0.2222,
-          "f1": 0.087,
-          "confusion": {
-            "tp": 2,
-            "fp": 35,
-            "tn": 1019,
-            "fn": 7
-          },
-          "threshold": 0.0559,
-          "top_10_precision": 0.0283,
-          "lift_10": 3.34,
-          "lift_20": 3.34,
-          "brier": 0.0087,
-          "naive_brier": 0.0084,
-          "base_rate": 0.0085,
-          "n_samples": 1063,
-          "n_positives": 9,
-          "calibration": {
-            "prob_true": [
-              0.0,
-              0.0,
-              0.0094,
-              0.0047,
-              0.0282
-            ],
-            "prob_pred": [
-              0.0,
-              0.0003,
-              0.0013,
-              0.0048,
-              0.0361
-            ]
-          }
-        },
-        "xgb": {
-          "auroc": 0.845,
-          "pr_auc": 0.0567,
-          "pr_auc_ci": [
-            0.0201,
-            0.1607
-          ],
-          "pr_auc_ci_str": "0.0567 (0.0201 - 0.1607)",
-          "precision": 0.0359,
-          "recall": 0.6667,
-          "f1": 0.0682,
-          "confusion": {
-            "tp": 6,
-            "fp": 161,
-            "tn": 893,
-            "fn": 3
-          },
-          "threshold": 0.0143,
-          "top_10_precision": 0.0472,
-          "lift_10": 5.57,
-          "lift_20": 4.46,
-          "brier": 0.0084,
-          "naive_brier": 0.0084,
-          "base_rate": 0.0085,
-          "n_samples": 1063,
-          "n_positives": 9,
-          "calibration": {
-            "prob_true": [
-              0.0,
-              0.0047,
-              0.0,
-              0.0,
-              0.0376
-            ],
-            "prob_pred": [
-              0.0013,
-              0.0022,
-              0.0031,
-              0.0067,
-              0.0335
-            ]
-          }
-        }
-      },
-      "fairness": {
-        "by_persona": {
-          "family": {
-            "n": 176,
-            "actual_rate": 0.0,
-            "mean_pred": 0.0048
-          },
-          "senior": {
-            "n": 152,
-            "actual_rate": 0.0,
-            "mean_pred": 0.0019
-          },
-          "starter": {
-            "n": 316,
-            "actual_rate": 0.0127,
-            "mean_pred": 0.0023
-          },
-          "student": {
-            "n": 419,
-            "actual_rate": 0.0119,
-            "mean_pred": 0.0172
-          }
-        },
-        "by_consent": {
-          "unconsented": {
-            "n": 571,
-            "actual_rate": 0.007,
-            "mean_pred": 0.0098
-          },
-          "consented": {
-            "n": 492,
-            "actual_rate": 0.0102,
-            "mean_pred": 0.007
-          }
-        }
-      },
-      "top_features": [
-        {
-          "feature": "insure_env_level",
-          "coef": -1.3265
-        },
-        {
-          "feature": "payment_env_level",
-          "coef": 0.9354
-        },
-        {
-          "feature": "payment_visit_organic_30d",
-          "coef": -0.8322
-        },
-        {
-          "feature": "trust_env_level",
-          "coef": -0.8069
-        },
-        {
-          "feature": "loan_env_level",
-          "coef": -0.7895
-        },
-        {
-          "feature": "persona_student",
-          "coef": 0.7361
-        },
-        {
-          "feature": "persona_starter",
-          "coef": -0.7316
-        },
-        {
-          "feature": "trust_visit_organic_30d",
-          "coef": -0.6784
-        },
-        {
-          "feature": "rec_ctr_30d",
-          "coef": -0.6639
-        },
-        {
-          "feature": "insure_visit_organic_30d",
-          "coef": 0.6264
-        }
-      ],
-      "xgb_tuned_params": {
-        "max_depth": 3,
-        "learning_rate": 0.05,
-        "min_child_weight": 2,
-        "subsample": 0.8,
-        "scale_pos_weight": 1.0
-      }
+    {
+      "bin": 2,
+      "pred": 0.1466,
+      "obs": 0.1212,
+      "n": 553
     },
-    "credit": {
-      "target": "label_intent_credit",
-      "is_education_label": false,
-      "metrics": {
-        "rule": {
-          "auroc": 0.7304,
-          "pr_auc": 0.0444,
-          "pr_auc_ci": [
-            0.0121,
-            0.1222
-          ],
-          "pr_auc_ci_str": "0.0444 (0.0121 - 0.1222)",
-          "precision": 0.0,
-          "recall": 0.0,
-          "f1": 0.0,
-          "confusion": {
-            "tp": 0,
-            "fp": 16,
-            "tn": 1571,
-            "fn": 9
-          },
-          "threshold": 0.8772,
-          "top_10_precision": 0.0377,
-          "lift_10": 6.69,
-          "lift_20": 3.34,
-          "brier": 0.0476,
-          "naive_brier": 0.0056,
-          "base_rate": 0.0056,
-          "n_samples": 1596,
-          "n_positives": 9,
-          "calibration": {
-            "prob_true": [
-              0.0037,
-              0.0,
-              0.0,
-              0.0205
-            ],
-            "prob_pred": [
-              0.05,
-              0.1207,
-              0.17,
-              0.4103
-            ]
-          }
-        },
-        "lr": {
-          "auroc": 0.8562,
-          "pr_auc": 0.0368,
-          "pr_auc_ci": [
-            0.0135,
-            0.0884
-          ],
-          "pr_auc_ci_str": "0.0368 (0.0135 - 0.0884)",
-          "precision": 0.0333,
-          "recall": 0.1111,
-          "f1": 0.0513,
-          "confusion": {
-            "tp": 1,
-            "fp": 29,
-            "tn": 1558,
-            "fn": 8
-          },
-          "threshold": 0.0785,
-          "top_10_precision": 0.0377,
-          "lift_10": 6.69,
-          "lift_20": 3.34,
-          "brier": 0.009,
-          "naive_brier": 0.0056,
-          "base_rate": 0.0056,
-          "n_samples": 1596,
-          "n_positives": 9,
-          "calibration": {
-            "prob_true": [
-              0.0,
-              0.0,
-              0.0031,
-              0.0063,
-              0.0188
-            ],
-            "prob_pred": [
-              0.0,
-              0.0,
-              0.0001,
-              0.0004,
-              0.0383
-            ]
-          }
-        },
-        "xgb": {
-          "auroc": 0.8477,
-          "pr_auc": 0.0499,
-          "pr_auc_ci": [
-            0.0081,
-            0.2348
-          ],
-          "pr_auc_ci_str": "0.0499 (0.0081 - 0.2348)",
-          "precision": 0.0714,
-          "recall": 0.1111,
-          "f1": 0.087,
-          "confusion": {
-            "tp": 1,
-            "fp": 13,
-            "tn": 1574,
-            "fn": 8
-          },
-          "threshold": 0.0136,
-          "top_10_precision": 0.0252,
-          "lift_10": 4.46,
-          "lift_20": 3.34,
-          "brier": 0.0059,
-          "naive_brier": 0.0056,
-          "base_rate": 0.0056,
-          "n_samples": 1596,
-          "n_positives": 9,
-          "calibration": {
-            "prob_true": [
-              0.0,
-              0.0,
-              0.0031,
-              0.0063,
-              0.0188
-            ],
-            "prob_pred": [
-              0.0,
-              0.0,
-              0.0001,
-              0.0001,
-              0.0048
-            ]
-          }
-        }
-      },
-      "fairness": {
-        "by_persona": {
-          "family": {
-            "n": 225,
-            "actual_rate": 0.0,
-            "mean_pred": 0.0008
-          },
-          "senior": {
-            "n": 250,
-            "actual_rate": 0.004,
-            "mean_pred": 0.0048
-          },
-          "starter": {
-            "n": 508,
-            "actual_rate": 0.002,
-            "mean_pred": 0.0092
-          },
-          "student": {
-            "n": 613,
-            "actual_rate": 0.0114,
-            "mean_pred": 0.0103
-          }
-        },
-        "by_consent": {
-          "unconsented": {
-            "n": 844,
-            "actual_rate": 0.0047,
-            "mean_pred": 0.0096
-          },
-          "consented": {
-            "n": 752,
-            "actual_rate": 0.0066,
-            "mean_pred": 0.0057
-          }
-        }
-      },
-      "top_features": [
-        {
-          "feature": "fx_env_level",
-          "coef": -1.8362
-        },
-        {
-          "feature": "goal_credit",
-          "coef": 1.1605
-        },
-        {
-          "feature": "persona_starter",
-          "coef": 1.0234
-        },
-        {
-          "feature": "trust_visit_organic_30d",
-          "coef": -0.9483
-        },
-        {
-          "feature": "persona_family",
-          "coef": -0.9479
-        },
-        {
-          "feature": "loan_visit_organic_30d",
-          "coef": -0.9294
-        },
-        {
-          "feature": "active_days_30d",
-          "coef": -0.9235
-        },
-        {
-          "feature": "goal_invest",
-          "coef": -0.9192
-        },
-        {
-          "feature": "credit_organic_recency",
-          "coef": 0.8387
-        },
-        {
-          "feature": "credit_visit_organic_30d",
-          "coef": 0.8179
-        }
-      ],
-      "xgb_tuned_params": {
-        "max_depth": 4,
-        "learning_rate": 0.05,
-        "min_child_weight": 2,
-        "subsample": 0.85,
-        "scale_pos_weight": 15.73636976349162
-      }
+    {
+      "bin": 3,
+      "pred": 0.2451,
+      "obs": 0.2382,
+      "n": 382
     },
-    "invest": {
-      "target": "label_intent_invest",
-      "is_education_label": false,
-      "metrics": {
-        "rule": {
-          "auroc": 0.9575,
-          "pr_auc": 0.0698,
-          "pr_auc_ci": [
-            0.0279,
-            0.1606
-          ],
-          "pr_auc_ci_str": "0.0698 (0.0279 - 0.1606)",
-          "precision": 0.0526,
-          "recall": 0.8,
-          "f1": 0.0988,
-          "confusion": {
-            "tp": 8,
-            "fp": 144,
-            "tn": 1891,
-            "fn": 2
-          },
-          "threshold": 0.4892,
-          "top_10_precision": 0.0441,
-          "lift_10": 9.02,
-          "lift_20": 5.0,
-          "brier": 0.0609,
-          "naive_brier": 0.0049,
-          "base_rate": 0.0049,
-          "n_samples": 2045,
-          "n_positives": 10,
-          "calibration": {
-            "prob_true": [
-              0.0,
-              0.0,
-              0.0,
-              0.0262
-            ],
-            "prob_pred": [
-              0.05,
-              0.1221,
-              0.169,
-              0.4807
-            ]
-          }
-        },
-        "lr": {
-          "auroc": 0.965,
-          "pr_auc": 0.1296,
-          "pr_auc_ci": [
-            0.0424,
-            0.385
-          ],
-          "pr_auc_ci_str": "0.1296 (0.0424 - 0.3850)",
-          "precision": 0.1212,
-          "recall": 0.4,
-          "f1": 0.186,
-          "confusion": {
-            "tp": 4,
-            "fp": 29,
-            "tn": 2006,
-            "fn": 6
-          },
-          "threshold": 0.1775,
-          "top_10_precision": 0.049,
-          "lift_10": 10.02,
-          "lift_20": 5.0,
-          "brier": 0.0064,
-          "naive_brier": 0.0049,
-          "base_rate": 0.0049,
-          "n_samples": 2045,
-          "n_positives": 10,
-          "calibration": {
-            "prob_true": [
-              0.0,
-              0.0,
-              0.0,
-              0.0,
-              0.0244
-            ],
-            "prob_pred": [
-              0.0,
-              0.0001,
-              0.0005,
-              0.0016,
-              0.0552
-            ]
-          }
-        },
-        "xgb": {
-          "auroc": 0.9631,
-          "pr_auc": 0.097,
-          "pr_auc_ci": [
-            0.0375,
-            0.2807
-          ],
-          "pr_auc_ci_str": "0.0970 (0.0375 - 0.2807)",
-          "precision": 0.0909,
-          "recall": 0.2,
-          "f1": 0.125,
-          "confusion": {
-            "tp": 2,
-            "fp": 20,
-            "tn": 2015,
-            "fn": 8
-          },
-          "threshold": 0.0729,
-          "top_10_precision": 0.049,
-          "lift_10": 10.02,
-          "lift_20": 5.0,
-          "brier": 0.0047,
-          "naive_brier": 0.0049,
-          "base_rate": 0.0049,
-          "n_samples": 2045,
-          "n_positives": 10,
-          "calibration": {
-            "prob_true": [
-              0.0,
-              0.0,
-              0.0,
-              0.0,
-              0.0244
-            ],
-            "prob_pred": [
-              0.0001,
-              0.0002,
-              0.0004,
-              0.001,
-              0.0187
-            ]
-          }
-        }
-      },
-      "fairness": {
-        "by_persona": {
-          "family": {
-            "n": 406,
-            "actual_rate": 0.0025,
-            "mean_pred": 0.0137
-          },
-          "senior": {
-            "n": 260,
-            "actual_rate": 0.0,
-            "mean_pred": 0.0025
-          },
-          "starter": {
-            "n": 760,
-            "actual_rate": 0.0118,
-            "mean_pred": 0.0195
-          },
-          "student": {
-            "n": 619,
-            "actual_rate": 0.0,
-            "mean_pred": 0.0039
-          }
-        },
-        "by_consent": {
-          "unconsented": {
-            "n": 1063,
-            "actual_rate": 0.0038,
-            "mean_pred": 0.0093
-          },
-          "consented": {
-            "n": 982,
-            "actual_rate": 0.0061,
-            "mean_pred": 0.0139
-          }
-        }
-      },
-      "top_features": [
-        {
-          "feature": "goal_invest",
-          "coef": 0.9265
-        },
-        {
-          "feature": "savings_visit_organic_30d",
-          "coef": -0.7821
-        },
-        {
-          "feature": "invest_organic_recency",
-          "coef": 0.7195
-        },
-        {
-          "feature": "invest_quiz_attempted",
-          "coef": -0.6872
-        },
-        {
-          "feature": "insure_visit_organic_30d",
-          "coef": -0.6183
-        },
-        {
-          "feature": "invest_seq_rcq_3d",
-          "coef": 0.6065
-        },
-        {
-          "feature": "persona_family",
-          "coef": 0.5849
-        },
-        {
-          "feature": "goal_save",
-          "coef": -0.5594
-        },
-        {
-          "feature": "persona_student",
-          "coef": -0.5228
-        },
-        {
-          "feature": "badges_count",
-          "coef": -0.5134
-        }
-      ],
-      "xgb_tuned_params": {
-        "max_depth": 3,
-        "learning_rate": 0.05,
-        "min_child_weight": 3,
-        "subsample": 0.8,
-        "scale_pos_weight": 12.301116222419019
-      }
+    {
+      "bin": 4,
+      "pred": 0.3499,
+      "obs": 0.3815,
+      "n": 270
     },
-    "loan": {
-      "target": "label_edu_loan",
-      "is_education_label": true,
-      "metrics": {
-        "rule": {
-          "auroc": 0.7209,
-          "pr_auc": 0.2298,
-          "pr_auc_ci": [
-            0.1504,
-            0.3381
-          ],
-          "pr_auc_ci_str": "0.2298 (0.1504 - 0.3381)",
-          "precision": 0.2911,
-          "recall": 0.3966,
-          "f1": 0.3358,
-          "confusion": {
-            "tp": 46,
-            "fp": 112,
-            "tn": 2288,
-            "fn": 70
-          },
-          "threshold": 0.649,
-          "top_10_precision": 0.2191,
-          "lift_10": 4.75,
-          "lift_20": 3.15,
-          "brier": 0.0886,
-          "naive_brier": 0.044,
-          "base_rate": 0.0461,
-          "n_samples": 2516,
-          "n_positives": 116,
-          "calibration": {
-            "prob_true": [
-              0.034,
-              0.017,
-              0.0077,
-              0.0215,
-              0.1479
-            ],
-            "prob_pred": [
-              0.1299,
-              0.169,
-              0.2,
-              0.2426,
-              0.517
-            ]
-          }
-        },
-        "lr": {
-          "auroc": 0.8732,
-          "pr_auc": 0.4053,
-          "pr_auc_ci": [
-            0.2953,
-            0.5211
-          ],
-          "pr_auc_ci_str": "0.4053 (0.2953 - 0.5211)",
-          "precision": 0.4336,
-          "recall": 0.4224,
-          "f1": 0.4279,
-          "confusion": {
-            "tp": 49,
-            "fp": 64,
-            "tn": 2336,
-            "fn": 67
-          },
-          "threshold": 0.261,
-          "top_10_precision": 0.255,
-          "lift_10": 5.53,
-          "lift_20": 3.88,
-          "brier": 0.0349,
-          "naive_brier": 0.044,
-          "base_rate": 0.0461,
-          "n_samples": 2516,
-          "n_positives": 116,
-          "calibration": {
-            "prob_true": [
-              0.006,
-              0.008,
-              0.006,
-              0.0318,
-              0.1789
-            ],
-            "prob_pred": [
-              0.0044,
-              0.0097,
-              0.0173,
-              0.0346,
-              0.1996
-            ]
-          }
-        },
-        "xgb": {
-          "auroc": 0.8871,
-          "pr_auc": 0.4271,
-          "pr_auc_ci": [
-            0.3046,
-            0.5428
-          ],
-          "pr_auc_ci_str": "0.4271 (0.3046 - 0.5428)",
-          "precision": 0.4691,
-          "recall": 0.3276,
-          "f1": 0.3858,
-          "confusion": {
-            "tp": 38,
-            "fp": 43,
-            "tn": 2357,
-            "fn": 78
-          },
-          "threshold": 0.3067,
-          "top_10_precision": 0.2749,
-          "lift_10": 5.96,
-          "lift_20": 4.01,
-          "brier": 0.034,
-          "naive_brier": 0.044,
-          "base_rate": 0.0461,
-          "n_samples": 2516,
-          "n_positives": 116,
-          "calibration": {
-            "prob_true": [
-              0.004,
-              0.004,
-              0.0099,
-              0.0278,
-              0.1849
-            ],
-            "prob_pred": [
-              0.0065,
-              0.0105,
-              0.0166,
-              0.0331,
-              0.1818
-            ]
-          }
-        }
-      },
-      "fairness": {
-        "by_persona": {
-          "family": {
-            "n": 623,
-            "actual_rate": 0.1091,
-            "mean_pred": 0.1322
-          },
-          "senior": {
-            "n": 361,
-            "actual_rate": 0.0665,
-            "mean_pred": 0.0742
-          },
-          "starter": {
-            "n": 885,
-            "actual_rate": 0.0181,
-            "mean_pred": 0.0197
-          },
-          "student": {
-            "n": 647,
-            "actual_rate": 0.0124,
-            "mean_pred": 0.0109
-          }
-        },
-        "by_consent": {
-          "unconsented": {
-            "n": 1314,
-            "actual_rate": 0.0411,
-            "mean_pred": 0.0501
-          },
-          "consented": {
-            "n": 1202,
-            "actual_rate": 0.0516,
-            "mean_pred": 0.0563
-          }
-        }
-      },
-      "top_features": [
-        {
-          "feature": "persona_student",
-          "coef": -0.9489
-        },
-        {
-          "feature": "persona_family",
-          "coef": 0.5936
-        },
-        {
-          "feature": "days_since_onboard",
-          "coef": -0.5524
-        },
-        {
-          "feature": "loan_has_organic_visit",
-          "coef": 0.437
-        },
-        {
-          "feature": "persona_starter",
-          "coef": -0.4276
-        },
-        {
-          "feature": "goal_credit",
-          "coef": -0.385
-        },
-        {
-          "feature": "loan_visit_organic_30d",
-          "coef": -0.3147
-        },
-        {
-          "feature": "loan_visit_total",
-          "coef": 0.2163
-        },
-        {
-          "feature": "credit_visit_organic_30d",
-          "coef": -0.2145
-        },
-        {
-          "feature": "trust_env_level",
-          "coef": 0.2131
-        }
-      ],
-      "xgb_tuned_params": {
-        "max_depth": 4,
-        "learning_rate": 0.08,
-        "min_child_weight": 1,
-        "subsample": 0.9,
-        "scale_pos_weight": 1.0
-      }
+    {
+      "bin": 5,
+      "pred": 0.4473,
+      "obs": 0.4737,
+      "n": 209
     },
-    "insure": {
-      "target": "label_intent_insure",
-      "is_education_label": false,
-      "metrics": {
-        "rule": {
-          "auroc": 0.9321,
-          "pr_auc": 0.0623,
-          "pr_auc_ci": [
-            0.0277,
-            0.1475
-          ],
-          "pr_auc_ci_str": "0.0623 (0.0277 - 0.1475)",
-          "precision": 0.0584,
-          "recall": 0.6667,
-          "f1": 0.1074,
-          "confusion": {
-            "tp": 8,
-            "fp": 129,
-            "tn": 1755,
-            "fn": 4
-          },
-          "threshold": 0.3751,
-          "top_10_precision": 0.0529,
-          "lift_10": 8.36,
-          "lift_20": 4.59,
-          "brier": 0.0475,
-          "naive_brier": 0.0063,
-          "base_rate": 0.0063,
-          "n_samples": 1896,
-          "n_positives": 12,
-          "calibration": {
-            "prob_true": [
-              0.0,
-              0.0,
-              0.003,
-              0.0338
-            ],
-            "prob_pred": [
-              0.05,
-              0.09,
-              0.13,
-              0.4266
-            ]
-          }
-        },
-        "lr": {
-          "auroc": 0.9385,
-          "pr_auc": 0.0585,
-          "pr_auc_ci": [
-            0.0276,
-            0.1139
-          ],
-          "pr_auc_ci_str": "0.0585 (0.0276 - 0.1139)",
-          "precision": 0.0,
-          "recall": 0.0,
-          "f1": 0.0,
-          "confusion": {
-            "tp": 0,
-            "fp": 26,
-            "tn": 1858,
-            "fn": 12
-          },
-          "threshold": 0.3067,
-          "top_10_precision": 0.0529,
-          "lift_10": 8.36,
-          "lift_20": 4.59,
-          "brier": 0.0108,
-          "naive_brier": 0.0063,
-          "base_rate": 0.0063,
-          "n_samples": 1896,
-          "n_positives": 12,
-          "calibration": {
-            "prob_true": [
-              0.0,
-              0.0,
-              0.0,
-              0.0026,
-              0.029
-            ],
-            "prob_pred": [
-              0.0,
-              0.0,
-              0.0,
-              0.0001,
-              0.0609
-            ]
-          }
-        },
-        "xgb": {
-          "auroc": 0.9515,
-          "pr_auc": 0.0916,
-          "pr_auc_ci": [
-            0.0447,
-            0.2191
-          ],
-          "pr_auc_ci_str": "0.0916 (0.0447 - 0.2191)",
-          "precision": 0.1071,
-          "recall": 0.25,
-          "f1": 0.15,
-          "confusion": {
-            "tp": 3,
-            "fp": 25,
-            "tn": 1859,
-            "fn": 9
-          },
-          "threshold": 0.0696,
-          "top_10_precision": 0.0529,
-          "lift_10": 8.36,
-          "lift_20": 5.0,
-          "brier": 0.0061,
-          "naive_brier": 0.0063,
-          "base_rate": 0.0063,
-          "n_samples": 1896,
-          "n_positives": 12,
-          "calibration": {
-            "prob_true": [
-              0.0,
-              0.0,
-              0.0,
-              0.0,
-              0.0317
-            ],
-            "prob_pred": [
-              0.0003,
-              0.0004,
-              0.0006,
-              0.0013,
-              0.0218
-            ]
-          }
-        }
-      },
-      "fairness": {
-        "by_persona": {
-          "family": {
-            "n": 377,
-            "actual_rate": 0.0159,
-            "mean_pred": 0.05
-          },
-          "senior": {
-            "n": 179,
-            "actual_rate": 0.0112,
-            "mean_pred": 0.0136
-          },
-          "starter": {
-            "n": 741,
-            "actual_rate": 0.0,
-            "mean_pred": 0.0002
-          },
-          "student": {
-            "n": 599,
-            "actual_rate": 0.0067,
-            "mean_pred": 0.0028
-          }
-        },
-        "by_consent": {
-          "unconsented": {
-            "n": 1008,
-            "actual_rate": 0.0099,
-            "mean_pred": 0.016
-          },
-          "consented": {
-            "n": 888,
-            "actual_rate": 0.0023,
-            "mean_pred": 0.0078
-          }
-        }
-      },
-      "top_features": [
-        {
-          "feature": "payment_visit_organic_30d",
-          "coef": -2.5909
-        },
-        {
-          "feature": "persona_starter",
-          "coef": -2.5291
-        },
-        {
-          "feature": "days_since_onboard",
-          "coef": -2.3039
-        },
-        {
-          "feature": "persona_family",
-          "coef": 2.0085
-        },
-        {
-          "feature": "insure_has_organic_visit",
-          "coef": 1.5736
-        },
-        {
-          "feature": "credit_visit_organic_30d",
-          "coef": -1.1539
-        },
-        {
-          "feature": "active_days_30d",
-          "coef": -1.0862
-        },
-        {
-          "feature": "savings_env_level",
-          "coef": -1.0243
-        },
-        {
-          "feature": "badges_count",
-          "coef": 0.8921
-        },
-        {
-          "feature": "payment_env_level",
-          "coef": 0.874
-        }
-      ],
-      "xgb_tuned_params": {
-        "max_depth": 3,
-        "learning_rate": 0.05,
-        "min_child_weight": 2,
-        "subsample": 0.8,
-        "scale_pos_weight": 1.0
-      }
+    {
+      "bin": 6,
+      "pred": 0.5488,
+      "obs": 0.5288,
+      "n": 208
     },
-    "fx": {
-      "target": "label_intent_fx",
-      "is_education_label": false,
-      "metrics": {
-        "rule": {
-          "auroc": 0.9105,
-          "pr_auc": 0.0865,
-          "pr_auc_ci": [
-            0.0307,
-            0.2171
-          ],
-          "pr_auc_ci_str": "0.0865 (0.0307 - 0.2171)",
-          "precision": 0.0608,
-          "recall": 0.7333,
-          "f1": 0.1122,
-          "confusion": {
-            "tp": 11,
-            "fp": 170,
-            "tn": 2039,
-            "fn": 4
-          },
-          "threshold": 0.3523,
-          "top_10_precision": 0.0541,
-          "lift_10": 8.01,
-          "lift_20": 4.34,
-          "brier": 0.0402,
-          "naive_brier": 0.0067,
-          "base_rate": 0.0067,
-          "n_samples": 2224,
-          "n_positives": 15,
-          "calibration": {
-            "prob_true": [
-              0.0006,
-              0.0057,
-              0.0306
-            ],
-            "prob_pred": [
-              0.05,
-              0.09,
-              0.3863
-            ]
-          }
-        },
-        "lr": {
-          "auroc": 0.8791,
-          "pr_auc": 0.0747,
-          "pr_auc_ci": [
-            0.0248,
-            0.198
-          ],
-          "pr_auc_ci_str": "0.0747 (0.0248 - 0.1980)",
-          "precision": 0.1,
-          "recall": 0.3333,
-          "f1": 0.1538,
-          "confusion": {
-            "tp": 5,
-            "fp": 45,
-            "tn": 2164,
-            "fn": 10
-          },
-          "threshold": 0.1447,
-          "top_10_precision": 0.045,
-          "lift_10": 6.68,
-          "lift_20": 4.01,
-          "brier": 0.0097,
-          "naive_brier": 0.0067,
-          "base_rate": 0.0067,
-          "n_samples": 2224,
-          "n_positives": 15,
-          "calibration": {
-            "prob_true": [
-              0.0,
-              0.0022,
-              0.0023,
-              0.0022,
-              0.027
-            ],
-            "prob_pred": [
-              0.0,
-              0.0,
-              0.0003,
-              0.0018,
-              0.0617
-            ]
-          }
-        },
-        "xgb": {
-          "auroc": 0.9359,
-          "pr_auc": 0.0915,
-          "pr_auc_ci": [
-            0.0267,
-            0.239
-          ],
-          "pr_auc_ci_str": "0.0915 (0.0267 - 0.2390)",
-          "precision": 0.1,
-          "recall": 0.0667,
-          "f1": 0.08,
-          "confusion": {
-            "tp": 1,
-            "fp": 9,
-            "tn": 2200,
-            "fn": 14
-          },
-          "threshold": 0.089,
-          "top_10_precision": 0.0586,
-          "lift_10": 8.68,
-          "lift_20": 4.68,
-          "brier": 0.0065,
-          "naive_brier": 0.0067,
-          "base_rate": 0.0067,
-          "n_samples": 2224,
-          "n_positives": 15,
-          "calibration": {
-            "prob_true": [
-              0.0,
-              0.0,
-              0.0023,
-              0.0317
-            ],
-            "prob_pred": [
-              0.0022,
-              0.0026,
-              0.0036,
-              0.0176
-            ]
-          }
-        }
-      },
-      "fairness": {
-        "by_persona": {
-          "family": {
-            "n": 496,
-            "actual_rate": 0.0,
-            "mean_pred": 0.0029
-          },
-          "senior": {
-            "n": 319,
-            "actual_rate": 0.0,
-            "mean_pred": 0.002
-          },
-          "starter": {
-            "n": 782,
-            "actual_rate": 0.0166,
-            "mean_pred": 0.0196
-          },
-          "student": {
-            "n": 627,
-            "actual_rate": 0.0032,
-            "mean_pred": 0.0176
-          }
-        },
-        "by_consent": {
-          "unconsented": {
-            "n": 1161,
-            "actual_rate": 0.0052,
-            "mean_pred": 0.0127
-          },
-          "consented": {
-            "n": 1063,
-            "actual_rate": 0.0085,
-            "mean_pred": 0.0129
-          }
-        }
-      },
-      "top_features": [
-        {
-          "feature": "savings_env_level",
-          "coef": -2.1253
-        },
-        {
-          "feature": "active_days_30d",
-          "coef": 2.0258
-        },
-        {
-          "feature": "days_since_onboard",
-          "coef": -1.597
-        },
-        {
-          "feature": "payment_visit_organic_30d",
-          "coef": -1.3671
-        },
-        {
-          "feature": "trust_visit_organic_30d",
-          "coef": -1.2261
-        },
-        {
-          "feature": "loan_env_level",
-          "coef": -1.1452
-        },
-        {
-          "feature": "goal_credit",
-          "coef": -1.0958
-        },
-        {
-          "feature": "persona_senior",
-          "coef": -1.0744
-        },
-        {
-          "feature": "persona_family",
-          "coef": -0.9521
-        },
-        {
-          "feature": "fx_organic_recency",
-          "coef": 0.9469
-        }
-      ],
-      "xgb_tuned_params": {
-        "max_depth": 4,
-        "learning_rate": 0.08,
-        "min_child_weight": 1,
-        "subsample": 0.9,
-        "scale_pos_weight": 1.0
-      }
+    {
+      "bin": 7,
+      "pred": 0.6475,
+      "obs": 0.5723,
+      "n": 173
     },
-    "trust": {
-      "target": "label_intent_trust",
-      "is_education_label": false,
-      "metrics": {
-        "rule": {
-          "auroc": 0.9242,
-          "pr_auc": 0.0865,
-          "pr_auc_ci": [
-            0.0205,
-            0.3021
-          ],
-          "pr_auc_ci_str": "0.0865 (0.0205 - 0.3021)",
-          "precision": 0.0952,
-          "recall": 0.3636,
-          "f1": 0.1509,
-          "confusion": {
-            "tp": 4,
-            "fp": 38,
-            "tn": 2360,
-            "fn": 7
-          },
-          "threshold": 0.8315,
-          "top_10_precision": 0.0292,
-          "lift_10": 6.39,
-          "lift_20": 4.55,
-          "brier": 0.046,
-          "naive_brier": 0.0045,
-          "base_rate": 0.0046,
-          "n_samples": 2409,
-          "n_positives": 11,
-          "calibration": {
-            "prob_true": [
-              0.0,
-              0.0015,
-              0.0,
-              0.0228
-            ],
-            "prob_pred": [
-              0.05,
-              0.1234,
-              0.1694,
-              0.4063
-            ]
-          }
-        },
-        "lr": {
-          "auroc": 0.9326,
-          "pr_auc": 0.0727,
-          "pr_auc_ci": [
-            0.0285,
-            0.1697
-          ],
-          "pr_auc_ci_str": "0.0727 (0.0285 - 0.1697)",
-          "precision": 0.0909,
-          "recall": 0.0909,
-          "f1": 0.0909,
-          "confusion": {
-            "tp": 1,
-            "fp": 10,
-            "tn": 2388,
-            "fn": 10
-          },
-          "threshold": 0.8772,
-          "top_10_precision": 0.0375,
-          "lift_10": 8.21,
-          "lift_20": 4.1,
-          "brier": 0.0119,
-          "naive_brier": 0.0045,
-          "base_rate": 0.0046,
-          "n_samples": 2409,
-          "n_positives": 11,
-          "calibration": {
-            "prob_true": [
-              0.0,
-              0.0,
-              0.0,
-              0.0041,
-              0.0187
-            ],
-            "prob_pred": [
-              0.0,
-              0.0,
-              0.0,
-              0.0003,
-              0.0797
-            ]
-          }
-        },
-        "xgb": {
-          "auroc": 0.9597,
-          "pr_auc": 0.0999,
-          "pr_auc_ci": [
-            0.0402,
-            0.3281
-          ],
-          "pr_auc_ci_str": "0.0999 (0.0402 - 0.3281)",
-          "precision": 0.0805,
-          "recall": 0.6364,
-          "f1": 0.1429,
-          "confusion": {
-            "tp": 7,
-            "fp": 80,
-            "tn": 2318,
-            "fn": 4
-          },
-          "threshold": 0.0252,
-          "top_10_precision": 0.0375,
-          "lift_10": 8.21,
-          "lift_20": 5.01,
-          "brier": 0.0044,
-          "naive_brier": 0.0045,
-          "base_rate": 0.0046,
-          "n_samples": 2409,
-          "n_positives": 11,
-          "calibration": {
-            "prob_true": [
-              0.0,
-              0.0,
-              0.0,
-              0.0,
-              0.0228
-            ],
-            "prob_pred": [
-              0.0005,
-              0.0006,
-              0.0008,
-              0.0013,
-              0.0167
-            ]
-          }
-        }
-      },
-      "fairness": {
-        "by_persona": {
-          "family": {
-            "n": 571,
-            "actual_rate": 0.0018,
-            "mean_pred": 0.0244
-          },
-          "senior": {
-            "n": 327,
-            "actual_rate": 0.0153,
-            "mean_pred": 0.0349
-          },
-          "starter": {
-            "n": 868,
-            "actual_rate": 0.0046,
-            "mean_pred": 0.0124
-          },
-          "student": {
-            "n": 643,
-            "actual_rate": 0.0016,
-            "mean_pred": 0.0039
-          }
-        },
-        "by_consent": {
-          "unconsented": {
-            "n": 1258,
-            "actual_rate": 0.0064,
-            "mean_pred": 0.0165
-          },
-          "consented": {
-            "n": 1151,
-            "actual_rate": 0.0026,
-            "mean_pred": 0.0155
-          }
-        }
-      },
-      "top_features": [
-        {
-          "feature": "days_since_onboard",
-          "coef": -3.0417
-        },
-        {
-          "feature": "trust_visit_organic_30d",
-          "coef": -2.9011
-        },
-        {
-          "feature": "fx_visit_organic_30d",
-          "coef": -2.3239
-        },
-        {
-          "feature": "trust_visit_total",
-          "coef": 2.0712
-        },
-        {
-          "feature": "loan_env_level",
-          "coef": -1.7374
-        },
-        {
-          "feature": "persona_senior",
-          "coef": 1.6733
-        },
-        {
-          "feature": "payment_visit_organic_30d",
-          "coef": -1.4727
-        },
-        {
-          "feature": "active_days_30d",
-          "coef": 1.4003
-        },
-        {
-          "feature": "insure_env_level",
-          "coef": -1.3969
-        },
-        {
-          "feature": "trust_has_organic_visit",
-          "coef": 1.3929
-        }
-      ],
-      "xgb_tuned_params": {
-        "max_depth": 3,
-        "learning_rate": 0.05,
-        "min_child_weight": 2,
-        "subsample": 0.8,
-        "scale_pos_weight": 1.0
-      }
+    {
+      "bin": 8,
+      "pred": 0.7477,
+      "obs": 0.7361,
+      "n": 144
+    },
+    {
+      "bin": 9,
+      "pred": 0.8448,
+      "obs": 0.7881,
+      "n": 118
+    },
+    {
+      "bin": 10,
+      "pred": 0.9608,
+      "obs": 0.9815,
+      "n": 108
     }
-  }
+  ],
+  "gain": [
+    {
+      "pct_contacted": 0.0,
+      "pct_captured": 0.0
+    },
+    {
+      "pct_contacted": 0.1,
+      "pct_captured": 0.284
+    },
+    {
+      "pct_contacted": 0.2,
+      "pct_captured": 0.4748
+    },
+    {
+      "pct_contacted": 0.3,
+      "pct_captured": 0.6425
+    },
+    {
+      "pct_contacted": 0.4,
+      "pct_captured": 0.7741
+    },
+    {
+      "pct_contacted": 0.5,
+      "pct_captured": 0.8596
+    },
+    {
+      "pct_contacted": 0.6,
+      "pct_captured": 0.92
+    },
+    {
+      "pct_contacted": 0.7,
+      "pct_captured": 0.9485
+    },
+    {
+      "pct_contacted": 0.8,
+      "pct_captured": 0.9748
+    },
+    {
+      "pct_contacted": 0.9,
+      "pct_captured": 0.9901
+    },
+    {
+      "pct_contacted": 1.0,
+      "pct_captured": 1.0
+    }
+  ],
+  "feature_weights": [
+    {
+      "feature": "log_days_m2",
+      "label": "第 2 月記帳天數",
+      "weight": -0.8614
+    },
+    {
+      "feature": "main_modules_done",
+      "label": "主線學習模組完成數",
+      "weight": -0.6789
+    },
+    {
+      "feature": "quiz_avg",
+      "label": "學習測驗平均分數",
+      "weight": 0.4427
+    },
+    {
+      "feature": "scenario_travel",
+      "label": "情境：出國旅遊",
+      "weight": -0.4032
+    },
+    {
+      "feature": "save_slope",
+      "label": "儲蓄達成率變化斜率",
+      "weight": -0.3131
+    },
+    {
+      "feature": "days_since_last_log",
+      "label": "距最後一次記帳天數",
+      "weight": 0.3104
+    },
+    {
+      "feature": "log_days_m1",
+      "label": "第 1 月記帳天數",
+      "weight": 0.283
+    },
+    {
+      "feature": "save_ratio_m2",
+      "label": "第 2 月儲蓄達成率",
+      "weight": -0.2492
+    },
+    {
+      "feature": "scenario_wealth",
+      "label": "情境：存錢與財富累積",
+      "weight": -0.1988
+    },
+    {
+      "feature": "scenario_house",
+      "label": "情境：買房置產",
+      "weight": -0.1896
+    },
+    {
+      "feature": "scenario_car",
+      "label": "情境：買車計畫",
+      "weight": -0.1764
+    },
+    {
+      "feature": "target_months",
+      "label": "計畫目標月數",
+      "weight": 0.1654
+    },
+    {
+      "feature": "consent_service",
+      "label": "是否同意陪跑服務",
+      "weight": -0.1458
+    },
+    {
+      "feature": "has_budget",
+      "label": "是否設定消費預算",
+      "weight": -0.1434
+    },
+    {
+      "feature": "save_ratio_m1",
+      "label": "第 1 月儲蓄達成率",
+      "weight": 0.143
+    },
+    {
+      "feature": "hit_m2",
+      "label": "第 2 月是否達標",
+      "weight": -0.11
+    },
+    {
+      "feature": "hit_m1",
+      "label": "第 1 月是否達標",
+      "weight": 0.054
+    }
+  ]
 }

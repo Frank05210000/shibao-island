@@ -2,9 +2,9 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { islandBase, islandFloor, buildings, landscaping, plaza, ocean, WATER_Y,
   sailboat, shibaJetSki, shibaCaptainBoat, goalLandmark, routeBuoy, questFlag,
-  offerBalloon, paymentPier, lighthouseBeam, rockyIslet, seabird, CAMPUS_YAW } from './city-models.js';
-import { createPixelRenderer, shoreGlow } from './pixel-renderer.js';
-import { createWalkers } from './walkers.js';
+  offerBalloon, paymentPier, lighthouseBeam, rockyIslet, seabird, CAMPUS_YAW } from './city-models.js?v=quest-20261202';
+import { createPixelRenderer, shoreGlow } from './pixel-renderer.js?v=quest-20261202';
+import { createWalkers } from './walkers.js?v=quest-20261202';
 
 const SB = (window.SB = window.SB || {});
 
@@ -131,7 +131,12 @@ function isPreviewIsland(id) {
   return !!(d && d.preview);
 }
 
+// D019：理財馬拉松不分使用者階級，地圖一律呈現滿級外觀（環境 3＋持有 3）。
+// 真實等級仍保留在 SB.state（成長護照、銀行端使用），只有地圖畫法不看它。
+const DISPLAY_MAX_LEVEL = true;
+
 function getEnvLevel(id) {
+  if (DISPLAY_MAX_LEVEL) return 3;
   if (typeof SB.envLevel === 'function') {
     return Math.min(3, Math.max(0, SB.envLevel(id) | 0));
   }
@@ -151,6 +156,7 @@ function getEnvLevel(id) {
 }
 
 function getHoldLevel(id) {
+  if (DISPLAY_MAX_LEVEL) return 3;
   if (typeof SB.holdLevel === 'function') {
     return Math.min(3, Math.max(0, SB.holdLevel(id) | 0));
   }
@@ -640,13 +646,16 @@ function updatePillContent(s) {
   const isPreviewOnly = isPreviewIsland(id);
   const envLv = isUni ? getUniEnvLevel() : getEnvLevel(id);
   const holdLv = isUni ? 2 : (isPreviewOnly ? 0 : getHoldLevel(id));
-  const held = isUni ? true : (isPreviewOnly ? false : isHeld(id));
+  const held = DISPLAY_MAX_LEVEL || (isUni ? true : (isPreviewOnly ? false : isHeld(id)));
 
   s.pillEl.classList.toggle('m3-pill-dim', !held && !isUni);
   s.pillEl.classList.toggle('m3-pill-is-next', isNext);
 
   let topRow = '';
-  if (isUni) {
+  if (DISPLAY_MAX_LEVEL) {
+    // D019：不顯示等級數字與預覽鈕，只留島名；學習狀態看下方冒險列
+    topRow = `<span class="m3-pill-name">${s.name}</span>`;
+  } else if (isUni) {
     topRow = `<span class="m3-pill-name">${s.name}</span><span class="m3-pill-stat">🌿${envLv}</span>`;
   } else if (isPreviewOnly) {
     topRow = `<span class="m3-pill-name">${s.name}</span><button class="m3-pill-prev-btn" data-prev="${id}">預覽</button>`;
@@ -1114,9 +1123,9 @@ function syncQuestVisuals() {
       if (status === 'done') sat = 1;
       else if (status === 'learning') {
         const p = SB.quest.progress(s.id, sid);
-        sat = .35 + .65 * (p.total ? p.steps / p.total : 0);
+        sat = .78 + .22 * (p.total ? p.steps / p.total : 0);
       } else {
-        sat = .22;
+        sat = .72; // 保留像素原色與建築輪廓，只略降飽和；學習狀態主要靠標籤與旗子
       }
     }
     pixelRenderer.setSaturation(s.outlineId, sat);

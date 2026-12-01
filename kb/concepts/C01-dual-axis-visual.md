@@ -1,7 +1,7 @@
 ---
 id: C01
 title: 雙軸視覺模型
-status: 定案
+status: 已取代（D019）
 depends: []
 related: [C02, C03, C04, C05, M01, L04]
 decisions: [D001, D016]

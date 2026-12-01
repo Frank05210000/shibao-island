@@ -1,243 +1,874 @@
 {
-  "model_version": "2026-11-30-seed42-n20000-e55aa43c",
-  "data_source": "synthetic_simulation",
-  "disclaimer": "以下統計皆源自合成行為模擬資料，僅驗證系統架構與分析邏輯，不代表真實銀行轉換率或營收。",
-  "audience": {
-    "total_users": 10139,
-    "active_30d_count": 10014,
-    "active_30d_rate": 0.9877,
-    "consent_marketing_count": 4765,
-    "consent_marketing_rate": 0.47,
-    "edu_engaged_rate": 0.9088,
-    "sufficiency": {
-      "unmeasured": 582,
-      "low": 684,
-      "medium": 3094,
-      "high": 5779
-    },
-    "segments": {
-      "S02 新手起步": 4039,
-      "S01 高意向": 3224,
-      "S03 有錢不懂": 1197,
-      "S05 存多未投資": 743,
-      "S00 一般客群": 739,
-      "S07 刷卡上班族": 173,
-      "S06 房貸家庭": 24
-    },
-    "personas": {
-      "starter": 3458,
-      "student": 2619,
-      "family": 2604,
-      "senior": 1458
-    }
-  },
-  "islands": [
+  "model_version": "2026-12-02-marathon-v1",
+  "synthetic": true,
+  "funnel": [
     {
-      "island": "savings",
-      "name": "存錢果園",
-      "holding_rate": 0.77,
-      "mean_env_level": 0.543,
-      "mean_quiz": 70.2,
-      "knowledge_gap_rate": 0.8517,
-      "mean_interest_intensity": 0.3099,
-      "data_coverage_rate": 0.482
+      "stage": "報名計畫",
+      "n": 20000,
+      "rate": 1.0
     },
     {
-      "island": "payment",
-      "name": "支付港口",
-      "holding_rate": 0.5385,
-      "mean_env_level": 0.432,
-      "mean_quiz": 68.3,
-      "knowledge_gap_rate": 0.8904,
-      "mean_interest_intensity": 0.283,
-      "data_coverage_rate": 0.4311
+      "stage": "第 1 週有記帳",
+      "n": 18257,
+      "rate": 0.9129
     },
     {
-      "island": "credit",
-      "name": "信用卡山",
-      "holding_rate": 0.3696,
-      "mean_env_level": 0.28,
-      "mean_quiz": 68.6,
-      "knowledge_gap_rate": 0.934,
-      "mean_interest_intensity": 0.1809,
-      "data_coverage_rate": 0.334
+      "stage": "第 1 月達標",
+      "n": 12193,
+      "rate": 0.6097
     },
     {
-      "island": "invest",
-      "name": "投資森林",
-      "holding_rate": 0.1808,
-      "mean_env_level": 0.352,
-      "mean_quiz": 69.9,
-      "knowledge_gap_rate": 0.905,
-      "mean_interest_intensity": 0.1903,
-      "data_coverage_rate": 0.3361
+      "stage": "第 3 月仍在跑",
+      "n": 17675,
+      "rate": 0.8838
     },
     {
-      "island": "loan",
-      "name": "貸款峽谷",
-      "holding_rate": 0.0888,
-      "mean_env_level": 0.161,
-      "mean_quiz": 70.4,
-      "knowledge_gap_rate": 0.9613,
-      "mean_interest_intensity": 0.0938,
-      "data_coverage_rate": 0.1847
+      "stage": "第 6 月仍在跑",
+      "n": 14058,
+      "rate": 0.7029
     },
     {
-      "island": "insure",
-      "name": "保險燈塔",
-      "holding_rate": 0.2287,
-      "mean_env_level": 0.315,
-      "mean_quiz": 71.4,
-      "knowledge_gap_rate": 0.9149,
-      "mean_interest_intensity": 0.1503,
-      "data_coverage_rate": 0.3013
-    },
-    {
-      "island": "fx",
-      "name": "外匯島",
-      "holding_rate": 0.1093,
-      "mean_env_level": 0.264,
-      "mean_quiz": 70.5,
-      "knowledge_gap_rate": 0.9334,
-      "mean_interest_intensity": 0.1689,
-      "data_coverage_rate": 0.2937
-    },
-    {
-      "island": "trust",
-      "name": "信託島",
-      "holding_rate": 0.0431,
-      "mean_env_level": 0.219,
-      "mean_quiz": 69.3,
-      "knowledge_gap_rate": 0.9534,
-      "mean_interest_intensity": 0.1495,
-      "data_coverage_rate": 0.2982
+      "stage": "達成目標",
+      "n": 1810,
+      "rate": 0.3849,
+      "eligible": 4703
     }
   ],
-  "journey": {
-    "funnel": [
+  "funnel_by_scenario": {
+    "wealth": [
       {
-        "stage": "已註冊柴寶島",
-        "count": 10139,
+        "stage": "報名計畫",
+        "n": 6845,
         "rate": 1.0
       },
       {
-        "stage": "主動探索島嶼",
-        "count": 9557,
-        "rate": 0.9426
+        "stage": "第 1 週有記帳",
+        "n": 6250,
+        "rate": 0.9131
       },
       {
-        "stage": "圖解／遊戲學習",
-        "count": 9100,
-        "rate": 0.8975
+        "stage": "第 1 月達標",
+        "n": 4176,
+        "rate": 0.6101
       },
       {
-        "stage": "完成知識測驗",
-        "count": 8342,
-        "rate": 0.8228
+        "stage": "第 3 月仍在跑",
+        "n": 6071,
+        "rate": 0.8869
       },
       {
-        "stage": "試算／情境模擬",
-        "count": 8620,
-        "rate": 0.8502
+        "stage": "第 6 月仍在跑",
+        "n": 4860,
+        "rate": 0.71
       },
       {
-        "stage": "主動了解銀行服務",
-        "count": 758,
-        "rate": 0.0748
+        "stage": "達成目標",
+        "n": 0,
+        "rate": 0.0,
+        "eligible": 0
       }
     ],
-    "co_exploration": {
-      "savings": {
-        "savings": 1.0,
-        "payment": 0.53,
-        "credit": 0.34,
-        "invest": 0.325,
-        "loan": 0.182,
-        "insure": 0.303,
-        "fx": 0.255,
-        "trust": 0.335
+    "travel": [
+      {
+        "stage": "報名計畫",
+        "n": 4703,
+        "rate": 1.0
       },
-      "payment": {
-        "savings": 0.593,
-        "payment": 1.0,
-        "credit": 0.415,
-        "invest": 0.293,
-        "loan": 0.151,
-        "insure": 0.262,
-        "fx": 0.303,
-        "trust": 0.269
+      {
+        "stage": "第 1 週有記帳",
+        "n": 4289,
+        "rate": 0.912
       },
-      "credit": {
-        "savings": 0.491,
-        "payment": 0.536,
-        "credit": 1.0,
-        "invest": 0.357,
-        "loan": 0.139,
-        "insure": 0.245,
-        "fx": 0.424,
-        "trust": 0.25
+      {
+        "stage": "第 1 月達標",
+        "n": 2857,
+        "rate": 0.6075
       },
-      "invest": {
-        "savings": 0.466,
-        "payment": 0.376,
-        "credit": 0.354,
-        "invest": 1.0,
-        "loan": 0.153,
-        "insure": 0.281,
-        "fx": 0.395,
-        "trust": 0.323
+      {
+        "stage": "第 3 月仍在跑",
+        "n": 4219,
+        "rate": 0.8971
       },
-      "loan": {
-        "savings": 0.474,
-        "payment": 0.353,
-        "credit": 0.251,
-        "invest": 0.279,
-        "loan": 1.0,
-        "insure": 0.568,
-        "fx": 0.179,
-        "trust": 0.445
+      {
+        "stage": "第 6 月仍在跑",
+        "n": 3485,
+        "rate": 0.741
       },
-      "insure": {
-        "savings": 0.485,
-        "payment": 0.375,
-        "credit": 0.272,
-        "invest": 0.314,
-        "loan": 0.348,
-        "insure": 1.0,
-        "fx": 0.202,
-        "trust": 0.431
-      },
-      "fx": {
-        "savings": 0.418,
-        "payment": 0.445,
-        "credit": 0.482,
-        "invest": 0.452,
-        "loan": 0.112,
-        "insure": 0.207,
-        "fx": 1.0,
-        "trust": 0.227
-      },
-      "trust": {
-        "savings": 0.541,
-        "payment": 0.389,
-        "credit": 0.281,
-        "invest": 0.364,
-        "loan": 0.276,
-        "insure": 0.436,
-        "fx": 0.224,
-        "trust": 1.0
+      {
+        "stage": "達成目標",
+        "n": 1810,
+        "rate": 0.3849,
+        "eligible": 4703
       }
-    }
+    ],
+    "house": [
+      {
+        "stage": "報名計畫",
+        "n": 4067,
+        "rate": 1.0
+      },
+      {
+        "stage": "第 1 週有記帳",
+        "n": 3709,
+        "rate": 0.912
+      },
+      {
+        "stage": "第 1 月達標",
+        "n": 2459,
+        "rate": 0.6046
+      },
+      {
+        "stage": "第 3 月仍在跑",
+        "n": 3492,
+        "rate": 0.8586
+      },
+      {
+        "stage": "第 6 月仍在跑",
+        "n": 2644,
+        "rate": 0.6501
+      },
+      {
+        "stage": "達成目標",
+        "n": 0,
+        "rate": 0.0,
+        "eligible": 0
+      }
+    ],
+    "car": [
+      {
+        "stage": "報名計畫",
+        "n": 4385,
+        "rate": 1.0
+      },
+      {
+        "stage": "第 1 週有記帳",
+        "n": 4009,
+        "rate": 0.9143
+      },
+      {
+        "stage": "第 1 月達標",
+        "n": 2701,
+        "rate": 0.616
+      },
+      {
+        "stage": "第 3 月仍在跑",
+        "n": 3893,
+        "rate": 0.8878
+      },
+      {
+        "stage": "第 6 月仍在跑",
+        "n": 3069,
+        "rate": 0.6999
+      },
+      {
+        "stage": "達成目標",
+        "n": 0,
+        "rate": 0.0,
+        "eligible": 0
+      }
+    ]
   },
-  "governance": {
-    "evaluated_pairs": 81112,
-    "rule_violation_rate": 0.0,
-    "gate_blocks": {
-      "CONSENT-MKT": 37618,
-      "HELD": 11396,
-      "M06-S02": 1506,
-      "M06-S03": 765,
-      "M06-S05": 331
+  "sankey": {
+    "nodes": [
+      {
+        "id": "sc_wealth",
+        "label": "存錢與財富累積"
+      },
+      {
+        "id": "sc_travel",
+        "label": "出國旅遊"
+      },
+      {
+        "id": "sc_house",
+        "label": "買房置產"
+      },
+      {
+        "id": "sc_car",
+        "label": "買車計畫"
+      },
+      {
+        "id": "st_none",
+        "label": "尚未完成主線第 1 站"
+      },
+      {
+        "id": "st_wealth_1",
+        "label": "存錢・第1站 存錢果園"
+      },
+      {
+        "id": "st_wealth_2",
+        "label": "存錢・第2站 信用卡山"
+      },
+      {
+        "id": "st_wealth_3",
+        "label": "存錢・第3站 投資森林"
+      },
+      {
+        "id": "st_wealth_4",
+        "label": "存錢・第4站 貸款峽谷"
+      },
+      {
+        "id": "st_travel_1",
+        "label": "出國・第1站 存錢果園"
+      },
+      {
+        "id": "st_travel_2",
+        "label": "出國・第2站 保險燈塔"
+      },
+      {
+        "id": "st_travel_3",
+        "label": "出國・第3站 外匯島"
+      },
+      {
+        "id": "st_travel_4",
+        "label": "出國・第4站 信用卡山"
+      },
+      {
+        "id": "st_house_1",
+        "label": "買房・第1站 存錢果園"
+      },
+      {
+        "id": "st_house_2",
+        "label": "買房・第2站 貸款峽谷"
+      },
+      {
+        "id": "st_house_3",
+        "label": "買房・第3站 保險燈塔"
+      },
+      {
+        "id": "st_house_4",
+        "label": "買房・第4站 信託島"
+      },
+      {
+        "id": "st_car_1",
+        "label": "買車・第1站 存錢果園"
+      },
+      {
+        "id": "st_car_2",
+        "label": "買車・第2站 貸款峽谷"
+      },
+      {
+        "id": "st_car_3",
+        "label": "買車・第3站 保險燈塔"
+      },
+      {
+        "id": "st_car_4",
+        "label": "買車・第4站 支付港口"
+      },
+      {
+        "id": "out_running",
+        "label": "第 6 月仍在跑"
+      },
+      {
+        "id": "out_dropout",
+        "label": "第 6 月前放棄"
+      }
+    ],
+    "links": [
+      {
+        "source": "sc_wealth",
+        "target": "st_none",
+        "value": 989
+      },
+      {
+        "source": "sc_wealth",
+        "target": "st_wealth_1",
+        "value": 1449
+      },
+      {
+        "source": "sc_wealth",
+        "target": "st_wealth_2",
+        "value": 1771
+      },
+      {
+        "source": "sc_wealth",
+        "target": "st_wealth_3",
+        "value": 1455
+      },
+      {
+        "source": "sc_wealth",
+        "target": "st_wealth_4",
+        "value": 1181
+      },
+      {
+        "source": "sc_travel",
+        "target": "st_none",
+        "value": 657
+      },
+      {
+        "source": "sc_travel",
+        "target": "st_travel_1",
+        "value": 1019
+      },
+      {
+        "source": "sc_travel",
+        "target": "st_travel_2",
+        "value": 1191
+      },
+      {
+        "source": "sc_travel",
+        "target": "st_travel_3",
+        "value": 975
+      },
+      {
+        "source": "sc_travel",
+        "target": "st_travel_4",
+        "value": 861
+      },
+      {
+        "source": "sc_house",
+        "target": "st_none",
+        "value": 658
+      },
+      {
+        "source": "sc_house",
+        "target": "st_house_1",
+        "value": 927
+      },
+      {
+        "source": "sc_house",
+        "target": "st_house_2",
+        "value": 993
+      },
+      {
+        "source": "sc_house",
+        "target": "st_house_3",
+        "value": 792
+      },
+      {
+        "source": "sc_house",
+        "target": "st_house_4",
+        "value": 697
+      },
+      {
+        "source": "sc_car",
+        "target": "st_none",
+        "value": 643
+      },
+      {
+        "source": "sc_car",
+        "target": "st_car_1",
+        "value": 949
+      },
+      {
+        "source": "sc_car",
+        "target": "st_car_2",
+        "value": 1124
+      },
+      {
+        "source": "sc_car",
+        "target": "st_car_3",
+        "value": 919
+      },
+      {
+        "source": "sc_car",
+        "target": "st_car_4",
+        "value": 750
+      },
+      {
+        "source": "st_none",
+        "target": "out_running",
+        "value": 867
+      },
+      {
+        "source": "st_none",
+        "target": "out_dropout",
+        "value": 2080
+      },
+      {
+        "source": "st_wealth_1",
+        "target": "out_running",
+        "value": 851
+      },
+      {
+        "source": "st_wealth_1",
+        "target": "out_dropout",
+        "value": 598
+      },
+      {
+        "source": "st_wealth_2",
+        "target": "out_running",
+        "value": 1298
+      },
+      {
+        "source": "st_wealth_2",
+        "target": "out_dropout",
+        "value": 473
+      },
+      {
+        "source": "st_wealth_3",
+        "target": "out_running",
+        "value": 1271
+      },
+      {
+        "source": "st_wealth_3",
+        "target": "out_dropout",
+        "value": 184
+      },
+      {
+        "source": "st_wealth_4",
+        "target": "out_running",
+        "value": 1141
+      },
+      {
+        "source": "st_wealth_4",
+        "target": "out_dropout",
+        "value": 40
+      },
+      {
+        "source": "st_travel_1",
+        "target": "out_running",
+        "value": 628
+      },
+      {
+        "source": "st_travel_1",
+        "target": "out_dropout",
+        "value": 391
+      },
+      {
+        "source": "st_travel_2",
+        "target": "out_running",
+        "value": 932
+      },
+      {
+        "source": "st_travel_2",
+        "target": "out_dropout",
+        "value": 259
+      },
+      {
+        "source": "st_travel_3",
+        "target": "out_running",
+        "value": 882
+      },
+      {
+        "source": "st_travel_3",
+        "target": "out_dropout",
+        "value": 93
+      },
+      {
+        "source": "st_travel_4",
+        "target": "out_running",
+        "value": 827
+      },
+      {
+        "source": "st_travel_4",
+        "target": "out_dropout",
+        "value": 34
+      },
+      {
+        "source": "st_house_1",
+        "target": "out_running",
+        "value": 447
+      },
+      {
+        "source": "st_house_1",
+        "target": "out_dropout",
+        "value": 480
+      },
+      {
+        "source": "st_house_2",
+        "target": "out_running",
+        "value": 682
+      },
+      {
+        "source": "st_house_2",
+        "target": "out_dropout",
+        "value": 311
+      },
+      {
+        "source": "st_house_3",
+        "target": "out_running",
+        "value": 686
+      },
+      {
+        "source": "st_house_3",
+        "target": "out_dropout",
+        "value": 106
+      },
+      {
+        "source": "st_house_4",
+        "target": "out_running",
+        "value": 659
+      },
+      {
+        "source": "st_house_4",
+        "target": "out_dropout",
+        "value": 38
+      },
+      {
+        "source": "st_car_1",
+        "target": "out_running",
+        "value": 533
+      },
+      {
+        "source": "st_car_1",
+        "target": "out_dropout",
+        "value": 416
+      },
+      {
+        "source": "st_car_2",
+        "target": "out_running",
+        "value": 829
+      },
+      {
+        "source": "st_car_2",
+        "target": "out_dropout",
+        "value": 295
+      },
+      {
+        "source": "st_car_3",
+        "target": "out_running",
+        "value": 801
+      },
+      {
+        "source": "st_car_3",
+        "target": "out_dropout",
+        "value": 118
+      },
+      {
+        "source": "st_car_4",
+        "target": "out_running",
+        "value": 724
+      },
+      {
+        "source": "st_car_4",
+        "target": "out_dropout",
+        "value": 26
+      }
+    ]
+  },
+  "radar": {
+    "axes": [
+      {
+        "id": "savings",
+        "label": "存錢果園"
+      },
+      {
+        "id": "payment",
+        "label": "支付港口"
+      },
+      {
+        "id": "credit",
+        "label": "信用卡山"
+      },
+      {
+        "id": "invest",
+        "label": "投資森林"
+      },
+      {
+        "id": "loan",
+        "label": "貸款峽谷"
+      },
+      {
+        "id": "insure",
+        "label": "保險燈塔"
+      },
+      {
+        "id": "fx",
+        "label": "外匯島"
+      },
+      {
+        "id": "trust",
+        "label": "信託島"
+      }
+    ],
+    "series": [
+      {
+        "scenario": "wealth",
+        "label": "存錢與財富累積",
+        "values": [
+          77.82,
+          30.93,
+          70.54,
+          60.91,
+          52.38,
+          31.12,
+          30.73,
+          30.96
+        ]
+      },
+      {
+        "scenario": "travel",
+        "label": "出國旅遊",
+        "values": [
+          78.22,
+          31.06,
+          53.06,
+          31.77,
+          31.16,
+          71.02,
+          61.33,
+          30.81
+        ]
+      },
+      {
+        "scenario": "house",
+        "label": "買房置產",
+        "values": [
+          76.41,
+          29.98,
+          30.35,
+          29.95,
+          68.39,
+          59.59,
+          29.99,
+          51.95
+        ]
+      },
+      {
+        "scenario": "car",
+        "label": "買車計畫",
+        "values": [
+          77.56,
+          52.4,
+          30.45,
+          30.61,
+          70.24,
+          60.53,
+          30.92,
+          30.85
+        ]
+      }
+    ]
+  },
+  "risk": {
+    "bins": [
+      {
+        "lo": 0.0,
+        "hi": 0.05,
+        "n": 396,
+        "actual_rate": 0.0303
+      },
+      {
+        "lo": 0.05,
+        "hi": 0.1,
+        "n": 439,
+        "actual_rate": 0.0592
+      },
+      {
+        "lo": 0.1,
+        "hi": 0.15,
+        "n": 301,
+        "actual_rate": 0.0864
+      },
+      {
+        "lo": 0.15,
+        "hi": 0.2,
+        "n": 252,
+        "actual_rate": 0.1627
+      },
+      {
+        "lo": 0.2,
+        "hi": 0.25,
+        "n": 219,
+        "actual_rate": 0.2283
+      },
+      {
+        "lo": 0.25,
+        "hi": 0.3,
+        "n": 163,
+        "actual_rate": 0.2515
+      },
+      {
+        "lo": 0.3,
+        "hi": 0.35,
+        "n": 134,
+        "actual_rate": 0.3582
+      },
+      {
+        "lo": 0.35,
+        "hi": 0.4,
+        "n": 136,
+        "actual_rate": 0.4044
+      },
+      {
+        "lo": 0.4,
+        "hi": 0.45,
+        "n": 112,
+        "actual_rate": 0.4732
+      },
+      {
+        "lo": 0.45,
+        "hi": 0.5,
+        "n": 97,
+        "actual_rate": 0.4742
+      },
+      {
+        "lo": 0.5,
+        "hi": 0.55,
+        "n": 110,
+        "actual_rate": 0.5091
+      },
+      {
+        "lo": 0.55,
+        "hi": 0.6,
+        "n": 98,
+        "actual_rate": 0.551
+      },
+      {
+        "lo": 0.6,
+        "hi": 0.65,
+        "n": 92,
+        "actual_rate": 0.5435
+      },
+      {
+        "lo": 0.65,
+        "hi": 0.7,
+        "n": 81,
+        "actual_rate": 0.6049
+      },
+      {
+        "lo": 0.7,
+        "hi": 0.75,
+        "n": 83,
+        "actual_rate": 0.6867
+      },
+      {
+        "lo": 0.75,
+        "hi": 0.8,
+        "n": 61,
+        "actual_rate": 0.8033
+      },
+      {
+        "lo": 0.8,
+        "hi": 0.85,
+        "n": 70,
+        "actual_rate": 0.7286
+      },
+      {
+        "lo": 0.85,
+        "hi": 0.9,
+        "n": 48,
+        "actual_rate": 0.875
+      },
+      {
+        "lo": 0.9,
+        "hi": 0.95,
+        "n": 36,
+        "actual_rate": 0.9444
+      },
+      {
+        "lo": 0.95,
+        "hi": 1.0,
+        "n": 72,
+        "actual_rate": 1.0
+      }
+    ],
+    "tiers": [
+      {
+        "tier": "low",
+        "label": "低風險（穩定陪跑）",
+        "lo": 0.0,
+        "hi": 0.2,
+        "n": 1388,
+        "share": 0.4627,
+        "actual_rate": 0.0756,
+        "actions": [
+          "發送柴寶週報鼓勵訊息，肯定穩定的記帳與儲蓄節奏",
+          "推薦該情境下一站主線學習模組，持續累積知識徽章"
+        ]
+      },
+      {
+        "tier": "mid",
+        "label": "中風險（提醒關懷）",
+        "lo": 0.2,
+        "hi": 0.5,
+        "n": 861,
+        "share": 0.287,
+        "actual_rate": 0.3403,
+        "actions": [
+          "開啟每週記帳提醒與月目標進度回顧通知",
+          "推薦該情境下一站學習模組，並引導檢視日常預算分類",
+          "發送柴寶陪跑打氣訊息，協助找回記帳節奏"
+        ]
+      },
+      {
+        "tier": "high",
+        "label": "高風險（主動陪跑）",
+        "lo": 0.5,
+        "hi": 1.0,
+        "n": 751,
+        "share": 0.2503,
+        "actual_rate": 0.6844,
+        "actions": [
+          "建議彈性調降每月儲蓄目標或拉長計畫月數，減輕中斷壓力",
+          "啟動每週記帳提醒與三日未記帳關懷提示",
+          "推薦該情境入門學習模組，搭配柴寶一對一陪跑訊息"
+        ]
+      }
+    ]
+  },
+  "monthly_hit_rate": [
+    {
+      "month": 1,
+      "stable": 0.6937,
+      "sprint_stall": 0.8433,
+      "catch_up": 0.0465
+    },
+    {
+      "month": 2,
+      "stable": 0.7194,
+      "sprint_stall": 0.3512,
+      "catch_up": 0.1074
+    },
+    {
+      "month": 3,
+      "stable": 0.8555,
+      "sprint_stall": 0.0746,
+      "catch_up": 0.0747
+    },
+    {
+      "month": 4,
+      "stable": 0.8584,
+      "sprint_stall": 0.0498,
+      "catch_up": 0.189
+    },
+    {
+      "month": 5,
+      "stable": 0.8798,
+      "sprint_stall": 0.0289,
+      "catch_up": 0.3413
+    },
+    {
+      "month": 6,
+      "stable": 0.881,
+      "sprint_stall": 0.0148,
+      "catch_up": 0.4748
+    },
+    {
+      "month": 7,
+      "stable": 0.8867,
+      "sprint_stall": 0.0056,
+      "catch_up": 0.5941
+    },
+    {
+      "month": 8,
+      "stable": 0.8986,
+      "sprint_stall": 0.0009,
+      "catch_up": 0.6505
+    },
+    {
+      "month": 9,
+      "stable": 0.8975,
+      "sprint_stall": 0.0,
+      "catch_up": 0.6793
+    },
+    {
+      "month": 10,
+      "stable": 0.8966,
+      "sprint_stall": 0.0,
+      "catch_up": 0.7002
+    },
+    {
+      "month": 11,
+      "stable": 0.895,
+      "sprint_stall": 0.0,
+      "catch_up": 0.7048
+    },
+    {
+      "month": 12,
+      "stable": 0.8975,
+      "sprint_stall": 0.0,
+      "catch_up": 0.7087
     }
-  }
+  ]
 }

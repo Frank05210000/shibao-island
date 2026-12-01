@@ -23,7 +23,7 @@ flowchart TB
     S1["S1 群島地圖<br/><small>map.js・map3d.js・city-models.js・pixel-renderer.js・walkers.js</small>"]
     S2["S2 島嶼頁<br/><small>panel.js</small>"]
     S3["S3 學習與適性<br/><small>learn.js 第 1–3 段・RPG 冒險 js/quest/quest.js、js/quest/module-player.js</small>"]
-    S4["S4 成長與獎勵（畫面）<br/><small>learn.js 第 4–6 段</small>"]
+    S4["S4 成長與獎勵（畫面）<br/><small>home-hub.js・planning-cards.js・js/ledger/ledger.js・ledger-ui.js・learn.js 第 4–6 段</small>"]
     S5["S5 小遊戲 ×6<br/><small>games/*.js</small>"]
     S6["S6 示範與銀行端<br/><small>demo.js、ai/*.js</small>"]
   end
@@ -67,12 +67,12 @@ flowchart TB
 | S1 | 群島地圖 | `map.js`（替身）、`map3d.js`、`city-models.js`（城區與植栽）、`pixel-renderer.js`（像素渲染）、`walkers.js`（居民）、`clay-models.js`（黏土模型） | 3D 六角地圖、HUD、鏡頭、持有建築與環境景觀 | `SB.map.init / focus / refresh / overview` |
 | S2 | 島嶼頁 | `panel.js` | 單島圖解、里程碑入口、「前往服務」、外匯/信託預覽 | `SB.panel.open(id)` |
 | S3 | 學習與適性 | `learn.js` 第 1–3 段 | 入島問卷、推薦航線、適性測驗、e財寶 模擬任務 | `SB.learn.onboarding / startQuiz / startTask / buildRoute` |
-| S4 | 成長與主頁（畫面） | `home-hub.js`、`learn.js` 第 4–6 段 | 個人化金融主頁（Dashboard + AI 柴寶夥伴）、8 學院財寶大學、新手任務、8 島成長護照 | `SB.homeHub.*`、`SB.learn.init / openGrowth / nextAction / openUniversity / showBeginnerTasks` |
+| S4 | 成長與主頁（畫面） | `home-hub.js`、`planning-cards.js`、`js/ledger/ledger.js`、`js/ledger/ledger-ui.js`、`learn.js` 第 4–6 段 | 個人化金融主頁（Dashboard + AI 柴寶夥伴）、8 學院財寶大學、新手任務、8 島成長護照 | `SB.homeHub.*`、`SB.learn.init / openGrowth / nextAction / openUniversity / showBeginnerTasks` |
 | S5 | 小遊戲 | `games/*.js` | 8 個島各一個遊戲，只回報結果，不寫狀態 | `SB.registerGame({id, start(ctx)})`，結束呼叫 `ctx.finish` |
 | S6 | 示範與銀行端 | `demo.js`；`ai/features.js` `ai/score.js` `ai/rules.js` `ai/explain.js` `ai/narrate.js` `ai/dashboard.js`（獨立頁 `ai.html`，只讀存檔與合成模型） | 3 個示範帳號切換、銀行端 Marketing Intelligence Platform、可解釋 AI 決策與護欄對話層 | `SB.demo.*`；`AIFeatures` / `AIScore` / `AIRules` / `AIExplain` / `AINarrate` |
 | S7 | 內容資料 | `data.js` | 8 島文案、題庫、任務步驟、問卷題目 | `SB.DATA` |
 
-S4 的「規則」（環境等級、幣、徽章）在 S0 的 `core.js` 裡；S4 只負責「畫出來」。這樣規則只有一份，地圖和成長頁看到的數字一定一致。
+S4 的「規則」（學習里程碑、記帳、幣、徽章）在 S0 的 `core.js` 裡；S4 只負責「畫出來」。這樣規則只有一份，地圖和成長頁看到的數字一定一致。
 
 ## 圖二：事件流（誰發、誰聽）
 
@@ -100,6 +100,7 @@ flowchart LR
     ev_coins(["coins<br/>幣變動"])
     ev_consent(["consent"])
     ev_holding(["holding<br/>持有變動"])
+    ev_ledger(["ledger<br/>記帳變動"])
     ev_nav(["nav<br/>移到某島"])
     ev_planner(["planner<br/>規劃卡片變動"])
     ev_profile(["profile<br/>問卷完成"])
@@ -112,12 +113,14 @@ flowchart LR
     direction TB
     l_bank["S0 bank.js"]
     l_core["S0 core.js"]
+    l_ledger_ui["S4 ledger-ui.js"]
     l_map3d["S1 map3d.js"]
+    l_marathon["S0 marathon.js"]
     l_panel["S2 panel.js"]
   end
   e_app --> ev_nav
-  e_core --> ev_badge & ev_coins & ev_consent & ev_holding & ev_planner & ev_profile & ev_progress & ev_quest & ev_reset & ev_track
-  e_demo --> ev_account & ev_coins & ev_holding & ev_profile & ev_progress
+  e_core --> ev_badge & ev_coins & ev_consent & ev_holding & ev_ledger & ev_planner & ev_profile & ev_progress & ev_quest & ev_reset & ev_track
+  e_demo --> ev_account & ev_coins & ev_holding & ev_ledger & ev_profile & ev_progress
   e_home_hub --> ev_nav
   e_learn --> ev_coins & ev_nav & ev_profile
   e_panel --> ev_nav
@@ -129,6 +132,7 @@ flowchart LR
   ev_consent -.-> none_consent["（沒人聽）"]
   style none_consent fill:none,stroke:none
   ev_holding --> l_map3d & l_panel
+  ev_ledger --> l_ledger_ui & l_marathon
   ev_nav --> l_map3d
   ev_planner -.-> none_planner["（沒人聽）"]
   style none_planner fill:none,stroke:none

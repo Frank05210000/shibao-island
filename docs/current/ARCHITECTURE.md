@@ -10,8 +10,8 @@
 | 頁面 | 定位 | 主要受眾 |
 |---|---|---|
 | `index.html` | 產品總覽入口（Product Portal） | 評審、團隊、初次造訪者，一鍵進入使用者端或銀行端 |
-| `app.html` | **消費端主應用（B + C + A 融合）** | 一般使用者：個人化主頁（Dashboard）＋ AI 柴寶夥伴 ＋ 3D 柴寶群島 ＋ 8 島小遊戲與 8 學院大學 |
-| `ai.html` | **銀行端 Marketing Intelligence Platform** | 銀行行銷、產品、風控與稽核人員：客群總覽、單戶情報、行為旅程、推薦引擎與合規閘門、模型與評估 |
+| `app.html` | **消費端主應用（理財馬拉松主線，D021）** | 馬拉松參賽者：個人化主頁、理財馬拉松、收付與記帳、AI 規劃卡片與複盤、情境航線群島、8 島小遊戲與 8 學院大學 |
+| `ai.html` | **銀行端理財馬拉松營運與陪跑平台（D020）** | 銀行營運、風控與稽核人員：營運總覽、陪跑名單、學習成效、跑者分群、模型與評估 |
 | `classic/index.html` | 舊版 2D 離線原型（歸檔參考） | 歷史對照 |
 
 ---
@@ -20,7 +20,7 @@
 
 1. **Presentation Layer**：`index.html`, `app.html`, `ai.html`, `css/tokens.css`, `css/app.css`, `css/ai.css`, `js/home-hub.js`, `js/map3d.js`, `js/panel.js`, `js/ai/dashboard.js`
 2. **Application Layer**：`js/app.js`, `js/learn.js`, `js/demo.js`（引導流程、任務編排、頁籤路由）
-3. **Domain Layer**：`js/core.js`, `js/data.js`, `js/games/*.js`（八島模型、雙軸升級、獎勵、同意權管理、教育題庫與 8 款小遊戲）
+3. **Domain Layer**：`js/core.js`, `js/data.js`, `js/games/*.js`（八島模型、學習里程碑、記帳、獎勵、同意權管理、教育題庫與 8 款小遊戲）
 4. **Intelligence Layer**：`ml/{features,rules,cluster,train,explain,export}.py` 與 `js/ai/{features,rules,score,explain,narrate}.js`（特徵工程、八島輪廓、規則閘門、監督式與分群模型、機率校準、可解釋原因碼、受護欄約束的 AI 對話層）
 5. **Data Layer**：`ml/schema.json`、`localStorage` (`shibao-v1`, schema v2)、`assets/ml/*.json`（模型參數、測試集樣本、分析統計、評估報告）
 
@@ -32,12 +32,15 @@
 全部八島均完整實作教學卡片、題庫、模擬任務、財寶大學學院與專屬小遊戲：
 `savings`（存款島／存錢果園）、`payment`（支付島／支付港口）、`credit`（卡片島／信用卡山）、`invest`（投資島／投資森林）、`loan`（貸款島／貸款峽谷）、`insure`（保險島／保險燈塔）、`fx`（外匯島）、`trust`（信託島）。
 
-### 3.2 雙軸視覺與升級模型（D008 + D016）
-- **知識＋行動軸（`envLevel` 0–3）**：決定島嶼植栽。任何使用者不需持有金融商品即可把環境升到 Lv3。
-- **持有軸（`holdLevel` 0–3）**：決定本人地圖中的主題建築量體與造型。任一軸達 Lv1 即可讓島浮出海面，水下島仍可點選進入學習。外觀由 `js/city-models.js` 建模，透過 `js/pixel-renderer.js` 處理光影及各島各自的輪廓。
-- **地圖介面**：不放文字廣告跑馬燈（D016）；提供可收合／無障礙的八島快速切換列，兼顧沉浸畫面與可操作性。
+### 3.2 不分階級的島嶼外觀（D019，取代 D008 + D016 的介面呈現）
+- **地圖一律滿級**：八座功能島以完整建築、庭樹與鑲金呈現（`js/map3d.js` 的 `DISPLAY_MAX_LEVEL`），不隨學習或持有改變；財寶大學只上色、不鑲金。
+- **介面不顯示等級或角色**：島嶼頁、成長護照、新手引導、展示面板都不出現環境／持有等級、「經營中」、角色類型或示範帳號切換。學到哪裡由 3.5 的點亮與「學習里程碑」表達。
+- **資料層保留**：`SB.envLevel`、`SB.holdLevel` 與里程碑照舊存於 `SB.state`，只作為陪跑與分析資料，不換算成給使用者看的等級。
+- **地圖介面**：不放文字廣告跑馬燈；提供可收合／無障礙的八島快速切換列。
 
 ### 3.3 四維使用者輪廓（Knowledge / Interest / Intent / Evidence）
+> 現況：消費端 `SB.getProfile8D` 與規劃卡片的服務推薦閘門仍使用本節；銀行端模型已改用 3.6 的流失特徵（D020）。
+
 取代早期五維雷達（解決 Q19），消費端與銀行端統一採用八島概念：
 - **Knowledge**：測驗最佳分、知識點掌握率、學習里程碑。
 - **Interest**：近 30 天主動探索強度（`visit_organic`, `calc`, `detail_view`），採用有界飽和強度 `1 - exp(-raw / 3)` 與未持有島嶼相對佔比，避免被已持有島嶼壓縮。
@@ -51,13 +54,20 @@
    `Step 1 特徵與輪廓 → Step 2 校準 ML 評分 → Step 3 硬性合規與適合度閘門（M06 / D003 / D009 / Consent）→ Step 4 知識門檻檢查 → Step 5 受護欄約束的 AI 柴寶措辭（無 PII、無分數、5 項即時檢查）`。
    未同意行銷時，合規閘門自動降級為 `education`（僅推薦教育內容，絕不推銷商品）。
 
-### 3.5 RPG 情境式理財冒險航線（D018，`Experimental`）
+### 3.5 RPG 情境式理財冒險航線（D018，已併入 D021 主線）
+
 - **以人生目標為主軸**：使用者在理財馬拉松選定情境（`wealth` 存錢與財富累積、`travel` 出國旅遊、`house` 買房置產、`car` 買車計畫），3D 地圖依情境排成航線：財寶大學為起點港 → 4 座主線島（Main Quest）→ 終點目標島；其餘 4 島為支線（Side Quest），仍可自由點選與完整學習（不鎖島，D014）。推薦路線是學習建議，不是關卡限制。
 - **資料分層**（`js/quest/`）：Island（沿用 `data.js`）、Scenario 與 Recommended Route（`scenarios.js`）、Learning Module（`modules/<scenario>.js`，4 × 8 = 32 個，以 `scenarioId:islandId` 載入，格式見 `registry.js`）、User Progress（`SB.state.quest`）、Recommendation（`scenarios.js` 的 `RECOMMEND`）。新增人生目標只需加情境設定與 8 個模組。
-- **進度與狀態寫入**：只透過 `SB.setQuestScenario` / `SB.markQuestStep`（`core.js`）。模組五步：故事 → 知識 → 任務 → 模擬 → 測驗（≥ 60 分）；完成時發柴寶幣並標記島嶼里程碑 `apply`（情境應用）。學習完成狀態（點亮）與環境等級、持有等級分開保存與顯示。`SB.quest`（`quest.js`）提供唯讀查詢：角色、狀態、下一站、小船停靠站。
+- **進度與狀態寫入**：只透過 `SB.setQuestScenario` / `SB.markQuestStep`（`core.js`）。模組五步：故事 → 知識 → 任務 → 模擬 → 測驗（≥ 60 分）；完成時發柴寶幣並標記島嶼里程碑 `apply`（情境應用）。學習完成狀態（點亮）與環境／持有資料分開保存；介面只呈現點亮（D019）。`SB.quest`（`quest.js`）提供唯讀查詢：角色、狀態、下一站、小船停靠站。
 - **點亮視覺**：未學習低飽和半灰、學習中依進度恢復色彩、完成全彩、下一站光圈與旗幟；柴犬船長小船依進度沿航線前進。
 - **推薦**：情境服務推薦只在開啟「個人化分析與服務推薦」後顯示，並與理財規劃頁共用合規閘門（`SB.recGate` → `AIRules`）；推薦卡使用深色品牌色，申辦任何商品都不是完成學習的條件。
 
+
+### 3.6 記帳與流失陪跑（D020）
+- **記帳**：`SB.state.ledger`（`entries`、`budgets`），寫入只透過 `SB.addLedgerEntry` / `SB.removeLedgerEntry` / `SB.setLedgerBudget`（`core.js`）；`SB.ledger`（`js/ledger/ledger.js`）唯讀查詢，`SB.ledgerUI`（`ledger-ui.js`）提供記一筆、我的帳本與目標連動卡。馬拉松的 30 天挑戰與規劃卡片讀真實記帳。
+- **流失預測**：`ml/schema.json`（`model_type: marathon_dropout`）是唯一特徵規格；標籤為計畫開始後 180 天內連續 30 天沒記帳或中止（不含提前完賽）。前端 `AIFeatures.dropoutFeatures` → `AIScore.dropoutScore`（校準 LR），離線另有 XGBoost 對照與跑者分群。
+- **用途閘門**：`AIRules.dropoutUsageAllowed(purpose)` / `ml/rules.py` 僅允許 `coaching`，其餘一律回傳 `D020-COACHING-ONLY` 拒絕。
+- **銀行端 `ai.html`**：營運總覽、陪跑名單（含本機跑者即時評分）、學習成效、跑者分群、模型五個分頁；不出現商品推薦、申辦或行銷名單。
 ---
 
 ## 4. 技術與運行規格

@@ -110,135 +110,6 @@
     }
   };
 
-  /* ---------------- M06 客群定義表 ---------------- */
-  const SEGMENT_RULES = [
-    {
-      code: 'S01', name: '高意向',
-      desc: '近 30 天同一種試算 ≥ 3 次',
-      goal: '把握時機',
-      action: '經同意後由理專主動聯繫協助規劃',
-      prohibit: '未經同意的電話行銷（避免電話騷擾與不當推銷）',
-      match: (ctx) => ctx.calcCount >= 3
-    },
-    {
-      code: 'S02', name: '新手起步',
-      desc: '開戶 < 90 天 AND 各島知識 ≤ 1',
-      goal: '建立使用習慣',
-      action: '新手任務引導、財寶大學入門基礎課、日常轉帳通知設定',
-      prohibit: '推貸款或高風險投資商品（避免小白客戶承擔不當財務槓桿）',
-      match: (ctx) => ctx.accountDays < 90 && ctx.maxKnow <= 1
-    },
-    {
-      code: 'S03', name: '有錢不懂',
-      desc: '資產區間高 AND 平均知識 ≤ 1',
-      goal: '避免錯配與風險防護',
-      action: '風險教育內容、客觀市場週報、保障與資產安全守護說明',
-      prohibit: '推複雜衍生性金融商品或高風險商品（落實適合度與公平待客）',
-      match: (ctx) => ctx.assetTier === '高' && ctx.avgKnow <= 1
-    },
-    {
-      code: 'S04', name: '潛力新星',
-      desc: '平均知識 ≥ 2 AND 資產區間低',
-      goal: '長期經營與陪伴成長',
-      action: '薪轉帳戶優惠、小額定期定額專案、微笑曲線長線投資講座',
-      prohibit: '推高利借貸或過度信用擴張（維護青年客戶財務健康）',
-      match: (ctx) => ctx.avgKnow >= 2 && ctx.assetTier === '低'
-    },
-    {
-      code: 'S05', name: '存多未投資',
-      desc: '存款持有深 AND 投資知識 = 0',
-      goal: '先學後買、抗通膨教育',
-      action: '投資島入門圖解與大學通識課、通膨與複利教育',
-      prohibit: '跳過教育直接推銷投資商品（防範不當銷售）',
-      match: (ctx) => (ctx.holdings.savings >= 2) && (ctx.envLevels.invest === 0)
-    },
-    {
-      code: 'S06', name: '房貸家庭',
-      desc: '貸款持有 AND 保險知識 ≤ 1',
-      goal: '補足家庭重大風險保障',
-      action: '家庭保障缺口檢視與試算、定期壽險與意外防護介紹',
-      prohibit: '綁售保險（貸款與保險不得強制綑綁銷售）',
-      match: (ctx) => (ctx.holdings.loan >= 1) && (ctx.envLevels.insure <= 1)
-    },
-    {
-      code: 'S07', name: '刷卡上班族',
-      desc: '卡片持有 AND 存款知識 ≤ 1',
-      goal: '養成儲蓄防守習慣',
-      action: '發薪日自動存入提醒、儲蓄目標試算任務',
-      prohibit: '主動推銷預借現金、高利分期（防範循環利息累積）',
-      match: (ctx) => (ctx.holdings.credit >= 1) && (ctx.envLevels.savings <= 1)
-    },
-    {
-      code: 'S08', name: '屆退規劃',
-      desc: '年齡層 ≥ 55 AND 投資、保險知識 ≥ 2 AND 無信託',
-      goal: '退休金保全與安養安排',
-      action: '安養信託與專款專用說明、高齡防詐資產守護方案',
-      prohibit: '—（無特殊禁止，維持公平待客與充分告知）',
-      match: (ctx) => ctx.age >= 55 && ctx.envLevels.invest >= 2 && ctx.envLevels.insure >= 2 && !ctx.holdings.trust
-    }
-  ];
-
-  function evaluateSegmentation() {
-    const S = SB.state;
-    const curAccId = S.account || 'rookie';
-    const accMeta = DEMO_ACCOUNTS[curAccId] || {
-      assetTier: '低', age: 24, accountDays: 30, calcCount: 0
-    };
-
-    const consentMkt = S.consent ? !!S.consent.marketing : false;
-
-    // 8 島 id
-    const IDS8 = ['savings', 'credit', 'payment', 'fx', 'loan', 'invest', 'insure', 'trust'];
-    const envLevels = {};
-    const holdings = {};
-
-    IDS8.forEach((id) => {
-      envLevels[id] = SB.envLevel(id);
-      holdings[id] = SB.holdLevel(id);
-    });
-
-    const funcIds = ['savings', 'payment', 'credit', 'invest', 'loan', 'insure'];
-    const knowVals = funcIds.map((id) => envLevels[id]);
-    const avgKnow = knowVals.reduce((a, b) => a + b, 0) / knowVals.length;
-    const maxKnow = Math.max(...knowVals);
-
-    const ctx = {
-      assetTier: accMeta.assetTier,
-      age: accMeta.age,
-      accountDays: accMeta.accountDays,
-      calcCount: accMeta.calcCount,
-      envLevels,
-      holdings,
-      avgKnow,
-      maxKnow
-    };
-
-    let hit = null;
-    for (const rule of SEGMENT_RULES) {
-      if (rule.match(ctx)) {
-        hit = rule;
-        break;
-      }
-    }
-    if (!hit) {
-      hit = {
-        code: 'GENERAL', name: '一般探索客群',
-        desc: '未落入特定客群特徵',
-        goal: '提升基礎素養',
-        action: '通用金融通識推播、群島探索任務',
-        prohibit: '—'
-      };
-    }
-
-    return {
-      consentMkt,
-      accMeta,
-      ctx,
-      hit,
-      IDS8
-    };
-  }
-
   function mkDemoEvents(spec) {
     const now = Date.now();
     const D = 86400000;
@@ -251,6 +122,192 @@
       ref: null,
       meta: null
     }));
+  }
+
+  function seededRng(seed) {
+    let s = seed >>> 0;
+    return () => {
+      s = (s * 1664525 + 1013904223) >>> 0;
+      return s / 4294967296;
+    };
+  }
+
+  function buildDemoLedger(accId) {
+    const pad = (n) => String(n).padStart(2, '0');
+    const ymd = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    const now = new Date();
+    const todayDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const seedMap = { rookie: 101, star: 202, vip: 303 };
+    const rng = seededRng(seedMap[accId] || 999);
+    const pick = (arr) => arr[Math.floor(rng() * arr.length)];
+    const randInt = (lo, hi) => lo + Math.floor(rng() * (hi - lo + 1));
+
+    const entries = [];
+    let seq = 0;
+    const pushEntry = (dateStr, type, amount, cat, pay, note) => {
+      entries.push({
+        id: 'demo-' + accId + '-' + (++seq),
+        type,
+        amount: Math.round(amount),
+        cat,
+        pay: pay || (type === 'income' ? 'other' : 'card'),
+        date: dateStr,
+        note: note || '',
+        t: new Date(dateStr + 'T12:00:00').getTime() + seq,
+      });
+    };
+
+    const EXP_CATS = ['food', 'transport', 'shopping', 'fun', 'housing', 'medical', 'study', 'other'];
+    const NOTES = {
+      food: ['午餐便當', '超商咖啡', '晚餐麵食', '早餐蛋餅', '聚餐'],
+      transport: ['捷運儲值', '公車', '加油', '高鐵票'],
+      shopping: ['日用品', '網購', '服飾'],
+      fun: ['電影票', '串流訂閱', '咖啡廳'],
+      housing: ['房租', '水電費', '網路費'],
+      medical: ['診所掛號', '藥局'],
+      study: ['買書', '線上課程'],
+      other: ['雜支', '生活小物'],
+    };
+
+    for (let mOff = -5; mOff <= 0; mOff++) {
+      const mStart = new Date(todayDate.getFullYear(), todayDate.getMonth() + mOff, 1);
+      const daysInMonth = new Date(mStart.getFullYear(), mStart.getMonth() + 1, 0).getDate();
+      const maxDay = (mOff === 0) ? todayDate.getDate() : daysInMonth;
+      const ymStr = mStart.getFullYear() + '-' + pad(mStart.getMonth() + 1);
+
+      if (accId === 'rookie') {
+        pushEntry(ymStr + '-05', 'income', 10000, 'allowance', 'other', '每月生活費');
+        if (maxDay >= 10) pushEntry(ymStr + '-10', 'income', 14500, 'salary', 'other', '打工薪資');
+        pushEntry(ymStr + '-02', 'expense', 7500, 'housing', 'other', '學生租屋');
+        const targetDays = mOff <= -4 ? randInt(6, 10) : mOff === -3 ? 14 : Math.min(maxDay, randInt(20, 24));
+        const usedDays = new Set([2, 5]);
+        while (usedDays.size < Math.min(maxDay, targetDays)) usedDays.add(randInt(1, maxDay));
+        const extraExp = mOff <= -4 ? 14500 : mOff === -3 ? 11500 : 9000;
+        const dayArr = Array.from(usedDays).sort((a, b) => a - b);
+        const perDay = Math.round(extraExp / Math.max(1, dayArr.length));
+        dayArr.forEach((d, idx) => {
+          const cat = idx < EXP_CATS.length ? EXP_CATS[idx] : pick(['food', 'transport', 'fun', 'shopping', 'study']);
+          if (cat === 'housing') return;
+          const amt = Math.max(60, Math.round(perDay * (0.7 + rng() * 0.6)));
+          pushEntry(ymStr + '-' + pad(d), 'expense', amt, cat, pick(['cash', 'card']), pick(NOTES[cat]));
+        });
+      } else if (accId === 'star') {
+        pushEntry(ymStr + '-05', 'income', 46000, 'salary', 'other', '月薪入帳');
+        if (mOff % 2 === 0 && maxDay >= 15) pushEntry(ymStr + '-15', 'income', 5000, 'bonus', 'other', '績效獎金');
+        pushEntry(ymStr + '-01', 'expense', 14000, 'housing', 'other', '房租與管理費');
+        const targetDays = Math.min(maxDay, randInt(22, 28));
+        const usedDays = new Set([1, 5]);
+        while (usedDays.size < targetDays) usedDays.add(randInt(1, maxDay));
+        const dayArr = Array.from(usedDays).sort((a, b) => a - b);
+        dayArr.forEach((d, idx) => {
+          const cat = idx < EXP_CATS.length ? EXP_CATS[idx] : pick(['food', 'food', 'transport', 'fun', 'shopping']);
+          if (cat === 'housing') return;
+          let amt = cat === 'food' ? randInt(260, 480) : randInt(150, 750);
+          if (cat === 'food' && (mOff === 0 || mOff === -2)) amt = randInt(520, 820);
+          pushEntry(ymStr + '-' + pad(d), 'expense', amt, cat, pick(['card', 'cash']), pick(NOTES[cat]));
+        });
+      } else if (accId === 'vip') {
+        pushEntry(ymStr + '-05', 'income', 115000, 'salary', 'other', '月薪入帳');
+        if (mOff <= -3 && maxDay >= 18) pushEntry(ymStr + '-18', 'income', 20000, 'bonus', 'other', '專案分紅');
+        pushEntry(ymStr + '-02', 'expense', 26000, 'housing', 'other', '住宅貸款與管理費');
+        const targetDays = mOff <= -4 ? Math.min(maxDay, randInt(25, 28))
+          : mOff <= -2 ? Math.min(maxDay, randInt(14, 18))
+          : Math.min(maxDay, randInt(3, 6));
+        const cutoffDay = (mOff === 0) ? Math.max(1, todayDate.getDate() - 12) : maxDay;
+        const usedDays = new Set([2]);
+        let guard = 0;
+        while (usedDays.size < Math.min(cutoffDay, targetDays) && guard++ < 80) {
+          usedDays.add(randInt(1, cutoffDay));
+        }
+        Array.from(usedDays).sort((a, b) => a - b).forEach((d, idx) => {
+          const cat = idx < EXP_CATS.length ? EXP_CATS[idx] : pick(['food', 'shopping', 'fun', 'transport']);
+          if (cat === 'housing') return;
+          const amt = randInt(450, 2600);
+          pushEntry(ymStr + '-' + pad(d), 'expense', amt, cat, 'card', pick(NOTES[cat]));
+        });
+      }
+    }
+
+    // 不留未來日期；王董（衝刺後停滯）最近 12 天完全沒記帳
+    const cutoff = new Date(todayDate);
+    if (accId === 'vip') cutoff.setDate(cutoff.getDate() - 12);
+    const cutoffStr = ymd(cutoff);
+    const kept = entries.filter((e) => e.date <= cutoffStr);
+    entries.length = 0;
+    kept.forEach((e) => entries.push(e));
+
+    const budgets = accId === 'star'
+      ? { food: 8000, transport: 3000, shopping: 5000, fun: 4000 }
+      : accId === 'rookie'
+        ? { food: 6000, fun: 2000 }
+        : { food: 18000, shopping: 15000 };
+
+    return { entries, budgets, lastRewardDay: null };
+  }
+
+  function ensureDemoMarathonPlan(accId) {
+    const now = new Date();
+    const sixMo = new Date(now.getFullYear(), now.getMonth() - 5, 1);
+    const pad = (n) => String(n).padStart(2, '0');
+    const startDate = sixMo.getFullYear() + '-' + pad(sixMo.getMonth() + 1) + '-01';
+    const specs = {
+      rookie: {
+        saveKey: 'demo-rookie-travel-japan',
+        baseId: 'travel-japan',
+        theme: 'travel',
+        title: '東京自助 5 天旅費計畫',
+        targetAmount: 60000,
+        totalMonths: 10,
+        monthlySavingsTarget: 5000,
+        savedAmount: 12000,
+      },
+      star: {
+        saveKey: 'demo-star-office-car-downpayment',
+        baseId: 'office-car-downpayment',
+        theme: 'car',
+        title: '通勤代步車頭期款計畫',
+        targetAmount: 250000,
+        totalMonths: 24,
+        monthlySavingsTarget: 10000,
+        savedAmount: 50000,
+      },
+      vip: {
+        saveKey: 'demo-vip-engineer-home-downpayment',
+        baseId: 'engineer-home-downpayment',
+        theme: 'home',
+        title: '自住買房頭期款計畫',
+        targetAmount: 1500000,
+        totalMonths: 60,
+        monthlySavingsTarget: 25000,
+        savedAmount: 300000,
+      },
+    };
+    const spec = specs[accId];
+    if (!spec) return;
+    try {
+      const raw = localStorage.getItem('sb_marathon_saved_plans_v1');
+      const all = (raw ? JSON.parse(raw) : {}) || {};
+      const existing = all[spec.saveKey] || {};
+      const record = Object.assign({
+        snackBudget: 1500,
+        dailyReminder: true,
+        thirtyDayChallenge: true,
+        aiReviewEnabled: true,
+        aiReviewDayNextMonth: 1,
+        activeModules: ['emergency', 'ratio', 'dca', 'autosplit'],
+        incomes: [],
+        expenses: [],
+        breakdownItems: [],
+        checks: [],
+      }, existing, spec, {
+        startDate: existing.startDate || startDate,
+        updatedAt: Date.now(),
+      });
+      all[spec.saveKey] = record;
+      localStorage.setItem('sb_marathon_saved_plans_v1', JSON.stringify(all));
+      if (SB.marathon && SB.marathon.savedPlans) SB.marathon.savedPlans[spec.saveKey] = record;
+      window.dispatchEvent(new CustomEvent('sb:marathon-updated', { detail: record }));
+    } catch (_) {}
   }
 
   function switchAccount(accId) {
@@ -294,110 +351,22 @@
         [3, 'visit', 'savings', null, 'organic']
       ]);
     }
+    clone.ledger = buildDemoLedger(accId);
+    ensureDemoMarathonPlan(accId);
     SB.replaceState(clone);
     SB.emit('account', { id: accId });
     SB.emit('profile');
     SB.emit('progress', {});
     SB.emit('holding', {});
     SB.emit('coins', { total: SB.state.coins });
-    SB.toast(`已切換示範帳號為「${acc.name}」（含 8 島事件，可至銀行端 AI 平台即時評分）`, '👤');
-  }
-
-  function openSegmentationOverlay() {
-    const res = evaluateSegmentation();
-    const S = SB.state;
-    const credits = Object.values(S.uniCourses || {}).filter(Boolean).length;
-    const deg = SB.learn && SB.learn.getDegree ? SB.learn.getDegree(credits) : { title: '新生', icon: '🌱' };
-
-    const ISLAND_NAMES = {
-      savings: { name: '存錢果園', short: '存' },
-      credit: { name: '信用卡山', short: '卡' },
-      payment: { name: '支付港口', short: '付' },
-      fx: { name: '外匯島', short: '匯' },
-      loan: { name: '貸款峽谷', short: '貸' },
-      invest: { name: '投資森林', short: '投' },
-      insure: { name: '保險燈塔', short: '保' },
-      trust: { name: '信託島', short: '信' },
-    };
-
-    const content = h('div', { class: 'ln-wrap', style: 'padding:14px 16px 28px;' });
-    const ov = SB.openOverlay({ title: '銀行端客群分群檢視', theme: 'ln-seg', content });
-
-    // Internal notice badge
-    content.append(
-      h('div', { style: 'background:#3b2a20;color:#ffc23d;border-radius:12px;padding:8px 12px;text-align:center;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;' },
-        '🔒 銀行內部視角・用戶完全看不到任何分群或資產標籤'));
-
-    // Marketing consent check
-    if (!res.consentMkt) {
-      content.append(
-        h('div', { class: 'sb-card', style: 'background:#ffebeb;border:2.5px solid #a32d2d;color:#501313;margin-top:10px;' },
-          h('b', { style: 'display:block;font-size:15px;margin-bottom:4px;' }, '🛑 未同意個人化行銷（L02 個資法遵規範）'),
-          h('p', { style: 'margin:0;font-size:13px;line-height:1.55;' },
-            '客戶在登島同意書中選擇關閉「個人化權益推薦」。依主管機關個資與精準行銷規範，本帳號不進入任何分群規則，不得對其進行主動推銷或演算法推薦。')));
-      return;
-    }
-
-    // 1. Account header & Vector Table
-    const vectorCells = res.IDS8.map((id) => {
-      const info = ISLAND_NAMES[id] || { short: id };
-      const elv = res.ctx.envLevels[id];
-      const hlv = res.ctx.holdings[id];
-      return h('div', { style: 'background:#fff;border:1.5px solid var(--brown);border-radius:10px;padding:6px 2px;text-align:center;' },
-        h('div', { style: 'font-weight:900;font-size:12px;color:var(--brown);' }, info.short),
-        h('div', { style: 'font-size:10.5px;color:var(--shiba);font-weight:800;margin-top:2px;' }, `🏠${hlv}`),
-        h('div', { style: 'font-size:10.5px;color:var(--mint-d);font-weight:800;' }, `🌿${elv}`));
-    });
-
-    content.append(
-      h('h3', { class: 'ln-sec', style: 'margin-top:10px;' }, '📊 8 島特徵向量表'),
-      h('p', { class: 'sb-muted', style: 'font-size:12px;margin:0 0 6px;' }, '格式：[存, 卡, 付, 匯, 貸, 投, 保, 信] × 🏠 持有等級 (0..3) / 🌿 環境等級 (0..3)'),
-      h('div', { style: 'display:grid;grid-template-columns:repeat(8, 1fr);gap:4px;margin-bottom:8px;' }, vectorCells),
-      h('div', { class: 'sb-card', style: 'background:#fff;padding:10px 12px;font-size:12.5px;line-height:1.6;' },
-        h('div', null, h('b', null, '🎓 大學學歷：'), `${deg.icon} ${deg.title}（${credits}/16 學分）`),
-        h('div', null, h('b', null, '💰 資產區間（內部）：'), `${res.accMeta.assetTier}・開戶 ${res.accMeta.accountDays} 天・年齡 ${res.accMeta.age} 歲`),
-        h('div', null, h('b', null, '🧠 知識等級平均：'), `${res.ctx.avgKnow.toFixed(1)} / 3.0`)));
-
-    // 2. Hit Rule & Segment Info
-    const hit = res.hit;
-    content.append(
-      h('h3', { class: 'ln-sec', style: 'margin-top:12px;' }, `🎯 命中分群：${hit.code} ${hit.name}`),
-      h('div', { class: 'sb-card', style: 'background:#fff;border:3px solid var(--brown);padding:14px;box-shadow:0 4px 0 var(--brown);' },
-        h('div', { style: 'display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;' },
-          h('b', { style: 'font-size:16px;color:var(--cbc);' }, `${hit.code} ${hit.name}`),
-          h('span', { class: 'sb-chip', style: 'font-size:11px;' }, `代號順序優先`)),
-        h('p', { class: 'sb-muted', style: 'font-size:12.5px;margin:0 0 10px;font-weight:700;' }, `觸發規則條件：${hit.desc}`),
-        h('hr', { style: 'border:0;border-top:1.5px dashed var(--line);margin:8px 0;' }),
-        h('div', { style: 'display:grid;gap:6px;font-size:13.5px;line-height:1.5;' },
-          h('div', null, h('b', { style: 'color:var(--brown-2);' }, '📌 客群經營目標：'), hit.goal),
-          h('div', null, h('b', { style: 'color:var(--cbc);' }, '🎯 建議行銷動作：'), hit.action),
-          h('div', { style: 'background:#fff0f0;border-left:4px solid var(--red-d);padding:6px 10px;border-radius:4px;margin-top:4px;' },
-            h('b', { style: 'color:var(--red-d);display:block;font-size:13.5px;' }, '🛑 必要禁止事項（嚴禁違規觸犯）：'),
-            h('span', { style: 'color:#801515;font-weight:800;' }, hit.prohibit)))),
-      h('p', { class: 'sb-muted', style: 'font-size:11.5px;margin:12px 0 0;line-height:1.5;' },
-        '※ 依 M06 與 G06 決策樹，一位客戶同時符合多群時，依代號順序（S01～S08）取第一個符合之規則。禁止事項欄位受法遵監督不可留空。'));
+    SB.emit('ledger', { type: 'replace' });
+    SB.toast(`已切換示範帳號為「${acc.name}」（含 6 個月記帳，可到銀行端陪跑平台看流失風險）`, '👤');
   }
 
   // Bind pitch buttons on desk
   function bindPitchButtons() {
-    document.querySelectorAll('[data-demo]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const id = btn.dataset.demo;
-        switchAccount(id);
-      });
-    });
-
-    const segBtn = document.getElementById('btn-open-segment');
-    if (segBtn) {
-      segBtn.addEventListener('click', () => {
-        openSegmentationOverlay();
-      });
-    }
-
     const resetBtn = document.getElementById('btn-demo-reset');
     if (resetBtn) resetBtn.addEventListener('click', confirmReset);
-    const lvBtn = document.getElementById('btn-demo-levels');
-    if (lvBtn) lvBtn.addEventListener('click', openLevels);
   }
 
   function confirmReset() {
@@ -416,84 +385,18 @@
         });
   }
 
-  // ---------- 示範用等級調整條（D016 兩軸） ----------
-  const LV_ISLANDS = ['savings', 'payment', 'credit', 'invest', 'loan', 'insure', 'fx', 'trust'];
-  // 直接寫入里程碑讓 SB.envLevel 算出指定等級（D008：Lv1、Lv2 知識＋行動各一，Lv3 再加一項知識）
-  function setEnvDemo(id, lv) {
-    const s = SB.island(id);
-    Object.assign(s, { read: lv >= 1, quiz: lv >= 2 ? 100 : 0, apply: lv >= 3, uni: false,
-      game: lv >= 1 ? 3 : 0, task: lv >= 2, setting: false, calc: false, alert: false });
-    SB.save();
-    SB.emit('progress', { island: id, key: 'demo', level: SB.envLevel(id) });
-  }
-  const ENV_TXT = ['素地', '綠地', '庭樹', '花園'];
-  const HOLD_TXT = ['空地', '小屋', '街區', '地標'];
-  function openLevels() {
-    const h = SB.h;
-    const name = (id) => { const d = SB.islandData(id); return d ? d.name : id; };
-    let cur = 'all';
-    const envOf = () => (cur === 'all' ? Math.min(...LV_ISLANDS.map(SB.envLevel)) : SB.envLevel(cur));
-    const holdOf = () => (cur === 'all' ? Math.min(...LV_ISLANDS.map(SB.holdLevel)) : SB.holdLevel(cur));
-    const targets = () => (cur === 'all' ? LV_ISLANDS : [cur]);
-    const mk = (label, txt, get, set) => {
-      const out = h('span', { class: 'lv-out' });
-      const r = h('input', { type: 'range', min: 0, max: 3, step: 1, class: 'lv-range', 'aria-label': label });
-      r.addEventListener('input', () => { out.textContent = txt[+r.value]; targets().forEach((id) => set(id, +r.value)); });
-      const sync = () => { r.value = get(); out.textContent = txt[get()]; };
-      return { el: h('label', { class: 'lv-line' }, h('span', { class: 'lv-k' }, label), r, out), sync };
-    };
-    const env = mk('🌱 環境', ENV_TXT, envOf, setEnvDemo);
-    const hold = mk('🏠 持有', HOLD_TXT, holdOf, (id, v) => SB.setHolding(id, v));
-    const chips = h('div', { class: 'lv-chips' });
-    const drawChips = () => {
-      chips.innerHTML = '';
-      ['all', ...LV_ISLANDS].forEach((id) => chips.append(h('button', {
-        class: 'lv-chip' + (id === cur ? ' on' : ''),
-        onclick: () => { cur = id; drawChips(); env.sync(); hold.sync(); if (SB.map) { if (id !== 'all') SB.map.focus(id); else if (SB.map.overview) SB.map.overview(); } },
-      }, id === 'all' ? '全部' : name(id))));
-    };
-    drawChips(); env.sync(); hold.sync();
-    SB.openSheet(h('div', { class: 'lv-sheet' },
-      h('div', { class: 'lv-head' }, h('b', null, '🎚️ 等級調整'), h('span', { class: 'sb-muted' }, '環境培育植栽・持有發展建築')),
-      chips, env.el, hold.el));
-    // 不要暗色遮罩，邊調邊看得到地圖
-    const back = document.querySelector('.sb-sheet-back'); if (back) back.style.background = 'transparent';
-  }
-  SB.css('lv', `
-.lv-sheet .lv-head{display:flex;gap:8px;align-items:baseline;margin:0 0 6px;font-size:15px;font-weight:600;color:var(--ink,#333)}
-.lv-sheet .lv-head .sb-muted{font-size:11.5px;color:var(--ink-2,#666)}
-.lv-sheet .lv-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
-.lv-sheet .lv-chip{flex:none;min-height:36px;padding:4px 14px;border:none;border-radius:var(--r-pill,999px);background:var(--pill,#ECECEC);font:inherit;font-size:13px;font-weight:600;color:var(--ink,#333);cursor:pointer;transition:opacity .15s}
-.lv-sheet .lv-chip.on{background:var(--chb-red,#D9322B);color:#fff}
-.lv-sheet .lv-line{display:flex;align-items:center;gap:8px;min-height:40px}
-.lv-sheet .lv-k{flex:none;font-size:13px;width:58px;color:var(--ink-2,#666);font-weight:500}
-.lv-sheet .lv-range{flex:1;min-width:0;accent-color:var(--chb-red,#D9322B);height:32px}
-.lv-sheet .lv-out{flex:none;width:62px;text-align:right;font-size:13px;font-weight:700;color:var(--ink,#333)}
-`);
-
-  // 手機版入口：底部導覽列「更多」→ 示範操作（桌機左側介紹區的同一組功能）
-  const MENU_SUB = {
-    rookie: '剛開戶 3 天，只有存款帳戶',
-    star: '學得很多、帳戶不多的年輕人',
-    vip: '帳戶多、資產高，但還沒開始學',
-  };
+  // 手機版入口：底部導覽列「更多」
   function openMenu() {
     const h = SB.h;
-    const cur = SB.state.account;
-    const btn = (label, sub, on, active) => h('button', {
-      class: 'sb-btn' + (active ? ' sun' : ' alt'),
+    const btn = (label, sub, on) => h('button', {
+      class: 'sb-btn alt',
       style: 'display:flex;flex-direction:column;align-items:flex-start;width:100%;min-height:52px;margin:0 0 8px;text-align:left',
       onclick: () => { SB.closeSheet(true); on(); },
     }, h('b', null, label), sub ? h('span', { class: 'sb-muted', style: 'font-size:12px;font-weight:400' }, sub) : null);
     SB.openSheet(h('div', { style: 'padding:4px 2px 8px' },
-      h('h3', { style: 'margin:0 0 4px' }, '🎮 示範操作'),
-      h('p', { class: 'sb-muted', style: 'margin:0 0 12px;font-size:12.5px' }, '切換示範帳號，看不同客戶的島長什麼樣子'),
-      ...Object.keys(DEMO_ACCOUNTS).map((id) => btn(
-        (cur === id ? '✓ ' : '') + DEMO_ACCOUNTS[id].name, MENU_SUB[id], () => switchAccount(id), cur === id)),
-      h('div', { style: 'height:6px' }),
-      btn('🎚️ 等級調整', '拉桿調整每座島的持有與環境等級', openLevels),
-      btn('📊 銀行端 AI 情報平台', '開啟完整 Marketing Intelligence 平台（即時評分本機進度）', () => { window.open('ai.html', '_blank', 'noopener'); }),
-      btn('🏦 銀行端 M06 分群', '銀行內部規則分群預覽', openSegmentationOverlay),
+      h('h3', { style: 'margin:0 0 12px' }, '⚙️ 更多'),
+      btn('📊 開啟銀行端理財馬拉松陪跑平台', '查看理財馬拉松陪跑指標與即時本機進度', () => { window.open('ai.html', '_blank', 'noopener'); }),
+      btn('🔄 重新開始（新用戶）', '重設為新客戶狀態並重新啟動入島問卷', confirmReset),
       btn('🗑️ 清除所有本機資料', '落實資料刪除權並重置為全新用戶', () => SB.deleteAllData())));
   }
 
@@ -506,9 +409,6 @@
   SB.demo = {
     ACCOUNTS: DEMO_ACCOUNTS,
     switchAccount,
-    openMenu,
-    openLevels,
-    evaluateSegmentation,
-    openSegmentationOverlay
+    openMenu
   };
 })();

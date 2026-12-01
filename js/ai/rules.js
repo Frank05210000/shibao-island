@@ -303,6 +303,67 @@
     return Math.max(0.0, Math.min(1.0, score));
   }
 
+  function dropoutUsageAllowed(purpose) {
+    var p = (purpose !== null && purpose !== undefined) ? String(purpose).trim().toLowerCase() : '';
+    if (p === 'coaching') {
+      return {
+        allowed: true,
+        rule: 'D020-COACHING-ONLY',
+        reason: '符合 D020 規範：流失風險分數僅用於理財馬拉松陪跑協助（提醒、調降月目標、推薦學習模組）'
+      };
+    }
+    return {
+      allowed: false,
+      rule: 'D020-COACHING-ONLY',
+      reason: '違反 D020 規範：流失風險分數僅限用於陪跑（coaching），禁止用於「' + (p || 'unknown') + '」等行銷、商品推薦或授信用途'
+    };
+  }
+
+  function ruleDropoutScore(features) {
+    features = features || {};
+    var score = 0.10;
+
+    var logDaysM2 = Number(features.log_days_m2 || 0);
+    if (logDaysM2 < 3) {
+      score += 0.30;
+    } else if (logDaysM2 < 6) {
+      score += 0.22;
+    } else if (logDaysM2 < 10) {
+      score += 0.10;
+    }
+
+    var daysSinceLast = (features.days_since_last_log !== null && features.days_since_last_log !== undefined)
+      ? Number(features.days_since_last_log)
+      : 60;
+    if (daysSinceLast > 21) {
+      score += 0.25;
+    } else if (daysSinceLast > 14) {
+      score += 0.18;
+    } else if (daysSinceLast > 7) {
+      score += 0.08;
+    }
+
+    var saveSlope = Number(features.save_slope || 0.0);
+    if (saveSlope < -0.4) {
+      score += 0.14;
+    } else if (saveSlope < -0.15) {
+      score += 0.07;
+    }
+
+    var hitM2 = parseInt(features.hit_m2 || 0, 10);
+    var hitM1 = parseInt(features.hit_m1 || 0, 10);
+    if (hitM2 === 0) score += 0.08;
+    if (hitM1 === 0) score += 0.04;
+
+    var mainDone = parseInt(features.main_modules_done || 0, 10);
+    if (mainDone === 0) score += 0.06;
+
+    var hasBudget = parseInt(features.has_budget || 0, 10);
+    if (hasBudget === 0) score += 0.03;
+
+    return Math.max(0.0, Math.min(1.0, score));
+  }
+
   return {
     ISLANDS: ISLANDS,
     getM06Segment: getM06Segment,
@@ -310,6 +371,10 @@
     allowed: allowed,
     isKnowledgeEnough: isKnowledgeEnough,
     rulePredictIntentScore: rulePredictIntentScore,
-    rulePredictEduScore: rulePredictEduScore
+    rulePredictEduScore: rulePredictEduScore,
+    dropoutUsageAllowed: dropoutUsageAllowed,
+    dropout_usage_allowed: dropoutUsageAllowed,
+    ruleDropoutScore: ruleDropoutScore,
+    rule_dropout_score: ruleDropoutScore
   };
 }));

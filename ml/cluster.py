@@ -1,10 +1,9 @@
 """
-ml/cluster.py: Unsupervised customer clustering.
-Supports both:
-1. 'activity' clustering: captures overall engagement level, badges, and tenure.
-2. 'interest' clustering: captures 8-island organic visit proportion structure + knowledge,
-   benchmarked against ground truth latent dominant interest (ARI).
-Explains clusters into human-readable rules using DecisionTreeClassifier.
+ml/cluster.py: Unsupervised runner clustering for Financial Marathon.
+Clusters runners on their 12-month temporal trajectories of log_days and save_ratio
+using KMeans (k selected by silhouette over k=2..6), automatically names clusters by
+centroid trajectory shape (WITHOUT looking at ground-truth archetype), extracts
+human-readable Chinese decision-tree rules, and reports ARI vs archetype.
 """
 
 import os
@@ -13,241 +12,305 @@ import argparse
 import numpy as np
 import pandas as pd
 from sklearn.cluster import KMeans
-from sklearn.mixture import GaussianMixture
-from sklearn.metrics import silhouette_score, davies_bouldin_score, adjusted_rand_score
-from sklearn.tree import DecisionTreeClassifier, export_text
+from sklearn.metrics import silhouette_score, adjusted_rand_score
 from sklearn.preprocessing import StandardScaler
-from sklearn.impute import SimpleImputer
+from sklearn.tree import DecisionTreeClassifier, export_text
 
-from rules import get_m06_segment, ISLANDS
+CLUSTER_META = {
+    "stable": {"name": "穩定型"},
+    "sprint_stall": {"name": "衝刺後停滯"},
+    "catch_up": {"name": "落後追趕"},
+}
 
-def prepare_activity_features(df):
+
+def build_trajectory_matrix(monthly_df, uids, months=12):
     """
-    Select and normalize engagement features across the 8 islands for activity clustering.
+    Build per-runner temporal-shape feature matrix from monthly log_days and save_ratio:
+    combines early/mid/late period averages and early-to-late slopes so KMeans captures
+    the full 12-month trajectory shape (stable vs sprint_stall vs catch_up) rather than
+    only binary active vs inactive status.
     """
-    feature_cols = []
-    feature_cols += [f"{isl}_env_level" for isl in ISLANDS]
-    feature_cols += [f"{isl}_visit_organic_30d" for isl in ISLANDS]
-    feature_cols += ["active_days_30d", "days_since_onboard", "badges_count"]
+    piv_log = (
+        monthly_df.pivot(index="uid", columns="month", values="log_days")
+        .reindex(index=uids, columns=range(1, months + 1), fill_value=0)
+        .fillna(0.0)
+    )
+    piv_sr = (
+        monthly_df.pivot(index="uid", columns="month", values="save_ratio")
+        .reindex(index=uids, columns=range(1, months + 1), fill_value=0.0)
+        .fillna(0.0)
+    )
+    log_mat = piv_log.to_numpy(dtype=float)
+    sr_mat = piv_sr.to_numpy(dtype=float)
 
-    X_raw = df[feature_cols].copy()
-    imputer = SimpleImputer(strategy="median")
-    scaler = StandardScaler()
+    # Temporal shape representation: early (m1-2), late (m4-12), and trajectory slopes
+    early_log = log_mat[:, 0:2].mean(axis=1)
+    late_log = log_mat[:, 3:12].mean(axis=1)
+    log_slope = late_log - early_log
 
-    X_imp = imputer.fit_transform(X_raw)
-    X_scaled = scaler.fit_transform(X_imp)
+    early_sr = sr_mat[:, 0:2].mean(axis=1)
+    late_sr = sr_mat[:, 3:12].mean(axis=1)
+    sr_slope = late_sr - early_sr
 
-    return X_scaled, feature_cols, scaler, imputer
+    X_shape = np.column_stack([
+        early_log, late_log, log_slope,
+        early_sr, late_sr, sr_slope,
+    ])
+    return X_shape, log_mat, sr_mat
 
-def prepare_interest_features(df):
+
+def _build_tree_summary_features(log_mat, sr_mat):
     """
-    Select and normalize 8-island visit proportion structure + knowledge levels.
-    Organic visit counts are row-normalized so each row sums to 1.0.
+    Construct interpretable temporal-shape summary features for shallow decision tree rules.
     """
-    feature_cols = []
-    # 1. 8-island visit proportions
-    visit_cols = [f"{isl}_visit_organic_30d" for isl in ISLANDS]
-    visits_mat = df[visit_cols].values.astype(float)
-    row_sums = visits_mat.sum(axis=1, keepdims=True)
-    # If no visits, uniform 1/8
-    uniform_prob = 1.0 / len(ISLANDS)
-    prop_mat = np.where(row_sums > 0, visits_mat / np.maximum(row_sums, 1e-6), uniform_prob)
+    early_log = log_mat[:, 0:2].mean(axis=1)
+    mid_log = log_mat[:, 2:6].mean(axis=1)
+    late_log = log_mat[:, 6:12].mean(axis=1)
+    early_sr = sr_mat[:, 0:2].mean(axis=1)
+    late_sr = sr_mat[:, 6:12].mean(axis=1)
+    sr_delta = late_sr - early_sr
 
-    prop_col_names = [f"prop_visit_{isl}" for isl in ISLANDS]
-    df_props = pd.DataFrame(prop_mat, columns=prop_col_names, index=df.index)
+    feat_names = [
+        "前2月平均記帳天數",
+        "第3至6月平均記帳天數",
+        "第7至12月平均記帳天數",
+        "前2月平均儲蓄達成率",
+        "第7至12月平均儲蓄達成率",
+        "儲蓄達成率變化（後期減前期）",
+    ]
+    X_sum = np.column_stack([early_log, mid_log, late_log, early_sr, late_sr, sr_delta])
+    return X_sum, feat_names
 
-    # 2. 8-island knowledge levels
-    know_cols = [f"{isl}_env_level" for isl in ISLANDS]
-    df_know = df[know_cols].copy()
 
-    X_raw = pd.concat([df_props, df_know], axis=1)
-    feature_cols = prop_col_names + know_cols
-
-    imputer = SimpleImputer(strategy="median")
-    scaler = StandardScaler()
-
-    X_imp = imputer.fit_transform(X_raw)
-    X_scaled = scaler.fit_transform(X_imp)
-
-    return X_scaled, feature_cols, scaler, imputer
-
-def evaluate_k_selection(X, k_range=range(2, 11), seed=42, n_bootstrap=5):
+def _extract_cluster_rule_text(dt, feat_names, target_class_idx):
     """
-    Evaluate K-Means for k in k_range using:
-    - Silhouette Score (higher is better)
-    - Davies-Bouldin Index (lower is better)
-    - Bootstrap Stability (mean pairwise ARI across bootstrap resamples)
+    Extract the highest-support root-to-leaf path predicting target_class_idx,
+    simplifying redundant bounds on the same feature, and format as Traditional Chinese.
     """
-    results = []
-    n_samples = X.shape[0]
+    tree = dt.tree_
+    classes = list(dt.classes_)
+    if target_class_idx not in classes:
+        return "無明顯單一規則"
+    cls_pos = classes.index(target_class_idx)
 
-    # Subsample if dataset is large to maintain speed
-    if n_samples > 5000:
-        rng_sub = np.random.default_rng(seed)
-        sub_idx = rng_sub.choice(n_samples, size=5000, replace=False)
-        X_eval = X[sub_idx]
-    else:
-        X_eval = X
+    best_path = None
+    best_support = -1.0
 
-    n_eval_samples = X_eval.shape[0]
+    def dfs(node_id, conditions):
+        nonlocal best_path, best_support
+        if tree.feature[node_id] == -2:  # leaf
+            counts = tree.value[node_id][0]
+            pred_pos = int(np.argmax(counts))
+            if pred_pos == cls_pos:
+                support = float(counts[cls_pos])
+                if support > best_support:
+                    best_support = support
+                    best_path = list(conditions)
+            return
+        fname = feat_names[tree.feature[node_id]]
+        thresh = float(tree.threshold[node_id])
+        dfs(tree.children_left[node_id], conditions + [(fname, "<=", thresh)])
+        dfs(tree.children_right[node_id], conditions + [(fname, ">", thresh)])
 
-    for k in k_range:
-        km = KMeans(n_clusters=k, random_state=seed, n_init=5)
-        labels = km.fit_predict(X_eval)
+    dfs(0, [])
+    if not best_path:
+        return "依 12 個月記帳天數與儲蓄達成率整體軌跡歸類"
 
-        sil = float(silhouette_score(X_eval, labels))
-        db = float(davies_bouldin_score(X_eval, labels))
+    # Merge redundant bounds on the same feature
+    bounds = {}
+    order = []
+    for fname, op, val in best_path:
+        if fname not in bounds:
+            bounds[fname] = {"lo": None, "hi": None}
+            order.append(fname)
+        if op == ">":
+            if bounds[fname]["lo"] is None or val > bounds[fname]["lo"]:
+                bounds[fname]["lo"] = val
+        else:
+            if bounds[fname]["hi"] is None or val < bounds[fname]["hi"]:
+                bounds[fname]["hi"] = val
 
-        # Bootstrap stability
-        rng = np.random.default_rng(seed + k)
-        ari_scores = []
-        for b in range(n_bootstrap):
-            idx1 = rng.choice(n_eval_samples, size=int(0.8 * n_eval_samples), replace=True)
-            idx2 = rng.choice(n_eval_samples, size=int(0.8 * n_eval_samples), replace=True)
-            overlap = np.intersect1d(idx1, idx2)
-            if len(overlap) < 20:
-                continue
-            km1 = KMeans(n_clusters=k, random_state=seed + b, n_init=3).fit(X_eval[idx1])
-            km2 = KMeans(n_clusters=k, random_state=seed + b + 100, n_init=3).fit(X_eval[idx2])
-            l1 = km1.predict(X_eval[overlap])
-            l2 = km2.predict(X_eval[overlap])
-            ari_scores.append(adjusted_rand_score(l1, l2))
+    parts = []
+    for fname in order:
+        unit = " 天" if "天數" in fname else ""
+        lo = bounds[fname]["lo"]
+        hi = bounds[fname]["hi"]
+        if lo is not None and hi is not None:
+            parts.append(f"{lo:.2f} < {fname} ≤ {hi:.2f}{unit}")
+        elif lo is not None:
+            parts.append(f"{fname} > {lo:.2f}{unit}")
+        elif hi is not None:
+            parts.append(f"{fname} ≤ {hi:.2f}{unit}")
+    return " 且 ".join(parts)
 
-        stability = float(np.mean(ari_scores)) if ari_scores else 0.0
-        score = sil - 0.2 * db + stability
 
-        results.append({
-            "k": k,
-            "silhouette": round(sil, 4),
-            "davies_bouldin": round(db, 4),
-            "stability": round(stability, 4),
-            "score": round(score, 4)
+def _auto_name_clusters(log_mat, sr_mat, labels, k):
+    """
+    Automatically map numeric cluster ids -> semantic keys ('stable', 'sprint_stall', 'catch_up')
+    purely from centroid trajectory shapes (NEVER inspects ground-truth archetype).
+    """
+    stats = []
+    for cid in range(k):
+        mask = labels == cid
+        mean_log = log_mat[mask].mean(axis=0)
+        mean_sr = sr_mat[mask].mean(axis=0)
+        early_log = float(mean_log[0:2].mean())
+        late_log = float(mean_log[3:12].mean())
+        early_sr = float(mean_sr[0:2].mean())
+        late_sr = float(mean_sr[3:12].mean())
+        stats.append({
+            "cid": cid,
+            "log_drop": early_log - late_log,
+            "late_log": late_log,
+            "early_sr": early_sr,
+            "late_sr": late_sr,
+            "sr_gain": late_sr - early_sr,
         })
 
-    best_result = max(results, key=lambda r: r["score"])
-    best_k = best_result["k"]
+    mapping = {}
+    # 1. Sprint & stall: steepest logging drop from months 1-2 to months 4-12 (lowest late_log / largest log_drop)
+    stall_c = max(stats, key=lambda s: s["log_drop"] - 0.5 * s["late_log"])
+    mapping[stall_c["cid"]] = ("sprint_stall", CLUSTER_META["sprint_stall"]["name"])
 
-    return results, best_k
-
-def run_single_clustering_pipeline(df, prepare_fn, name="activity", seed=42):
-    """
-    Run full clustering analysis for a specified feature preparation scheme.
-    """
-    X, feature_names, scaler, imputer = prepare_fn(df)
-
-    k_evals, selected_k = evaluate_k_selection(X, seed=seed)
-
-    print(f"\n[{name.upper()}] K-Selection Results (Selected k = {selected_k}):")
-    for r in k_evals:
-        print(f"  k={r['k']:2d} | Silhouette: {r['silhouette']:.4f} | Davies-Bouldin: {r['davies_bouldin']:.4f} | Stability: {r['stability']:.4f}")
-
-    # 1. Fit best K-Means
-    km_best = KMeans(n_clusters=selected_k, random_state=seed, n_init=5)
-    km_labels = km_best.fit_predict(X)
-
-    # 2. Fit GMM for comparison (on subsample if large)
-    gmm_sample_size = min(len(X), 5000)
-    gmm_idx = np.random.default_rng(seed).choice(len(X), size=gmm_sample_size, replace=False)
-    gmm = GaussianMixture(n_components=selected_k, random_state=seed, n_init=3)
-    gmm.fit(X[gmm_idx])
-    gmm_labels_sample = gmm.predict(X[gmm_idx])
-    km_gmm_ari = float(adjusted_rand_score(km_labels[gmm_idx], gmm_labels_sample))
-    gmm_bic = float(gmm.bic(X[gmm_idx]))
-
-    # 3. Decision Tree Explanation (max_depth=3)
-    dt = DecisionTreeClassifier(max_depth=3, random_state=seed)
-    dt.fit(X, km_labels)
-    tree_text = export_text(dt, feature_names=feature_names)
-    dt_acc = float(dt.score(X, km_labels))
-
-    # 4. Compare with Latent Personas & Dominant Latent Interest (ARI)
-    ari_persona = None
-    if "persona" in df.columns:
-        ari_persona = float(adjusted_rand_score(df["persona"], km_labels))
-
-    ari_dominant_interest = None
-    if "dominant_latent_interest" in df.columns:
-        ari_dominant_interest = float(adjusted_rand_score(df["dominant_latent_interest"], km_labels))
+    remaining = [s for s in stats if s["cid"] != stall_c["cid"]]
+    if len(remaining) == 2:
+        # Higher early_sr -> stable; lower early_sr with higher recovery (sr_gain) -> catch_up
+        rem_sorted = sorted(remaining, key=lambda s: s["early_sr"], reverse=True)
+        mapping[rem_sorted[0]["cid"]] = ("stable", CLUSTER_META["stable"]["name"])
+        mapping[rem_sorted[1]["cid"]] = ("catch_up", CLUSTER_META["catch_up"]["name"])
+    elif len(remaining) == 1:
+        mapping[remaining[0]["cid"]] = ("stable", CLUSTER_META["stable"]["name"])
     else:
-        # Check latent_interest_ columns
-        latent_cols = [f"latent_interest_{isl}" for isl in ISLANDS if f"latent_interest_{isl}" in df.columns]
-        if len(latent_cols) == 8:
-            dom_int = [ISLANDS[idx] for idx in np.argmax(df[latent_cols].values, axis=1)]
-            ari_dominant_interest = float(adjusted_rand_score(dom_int, km_labels))
+        # Handle k > 3 gracefully if ever selected
+        rem_sorted = sorted(remaining, key=lambda s: s["early_sr"], reverse=True)
+        mapping[rem_sorted[0]["cid"]] = ("stable", CLUSTER_META["stable"]["name"])
+        mapping[rem_sorted[-1]["cid"]] = ("catch_up", CLUSTER_META["catch_up"]["name"])
+        for idx, extra in enumerate(rem_sorted[1:-1], start=1):
+            mapping[extra["cid"]] = (f"other_{idx}", f"混合型 {idx}")
 
-    # 5. Crosstab with M06 Segments
-    m06_segments = [get_m06_segment(row)[0] for row in df.to_dict(orient="records")]
-    crosstab_df = pd.crosstab(
-        pd.Series(km_labels, name=f"Cluster_k{selected_k}"),
-        pd.Series(m06_segments, name="M06_Rule_Segment")
+    return mapping
+
+
+def run_clustering(data_dir="ml/data", seed=42, k_min=2, k_max=6):
+    runners_df = pd.read_parquet(os.path.join(data_dir, "runners.parquet"))
+    monthly_df = pd.read_parquet(os.path.join(data_dir, "monthly.parquet"))
+    snap_df = pd.read_parquet(os.path.join(data_dir, "snapshots.parquet"))
+
+    months = int(monthly_df["month"].max())
+    merged = runners_df[["uid", "archetype"]].merge(
+        snap_df[["uid", "dropout_6m", "split"]], on="uid", how="inner"
     )
+    uids = merged["uid"].to_numpy()
+    train_mask = (merged["split"] == "train").to_numpy()
 
-    # 6. Cluster Centers (unscaled)
-    unscaled_centers = scaler.inverse_transform(km_best.cluster_centers_)
-    centers_dict = {}
-    for c_idx in range(selected_k):
-        centers_dict[f"Cluster_{c_idx}"] = {
-            fname: round(float(val), 3)
-            for fname, val in zip(feature_names, unscaled_centers[c_idx])
-        }
+    X_raw, log_mat, sr_mat = build_trajectory_matrix(monthly_df, uids, months=months)
+    scaler = StandardScaler()
+    X_train = scaler.fit_transform(X_raw[train_mask])
+    X_all = scaler.transform(X_raw)
 
-    output = {
-        "clustering_type": name,
-        "selected_k": selected_k,
-        "k_evaluations": k_evals,
-        "km_gmm_ari": round(km_gmm_ari, 4),
-        "gmm_bic": round(gmm_bic, 2),
+    # Evaluate k in [k_min..k_max] using silhouette on a 5,000-runner subsample of train
+    rng = np.random.default_rng(seed)
+    n_eval = min(5000, len(X_train))
+    eval_idx = rng.choice(len(X_train), size=n_eval, replace=False)
+    X_eval = X_train[eval_idx]
+
+    k_evaluations = []
+    for k in range(k_min, k_max + 1):
+        km = KMeans(n_clusters=k, random_state=seed, n_init=10)
+        lbl = km.fit_predict(X_eval)
+        sil = float(silhouette_score(X_eval, lbl))
+        k_evaluations.append({"k": k, "silhouette": round(sil, 4)})
+
+    best_eval = max(k_evaluations, key=lambda r: r["silhouette"])
+    best_k = int(best_eval["k"])
+    best_sil = float(best_eval["silhouette"])
+
+    # Fit final KMeans on train, predict all
+    km_final = KMeans(n_clusters=best_k, random_state=seed, n_init=10)
+    km_final.fit(X_train)
+    all_labels = km_final.predict(X_all)
+
+    # Auto-name clusters purely from centroid trajectory shapes
+    name_map = _auto_name_clusters(log_mat, sr_mat, all_labels, best_k)
+
+    # Shallow decision tree on interpretable trajectory summary features
+    X_sum, feat_names = _build_tree_summary_features(log_mat, sr_mat)
+    dt = DecisionTreeClassifier(max_depth=3, min_samples_leaf=50, random_state=seed)
+    dt.fit(X_sum[train_mask], all_labels[train_mask])
+    dt_acc = float(dt.score(X_sum[~train_mask], all_labels[~train_mask]))
+    tree_text = export_text(dt, feature_names=feat_names)
+
+    # ARI against latent archetype (diagnostic only, never used for fitting/naming)
+    ari_vs_archetype = float(adjusted_rand_score(merged["archetype"].to_numpy(), all_labels))
+
+    # Build ordered cluster summaries: stable -> sprint_stall -> catch_up
+    key_order = {"stable": 0, "sprint_stall": 1, "catch_up": 2}
+    clusters_out = []
+    dropout_arr = merged["dropout_6m"].to_numpy(dtype=float)
+    n_total = len(all_labels)
+
+    for cid in range(best_k):
+        mask = all_labels == cid
+        key, cname = name_map[cid]
+        rule_text = _extract_cluster_rule_text(dt, feat_names, cid)
+        clusters_out.append({
+            "raw_cid": int(cid),
+            "key": key,
+            "name": cname,
+            "n": int(mask.sum()),
+            "share": round(float(mask.mean()), 4),
+            "dropout_rate": round(float(dropout_arr[mask].mean()), 4),
+            "monthly": {
+                "log_days": [round(float(x), 2) for x in log_mat[mask].mean(axis=0)],
+                "save_ratio": [round(float(x), 4) for x in sr_mat[mask].mean(axis=0)],
+            },
+            "rule_text": rule_text,
+        })
+
+    clusters_out.sort(key=lambda c: key_order.get(c["key"], 99))
+    raw_to_ordered_id = {}
+    for idx, c in enumerate(clusters_out):
+        raw_to_ordered_id[c["raw_cid"]] = idx
+        c["id"] = idx
+        del c["raw_cid"]
+
+    # Map every runner to ordered id, key, name
+    runner_clusters = pd.DataFrame({
+        "uid": uids,
+        "cluster_id": [raw_to_ordered_id[int(l)] for l in all_labels],
+        "cluster_key": [name_map[int(l)][0] for l in all_labels],
+        "cluster_name": [name_map[int(l)][1] for l in all_labels],
+    })
+    runner_clusters.to_parquet(os.path.join(data_dir, "runner_clusters.parquet"), index=False)
+
+    results = {
+        "k": best_k,
+        "silhouette": round(best_sil, 4),
+        "ari_vs_archetype": round(ari_vs_archetype, 4),
+        "dt_fidelity": round(dt_acc, 4),
+        "k_evaluations": k_evaluations,
         "tree_text": tree_text,
-        "tree_surrogate_accuracy": round(dt_acc, 4),
-        "ari_with_latent_persona": round(ari_persona, 4) if ari_persona is not None else None,
-        "ari_with_dominant_latent_interest": round(ari_dominant_interest, 4) if ari_dominant_interest is not None else None,
-        "cluster_centers": centers_dict,
-        "crosstab_m06": crosstab_df.to_dict()
+        "clusters": clusters_out,
     }
+    with open(os.path.join(data_dir, "cluster_results.json"), "w", encoding="utf-8") as f:
+        json.dump(results, f, ensure_ascii=False, indent=2)
 
-    return output, km_labels
+    return results, runner_clusters
 
-def run_clustering(df, seed=42):
-    """
-    Run both activity and interest clusterings strictly on train-set users
-    (deduplicated to 1 latest snapshot per user) to prevent test-set leakage.
-    """
-    from features import split_train_valid_test
-    if "uid" in df.columns and len(df["uid"].unique()) >= 20:
-        train_df, _, _ = split_train_valid_test(df, seed=seed)
-        if "T" in train_df.columns:
-            fit_df = train_df.sort_values("T").drop_duplicates("uid", keep="last").reset_index(drop=True)
-        else:
-            fit_df = train_df.drop_duplicates("uid", keep="last").reset_index(drop=True)
-    else:
-        fit_df = df.reset_index(drop=True)
 
-    print(f"\n--- Running Activity Clustering (train-only deduplicated n={len(fit_df)}) ---")
-    activity_out, act_labels = run_single_clustering_pipeline(fit_df, prepare_activity_features, name="activity", seed=seed)
-
-    print(f"\n--- Running Interest Structure Clustering (train-only deduplicated n={len(fit_df)}) ---")
-    interest_out, int_labels = run_single_clustering_pipeline(fit_df, prepare_interest_features, name="interest", seed=seed)
-
-    combined_output = {
-        "fit_scope": "train_only_latest_snapshot_per_user",
-        "fit_n_users": int(len(fit_df)),
-        "activity": activity_out,
-        "interest": interest_out
-    }
-    return combined_output, (act_labels, int_labels)
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Clustering pipeline for Shibao Island")
-    parser.add_argument("--data", type=str, default="ml/data/snapshots.parquet")
-    parser.add_argument("--seed", type=int, default=42)
+def main():
+    parser = argparse.ArgumentParser(description="Cluster marathon runners by 12-month trajectory shape.")
+    parser.add_argument("--data-dir", type=str, default="ml/data", help="Data directory")
+    parser.add_argument("--seed", type=int, default=42, help="Random seed")
     args = parser.parse_args()
 
-    if not os.path.exists(args.data):
-        raise FileNotFoundError(f"Snapshots file not found: {args.data}. Run ml/features.py first.")
+    results, _ = run_clustering(data_dir=args.data_dir, seed=args.seed)
+    print(f"Clustering complete: k={results['k']} | silhouette={results['silhouette']:.4f} | ARI vs archetype={results['ari_vs_archetype']:.4f} | DT fidelity={results['dt_fidelity']:.4f}")
+    for r in results["k_evaluations"]:
+        print(f"  k={r['k']} -> silhouette={r['silhouette']:.4f}")
+    for c in results["clusters"]:
+        print(f"  [{c['id']}] {c['name']} ({c['key']}): share={c['share']:.2%}, dropout_6m={c['dropout_rate']:.2%} | rule: {c['rule_text']}")
 
-    df = pd.read_parquet(args.data)
-    results, _ = run_clustering(df, seed=args.seed)
 
-    print("\n--- Summary of Clustering Results ---")
-    print(f"Activity k={results['activity']['selected_k']} | Tree Acc: {results['activity']['tree_surrogate_accuracy']:.2%}")
-    print(f"Interest k={results['interest']['selected_k']} | Tree Acc: {results['interest']['tree_surrogate_accuracy']:.2%} | ARI with Latent Interest: {results['interest']['ari_with_dominant_latent_interest']}")
+if __name__ == "__main__":
+    main()

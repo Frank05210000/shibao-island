@@ -79,6 +79,9 @@
   const DEFAULT_QUEST_SCENARIO = 'wealth';
   const defaultQuest = () => ({ scenario: DEFAULT_QUEST_SCENARIO, source: 'default', since: null, modules: {} });
 
+  // 記帳：entries 為逐筆收支，budgets 為各支出分類的月預算（唯一寫入者為下方 SB.addLedgerEntry 等）
+  const defaultLedger = () => ({ entries: [], budgets: {}, lastRewardDay: null });
+
   const fresh = () => ({
     v: 2,
     uid: genUid(),
@@ -93,6 +96,7 @@
     uniCourses: {},
     planner: defaultPlanner(),
     quest: defaultQuest(),
+    ledger: defaultLedger(),
     events: [],
     session: { source: 'unknown', ref: null },
   });
@@ -120,6 +124,19 @@
       modules: (sq.modules && typeof sq.modules === 'object') ? Object.assign({}, sq.modules) : {},
     });
     if (!res.quest.scenario) { res.quest.scenario = DEFAULT_QUEST_SCENARIO; res.quest.source = 'default'; }
+    const sl = (s && s.ledger && typeof s.ledger === 'object') ? s.ledger : {};
+    res.ledger = Object.assign(defaultLedger(), sl, {
+      entries: Array.isArray(sl.entries) ? sl.entries.slice() : [],
+      budgets: Object.assign({}, sl.budgets || {}),
+    });
+    // 舊版規劃卡只存一組收入／支出：轉成本月各一筆，之後由帳本接手
+    const bk = res.planner.bookkeeping || {};
+    if (!s.ledger && (Number(bk.income) > 0 || Number(bk.expense) > 0)) {
+      const d = new Date();
+      const day = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-01';
+      if (Number(bk.income) > 0) res.ledger.entries.push({ id: 'mig-in', type: 'income', amount: Math.round(Number(bk.income)), cat: 'salary', pay: 'other', date: day, note: '舊版記帳卡轉入', t: Date.now() });
+      if (Number(bk.expense) > 0) res.ledger.entries.push({ id: 'mig-out', type: 'expense', amount: Math.round(Number(bk.expense)), cat: 'other', pay: 'other', date: day, note: bk.note || '舊版記帳卡轉入', t: Date.now() });
+    }
     res.route = Array.isArray(s.route) && s.route.length ? [...new Set([...s.route, ...ISLAND_IDS])] : ISLAND_IDS.slice();
     return res;
   }
@@ -376,7 +393,7 @@
     if (after > before) {
       log(key, id, `${nm}・${MS_TEXT[key] || key}`);
       SB.save();
-      SB.addCoins(20, `${nm}環境 Lv${after}`);
+      SB.addCoins(20, `${nm}學習里程碑`);
       if (after === 3) { SB.giveBadge('builder'); if (id === 'payment') SB.giveBadge('fraud-buster'); }
     } else SB.save();
     // badges by totals
@@ -448,6 +465,73 @@
     }
     SB.emit('quest', { type: 'step', scenario: scenarioId, island: islandId, step, done: !!m.done, justDone });
     return m;
+  };
+
+  /* ---------------- 記帳（唯一寫入 SB.state.ledger 的地方；查詢用 js/ledger/ledger.js 的 SB.ledger） ---------------- */
+  const LEDGER_MAX = 5000;
+  const isDate = (d) => /^\d{4}-\d{2}-\d{2}$/.test(String(d || ''));
+  const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  function ensureLedger() {
+    if (!SB.state.ledger || typeof SB.state.ledger !== 'object') SB.state.ledger = defaultLedger();
+    return SB.state.ledger;
+  }
+  /** e: { type:'expense'|'income', amount, cat, pay, date:'YYYY-MM-DD', note }。opts.silent：示範資料批次寫入，不發獎勵 */
+  SB.addLedgerEntry = function (e, opts) {
+    opts = opts || {};
+    const amount = Math.round(Number(e && e.amount));
+    if (!(amount > 0) || amount > 100000000) return null;
+    const L = ensureLedger();
+    const entry = {
+      id: e.id || ('l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)),
+      type: e.type === 'income' ? 'income' : 'expense',
+      amount,
+      cat: String(e.cat || (e.type === 'income' ? 'other_in' : 'other')),
+      pay: ['cash', 'card', 'other'].includes(e.pay) ? e.pay : 'cash',
+      date: isDate(e.date) ? e.date : todayStr(),
+      note: String(e.note || '').slice(0, 60),
+      t: e.t || Date.now(),
+    };
+    const first = L.entries.length === 0;
+    L.entries.push(entry);
+    if (L.entries.length > LEDGER_MAX) L.entries.splice(0, L.entries.length - LEDGER_MAX);
+    if (!opts.silent) {
+      if (first) log('ledger', 'savings', '記下第一筆帳');
+      const day = todayStr();
+      SB.save();
+      if (entry.date === day && L.lastRewardDay !== day) {
+        L.lastRewardDay = day;
+        SB.save();
+        setTimeout(() => SB.addCoins(5, '今日記帳'), 300);
+      }
+      SB.emit('ledger', { type: 'add', entry });
+    }
+    return entry;
+  };
+  /** 批次寫入（示範帳號用），只存一次、發一次事件 */
+  SB.replaceLedger = function (entries, budgets) {
+    const L = ensureLedger();
+    L.entries = [];
+    L.budgets = Object.assign({}, budgets || {});
+    L.lastRewardDay = null;
+    (entries || []).forEach((e) => SB.addLedgerEntry(e, { silent: true }));
+    SB.save();
+    SB.emit('ledger', { type: 'replace' });
+  };
+  SB.removeLedgerEntry = function (id) {
+    const L = ensureLedger();
+    const i = L.entries.findIndex((e) => e.id === id);
+    if (i < 0) return false;
+    const [entry] = L.entries.splice(i, 1);
+    SB.save();
+    SB.emit('ledger', { type: 'remove', entry });
+    return true;
+  };
+  SB.setLedgerBudget = function (cat, amount) {
+    const L = ensureLedger();
+    const n = Math.round(Number(amount));
+    if (n > 0) L.budgets[cat] = n; else delete L.budgets[cat];
+    SB.save();
+    SB.emit('ledger', { type: 'budget', cat, amount: n > 0 ? n : 0 });
   };
 
   SB.setConsent = function ({ data, marketing } = {}) {

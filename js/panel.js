@@ -24,18 +24,6 @@ span.pn-art{font-size:76px}
 .pn-service.active{color:white;background:#207458}
 .pn-name{margin:0;white-space:nowrap;font:700 24px/1.55 var(--round);letter-spacing:.01em;color:var(--ink,#333);text-shadow:none}
 
-/* dual axis progress */
-.pn-dual{margin:4px 0 12px;padding:16px;display:flex;flex-direction:column;gap:12px;background:var(--card,#fff);border:none;border-radius:var(--r-card,28px);box-shadow:var(--shadow-float,0 4px 20px rgba(0,0,0,.08))}
-.pn-dual-row{display:flex;flex-direction:column;gap:6px}
-.pn-dual-h{display:flex;align-items:center;justify-content:space-between;font:600 14px var(--round);color:var(--ink,#333)}
-.pn-dual-h .tag{display:inline-flex;align-items:center;gap:4px}
-.pn-dual-h .lv{font:700 12px var(--num);background:var(--pill,#ECECEC);border:none;border-radius:var(--r-pill,999px);padding:2px 9px;color:var(--ink-2,#666)}
-.pn-dual-h .lv.full{background:var(--p-mint,#DCF1F0);color:#1F7A6F}
-.pn-dual-bar{height:8px;border-radius:var(--r-pill,999px);background:var(--pill,#ECECEC);border:none;overflow:hidden}
-.pn-dual-bar i{display:block;height:100%;border-radius:var(--r-pill,999px);transition:width .5s cubic-bezier(.34,1.3,.64,1)}
-.pn-dual-bar.hold i{background:var(--chb-yellow,#FFC72C)}
-.pn-dual-bar.env i{background:var(--chb-red,#D9322B)}
-
 /* quest card */
 .pn-quest{margin:0 0 12px;padding:16px;background:var(--card,#fff);border:1.5px solid var(--border-1,#E3E8EF);border-radius:var(--r-card,28px);box-shadow:var(--shadow-float,0 4px 20px rgba(0,0,0,.08));display:flex;flex-direction:column;gap:10px}
 .pn-q-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -56,8 +44,8 @@ span.pn-art{font-size:76px}
 
 /* conditions section */
 .pn-cond-sec{margin:12px 0 6px}
-.pn-cond-gh,.pn-dual-h,.pn-sec{flex-wrap:wrap;row-gap:6px}
-.pn-cond-gh .cnt,.pn-dual-h .lv,.pn-sec small{white-space:nowrap}
+.pn-cond-gh,.pn-sec{flex-wrap:wrap;row-gap:6px}
+.pn-cond-gh .cnt,.pn-sec small{white-space:nowrap}
 .pn-cond-grid{display:grid;gap:12px}
 .pn-cond-group{position:relative;overflow:hidden;background:var(--p-card-bg,var(--card,#fff));border:none;border-radius:var(--r-card,28px);padding:18px;box-shadow:var(--shadow-float,0 4px 20px rgba(0,0,0,.08))}
 .pn-cond-group::after{content:"";position:absolute;top:0;right:0;width:56px;height:56px;background:var(--p-card-c,var(--p-mint-c,#C6E8E6));border-bottom-left-radius:36px;pointer-events:none;opacity:.7}
@@ -94,6 +82,7 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
   transition:opacity .15s;min-height:72px}
 .pn-act:active{opacity:.85}
 .pn-act-ic{width:46px;height:46px;flex:none;border-radius:14px;border:none;display:grid;place-items:center;font-size:24px}
+.pn-act-ic.pn-game-art{object-fit:cover}
 .pn-act.g .pn-act-ic{background:var(--p-peach,#FDECE5)}.pn-act.q .pn-act-ic{background:var(--p-yellow,#FFF6DA)}.pn-act.t .pn-act-ic{background:var(--p-sky,#E2EEFA)}
 .pn-act-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .pn-act-t b{font:600 15px/1.3 var(--round);color:var(--ink,#333)}
@@ -127,30 +116,6 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
 
   function stars(n) {
     return h('span', { class: 'pn-stars', 'aria-label': `最佳 ${n} 星` }, [1, 2, 3].map((i) => h('span', { class: i <= n ? 'on' : '' }, '★')));
-  }
-
-  function dualBarPart(id) {
-    const hl = SB.holdLevel(id);
-    const el = SB.envLevel(id);
-
-    const holdLabels = ['未持有', '初階小屋', '繁榮分行', '總部大樓'];
-    const envLabels = ['素地', '綠地', '庭樹', '花園'];
-
-    return h('div', { class: 'sb-card pn-dual' },
-      // 持有進度
-      h('div', { class: 'pn-dual-row' },
-        h('div', { class: 'pn-dual-h' },
-          h('span', { class: 'tag' }, '🏠 持有等級（建築）'),
-          h('span', { class: 'lv' + (hl === 3 ? ' full' : '') }, `Lv ${hl}/3・${holdLabels[hl] || ''}`)),
-        h('div', { class: 'pn-dual-bar hold', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 3, 'aria-valuenow': hl },
-          h('i', { style: { width: (hl / 3) * 100 + '%' } }))),
-      // 環境進度
-      h('div', { class: 'pn-dual-row' },
-        h('div', { class: 'pn-dual-h' },
-          h('span', { class: 'tag' }, '🌿 環境等級（學習）'),
-          h('span', { class: 'lv' + (el === 3 ? ' full' : '') }, `Lv ${el}/3・${envLabels[el] || ''}`)),
-        h('div', { class: 'pn-dual-bar env', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 3, 'aria-valuenow': el },
-          h('i', { style: { width: (el / 3) * 100 + '%' } }))));
   }
 
   function questPart(id) {
@@ -200,10 +165,9 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
   }
 
   function updateServiceButton(button, id) {
-    const held = SB.isHeld(id);
-    button.classList.toggle('active', held);
-    button.textContent = held ? '經營中！' : '前往服務 ›';
-    button.setAttribute('aria-label', (held ? '經營中，查看' : '前往') + (SB.islandData(id)?.name || id) + '服務');
+    button.classList.remove('active');
+    button.textContent = '前往服務 ›';
+    button.setAttribute('aria-label', '前往' + (SB.islandData(id)?.name || id) + '服務');
   }
 
   function conditionsPart(id, d) {
@@ -259,7 +223,9 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
 
     // 2. 行動條件群
     const gameBtn = h('button', { class: 'pn-act g', onclick: () => { SB.closeSheet(); SB.startGame(gid); } },
-      h('span', { class: 'pn-act-ic' }, '🎮'),
+      gid === 'payment' || gid === 'savings'
+        ? SB.img(`games/${gid}`, '', 'pn-act-ic pn-game-art', '🎮')
+        : h('span', { class: 'pn-act-ic', 'aria-hidden': 'true' }, '🎮'),
       h('span', { class: 'pn-act-t' }, h('b', null, g ? g.title : '情境小遊戲')),
       h('span', { class: 'pn-act-s' },
         !g ? h('span', { class: 'pn-badge wip' }, '🚧 建造中')
@@ -560,10 +526,6 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
         h('div', { class: 'pn-title' }, h('h2', { class: 'pn-name' }, d.name || id), service),
         d.service ? h('p', { class: 'pn-services' }, d.service) : null)));
 
-    // 雙軸進度
-    parts.dual = dualBarPart(id);
-    root.append(parts.dual);
-
     // 本次冒險
     parts.quest = questPart(id);
     root.append(parts.quest);
@@ -574,8 +536,8 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
     parts.read = readPart(id, d);
     root.append(storyboard(id, d.steps), parts.read);
 
-    // 升級條件（知識＋行動）
-    root.append(h('div', { class: 'pn-sec pn-cond-sec' }, '島嶼升級條件', h('span', { class: 'sb-chip' }, `Lv ${SB.envLevel(id)} / 3`), h('small', null, '知識與行動各需一項')));
+    // 學習里程碑（知識＋行動）
+    root.append(h('div', { class: 'pn-sec pn-cond-sec' }, '學習里程碑'));
     parts.conditions = conditionsPart(id, d);
     root.append(parts.conditions);
 
@@ -588,7 +550,6 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
     if (!body || !body.contains(cur.root)) { cur = null; return; }
     const { id, parts, d } = cur;
 
-    const nd = dualBarPart(id); parts.dual.replaceWith(nd); parts.dual = nd;
     if (parts.quest) { const nq = questPart(id); parts.quest.replaceWith(nq); parts.quest = nq; }
     updateServiceButton(parts.service, id);
     const nc = conditionsPart(id, d); parts.conditions.replaceWith(nc); parts.conditions = nc;

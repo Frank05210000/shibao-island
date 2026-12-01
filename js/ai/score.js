@@ -1,7 +1,8 @@
 /**
- * js/ai/score.js: Logistic regression scoring with standard scaler & imputation.
- * Uses assets/ml/model_lr.json parameters.
- * Can be run in Node.js (via require) and in browser (via window.AIScore).
+ * js/ai/score.js: Calibrated Logistic Regression scoring for Financial Marathon
+ * Dropout Prediction. Uses assets/ml/model_lr.json parameters.
+ * Exact parity with ml/train.py score_dropout().
+ * UMD module: works in Node.js (via require) and browser (via window.AIScore).
  */
 
 (function (root, factory) {
@@ -13,97 +14,124 @@
 }(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var ISLANDS = ['savings', 'payment', 'credit', 'invest', 'loan', 'insure', 'fx', 'trust'];
+  var DEFAULT_TIERS = [
+    { tier: 'low', lo: 0.0, hi: 0.20 },
+    { tier: 'mid', lo: 0.20, hi: 0.50 },
+    { tier: 'high', lo: 0.50, hi: 1.0 }
+  ];
 
-  function scoreIsland(user, island, modelData) {
-    user = user || {};
-    if (!modelData) {
-      throw new Error('modelData is required for scoring');
+  function sigmoid(x) {
+    var clamped = Math.max(-30.0, Math.min(30.0, x));
+    return 1.0 / (1.0 + Math.exp(-clamped));
+  }
+
+  /**
+   * Score marathon dropout risk using exported calibrated LR model.
+   * @param {Object} features Output of AIFeatures.dropoutFeatures(...)
+   * @param {Object} model    Parsed assets/ml/model_lr.json
+   * @returns {{ score: number, tier: string, contributions: Array<{feature: string, value: number, contribution: number}> }}
+   */
+  function dropoutScore(features, model) {
+    features = features || {};
+    if (!model || typeof model !== 'object') {
+      throw new Error('model is required for dropoutScore');
     }
-    var islModel = modelData.islands ? modelData.islands[island] : modelData;
-    if (!islModel || !islModel.features || !islModel.coefs) {
-      return {
-        score: 0.05,
-        prob: 0.05,
-        z: -2.944,
-        contributions: [],
-        features: []
-      };
-    }
 
-    var numLen = islModel.scaler_means ? islModel.scaler_means.length : 0;
-    var totalFeats = islModel.features.length;
-    var scaled = new Array(totalFeats);
-    var contributions = new Array(totalFeats);
+    var numericCfg = model.numeric || {};
+    var coefMap = model.coef || {};
+    var featList = Array.isArray(model.features) ? model.features : [];
 
-    // 1. Numerical features: imputer median -> standard scaler
-    for (var i = 0; i < numLen; i++) {
-      var fname = islModel.features[i];
-      var rawVal = user[fname];
-      if (rawVal === null || rawVal === undefined || (typeof rawVal === 'number' && isNaN(rawVal))) {
-        rawVal = islModel.imputer_medians[i];
+    var z = Number(model.intercept || 0.0);
+    var contributions = [];
+
+    for (var i = 0; i < featList.length; i++) {
+      var fname = featList[i];
+      var w = Number(coefMap[fname] || 0.0);
+      var val;
+      var contrib;
+
+      if (Object.prototype.hasOwnProperty.call(numericCfg, fname)) {
+        var cfg = numericCfg[fname];
+        var mean = Number(cfg.mean || 0.0);
+        var std = Number(cfg.std || 1.0) || 1.0;
+        var raw = features[fname];
+        if (raw === null || raw === undefined || (typeof raw === 'number' && isNaN(raw))) {
+          val = mean;
+        } else {
+          val = Number(raw);
+          if (isNaN(val)) val = mean;
+        }
+        var scaled = (val - mean) / std;
+        contrib = scaled * w;
+        z += contrib;
+        contributions.push({
+          feature: fname,
+          value: val,
+          contribution: contrib
+        });
+      } else if (fname.indexOf('scenario_') === 0) {
+        var scVal = fname.slice('scenario_'.length);
+        var ind = (String(features.scenario || '') === scVal) ? 1.0 : 0.0;
+        contrib = ind * w;
+        z += contrib;
+        contributions.push({
+          feature: fname,
+          value: ind,
+          contribution: contrib
+        });
       } else {
-        rawVal = Number(rawVal);
+        val = Number(features[fname] || 0.0);
+        if (isNaN(val)) val = 0.0;
+        contrib = val * w;
+        z += contrib;
+        contributions.push({
+          feature: fname,
+          value: val,
+          contribution: contrib
+        });
       }
-      var mean = islModel.scaler_means[i];
-      var scale = islModel.scaler_scales[i] || 1.0;
-      scaled[i] = (rawVal - mean) / scale;
     }
 
-    // 2. Categorical one-hot features (with most_frequent fallback matching Python SimpleImputer)
-    var catDefaults = islModel.cat_defaults || {};
-    var effPersona = (user.persona !== null && user.persona !== undefined && user.persona !== '') ? user.persona : catDefaults.persona;
-    var effGoal = (user.goal !== null && user.goal !== undefined && user.goal !== '') ? user.goal : catDefaults.goal;
-    for (var c = numLen; c < totalFeats; c++) {
-      var cfname = islModel.features[c];
-      if (cfname.indexOf('persona_') === 0) {
-        var pKey = cfname.substring(8);
-        scaled[c] = (effPersona === pKey) ? 1.0 : 0.0;
-      } else if (cfname.indexOf('goal_') === 0) {
-        var gKey = cfname.substring(5);
-        scaled[c] = (effGoal === gKey) ? 1.0 : 0.0;
+    var cal = model.calibration || {};
+    var score;
+    if (cal.method === 'platt') {
+      var zCal = Number(cal.a !== undefined ? cal.a : 1.0) * z + Number(cal.b || 0.0);
+      score = sigmoid(zCal);
+    } else {
+      score = sigmoid(z);
+    }
+
+    var tiers = (Array.isArray(model.tiers) && model.tiers.length > 0) ? model.tiers : DEFAULT_TIERS;
+    var assignedTier = tiers[tiers.length - 1].tier;
+    for (var tIdx = 0; tIdx < tiers.length; tIdx++) {
+      var t = tiers[tIdx];
+      var lo = Number(t.lo);
+      var hi = Number(t.hi);
+      if (tIdx === tiers.length - 1) {
+        if (score >= lo) {
+          assignedTier = t.tier;
+          break;
+        }
       } else {
-        scaled[c] = user[cfname] ? 1.0 : 0.0;
+        if (score >= lo && score < hi) {
+          assignedTier = t.tier;
+          break;
+        }
       }
     }
-
-    // 3. Dot product with linear coefficients + intercept
-    var z = islModel.intercept;
-    for (var j = 0; j < totalFeats; j++) {
-      var contrib = scaled[j] * islModel.coefs[j];
-      contributions[j] = contrib;
-      z += contrib;
+    if (score < Number(tiers[0].lo)) {
+      assignedTier = tiers[0].tier;
     }
-
-    // 4. Logistic sigmoid
-    var prob = 1.0 / (1.0 + Math.exp(-z));
 
     return {
-      island: island,
-      island_name: islModel.island_name || island,
-      score: prob,
-      prob: prob,
-      z: z,
-      scaled: scaled,
-      contributions: contributions,
-      features: islModel.features,
-      threshold: islModel.threshold || 0.5,
-      is_education_label: Boolean(islModel.is_education_label)
+      score: score,
+      tier: assignedTier,
+      contributions: contributions
     };
   }
 
-  function scoreAllIslands(user, modelData) {
-    var results = {};
-    for (var i = 0; i < ISLANDS.length; i++) {
-      var isl = ISLANDS[i];
-      results[isl] = scoreIsland(user, isl, modelData);
-    }
-    return results;
-  }
-
   return {
-    ISLANDS: ISLANDS,
-    scoreIsland: scoreIsland,
-    scoreAllIslands: scoreAllIslands
+    dropoutScore: dropoutScore,
+    dropout_score: dropoutScore
   };
 }));
