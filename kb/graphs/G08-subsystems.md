@@ -28,7 +28,7 @@ flowchart TB
     S6["S6 示範與銀行端<br/><small>demo.js、ai/*.js</small>"]
   end
 
-  subgraph CORE["S0 平台核心 <small>core.js・app.js・app.css</small>"]
+  subgraph CORE["S0 平台核心 <small>core.js・app.js・bank.js・marathon.js・app.css</small>"]
     direction LR
     ST[("狀態<br/>SB.state")]
     RULE["規則<br/>升級・幣・徽章・難度"]
@@ -86,7 +86,6 @@ flowchart LR
   subgraph EMIT["發出者"]
     direction TB
     e_app["S0 app.js"]
-    e_bank["S0 bank.js"]
     e_core["S0 core.js"]
     e_demo["S6 demo.js"]
     e_home_hub["S4 home-hub.js"]
@@ -114,7 +113,6 @@ flowchart LR
     l_panel["S2 panel.js"]
   end
   e_app --> ev_nav
-  e_bank --> ev_nav
   e_core --> ev_badge & ev_coins & ev_consent & ev_holding & ev_profile & ev_progress & ev_reset & ev_track
   e_demo --> ev_account & ev_coins & ev_holding & ev_profile & ev_progress
   e_home_hub --> ev_nav
