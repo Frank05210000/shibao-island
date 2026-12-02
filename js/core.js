@@ -99,7 +99,7 @@
     ledger: defaultLedger(),
     events: [],
     session: { source: 'unknown', ref: null },
-    // 優惠活動「發薪日儲蓄馬拉松」：首次參加送 300 Point（與問卷是否填寫無關）
+    // 優惠活動「發薪日儲蓄馬拉松」：參加送 100 點、連續 6 站再送 200 點（與問卷是否填寫無關）
     campaign: { joined: false, joinedAt: null, points: 0, rewarded: false },
     // 首次參加時的跑者檔案問卷（每題皆可略過；null 表示整份略過）
     runner: null,
@@ -116,7 +116,7 @@
     res.uniCourses = s.uniCourses || {};
     // 舊版已完成入島問卷（或示範帳號）視為已參加活動
     res.campaign = Object.assign({ joined: false, joinedAt: null, points: 0, rewarded: false },
-      s.campaign || (s.onboarded ? { joined: true, rewarded: true, points: 300 } : {}));
+      s.campaign || (s.onboarded ? { joined: true, rewarded: true, points: 100 } : {}));
     res.runner = (s.runner && typeof s.runner === 'object') ? s.runner : null;
     const dp = defaultPlanner();
     const sp = (s && s.planner && typeof s.planner === 'object') ? s.planner : {};
@@ -169,8 +169,20 @@
     SB.state.route = Array.isArray(route) && route.length ? [...new Set([...route, ...ISLAND_IDS])] : ISLAND_IDS.slice();
     SB.save();
   };
-  /* 優惠活動：參加馬拉松（首次參加入帳 300 Point，只發一次） */
-  SB.CAMPAIGN_POINTS = 300;
+  /* 優惠活動：參加馬拉松（首次參加入帳 100 點，只發一次；連續 6 站再入帳 200 點，也只發一次） */
+  SB.CAMPAIGN_POINTS = 100;
+  SB.CAMPAIGN_BONUS = 200;
+  SB.CAMPAIGN_BONUS_STATIONS = 6;
+  SB.grantCampaignBonus = () => {
+    const c = SB.state.campaign;
+    if (!c || !c.joined || c.bonus) return false;
+    c.bonus = true;
+    c.points = (c.points || 0) + SB.CAMPAIGN_BONUS;
+    SB.save();
+    SB.track('onboard', null, SB.CAMPAIGN_BONUS, { meta: { via: 'campaign-6-stations' } });
+    SB.emit('campaign', c);
+    return true;
+  };
   SB.joinCampaign = () => {
     const c = SB.state.campaign = Object.assign({ joined: false, joinedAt: null, points: 0, rewarded: false }, SB.state.campaign || {});
     const first = !c.rewarded;

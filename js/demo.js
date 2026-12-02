@@ -353,7 +353,7 @@
     }
     clone.ledger = buildDemoLedger(accId);
     ensureDemoMarathonPlan(accId);
-    if (!clone.campaign) clone.campaign = { joined: true, joinedAt: Date.now(), points: 300, rewarded: true };
+    if (!clone.campaign) clone.campaign = { joined: true, joinedAt: Date.now(), points: 100, rewarded: true };  // 參加送 100；滿 6 站時主頁會自動補發 200
     SB.replaceState(clone);
     SB.emit('account', { id: accId });
     SB.emit('campaign', SB.state.campaign);

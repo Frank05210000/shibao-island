@@ -3740,6 +3740,7 @@
   }
 
   let initialized = false;
+  let renderedJoined = null; // 活動頁上次渲染時的參加狀態，變了才重繪
   let storyObserver = null;
   let currentStoryId = null;
 
@@ -4002,32 +4003,36 @@
   function render() {
     const el = document.getElementById('bk-marathon');
     if (!el) return;
+    // 唯一的活動頁（優惠 › 發薪日儲蓄馬拉松）：未參加 → 參加流程；已參加 → 進入我的馬拉松
+    const isIn = !!(SB.state && SB.state.campaign && SB.state.campaign.joined);
+    renderedJoined = isIn;
+    const ctaText = isIn ? '進入我的馬拉松' : '立即參加・先領 100 點';
     el.innerHTML = `
       <div class="mr-main" id="mr-main">
-      <section class="mr-hero" aria-label="彰銀理財馬拉松">
+      <section class="mr-hero" aria-label="發薪日儲蓄馬拉松">
         <div class="mr-topbar">
           <button class="mr-back-btn" id="mr-back-btn" type="button" aria-label="返回探索優惠">
             <span>‹</span><span>返回</span>
           </button>
-          <span class="mr-tag">彰銀青年理財計畫</span>
+          <span class="mr-tag">${isIn ? '✅ 你已參加' : '彰銀薪轉戶專屬'}</span>
         </div>
 
         <header class="mr-header">
-          <h1 class="mr-title">彰銀理財馬拉松</h1>
-          <p class="mr-sub">無論你是學生、上班族或現場夥伴，和 AI 一起跑出屬於你的開源節流路線</p>
+          <h1 class="mr-title">發薪日儲蓄馬拉松</h1>
+          <p class="mr-sub">薪水入帳那天，先替未來的自己存一站。打工族、上班族都能跑</p>
         </header>
 
         <div class="mr-center-cta">
           <div class="mr-promo-card" role="note" aria-label="活動獎勵說明">
-            <span class="mr-promo-badge">🎁 限時加碼・名額有限，申請完為止</span>
-            <p class="mr-promo-main">設定規劃並持續半年，即可得到 <strong class="mr-promo-hl">300 點財寶 Point</strong>！</p>
+            <span class="mr-promo-badge">🎁 首次參加・限時加碼</span>
+            <p class="mr-promo-main">參加就送 <strong class="mr-promo-hl">100 點</strong>，連續存滿 6 站再送 <strong class="mr-promo-hl">200 點</strong>財寶 Point！</p>
             <details class="mr-promo-more">
               <summary>點數怎麼領？</summary>
-              <p class="mr-promo-note">※ 完成半年最終目標合計可獲得 300 點財寶 Point。活動期間達成指定指標，即可依月分階段提前領取其中 1/3（共 100 點），完成最終目標後再領取其餘 2/3（200 點）。</p>
+              <p class="mr-promo-note">※ 參加當下入帳 100 點，與是否填寫跑者檔案無關。之後每次發薪、把錢存進目標專戶就算完成一站；連續完成 6 站（約半年）再入帳 200 點。每人限領一次。</p>
             </details>
           </div>
           <button class="mr-oval-btn" id="mr-start-btn" type="button">
-            <span>立即開始規劃</span>
+            <span>${ctaText}</span>
             <span aria-hidden="true">→</span>
           </button>
         </div>
@@ -4040,8 +4045,8 @@
 
       <section class="mr-stories" id="mr-stories-sec" aria-label="情境故事範例">
         <span class="mr-sec-kicker">跑者故事範例</span>
-        <h2 class="mr-sec-h">看看大家怎麼規劃自己的理財路線</h2>
-        <p class="mr-sec-p">路線越長、層層達標，終點能領到的柴寶幣越豐厚；也可以先從短期 10 點路線輕鬆試跑。</p>
+        <h2 class="mr-sec-h">看看大家怎麼把發薪日變成一站</h2>
+        <p class="mr-sec-p">目標不一樣、每站存的金額也不一樣，重點是薪水一入帳就先存。</p>
 
         <div class="mr-story-list">
           ${STORIES.map((st) => `
@@ -4077,10 +4082,10 @@
 
         <div class="mr-foot-cta">
           <button class="mr-oval-btn" id="mr-start-btn-2" type="button">
-            <span>立即開始規劃我的路線</span>
+            <span>${ctaText}</span>
             <span aria-hidden="true">→</span>
           </button>
-          <p class="mr-disclaimer">※ 本活動名額有限，申請完為止；完成半年最終目標合計可獲得 300 點財寶 Point（期間達成指定指標可按月分階段提前領取其中 1/3，完賽後領取其餘 2/3）。本活動為理財規劃與互動體驗，投資路線僅供試算與教育引導，不保證獲利，正式申辦仍須依銀行 KYC 與商品適合度評估辦理。</p>
+          <p class="mr-disclaimer">※ 活動期間 2026/12/01 – 2027/05/31，對象為彰銀 e財寶 會員（以薪轉帳戶為主）。參加即送 100 點，連續完成 6 站再送 200 點，每人限領一次。跑者檔案只用來建議配速與陪跑提醒，不用於行銷，可隨時刪除。本頁為學生競賽概念原型，非彰化銀行官方活動。</p>
         </div>
       </section>
       </div>
@@ -4110,7 +4115,12 @@
     });
 
     const onStart = () => {
-      openPlanner();
+      if (isIn) {
+        if (SB.app && typeof SB.app.goTab === 'function') SB.app.goTab('island');
+        return;
+      }
+      if (SB.campaign && typeof SB.campaign.join === 'function') SB.campaign.join();
+      else openPlanner();
     };
     const start1 = el.querySelector('#mr-start-btn');
     const start2 = el.querySelector('#mr-start-btn-2');
@@ -6932,6 +6942,8 @@
     init();
     const el = document.getElementById('bk-marathon');
     if (el) {
+      const isIn = !!(SB.state && SB.state.campaign && SB.state.campaign.joined);
+      if (isIn !== renderedJoined) render();
       el.hidden = false;
       const main = el.querySelector('#mr-main');
       if (main) main.scrollTop = 0;

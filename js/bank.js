@@ -927,7 +927,7 @@
   const OFFER_SLIDES = [
     {
       id: 'marathon',
-      badge: '🏃 送 300 Point',
+      badge: '🏃 參加送 100 點',
       img: 'shiba-cheer',
       imgMode: 'contain',
       bg: 'linear-gradient(145deg, #FFF3D6 0%, #FFE1A1 100%)',
