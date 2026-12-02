@@ -365,10 +365,69 @@
     SB.toast(`已切換示範帳號為「${acc.name}」（含 6 個月記帳，可到銀行端陪跑平台看流失風險）`, '👤');
   }
 
+  // 展示工具：模擬提醒通知（同一時間只顯示一則，不自動消失，再點一次同一顆就取消）
+  function goHub() {
+    if (SB.app && typeof SB.app.goTab === 'function') SB.app.goTab('island');
+    if (SB.homeHub && typeof SB.homeHub.setMode === 'function') SB.homeHub.setMode('hub');
+  }
+  const REMINDERS = {
+    ledger: () => ({
+      title: '今天記帳了嗎？',
+      body: '花 10 秒記一筆，月底才知道這一站跑得穩不穩。',
+      onTap: () => { goHub(); SB.ledgerUI && SB.ledgerUI.openAdd(); }
+    }),
+    review: () => ({
+      title: '本月消費檢核時間到了',
+      body: '看看這個月錢花去哪，哪一類超出預算。',
+      onTap: () => { goHub(); SB.ledgerUI && SB.ledgerUI.openBook(); }
+    }),
+    learn: () => {
+      const hub = SB.homeHub || {};
+      const topic = typeof hub.learningTopic === 'function' ? hub.learningTopic() : null;
+      return {
+        title: '來學習地圖補一點理財知識',
+        body: topic ? `下一站：「${topic.title}」，30 秒就能開始。` : '學信用卡、學投資，挑一座島開始吧。',
+        onTap: () => {
+          if (SB.app && typeof SB.app.goTab === 'function') SB.app.goTab('island');
+          if (typeof hub.openLearningMap === 'function') hub.openLearningMap(topic);
+        }
+      };
+    }
+  };
+  let activeReminder = null;
+  let closeReminder = null;
+  function syncReminderBtns() {
+    document.querySelectorAll('#pitch-notif-btns [data-notif]').forEach((b) => {
+      b.setAttribute('aria-pressed', b.dataset.notif === activeReminder ? 'true' : 'false');
+    });
+  }
+  function toggleReminder(kind) {
+    if (activeReminder === kind) {
+      if (closeReminder) closeReminder();
+      return;
+    }
+    if (typeof SB.notify !== 'function' || !REMINDERS[kind]) return;
+    const opts = REMINDERS[kind]();
+    let dismiss = null;
+    const onClose = () => {
+      if (closeReminder !== dismiss) return;
+      activeReminder = null;
+      closeReminder = null;
+      syncReminderBtns();
+    };
+    dismiss = SB.notify(Object.assign({}, opts, { duration: 0, onClose }));
+    activeReminder = kind;
+    closeReminder = dismiss;
+    syncReminderBtns();
+  }
+
   // Bind pitch buttons on desk
   function bindPitchButtons() {
     const resetBtn = document.getElementById('btn-demo-reset');
     if (resetBtn) resetBtn.addEventListener('click', confirmReset);
+    document.querySelectorAll('#pitch-notif-btns [data-notif]').forEach((b) => {
+      b.addEventListener('click', () => toggleReminder(b.dataset.notif));
+    });
   }
 
   function confirmReset() {

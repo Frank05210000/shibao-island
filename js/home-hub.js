@@ -519,11 +519,6 @@
   }
 
 
-  function goToIsland(id) {
-    SB.homeHub.setMode('world');
-    setTimeout(() => SB.map && SB.map.focus && SB.map.focus(id), 250);
-  }
-
   // 發薪日：原型固定每月 5 日（與提案一致）
   const PAYDAY = 5;
   function daysToPayday(now) {
@@ -534,38 +529,25 @@
     return Math.round((next - today) / 86400000);
   }
 
-  // 本站補給：已選情境就跟著下一站走，否則取路線中第一個還沒完成的補給
-  function nextSupply(bundle) {
-    const S = SB.state;
+  // 學習地圖：有這次的學習主題（目前航線的下一站課程）就顯示主題，點了先進地圖、飛到那座島，再開課；
+  // 沒有主題就寫「理財知識補給站」，點了只進地圖
+  function learningTopic() {
     const QS = SB.quest;
     const sc = QS && QS.scenario && QS.scenario();
-    if (sc) {
-      const next = QS.next();
-      if (next && next !== 'goal') {
-        const d = SB.islandData(next);
-        const mod = QS.module(next);
-        return {
-          icon: (d && d.icon) || '🥤',
-          title: mod && mod.title ? mod.title : ((d && d.name) || next),
-          go: () => (mod && SB.questPlayer ? SB.questPlayer.open(next) : goToIsland(next)),
-        };
-      }
-    }
-    const done = S.uniCourses || {};
-    const act = bundle.actions.find((x) => !done[x.course]) || bundle.actions[0];
-    return {
-      icon: act.icon,
-      title: act.title,
-      go: () => {
-        if (act.kind === 'marathon-student' && SB.marathon && typeof SB.marathon.openStudentPlan === 'function') {
-          SB.marathon.open();
-          SB.marathon.openStudentPlan('month1');
-          return;
-        }
-        SB.track('visit', act.island, null, { source: 'marathon_hub' });
-        SB.panel && SB.panel.open(act.island);
-      },
-    };
+    const next = sc && QS.next ? QS.next() : null;
+    if (!next || next === 'goal') return null;
+    const d = SB.islandData(next);
+    const mod = QS.module(next);
+    const title = (mod && mod.title) || (d && d.name);
+    if (!title) return null;
+    return { island: next, title, icon: (d && d.icon) || '🗺️', hasModule: !!mod };
+  }
+
+  function openLearningMap(topic) {
+    SB.homeHub.setMode('world');
+    if (!topic) return;
+    setTimeout(() => SB.map && SB.map.focus && SB.map.focus(topic.island), 250);
+    if (topic.hasModule && SB.questPlayer) setTimeout(() => SB.questPlayer.open(topic.island), 1100);
   }
 
   function lane(done, total) {
@@ -603,7 +585,7 @@
     const S = SB.state;
     const mkt = !!(S.consent && S.consent.marketing);
     const name = (S.profile && S.profile.name) ? S.profile.name : '跑者';
-    const { plan, planId, bundle } = getActivePlan();
+    const { plan, planId } = getActivePlan();
     const saved = SB.ledgerUI && SB.ledgerUI.activePlan ? SB.ledgerUI.activePlan() : null;
     const st = runStatus();
     // 連續完成 6 站：補發 200 點（只發一次）
@@ -667,18 +649,7 @@
             hasPlan ? '跑這一站 →' : '設定我的馬拉松 →')))
     );
 
-    // 3. 本站補給（一張，不是一排課）
-    const sup = nextSupply(bundle);
-    hubEl.append(
-      h('button', { type: 'button', class: 'hb-card hb-tile', onclick: sup.go },
-        h('span', { class: 'hb-tile-ic' }, sup.icon),
-        h('div', { class: 'hb-tile-copy' },
-          h('p', { class: 'hb-eyebrow' }, '本站補給'),
-          h('b', null, sup.title)),
-        h('span', { class: 'hb-tile-arr' }, '›'))
-    );
-
-    // 4. 這一站跑得穩不穩：記帳
+    // 3. 這一站跑得穩不穩：記帳
     if (SB.ledger) {
       const m = SB.ledger.month();
       hubEl.append(
@@ -692,13 +663,14 @@
       );
     }
 
-    // 5. 賽道全景（3D 群島退到第二層）
+    // 4. 學習地圖（主題卡：先進地圖，再進課程）
+    const topic = learningTopic();
     hubEl.append(
-      h('button', { type: 'button', class: 'hb-card hb-tile', onclick: () => SB.homeHub.setMode('world') },
+      h('button', { type: 'button', class: 'hb-card hb-tile', onclick: () => openLearningMap(topic) },
         h('span', { class: 'hb-tile-ic', style: { background: 'var(--p-sky)' } }, '🗺️'),
         h('div', { class: 'hb-tile-copy' },
-          h('p', { class: 'hb-eyebrow', style: { color: 'var(--ink-2)' } }, '賽道全景'),
-          h('b', null, '看 8 個補給站')),
+          h('p', { class: 'hb-eyebrow' }, '學習地圖'),
+          h('b', null, topic ? topic.title : '理財知識補給站')),
         h('span', { class: 'hb-tile-arr' }, '›'))
     );
   }
@@ -735,6 +707,8 @@
 
   SB.homeHub = {
     runStatus,
+    learningTopic,
+    openLearningMap,
     promoCarousel: createPromoCarousel,
     init() {
       injectCSS();

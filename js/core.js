@@ -623,7 +623,9 @@
       body = '',
       app = '彰銀 e財寶',
       icon = 'shiba-head',
-      onTap
+      onTap,
+      onClose,
+      duration = 7000
     } = opts;
     const stageEl = SB.stage();
     if (!stageEl) return () => {};
@@ -666,6 +668,7 @@
       closed = true;
       clearTimeout(timer);
       if (notifDismiss === dismiss) notifDismiss = null;
+      if (typeof onClose === 'function') onClose();
       if (instant) {
         card.remove();
         return;
@@ -721,7 +724,7 @@
 
     wrap.append(card);
     requestAnimationFrame(() => card.classList.add('on'));
-    timer = setTimeout(() => dismiss(), 7000);
+    if (duration > 0) timer = setTimeout(() => dismiss(), duration);
     notifDismiss = dismiss;
     return dismiss;
   };

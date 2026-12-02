@@ -63,6 +63,8 @@ img{display:block;max-width:100%}
 .pitch-demo-title{font-size:15px;font-weight:600;margin:0 0 10px;display:flex;align-items:center;gap:6px;color:var(--ink)}
 .pitch-demo-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .pitch-demo-btns .sb-btn{min-height:44px;padding:6px 4px;font-size:12px;white-space:nowrap}
+.pitch-demo-sub{font-size:12px;font-weight:600;color:var(--ink-2);margin:14px 0 6px}
+.pitch-demo-btns .sb-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
 .pitch-demo-row2 .sb-btn{min-height:44px;padding:6px 8px;font-size:14px;white-space:nowrap}
 
 /* ---------- app regions ---------- */
