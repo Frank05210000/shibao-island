@@ -171,7 +171,7 @@
   /* 優惠頁用的活動卡 */
   function offerCard() {
     const isIn = joined();
-    return h('button', { class: 'ev-card', type: 'button', onclick: openEvent, 'aria-label': '發薪日儲蓄馬拉松活動' },
+    return h('button', { class: 'ev-card', type: 'button', onclick: isIn ? enterRun : openEvent, 'aria-label': '發薪日儲蓄馬拉松活動' },
       h('div', { class: 'ev-card-img', 'aria-hidden': 'true' }),
       h('div', { class: 'ev-card-b' },
         h('span', { class: 'ev-card-tag' + (isIn ? ' ok' : '') }, isIn ? '✅ 已參加' : '首次參加送 300 Point'),

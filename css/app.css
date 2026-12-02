@@ -197,6 +197,21 @@ img{display:block;max-width:100%}
 .sb-toast.out{opacity:0;transform:translateY(-8px);transition:.35s}
 @keyframes sbIn{from{opacity:0;transform:translateY(-14px) scale(.9)}}
 
+/* simulated mobile push notification */
+#sb-notif-wrap{position:absolute;z-index:98;top:calc(var(--status-h) + 6px);left:12px;right:12px;pointer-events:none}
+.sb-notif{pointer-events:auto;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:18px;padding:12px 14px;box-shadow:var(--shadow-float);color:var(--ink);cursor:pointer;touch-action:none;opacity:0;transform:translateY(-110%);transition:transform .28s cubic-bezier(.2,.9,.3,1),opacity .28s ease}
+.sb-notif.on{opacity:1;transform:translateY(0)}
+.sb-notif.out{opacity:0;transform:translateY(-110%)}
+.sb-notif-head{display:flex;align-items:center;gap:6px;margin-bottom:4px;font-size:12px;color:var(--ink-2)}
+.sb-notif-ic{width:20px;height:20px;border-radius:6px;overflow:hidden;background:var(--p-yellow, #FFF6DA);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.sb-notif-ic img,.sb-notif-ic span{width:100%;height:100%;object-fit:contain}
+.sb-notif-app{font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-notif-time{font-size:11px;color:var(--ink-3)}
+.sb-notif-x{width:22px;height:22px;border-radius:50%;border:none;background:rgba(0,0,0,.06);color:var(--ink-2);font-size:14px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;margin-left:2px;flex:none}
+.sb-notif-title{font-size:14px;font-weight:700;line-height:1.35;color:var(--ink);margin-bottom:2px}
+.sb-notif-body{font-size:13px;line-height:1.4;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media (prefers-reduced-motion:reduce){.sb-notif{transition:none;transform:none}.sb-notif.out{display:none}}
+
 /* mascot speech */
 #sb-say{position:absolute;z-index:85;left:16px;right:16px;bottom:calc(var(--tab-h) + 16px);display:flex;align-items:flex-end;gap:10px;
   pointer-events:none;opacity:0;transform:translateY(20px);transition:.3s cubic-bezier(.34,1.56,.64,1)}

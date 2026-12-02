@@ -578,6 +578,26 @@
     return h('div', { class: 'hb-lane', 'aria-hidden': 'true' }, cells);
   }
 
+  function runStatus() {
+    const S = SB.state || {};
+    const joined = !!(S.campaign && S.campaign.joined);
+    let plan = null;
+    try {
+      ({ plan } = getActivePlan());
+    } catch (e) {}
+    const saved = (SB.ledgerUI && typeof SB.ledgerUI.activePlan === 'function')
+      ? SB.ledgerUI.activePlan() : null;
+    const prog = (saved && SB.ledger && typeof SB.ledger.planProgress === 'function')
+      ? SB.ledger.planProgress(saved) : null;
+    const hasPlan = !!(saved || plan);
+    const title = (saved && saved.title) || (plan && plan.title) || '';
+    const total = saved ? Math.max(1, saved.totalMonths || 12) : 0;
+    const done = prog ? Math.min(total, prog.hitMonths) : 0;
+    const perStation = (saved && saved.monthlySavingsTarget) ? saved.monthlySavingsTarget : null;
+    const daysToPay = daysToPayday();
+    return { joined, hasPlan, title, done, total, perStation, daysToPay };
+  }
+
   function render() {
     if (!hubEl) return;
     const S = SB.state;
@@ -585,9 +605,9 @@
     const name = (S.profile && S.profile.name) ? S.profile.name : '跑者';
     const { plan, planId, bundle } = getActivePlan();
     const saved = SB.ledgerUI && SB.ledgerUI.activePlan ? SB.ledgerUI.activePlan() : null;
-    const prog = saved && SB.ledger ? SB.ledger.planProgress(saved) : null;
-    const hasPlan = !!(saved || plan);
-    const dl = daysToPayday();
+    const st = runStatus();
+    const hasPlan = st.hasPlan;
+    const dl = st.daysToPay;
 
     hubEl.innerHTML = '';
 
@@ -613,8 +633,8 @@
     );
 
     // 2. 主角：發薪日儲蓄馬拉松（只用「站數」一種進度）
-    const total = saved ? Math.max(1, saved.totalMonths || 12) : 0;
-    const doneSt = prog ? Math.min(total, prog.hitMonths) : 0;
+    const total = st.total;
+    const doneSt = st.done;
     const startRun = () => {
       if (hasPlan) return openPlanDetail(planId);
       if (SB.marathon && SB.marathon.open) {
@@ -710,6 +730,7 @@
   }
 
   SB.homeHub = {
+    runStatus,
     promoCarousel: createPromoCarousel,
     init() {
       injectCSS();

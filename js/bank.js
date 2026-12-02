@@ -268,6 +268,48 @@
   border-top: 1px solid rgba(0, 0, 0, 0.08);
   margin: 8px 0;
 }
+
+/* 目標專戶列：這是客戶持有的帳戶，不是活動入口，因此沿用帳戶卡視覺而非活動橫幅 */
+.bk-goal-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  background: var(--card, #FFFFFF);
+  border-radius: var(--r-card, 28px);
+  padding: 16px 18px;
+  margin: -8px 0 20px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+  border-left: 4px solid var(--chb-red, #D9322B);
+  cursor: pointer;
+  font-family: inherit;
+  transition: opacity .15s;
+}
+.bk-goal-card:active { opacity: .88; }
+.bk-goal-main { min-width: 0; flex: 1; }
+.bk-goal-kicker {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--chb-red, #D9322B);
+  margin-bottom: 4px;
+}
+.bk-goal-title {
+  font: 700 20px/1.25 var(--num, ui-rounded, sans-serif);
+  color: var(--ink, #333333);
+}
+.bk-goal-sub {
+  font-size: 12px;
+  color: var(--ink-3, #9A9A9A);
+  margin-top: 4px;
+}
+.bk-goal-arr {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ink-3, #9A9A9A);
+  flex: none;
+}
 .bk-card-rec-title {
   font-size: 12px;
   font-weight: 600;
@@ -747,6 +789,25 @@
     const coins = (SB.state && SB.state.coins) != null ? SB.state.coins : 0;
     const lvl = (SB.state && SB.state.profile && SB.state.profile.level) || 1;
     const formattedCoins = typeof SB.fmt === 'function' ? SB.fmt(coins) : coins;
+    const st = (SB.homeHub && typeof SB.homeHub.runStatus === 'function') ? SB.homeHub.runStatus() : null;
+    let goalCardHtml = '';
+    if (st && st.joined) {
+      const mainText = st.hasPlan ? `第 ${st.done}／${st.total} 站` : '還沒設定目標';
+      const payText = st.daysToPay === 0 ? '今天發薪，先存這一站' : `再 ${st.daysToPay} 天發薪`;
+      const perText = st.perStation != null
+        ? `・每站 NT$${typeof SB.fmt === 'function' ? SB.fmt(st.perStation) : st.perStation}`
+        : '';
+      // 這是客戶持有的「目標專戶」，不是活動入口，因此放在帳戶卡片下方作為帳戶列
+      goalCardHtml = `
+      <button type="button" class="sb-card bk-goal-card" id="bk-goal-card">
+        <div class="bk-goal-main">
+          <div class="bk-goal-kicker">目標專戶・發薪日儲蓄馬拉松</div>
+          <div class="bk-goal-title">${mainText}</div>
+          <div class="bk-goal-sub">${payText}${perText}</div>
+        </div>
+        <span class="bk-goal-arr" aria-hidden="true">›</span>
+      </button>`;
+    }
 
     container.innerHTML = `
       <div class="bk-topbar">
@@ -836,12 +897,19 @@
         </div>
       </div>
 
+      ${goalCardHtml}
+
       <p class="bk-note">非官方概念原型 · 畫面為整合情境示意</p>
     `;
 
     // Bind event handlers
     const taskBtn = container.querySelector('#bk-task-btn');
     if (taskBtn) taskBtn.addEventListener('click', () => mockToast('查看任務'));
+
+    const goalBtn = container.querySelector('#bk-goal-card');
+    if (goalBtn) goalBtn.addEventListener('click', () => {
+      if (SB.app && typeof SB.app.goTab === 'function') SB.app.goTab('island');
+    });
 
 
     container.querySelectorAll('[data-act]').forEach((el) => {
@@ -1138,6 +1206,11 @@
       const refreshOffers = () => { const el = document.getElementById('bk-offers'); if (el) renderOffers(el); };
       SB.on('campaign', refreshOffers);
       SB.on('reset', refreshOffers);
+      const refreshHome = () => { const el = document.getElementById('bk-home'); if (el) renderHome(el); };
+      SB.on('campaign', refreshHome);
+      SB.on('reset', refreshHome);
+      SB.on('ledger', refreshHome);
+      SB.on('planner', refreshHome);
     }
   }
 

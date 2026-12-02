@@ -134,10 +134,9 @@ flowchart LR
   ev_consent -.-> none_consent["（沒人聽）"]
   style none_consent fill:none,stroke:none
   ev_holding --> l_map3d & l_panel
-  ev_ledger --> l_ledger_ui & l_marathon
+  ev_ledger --> l_bank & l_ledger_ui & l_marathon
   ev_nav --> l_map3d
-  ev_planner -.-> none_planner["（沒人聽）"]
-  style none_planner fill:none,stroke:none
+  ev_planner --> l_bank
   ev_profile --> l_map3d
   ev_progress --> l_bank & l_map3d & l_panel
   ev_quest --> l_learn & l_map3d & l_panel

@@ -387,6 +387,71 @@
         });
   }
 
+  const SUPPLY_NOTIFS = {
+    savings: { title: '發薪後 3 天最容易手滑', body: '玩 30 秒『發薪日保衛戰』，練習先存再花。' },
+    payment: { title: '最近詐騙訊息變多了', body: '30 秒補給站：這則簡訊該不該點？' },
+    credit: { title: '信用卡帳單快到期', body: '30 秒補給站：全額繳清和最低應繳差多少？' },
+    invest: { title: '市場大跌，要不要停扣？', body: '30 秒補給站：定期定額遇到大跌怎麼辦。' },
+    loan: { title: '每月還款壓力大嗎？', body: '30 秒補給站：月付多少才不會影響存錢。' },
+    insure: { title: '突發支出打亂了配速？', body: '30 秒補給站：緊急預備金要存幾個月。' },
+    fx: { title: '日圓匯率來到低點', body: '30 秒補給站：分批換匯怎麼抓時機。' },
+    trust: { title: '家人的照顧費怎麼安排？', body: '30 秒補給站：安養信託怎麼防詐騙。' }
+  };
+
+  function pickSupplyIsland() {
+    const derived = SB.state && SB.state.runner && SB.state.runner.derived && SB.state.runner.derived.game;
+    if (derived && SUPPLY_NOTIFS[derived]) return derived;
+    const qNext = SB.quest && typeof SB.quest.next === 'function' ? SB.quest.next() : null;
+    if (qNext && qNext !== 'goal' && SUPPLY_NOTIFS[qNext]) return qNext;
+    return 'savings';
+  }
+
+  function triggerPaydayNotif() {
+    setTimeout(() => {
+      if (typeof SB.notify !== 'function') return;
+      const st = (SB.homeHub && typeof SB.homeHub.runStatus === 'function') ? SB.homeHub.runStatus() : null;
+      const joined = !!(st && st.joined);
+      const hasPlan = !!(joined && st.hasPlan);
+      let body = '設定一個目標，以後每次發薪都自動先存一站。';
+      if (hasPlan) {
+        const nextSt = st.done + 1;
+        body = st.perStation != null
+          ? `第 ${nextSt} 站開跑：先把 NT$${typeof SB.fmt === 'function' ? SB.fmt(st.perStation) : st.perStation} 存進目標專戶？`
+          : `第 ${nextSt} 站開跑：先存一站再花錢？`;
+      }
+      SB.notify({
+        title: '薪水入帳了',
+        body,
+        onTap: () => {
+          if (joined) {
+            if (SB.app && typeof SB.app.goTab === 'function') SB.app.goTab('island');
+          } else if (SB.campaign && typeof SB.campaign.open === 'function') {
+            SB.campaign.open();
+          }
+        }
+      });
+    }, 600);
+  }
+
+  function triggerSupplyNotif() {
+    setTimeout(() => {
+      if (typeof SB.notify !== 'function') return;
+      const islandId = pickSupplyIsland();
+      const copy = SUPPLY_NOTIFS[islandId] || SUPPLY_NOTIFS.savings;
+      SB.notify({
+        title: copy.title,
+        body: copy.body,
+        onTap: () => {
+          if (SB.app && typeof SB.app.goTab === 'function') SB.app.goTab('island');
+          if (SB.homeHub && typeof SB.homeHub.setMode === 'function') SB.homeHub.setMode('world');
+          setTimeout(() => {
+            if (SB.panel && typeof SB.panel.open === 'function') SB.panel.open(islandId);
+          }, 400);
+        }
+      });
+    }, 600);
+  }
+
   // 手機版入口：底部導覽列「更多」
   function openMenu() {
     const h = SB.h;
@@ -397,6 +462,9 @@
     }, h('b', null, label), sub ? h('span', { class: 'sb-muted', style: 'font-size:12px;font-weight:400' }, sub) : null);
     SB.openSheet(h('div', { style: 'padding:4px 2px 8px' },
       h('h3', { style: 'margin:0 0 12px' }, '⚙️ 更多'),
+      h('p', { class: 'sb-muted', style: 'font-size:12px;font-weight:600;margin:0 0 6px' }, '模擬手機通知'),
+      btn('💰 發薪日入帳通知', '薪水入帳那一刻，提醒先存一站', triggerPaydayNotif),
+      btn('📚 補給站學習提醒', '在最需要的時候，推一則 30 秒的知識', triggerSupplyNotif),
       btn('📊 開啟銀行端理財馬拉松陪跑平台', '查看理財馬拉松陪跑指標與即時本機進度', () => { window.open('ai.html', '_blank', 'noopener'); }),
       btn('🔄 重新開始（新用戶）', '重設為新客戶狀態，從優惠活動頁重新參加', confirmReset),
       btn('🗑️ 清除所有本機資料', '落實資料刪除權並重置為全新用戶', () => SB.deleteAllData())));

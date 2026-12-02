@@ -603,6 +603,117 @@
     setTimeout(() => t.remove(), 2700);
   };
 
+  let notifDismiss = null;
+  SB.notify = function (opts = {}) {
+    if (notifDismiss) notifDismiss(true);
+    const {
+      title = '',
+      body = '',
+      app = '彰銀 e財寶',
+      icon = 'shiba-head',
+      onTap
+    } = opts;
+    const stageEl = SB.stage();
+    if (!stageEl) return () => {};
+    let wrap = SB.$('#sb-notif-wrap');
+    if (!wrap) {
+      wrap = SB.h('div', { id: 'sb-notif-wrap', role: 'status', 'aria-live': 'polite' });
+      stageEl.append(wrap);
+    }
+
+    let timer = null;
+    let closed = false;
+    let swiped = false;
+    let startY = 0;
+    let dragging = false;
+
+    const closeBtn = SB.h('button', {
+      type: 'button',
+      class: 'sb-notif-x',
+      'aria-label': '關閉通知',
+      onclick: (e) => { e.stopPropagation(); dismiss(); },
+      onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.stopPropagation(); e.preventDefault(); dismiss(); } }
+    }, '×');
+
+    const card = SB.h('div', {
+      class: 'sb-notif',
+      role: 'button',
+      tabindex: '0',
+      'aria-label': `${app}：${title} ${body}`.trim()
+    },
+      SB.h('div', { class: 'sb-notif-head' },
+        SB.h('span', { class: 'sb-notif-ic' }, SB.img(icon, '柴寶')),
+        SB.h('span', { class: 'sb-notif-app' }, app),
+        SB.h('span', { class: 'sb-notif-time' }, '現在'),
+        closeBtn),
+      title ? SB.h('div', { class: 'sb-notif-title' }, title) : null,
+      body ? SB.h('div', { class: 'sb-notif-body' }, body) : null);
+
+    function dismiss(instant) {
+      if (closed) return;
+      closed = true;
+      clearTimeout(timer);
+      if (notifDismiss === dismiss) notifDismiss = null;
+      if (instant) {
+        card.remove();
+        return;
+      }
+      card.style.transform = '';
+      card.classList.remove('on');
+      card.classList.add('out');
+      setTimeout(() => card.remove(), 300);
+    }
+
+    function triggerTap() {
+      if (closed) return;
+      dismiss();
+      if (typeof onTap === 'function') onTap();
+    }
+
+    card.addEventListener('click', (e) => {
+      if (swiped) { swiped = false; return; }
+      if (e.target === closeBtn || closeBtn.contains(e.target)) return;
+      triggerTap();
+    });
+    card.addEventListener('keydown', (e) => {
+      if (e.target === closeBtn) return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        triggerTap();
+      }
+    });
+    card.addEventListener('pointerdown', (e) => {
+      if (e.target === closeBtn || closeBtn.contains(e.target)) return;
+      startY = e.clientY;
+      dragging = true;
+      swiped = false;
+    });
+    card.addEventListener('pointermove', (e) => {
+      if (!dragging || closed) return;
+      const dy = e.clientY - startY;
+      if (dy < -30) {
+        dragging = false;
+        swiped = true;
+        dismiss();
+      } else if (dy < 0) {
+        card.style.transform = `translateY(${dy}px)`;
+      }
+    });
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      if (!closed) card.style.transform = '';
+    };
+    card.addEventListener('pointerup', endDrag);
+    card.addEventListener('pointercancel', endDrag);
+
+    wrap.append(card);
+    requestAnimationFrame(() => card.classList.add('on'));
+    timer = setTimeout(() => dismiss(), 7000);
+    notifDismiss = dismiss;
+    return dismiss;
+  };
+
   let sayT;
   SB.say = function (text, mood = 'wave', ms = 3800) {
     let b = SB.$('#sb-say');
