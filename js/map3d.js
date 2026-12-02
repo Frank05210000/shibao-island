@@ -409,33 +409,6 @@ const CSS = `
   transform: translateX(-50%) scale(.98);
 }
 
-.m3-rot-btns {
-  position: absolute;
-  right: 12px;
-  bottom: calc(var(--tab-h, 88px) + 12px);
-  display: flex;
-  gap: 8px;
-  z-index: 10;
-  pointer-events: auto;
-}
-.m3-rot-btn {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: #ffffff;
-  border: none;
-  box-shadow: var(--shadow-float, 0 4px 20px rgba(0,0,0,.08));
-  font: 700 15px var(--num, ui-rounded, system-ui, sans-serif);
-  color: var(--ink, #333333);
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-  transition: opacity .15s;
-  user-select: none;
-}
-.m3-rot-btn:active {
-  opacity: .85;
-}
 `;
 
 /* ============================================================
@@ -456,7 +429,7 @@ let bannerEl = null, pendingSail = null, sailTimer = null;
 let layoutExtentX = 24, layoutExtentZ = 44;
 const sunkY = WATER_Y - .35;
 const smooth = (a,b,v) => THREE.MathUtils.smoothstep(v,a,b);
-let labelsContainer = null, rotWrapEl = null, hudCoinEl = null;
+let labelsContainer = null, hudCoinEl = null;
 let dirty = true, ro = null;
 let animRaf = 0, simT = 0, lastTime = nowSec(), wheelGoal = null;
 let hudNameEl = null, draggingMap = false, settlingPan = false;
@@ -510,34 +483,14 @@ function orthoFrame(cw, ch, targetPositions = null) {
   const hudBottom = hudBox ? (hudBox.offsetTop + hudBox.offsetHeight) : 48;
   const bannerBottom = (bannerEl && !bannerEl.hidden) ? (bannerEl.offsetTop + bannerEl.offsetHeight) : 0;
   const topInset = Math.max(hudBottom, bannerBottom) + 8;
-  const bottomInset = (rotWrapEl && rotWrapEl.offsetTop > 0) ? (ch - rotWrapEl.offsetTop + 12) : 108;
+  // 底部保留分頁列與新手任務鈕的高度
+  const bottomInset = 152;
   const unit = Math.max(2 * extentX / Math.max(1, cw - 28),
     (sky + shore) / Math.max(ch * 0.4, ch - topInset - bottomInset));
   const centerY = (sky - shore + (topInset - bottomInset) * unit) / 2;
   Object.assign(ortho, { left: -cw * unit / 2, right: cw * unit / 2,
     top: centerY + ch * unit / 2, bottom: centerY - ch * unit / 2 });
   ortho.updateProjectionMatrix();
-}
-
-const VIEW_COUNT = 6;
-let viewStop = 0;
-
-function rotateView(dir) {
-  if (!ctl2.enabled) return;
-  cancelTween('view');
-  viewStop = (viewStop + dir + VIEW_COUNT) % VIEW_COUNT;
-  const goal = START_YAW + viewStop * 2 * Math.PI / VIEW_COUNT;
-  const start = Math.atan2(ortho.position.x - ctl2.target.x, ortho.position.z - ctl2.target.z);
-  const delta = Math.atan2(Math.sin(goal - start), Math.cos(goal - start));
-  function place(yaw) {
-    const radius = ISO_DIST * Math.cos(ISO_EL);
-    ortho.position.set(radius * Math.sin(yaw), ISO_DIST * Math.sin(ISO_EL), radius * Math.cos(yaw)).add(ctl2.target);
-    ortho.lookAt(ctl2.target);
-    orthoFrame(wrapEl.clientWidth, wrapEl.clientHeight);
-    dirty = true;
-  }
-  if (SB.REDUCED) place(goal);
-  else tween(0.55, 0, p => place(p === 1 ? goal : start + delta * easeInOut(p)), null, 'view');
 }
 
 function moveTarget(destTarget, destZoom, duration) {
@@ -1847,12 +1800,6 @@ function init(mapWrapEl, hudEl) {
   }, '🧭 選擇理財馬拉松，畫出你的航線 ›');
   wrapEl.appendChild(bannerEl);
 
-  // 建立左右視角旋轉按鈕
-  rotWrapEl = SB.h('div', { class: 'm3-rot-btns' },
-    SB.h('button', { class: 'm3-rot-btn', 'aria-label': '向左旋轉視角', onclick: (e) => { e.stopPropagation(); rotateView(-1); } }, '◀'),
-    SB.h('button', { class: 'm3-rot-btn', 'aria-label': '向右旋轉視角', onclick: (e) => { e.stopPropagation(); rotateView(1); } }, '▶')
-  );
-  wrapEl.appendChild(rotWrapEl);
 
   renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
   pixelRenderer = createPixelRenderer(renderer);
@@ -1910,7 +1857,6 @@ function init(mapWrapEl, hudEl) {
       ortho.zoom=THREE.MathUtils.lerp(start,end,1-(1-p)**3);ortho.updateProjectionMatrix();
     },()=>{wheelGoal=null;},'wheel');
   },{passive:false});
-  viewStop = 0;
   ctl2.target.set(0, 1, 0);
 
   // 初始相機位置

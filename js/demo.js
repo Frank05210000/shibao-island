@@ -425,9 +425,161 @@
   function bindPitchButtons() {
     const resetBtn = document.getElementById('btn-demo-reset');
     if (resetBtn) resetBtn.addEventListener('click', confirmReset);
+    const shotBtn = document.getElementById('btn-demo-shot');
+    if (shotBtn) shotBtn.addEventListener('click', capturePhone);
     document.querySelectorAll('#pitch-notif-btns [data-notif]').forEach((b) => {
       b.addEventListener('click', () => toggleReminder(b.dataset.notif));
     });
+  }
+
+  // 截取右側手機原型 #stage 畫面並輸出為圓角透明 PNG
+  async function capturePhone() {
+    if (!navigator.mediaDevices?.getDisplayMedia) {
+      SB.toast('這個瀏覽器不支援截圖，請用 Chrome', '⚠️');
+      return;
+    }
+    const btn = document.getElementById('btn-demo-shot');
+    const origText = btn ? btn.textContent : '📸 截取手機畫面';
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = '截圖中…';
+    }
+
+    let stream = null;
+    let video = null;
+    try {
+      try {
+        stream = await navigator.mediaDevices.getDisplayMedia({
+          video: { displaySurface: 'browser', frameRate: 5 },
+          audio: false,
+          preferCurrentTab: true,
+          selfBrowserSurface: 'include',
+          surfaceSwitching: 'exclude'
+        });
+      } catch (err) {
+        if (err && (err.name === 'NotAllowedError' || err.name === 'AbortError')) {
+          SB.toast('已取消截圖', '📸');
+        } else {
+          SB.toast('無法啟動截圖，請確認瀏覽器權限', '⚠️');
+        }
+        return;
+      }
+
+      const track = stream.getVideoTracks()[0];
+      if (!track) return;
+
+      const surface = track.getSettings?.().displaySurface;
+      if (surface && surface !== 'browser') {
+        SB.toast('請選擇『這個分頁』才能截到手機畫面', '⚠️');
+        return;
+      }
+
+      const stage = document.getElementById('stage');
+      if (!stage) return;
+
+      // 優先使用 Chrome Region Capture 裁切至 #stage
+      let cropped = false;
+      if (window.CropTarget && typeof track.cropTo === 'function') {
+        try {
+          const target = await window.CropTarget.fromElement(stage);
+          await track.cropTo(target);
+          cropped = true;
+        } catch (_) {
+          cropped = false;
+        }
+      }
+
+      video = document.createElement('video');
+      video.muted = true;
+      video.playsInline = true;
+      video.srcObject = stream;
+      await video.play();
+
+      // 等待 Chrome 分享列出現後的版面重排與最新影格
+      await new Promise((r) => setTimeout(r, 300));
+      if (typeof video.requestVideoFrameCallback === 'function') {
+        await new Promise((r) => video.requestVideoFrameCallback(() => r()));
+      } else {
+        if (video.readyState < 2) {
+          await new Promise((r) => video.addEventListener('loadeddata', r, { once: true }));
+        }
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        await new Promise((r) => setTimeout(r, 150));
+      }
+
+      const rect = stage.getBoundingClientRect();
+      let sx = 0, sy = 0, sw = video.videoWidth, sh = video.videoHeight;
+      if (!cropped) {
+        const scaleX = video.videoWidth / window.innerWidth;
+        const scaleY = video.videoHeight / window.innerHeight;
+        sx = rect.left * scaleX;
+        sy = rect.top * scaleY;
+        sw = rect.width * scaleX;
+        sh = rect.height * scaleY;
+      }
+      const outW = Math.round(sw);
+      const outH = Math.round(sh);
+      if (outW <= 0 || outH <= 0) return;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = outW;
+      canvas.height = outH;
+      const ctx = canvas.getContext('2d');
+
+      // 依 #stage 的圓角裁切透明四角
+      const br = parseFloat(getComputedStyle(stage).borderTopLeftRadius) || 0;
+      const radius = br * (outW / rect.width);
+      if (radius > 0) {
+        ctx.beginPath();
+        if (typeof ctx.roundRect === 'function') {
+          ctx.roundRect(0, 0, outW, outH, radius);
+        } else {
+          ctx.moveTo(radius, 0);
+          ctx.arcTo(outW, 0, outW, outH, radius);
+          ctx.arcTo(outW, outH, 0, outH, radius);
+          ctx.arcTo(0, outH, 0, 0, radius);
+          ctx.arcTo(0, 0, outW, 0, radius);
+          ctx.closePath();
+        }
+        ctx.clip();
+      }
+      ctx.drawImage(video, sx, sy, sw, sh, 0, 0, outW, outH);
+
+      // 立刻停止擷取，之後再顯示 toast 避免入鏡
+      stream.getTracks().forEach((t) => t.stop());
+      stream = null;
+
+      const blob = await new Promise((r) => canvas.toBlob(r, 'image/png'));
+      if (!blob) return;
+
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `柴寶島_手機畫面_${stamp}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      let copied = false;
+      if (navigator.clipboard && window.ClipboardItem) {
+        try {
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+          copied = true;
+        } catch (_) {}
+      }
+      SB.toast(copied ? '已下載 PNG，也複製到剪貼簿' : '已下載手機截圖', '📸');
+    } finally {
+      if (stream) stream.getTracks().forEach((t) => t.stop());
+      if (video) video.srcObject = null;
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
+    }
   }
 
   function confirmReset() {
