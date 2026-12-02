@@ -1914,6 +1914,13 @@ function init(mapWrapEl, hudEl) {
   loop();
 }
 
+// 截圖用：同一個 task 內先畫一格再讀出，WebGL 畫布才不會是空白
+function snapshot() {
+  if (!renderer || !pixelRenderer || !scene || !ortho) return null;
+  pixelRenderer.draw(scene, ortho);
+  try { return renderer.domElement.toDataURL('image/png'); } catch (_) { return null; }
+}
+
 /* ============================================================
    接管 Shim 並掛上真實 API
    ============================================================ */
@@ -1924,6 +1931,7 @@ SB.map = {
   focus,
   refresh,
   overview: flyToOverview,
+  snapshot,
 };
 
 // 處理先前在 shim 排隊的呼叫
