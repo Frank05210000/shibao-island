@@ -373,6 +373,7 @@
   height: 100%;
   object-fit: cover;
   display: block;
+  object-position: center top; /* 扁長的橫幅從頂端裁，人物頭部才不會被切掉 */
 }
 .bk-banner-art img.contain {
   width: auto;
@@ -928,33 +929,14 @@
     {
       id: 'marathon',
       badge: '🏃 參加送 100 點',
-      img: 'shiba-cheer',
-      imgMode: 'contain',
-      bg: 'linear-gradient(145deg, #FFF3D6 0%, #FFE1A1 100%)',
+      img: 'banner-payday-marathon',
+      imgMode: 'cover',
+      bg: 'linear-gradient(145deg, #DCEBFA 0%, #BFD8F2 100%)',
       title: '發薪日儲蓄馬拉松',
       desc: '薪水入帳那天，先替未來的自己存一筆。',
       event: true
-    },
-    {
-      id: 'twqr',
-      badge: '💳 掃碼回饋',
-      img: 'shiba-wave',
-      imgMode: 'contain',
-      bg: 'linear-gradient(145deg, #E2F4F3 0%, #C6E8E6 100%)',
-      title: '台灣Pay × TWQR 日常回饋',
-      desc: '生活消費掃碼付款，筆筆累積柴寶幣與會員等級！',
-      action: '台灣Pay × TWQR 日常回饋'
-    },
-    {
-      id: 'diamond',
-      badge: '⭐ 會員專屬',
-      img: 'shiba-head',
-      imgMode: 'contain',
-      bg: 'linear-gradient(145deg, #ECEEFF 0%, #DADEF3 100%)',
-      title: '柴好鑽會員月月升等',
-      desc: '完成數位交易累積筆數，解鎖更多跨行轉帳免手續費！',
-      action: '柴好鑽會員月月升等'
     }
+    // 輪播只留馬拉松一張；要再加活動時往這裡加，超過一張才會出現圓點與自動輪播
   ];
 
   function renderOffers(container) {
@@ -969,9 +951,9 @@
           <img id="bk-b-img" class="${s.imgMode === 'contain' ? 'contain' : ''}" src="${getImgPath(s.img)}" alt="${s.title}" onerror="this.style.display='none'">
         </div>
         <div class="bk-banner-pill-card">
-          <div class="bk-banner-dots" id="bk-b-dots">
+          ${OFFER_SLIDES.length > 1 ? `<div class="bk-banner-dots" id="bk-b-dots">
             ${OFFER_SLIDES.map((_, i) => `<i data-slide="${i}" class="${i === offersSlideIdx ? 'on' : ''}"></i>`).join('')}
-          </div>
+          </div>` : ''}
           <div class="bk-banner-t" id="bk-b-title">${s.title}</div>
           <div class="bk-banner-d" id="bk-b-desc">${s.desc}</div>
         </div>
@@ -1071,9 +1053,12 @@
     }
 
     if (offersTimer) clearInterval(offersTimer);
-    offersTimer = setInterval(() => {
-      if (!container.hidden) applySlide(offersSlideIdx + 1);
-    }, 4500);
+    offersTimer = null;
+    if (OFFER_SLIDES.length > 1) {
+      offersTimer = setInterval(() => {
+        if (!container.hidden) applySlide(offersSlideIdx + 1);
+      }, 4500);
+    }
 
     container.querySelectorAll('[data-act]').forEach((el) => {
       el.addEventListener('click', (e) => {
