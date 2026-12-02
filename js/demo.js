@@ -353,8 +353,10 @@
     }
     clone.ledger = buildDemoLedger(accId);
     ensureDemoMarathonPlan(accId);
+    if (!clone.campaign) clone.campaign = { joined: true, joinedAt: Date.now(), points: 300, rewarded: true };
     SB.replaceState(clone);
     SB.emit('account', { id: accId });
+    SB.emit('campaign', SB.state.campaign);
     SB.emit('profile');
     SB.emit('progress', {});
     SB.emit('holding', {});
@@ -372,13 +374,13 @@
   function confirmReset() {
         SB.modal({
           title: '🔄 重新開始（新用戶）',
-          html: '將重設為剛開立 e財寶 的新客戶狀態，並重新啟動兩層同意書與入島問卷。',
+          html: '將重設為剛開立 e財寶 的新客戶狀態，並打開「優惠 › 發薪日儲蓄馬拉松」活動頁。',
           buttons: [
             { label: '先不要', cls: 'alt' },
             { label: '確認重設', cls: 'sun', onClick: () => {
               SB.reset();
               setTimeout(() => {
-                if (SB.learn && SB.learn.onboarding) SB.learn.onboarding();
+                if (SB.campaign && SB.campaign.open) SB.campaign.open();
               }, 400);
             } }
           ]
@@ -396,7 +398,7 @@
     SB.openSheet(h('div', { style: 'padding:4px 2px 8px' },
       h('h3', { style: 'margin:0 0 12px' }, '⚙️ 更多'),
       btn('📊 開啟銀行端理財馬拉松陪跑平台', '查看理財馬拉松陪跑指標與即時本機進度', () => { window.open('ai.html', '_blank', 'noopener'); }),
-      btn('🔄 重新開始（新用戶）', '重設為新客戶狀態並重新啟動入島問卷', confirmReset),
+      btn('🔄 重新開始（新用戶）', '重設為新客戶狀態，從優惠活動頁重新參加', confirmReset),
       btn('🗑️ 清除所有本機資料', '落實資料刪除權並重置為全新用戶', () => SB.deleteAllData())));
   }
 

@@ -1,0 +1,462 @@
+{
+ "synthetic": true,
+ "note": "合成資料，僅供概念原型展示，非彰化銀行實際營運數字",
+ "data_batch": "2026-12-01T06:00:00+08:00",
+ "period": "2026-11",
+ "prev_period": "2026-10",
+ "kpis": {
+  "payroll_accounts": {
+   "value": 52000,
+   "prev": 51240
+  },
+  "payroll_inflow_ntd": {
+   "value": 2312000000,
+   "prev": 2279000000
+  },
+  "retention_72h": {
+   "value": 0.514,
+   "prev": 0.497,
+   "participants": 0.68,
+   "participants_prev": 0.67,
+   "non_participants": 0.41,
+   "non_participants_prev": 0.41
+  },
+  "goal_account_new_balance_ntd": {
+   "value": 86400000,
+   "prev": 79100000
+  },
+  "participation": {
+   "value": 0.385,
+   "prev": 0.369,
+   "participants": 20000,
+   "participants_prev": 18910
+  },
+  "coaching_reach": {
+   "value": 3420,
+   "prev": 2980
+  }
+ },
+ "retention_72h_monthly": {
+  "months": [
+   "2026-06",
+   "2026-07",
+   "2026-08",
+   "2026-09",
+   "2026-10",
+   "2026-11"
+  ],
+  "participants": [
+   0.61,
+   0.63,
+   0.65,
+   0.66,
+   0.67,
+   0.68
+  ],
+  "non_participants": [
+   0.42,
+   0.41,
+   0.42,
+   0.41,
+   0.41,
+   0.41
+  ]
+ },
+ "retention_curve": {
+  "days": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30
+  ],
+  "participants": [
+   1.0,
+   0.796,
+   0.714,
+   0.68,
+   0.67,
+   0.659,
+   0.649,
+   0.639,
+   0.629,
+   0.62,
+   0.61,
+   0.601,
+   0.591,
+   0.582,
+   0.574,
+   0.565,
+   0.557,
+   0.548,
+   0.54,
+   0.532,
+   0.525,
+   0.518,
+   0.511,
+   0.504,
+   0.498,
+   0.492,
+   0.486,
+   0.481,
+   0.476,
+   0.472,
+   0.47
+  ],
+  "non_participants": [
+   1.0,
+   0.591,
+   0.455,
+   0.41,
+   0.399,
+   0.388,
+   0.378,
+   0.367,
+   0.357,
+   0.347,
+   0.337,
+   0.327,
+   0.317,
+   0.308,
+   0.299,
+   0.289,
+   0.281,
+   0.272,
+   0.264,
+   0.255,
+   0.248,
+   0.24,
+   0.233,
+   0.226,
+   0.219,
+   0.213,
+   0.207,
+   0.201,
+   0.197,
+   0.193,
+   0.19
+  ],
+  "definition": "入帳當期薪資仍留在彰銀（活存＋目標專戶）的比例，扣除當月一般消費前不另調整"
+ },
+ "funnel": [
+  {
+   "stage": "薪轉戶",
+   "n": 52000
+  },
+  {
+   "stage": "報名馬拉松",
+   "n": 20000
+  },
+  {
+   "stage": "開立目標專戶",
+   "n": 17420
+  },
+  {
+   "stage": "首站完成",
+   "n": 15860,
+   "hint": "第一次發薪分帳"
+  },
+  {
+   "stage": "連續 3 站",
+   "n": 12540
+  },
+  {
+   "stage": "連續 6 站",
+   "n": 9730
+  }
+ ],
+ "companies": [
+  {
+   "id": "c01",
+   "name": "彰化精密工業（虛構）",
+   "industry": "機械製造",
+   "payday": 5,
+   "payroll_accounts": 3120,
+   "participants": 1435,
+   "participation": 0.46,
+   "retention_72h": 0.71,
+   "retention_72h_before": 0.44,
+   "avg_per_station": 5200,
+   "invitable": 1685,
+   "avg_salary": 44000
+  },
+  {
+   "id": "c02",
+   "name": "中科半導體材料（虛構）",
+   "industry": "半導體",
+   "payday": 10,
+   "payroll_accounts": 2860,
+   "participants": 1173,
+   "participation": 0.41,
+   "retention_72h": 0.7,
+   "retention_72h_before": 0.46,
+   "avg_per_station": 6800,
+   "invitable": 1687,
+   "avg_salary": 58000
+  },
+  {
+   "id": "c03",
+   "name": "台中連鎖餐飲（虛構）",
+   "industry": "餐飲",
+   "payday": 3,
+   "payroll_accounts": 2240,
+   "participants": 650,
+   "participation": 0.29,
+   "retention_72h": 0.58,
+   "retention_72h_before": 0.33,
+   "avg_per_station": 2600,
+   "invitable": 1590,
+   "avg_salary": 36000
+  },
+  {
+   "id": "c04",
+   "name": "鹿港紡織纖維（虛構）",
+   "industry": "紡織",
+   "payday": 5,
+   "payroll_accounts": 1580,
+   "participants": 600,
+   "participation": 0.38,
+   "retention_72h": 0.66,
+   "retention_72h_before": 0.4,
+   "avg_per_station": 3400,
+   "invitable": 980,
+   "avg_salary": 36000
+  },
+  {
+   "id": "c05",
+   "name": "員林物流運輸（虛構）",
+   "industry": "物流",
+   "payday": 7,
+   "payroll_accounts": 1460,
+   "participants": 482,
+   "participation": 0.33,
+   "retention_72h": 0.63,
+   "retention_72h_before": 0.37,
+   "avg_per_station": 3600,
+   "invitable": 978,
+   "avg_salary": 36000
+  },
+  {
+   "id": "c06",
+   "name": "彰濱綠能科技（虛構）",
+   "industry": "能源",
+   "payday": 10,
+   "payroll_accounts": 1210,
+   "participants": 629,
+   "participation": 0.52,
+   "retention_72h": 0.74,
+   "retention_72h_before": 0.45,
+   "avg_per_station": 6200,
+   "invitable": 581,
+   "avg_salary": 52000
+  },
+  {
+   "id": "c07",
+   "name": "大肚山醫療器材（虛構）",
+   "industry": "醫療器材",
+   "payday": 25,
+   "payroll_accounts": 980,
+   "participants": 431,
+   "participation": 0.44,
+   "retention_72h": 0.69,
+   "retention_72h_before": 0.43,
+   "avg_per_station": 5600,
+   "invitable": 549,
+   "avg_salary": 50000
+  },
+  {
+   "id": "c08",
+   "name": "八卦山觀光飯店（虛構）",
+   "industry": "觀光旅宿",
+   "payday": 5,
+   "payroll_accounts": 860,
+   "participants": 232,
+   "participation": 0.27,
+   "retention_72h": 0.55,
+   "retention_72h_before": 0.34,
+   "avg_per_station": 2800,
+   "invitable": 628,
+   "avg_salary": 36000
+  },
+  {
+   "id": "c09",
+   "name": "溪湖農產加工（虛構）",
+   "industry": "食品",
+   "payday": 15,
+   "payroll_accounts": 740,
+   "participants": 259,
+   "participation": 0.35,
+   "retention_72h": 0.64,
+   "retention_72h_before": 0.39,
+   "avg_per_station": 3100,
+   "invitable": 481,
+   "avg_salary": 36000
+  },
+  {
+   "id": "c10",
+   "name": "和美電子零件（虛構）",
+   "industry": "電子零組件",
+   "payday": 20,
+   "payroll_accounts": 1130,
+   "participants": 452,
+   "participation": 0.4,
+   "retention_72h": 0.67,
+   "retention_72h_before": 0.42,
+   "avg_per_station": 4300,
+   "invitable": 678,
+   "avg_salary": 45000
+  }
+ ],
+ "companies_share_of_payroll": 0.311,
+ "supply_stations": [
+  {
+   "id": "savings",
+   "name": "發薪日保衛戰",
+   "island": "存錢",
+   "players": 11840,
+   "completion": 0.86,
+   "avg_stars": 2.6,
+   "next_station_played": 0.84,
+   "next_station_not_played": 0.71
+  },
+  {
+   "id": "payment",
+   "name": "詐騙快滑",
+   "island": "支付",
+   "players": 10920,
+   "completion": 0.91,
+   "avg_stars": 2.7,
+   "next_station_played": 0.82,
+   "next_station_not_played": 0.72
+  },
+  {
+   "id": "credit",
+   "name": "帳單打地鼠",
+   "island": "信用卡",
+   "players": 8460,
+   "completion": 0.83,
+   "avg_stars": 2.4,
+   "next_station_played": 0.81,
+   "next_station_not_played": 0.72
+  },
+  {
+   "id": "invest",
+   "name": "定期定額澆水",
+   "island": "投資",
+   "players": 7210,
+   "completion": 0.78,
+   "avg_stars": 2.3,
+   "next_station_played": 0.83,
+   "next_station_not_played": 0.73
+  },
+  {
+   "id": "loan",
+   "name": "還款橋梁疊疊樂",
+   "island": "貸款",
+   "players": 5130,
+   "completion": 0.74,
+   "avg_stars": 2.2,
+   "next_station_played": 0.8,
+   "next_station_not_played": 0.73
+  },
+  {
+   "id": "insure",
+   "name": "人生風浪守燈塔",
+   "island": "保險",
+   "players": 4980,
+   "completion": 0.8,
+   "avg_stars": 2.4,
+   "next_station_played": 0.79,
+   "next_station_not_played": 0.73
+  },
+  {
+   "id": "fx",
+   "name": "日圓匯率衝浪",
+   "island": "外幣",
+   "players": 6350,
+   "completion": 0.81,
+   "avg_stars": 2.5,
+   "next_station_played": 0.78,
+   "next_station_not_played": 0.73
+  },
+  {
+   "id": "trust",
+   "name": "守護阿嬤的安養金",
+   "island": "信託",
+   "players": 3270,
+   "completion": 0.77,
+   "avg_stars": 2.5,
+   "next_station_played": 0.8,
+   "next_station_not_played": 0.73
+  }
+ ],
+ "model_card": {
+  "name": "發薪日跳站預警（配速員）",
+  "version": "2026-12-02-marathon-v1",
+  "launch_date": "2026-12-02",
+  "owner": "數位金融處 數據應用科",
+  "validator": "風險管理處 模型驗證科",
+  "next_revalidation": "2027-03-01",
+  "training_rows": 20000,
+  "drift_psi": 0.04,
+  "drift_threshold": 0.1
+ },
+ "audit_seed": [
+  {
+   "t": "2026-11-30T17:42:00",
+   "user": "數位金融處｜王經理",
+   "action": "覆核通過陪跑推播",
+   "count": 46
+  },
+  {
+   "t": "2026-11-30T15:08:00",
+   "user": "員林分行｜陳理專",
+   "action": "排程陪跑推播",
+   "count": 46
+  },
+  {
+   "t": "2026-11-29T10:21:00",
+   "user": "數位金融處｜王經理",
+   "action": "匯出名單（遮罩版）",
+   "count": 312
+  },
+  {
+   "t": "2026-11-28T09:05:00",
+   "user": "系統排程",
+   "action": "重新計算跳站風險分數",
+   "count": 20000
+  },
+  {
+   "t": "2026-11-27T14:36:00",
+   "user": "風險管理處｜模型驗證科",
+   "action": "模型監控月報：分數分布漂移 PSI 0.04",
+   "count": 1
+  }
+ ]
+}

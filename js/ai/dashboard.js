@@ -1,1602 +1,1228 @@
-/* 柴寶島 理財馬拉松營運與陪跑平台 Controller (S6) */
+/* 彰銀 薪轉留存營運台 Controller（S6 銀行端後台）
+ * 頁面：經營總覽／發薪日預警名單／代發企業／補給站成效／跑者洞察／模型與治理
+ * 資料：assets/ml/*.json（皆為合成資料）；案件狀態與稽核紀錄只存在本機 localStorage。
+ */
 (function () {
   'use strict';
 
-  var SCENARIO_ORDER = ['wealth', 'travel', 'house', 'car'];
-  var SCENARIO_LABELS = {
-    wealth: '存錢與財富累積',
-    travel: '出國旅遊',
-    house: '買房置產',
-    car: '買車計畫'
+  var LS_CASES = 'sb_bank_ops_cases_v1';
+  var LS_AUDIT = 'sb_bank_ops_audit_v1';
+  var LS_ROLE = 'sb_bank_ops_role_v1';
+  var BATCH_DATE = new Date(2026, 11, 1, 6, 0);
+  var PAGE_SIZE = 20;
+  var TOTAL_STATIONS = 24;
+
+  var ROLES = {
+    mgr: { label: '數位金融處｜王經理', canApprove: true },
+    rm: { label: '員林分行｜陳理專', assignee: '陳理專', canApprove: false }
   };
-  var SCENARIO_SHORT = {
-    wealth: '存錢',
-    travel: '出國',
-    house: '買房',
-    car: '買車'
+  // 代發企業 → 承辦理專（虛構）
+  var CO_RM = { c01: '張理專', c02: '李理專', c03: '李理專', c04: '黃理專', c05: '陳理專', c06: '黃理專', c07: '李理專', c08: '張理專', c09: '陳理專', c10: '陳理專' };
+  var RM_BRANCH = { '陳理專': '員林分行', '張理專': '彰化分行', '李理專': '台中分行', '黃理專': '鹿港分行' };
+
+  var GAMES = {
+    savings: '發薪日保衛戰', payment: '詐騙快滑', credit: '帳單打地鼠', invest: '定期定額澆水',
+    loan: '還款橋梁疊疊樂', insure: '人生風浪守燈塔', fx: '日圓匯率衝浪', trust: '守護阿嬤的安養金'
   };
-  var SCENARIO_COLORS = {
-    wealth: '#1D4ED8',
-    travel: '#0D9488',
-    house: '#D97706',
-    car: '#7C3AED'
-  };
-  var SCENARIO_ROUTES = {
+  var ROUTES = {
     wealth: ['savings', 'credit', 'invest', 'loan'],
     travel: ['savings', 'insure', 'fx', 'credit'],
     house: ['savings', 'loan', 'insure', 'trust'],
     car: ['savings', 'loan', 'insure', 'payment']
   };
+  var GOAL_LABEL = { wealth: '第一桶金', travel: '出國旅遊', house: '買房頭期款', car: '買車' };
   var BASE_ID_TO_SCENARIO = {
-    'student-first-pot': 'wealth',
-    'travel-japan': 'travel',
-    'office-car-downpayment': 'car',
-    'engineer-home-downpayment': 'house'
+    'student-first-pot': 'wealth', 'travel-japan': 'travel',
+    'office-car-downpayment': 'car', 'engineer-home-downpayment': 'house'
   };
-  var CLUSTER_META = {
-    stable: { name: '穩定型', color: '#12805C', cls: 'ok', strategy: '維持柴寶週報肯定與下一站主線學習邀請，強化正向習慣。' },
-    sprint_stall: { name: '衝刺後停滯', color: '#C82B24', cls: 'danger', strategy: '第 2 個月記帳下滑即介入：建議彈性調降月目標 15–25%，搭配每週提醒。' },
-    catch_up: { name: '落後追趕', color: '#1D4ED8', cls: 'info', strategy: '前期達標率偏低但仍持續記帳：以預算分類引導與階段里程碑鼓勵為主。' }
+  var RUNNER_TYPE = {
+    stable: { name: '穩定型', strategy: '到站送肯定、不打擾；每半年邀請一次調高配速。' },
+    sprint_stall: { name: '衝刺後停滯', strategy: '第 2–3 站開始掉速就介入：先調低配速約 20%，發薪前一天提醒。' },
+    catch_up: { name: '落後追趕', strategy: '維持配速，用補給站與階段里程碑鼓勵慢慢追上。' }
   };
-  var TIER_META = {
-    low: { label: '低風險（穩定陪跑）', shortLabel: '低風險', cls: 'ok', color: '#12805C' },
-    mid: { label: '中風險（提醒關懷）', shortLabel: '中風險', cls: 'warn', color: '#D97706' },
-    high: { label: '高風險（主動陪跑）', shortLabel: '高風險', cls: 'danger', color: '#C82B24' }
+  var TIER = {
+    high: { label: '高', cls: 'red' },
+    mid: { label: '中', cls: 'amber' },
+    low: { label: '低', cls: 'green' }
+  };
+  var STATUS = {
+    todo: { label: '待處理', cls: '' },
+    review: { label: '待主管覆核', cls: 'amber' },
+    sched: { label: '已排程', cls: 'blue' },
+    done: { label: '已完成', cls: 'green' },
+    declined: { label: '客戶婉拒', cls: 'gray' },
+    na: { label: '未同意陪跑', cls: 'gray' }
+  };
+  // 首次參加「跑者檔案」問卷（前台 js/data.js runnerSurvey 的後台對照）
+  var SV = {
+    job: { office: '上班族', student: '學生', public: '軍公教', freelance: '自營・接案', other: '其他' },
+    goal: { emergency: '緊急預備金', travel: '出國旅行', wealth: '第一桶金', big: '大筆支出', habit: '先養成習慣' },
+    habit: { payfirst: '發薪就先存', leftover: '月底剩多少存多少', struggle: '想存但常存不下', none: '還沒開始存' },
+    barrier: { impulse: '忍不住買東西', monthend: '月底就沒錢了', shock: '突然要花錢', persist: '很難持續', nogoal: '沒有明確目標' },
+    conf: { low: '不太有把握', mid: '一半一半', high: '很有把握' },
+    coach: { payday: '發薪日提醒', behind: '落後時再提醒', weekly: '每週一次小結', none: '不要提醒' }
+  };
+  var INIT_TYPE = { steady: '穩健儲蓄型', goal: '目標導向型', challenger: '高動機挑戰型', explorer: '理財探索型' };
+  var BARRIER_GAME = { impulse: 'savings', monthend: 'credit', shock: 'insure', persist: 'invest', nogoal: 'savings' };
+  var SURVEY_USE = [
+    ['工作', 'Job_Type', '對應薪轉來源、發薪日提醒時間'],
+    ['想存的目標', 'Goal_Type', '推薦馬拉松路線'],
+    ['現在怎麼存錢', 'Saving_Habit', '初始跑者分群'],
+    ['想先存幾成', 'Declared_Save_Ratio', '建議起跑配速；與實際比較算出「預期落差」'],
+    ['存錢最大的敵人', 'Saving_Barrier', '推薦補給站小遊戲'],
+    ['跑完的把握', 'Self_Efficacy', '初始分群、放棄風險預測（實驗中）'],
+    ['希望怎麼陪', 'Coach_Pref', '推播時機；不等於行銷同意']
+  ];
+  function pick(r, arr) { var x = r(), acc = 0; for (var i = 0; i < arr.length; i++) { acc += arr[i][1]; if (x <= acc) return arr[i][0]; } return arr[arr.length - 1][0]; }
+  /** 依跑者行為類型合成一份問卷作答（示範用；與前台 derive 規則一致） */
+  function synthSurvey(p, r) {
+    if (r() < 0.22) return null; // 約 22% 略過問卷
+    var cl = p.cluster;
+    var a = {
+      job: pick(r, [['office', 0.58], ['student', 0.14], ['public', 0.12], ['freelance', 0.11], ['other', 0.05]]),
+      goal: pick(r, cl === 'catch_up' ? [['habit', 0.35], ['emergency', 0.3], ['wealth', 0.2], ['travel', 0.15]]
+        : [['emergency', 0.3], ['travel', 0.27], ['wealth', 0.22], ['big', 0.15], ['habit', 0.06]]),
+      habit: pick(r, cl === 'stable' ? [['payfirst', 0.7], ['leftover', 0.25], ['struggle', 0.05]]
+        : cl === 'sprint_stall' ? [['leftover', 0.45], ['struggle', 0.35], ['payfirst', 0.2]]
+          : [['struggle', 0.45], ['none', 0.35], ['leftover', 0.2]]),
+      pace: pick(r, cl === 'sprint_stall' ? [['20', 0.55], ['30', 0.3], ['10', 0.15]]
+        : cl === 'stable' ? [['10', 0.55], ['20', 0.3], ['5', 0.15]] : [['5', 0.35], ['10', 0.4], ['20', 0.25]]),
+      barrier: pick(r, [['impulse', 0.34], ['monthend', 0.26], ['shock', 0.18], ['persist', 0.14], ['nogoal', 0.08]]),
+      conf: pick(r, cl === 'catch_up' ? [['low', 0.55], ['mid', 0.35], ['high', 0.1]] : cl === 'stable' ? [['high', 0.55], ['mid', 0.4], ['low', 0.05]] : [['high', 0.45], ['mid', 0.4], ['low', 0.15]]),
+      coach: pick(r, [['payday', 0.48], ['behind', 0.24], ['weekly', 0.16], ['none', 0.12]])
+    };
+    var pace = Number(a.pace), lowConf = a.conf === 'low', shaky = a.habit === 'struggle' || a.habit === 'none';
+    var t;
+    if (a.habit === 'payfirst' && !lowConf) t = 'steady';
+    else if (pace >= 20 && (shaky || a.habit === 'leftover' || lowConf)) t = 'challenger';
+    else if (lowConf || a.goal === 'habit' || a.barrier === 'nogoal' || a.habit === 'none') t = 'explorer';
+    else t = 'goal';
+    a.type = t;
+    return a;
+  }
+  var SURNAMES = '陳林黃張李王吳劉蔡楊許鄭謝郭洪曾邱廖賴周徐蘇葉莊呂江何蕭羅高'.split('');
+  var ID_LETTERS = 'ABDEFHJKLMNNPQ'.split('');
+  var WEEK = '日一二三四五六';
+
+  var S = {
+    ops: null, survey: null, metrics: null, clusters: null, model: null, profiles: [],
+    cases: [], audit: [], role: 'mgr', page: 'overview',
+    wl: { pay: 'all', tier: 'all', co: 'all', status: 'all', page: 1, selected: {} },
+    coSel: 'c01', local: null, drawerUid: null
   };
 
-  var state = {
-    tab: 'overview',
-    funnelScenario: 'all',
-    sankeyScenario: 'all',
-    radarScenario: 'all',
-    tierFilter: 'all',
-    scenarioFilter: 'all',
-    expandedUid: null,
-    analytics: null,
-    metrics: null,
-    clusters: null,
-    modelLR: null,
-    profiles: [],
-    featureSpec: [],
-    featureSpecMap: {}
-  };
-
-  var $ = function (s) { return document.querySelector(s); };
-  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
-  var esc = function (s) {
+  /* ================= helpers ================= */
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
     });
-  };
-  var pct = function (v, d) {
-    if (d === undefined) d = 1;
-    return (v == null || isNaN(v)) ? '—' : (Number(v) * 100).toFixed(d) + '%';
-  };
-  var fmtNum = function (v) {
-    return (v == null || isNaN(v)) ? '—' : Number(v).toLocaleString('zh-TW');
-  };
-  var fmtScore = function (v) {
-    return (v == null || isNaN(v)) ? '—' : Number(v).toFixed(3);
-  };
-  var pad2 = function (n) { return String(n).padStart(2, '0'); };
-  var formatLocalYmd = function (d) {
-    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
-  };
+  }
+  function int(v) { return Math.round(Number(v)).toLocaleString('zh-TW'); }
+  function pct(v, d) { return (Number(v) * 100).toFixed(d == null ? 1 : d) + '%'; }
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function md(d) { return (d.getMonth() + 1) + '/' + pad2(d.getDate()); }
+  function mdw(d) { return md(d) + '（' + WEEK[d.getDay()] + '）'; }
+  function ymd(d) { return d.getFullYear() + '/' + pad2(d.getMonth() + 1) + '/' + pad2(d.getDate()); }
+  function stamp(iso) {
+    var d = new Date(iso);
+    return ymd(d) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function daysBetween(a, b) {
+    var ua = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate());
+    var ub = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate());
+    return Math.round((ub - ua) / 86400000);
+  }
+  function yi(v) { return (v / 1e8).toFixed(2); }
+  function wan(v) { return int(v / 1e4); }
+  function delta(cur, prev, mode) {
+    // mode: 'pp' 百分點, 'pct' 成長率, 'n' 人數
+    var diff = cur - prev;
+    var up = diff >= 0;
+    var txt;
+    if (mode === 'pp') txt = Math.abs(diff * 100).toFixed(1) + ' 百分點';
+    else if (mode === 'n') txt = int(Math.abs(diff));
+    else txt = Math.abs((cur / prev - 1) * 100).toFixed(1) + '%';
+    if (Math.abs(diff) < 1e-9) return '<span>較上月持平</span>';
+    return '較上月 <span class="' + (up ? 'up' : 'down') + '">' + (up ? '▲' : '▼') + ' ' + txt + '</span>';
+  }
+  function hash(str) {
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function rng(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function paydayDate(day, year, month) {
+    var d = new Date(year, month, day);
+    if (d.getDay() === 6) d.setDate(d.getDate() - 1);
+    if (d.getDay() === 0) d.setDate(d.getDate() - 2);
+    return d;
+  }
+  function nextPayday(day) {
+    var d = paydayDate(day, BATCH_DATE.getFullYear(), BATCH_DATE.getMonth());
+    if (daysBetween(BATCH_DATE, d) < 0) d = paydayDate(day, BATCH_DATE.getFullYear(), BATCH_DATE.getMonth() + 1);
+    return d;
+  }
+  function readLS(key, fallback) {
+    try { var v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; } catch (e) { return fallback; }
+  }
+  function writeLS(key, v) {
+    try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) { /* 私密模式等情況忽略 */ }
+  }
+  function role() { return ROLES[S.role] || ROLES.mgr; }
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.hidden = false;
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { t.hidden = true; }, 2600);
+  }
+  function tag(text, cls) { return '<span class="tag ' + (cls || '') + '">' + esc(text) + '</span>'; }
+  function riskTag(tier, score) {
+    var t = TIER[tier] || TIER.low;
+    return '<span class="risk">' + '<span class="tag ' + t.cls + '"><span class="dot"></span>' + t.label + '</span>' +
+      (score == null ? '' : '<span class="sc">' + Math.round(score * 100) + '</span>') + '</span>';
+  }
+  function statusTag(c) { var s = STATUS[c.status] || STATUS.todo; return tag(s.label, s.cls); }
 
-  /* ================= Live Local Runner Scoring ================= */
+  /* ================= 風險原因：模型特徵 → 行員看得懂的話 ================= */
+  function reasonText(feature, f, contribution) {
+    var v = f ? f[feature] : null;
+    var n = Math.round(Number(v || 0));
+    var protective = contribution < 0;
+    switch (feature) {
+      case 'log_days_m2':
+        if (protective) return '上月有 ' + n + ' 天使用 App';
+        return n === 0 ? '上月完全沒打開 App' : '上月只有 ' + n + ' 天打開 App';
+      case 'log_days_m1':
+        return protective ? '首月使用 App ' + n + ' 天' : '首月衝太快（' + n + ' 天都在記帳）';
+      case 'days_since_last_log':
+        return protective ? '近期仍持續使用 App' : n + ' 天沒打開 App';
+      case 'save_ratio_m2':
+        if (protective) return '上站存到配速的 ' + Math.round(Number(v) * 100) + '%';
+        return Number(v) <= 0 ? '上月沒分帳' : '上站只存到配速的 ' + Math.round(Number(v) * 100) + '%';
+      case 'save_ratio_m1':
+        return '首站存到配速的 ' + Math.round(Number(v) * 100) + '%';
+      case 'save_slope':
+        return protective ? '分帳金額持平或上升' : '分帳金額比前一站明顯下滑';
+      case 'main_modules_done':
+        if (protective) return '補給站已完成 ' + n + '/4';
+        return n === 0 ? '還沒去過補給站' : '補給站只完成 ' + n + '/4';
+      case 'quiz_avg':
+        return n === 0 ? '尚未做補給站測驗' : '補給站測驗平均 ' + n + ' 分';
+      case 'target_months':
+        return '目標期長 ' + n + ' 個月';
+      case 'consent_service':
+        return protective ? '已開啟陪跑提醒' : '未開啟陪跑提醒';
+      case 'has_budget':
+        return protective ? '已設定消費預算' : '尚未設定消費預算';
+      default:
+        if (feature.indexOf('scenario_') === 0) return '目標類型：' + (GOAL_LABEL[feature.slice(9)] || '其他');
+        return (window.AIExplain && window.AIExplain.getFeatureLabel(feature)) || feature;
+    }
+  }
+
+  function supplyFor(scenario, modulesDone) {
+    var route = ROUTES[scenario] || ROUTES.wealth;
+    return GAMES[route[Math.min(Math.max(modulesDone, 0), 3)]];
+  }
+  function lowerPace(p) {
+    var np = Math.round(p * 0.8 / 500) * 500;
+    if (np >= p) np = p - 500;
+    return Math.max(1000, np);
+  }
+  function actionsFor(c) {
+    var a = [];
+    if (c.tier === 'high') a.push({ k: 'pace', text: '調低配速至 ' + int(c.newPace) + ' 元/站' });
+    if (c.tier !== 'low') a.push({ k: 'push', text: '發薪日前一天推播提醒' });
+    if (c.tier === 'low') a.push({ k: 'praise', text: '到站後送完成肯定，不另打擾' });
+    a.push({ k: 'supply', text: '補給站推薦：' + c.supply });
+    return a;
+  }
+  function pushCopy(c) {
+    var day = md(c.nextPay);
+    if (c.tier === 'high') {
+      return '【柴寶陪跑】' + day + ' 發薪日，這站先跑 ' + int(c.newPace) + ' 元就好。入帳後一鍵分帳，跑完這站再說。';
+    }
+    if (c.tier === 'mid') {
+      return '【柴寶陪跑】' + day + ' 發薪日快到了，入帳後記得一鍵分帳 ' + int(c.pace) + ' 元，你已經跑到第 ' + c.stations + ' 站了。';
+    }
+    return '【柴寶陪跑】' + day + ' 發薪日，照原本的配速跑就很好，跑完送你一個補給站。';
+  }
+
+  /* ================= 名單產生（決定性） ================= */
+  function buildCases() {
+    var cos = S.ops.companies;
+    var totalW = cos.reduce(function (s, c) { return s + c.payroll_accounts; }, 0);
+    var clusterMonthly = {};
+    (S.clusters.clusters || []).forEach(function (c) { clusterMonthly[c.key] = c.monthly.save_ratio; });
+    var overrides = readLS(LS_CASES, {});
+
+    S.cases = S.profiles.map(function (p) {
+      var r = rng(hash(p.uid));
+      var name = SURNAMES[Math.floor(r() * SURNAMES.length)] + '○○';
+      var idm = ID_LETTERS[Math.floor(r() * ID_LETTERS.length)] + (r() < 0.5 ? '1' : '2') + Math.floor(r() * 10) +
+        '****' + String(Math.floor(r() * 1000)).padStart(3, '0');
+      var pick = r() * totalW, co = cos[0];
+      for (var i = 0, acc = 0; i < cos.length; i++) { acc += cos[i].payroll_accounts; if (pick <= acc) { co = cos[i]; break; } }
+      var salary = Math.round(co.avg_salary * (0.82 + r() * 0.4) / 100) * 100;
+      var share = p.cluster === 'sprint_stall' ? 0.2 + r() * 0.12 : p.cluster === 'catch_up' ? 0.08 + r() * 0.06 : 0.1 + r() * 0.06;
+      var pace = Math.max(1000, Math.round(salary * share / 500) * 500);
+      var joined = p.cluster === 'stable' ? 7 + Math.floor(r() * 7) : p.cluster === 'sprint_stall' ? 4 + Math.floor(r() * 5) : 5 + Math.floor(r() * 6);
+      var curve = clusterMonthly[p.cluster] || clusterMonthly.stable;
+      var hist = [];
+      for (var k = 0; k < joined; k++) {
+        var ratio = curve[Math.min(k, curve.length - 1)] * (0.85 + r() * 0.3);
+        if (p.tier === 'high' && k === joined - 1) ratio = 0;
+        if (p.tier === 'low' && k >= joined - 2) ratio = Math.max(ratio, 1);
+        var amount = ratio < 0.2 ? 0 : Math.round(pace * Math.min(ratio, 1.25) / 100) * 100;
+        var dt = paydayDate(co.payday, BATCH_DATE.getFullYear(), BATCH_DATE.getMonth() - (joined - k));
+        hist.push({ label: md(dt), amount: amount });
+      }
+      var stations = hist.filter(function (h) { return h.amount > 0; }).length;
+      var f = p.features;
+      var reasons = (p.top_reasons || []).map(function (t) {
+        return { text: reasonText(t.feature, f, t.contribution), contribution: t.contribution };
+      });
+      var paceShare = pace / salary;
+      var short = reasons.filter(function (x) { return x.contribution > 0; }).map(function (x) { return x.text; });
+      if (paceShare >= 0.25 && p.tier !== 'low') short.unshift('每站金額占薪水 ' + Math.round(paceShare * 100) + '%');
+      if (p.tier === 'low' || !short.length) short = ['近期分帳與使用都穩定'];
+
+      var c = {
+        uid: p.uid, name: name, idm: idm, co: co, assignee: CO_RM[co.id], nextPay: nextPayday(co.payday),
+        salary: salary, pace: pace, newPace: lowerPace(pace), paceShare: paceShare, joined: joined, hist: hist, stations: stations,
+        score: p.score, tier: p.tier, cluster: p.cluster, scenario: p.scenario, features: f,
+        consent: Number(f.consent_service) === 1, reasons: reasons, short: short,
+        supply: supplyFor(p.scenario, Number(f.main_modules_done || 0))
+      };
+      c.survey = synthSurvey(p, rng(hash(p.uid + ':survey')));
+      var paid = hist.filter(function (x) { return x.amount > 0; });
+      c.actualShare = hist.length ? hist.reduce(function (s2, x) { return s2 + x.amount; }, 0) / hist.length / salary : 0;
+      c.gap = c.survey ? Math.round(Number(c.survey.pace) - c.actualShare * 100) : null;
+      if (c.survey && c.gap >= 10 && p.tier !== 'low') short.push('自評想存 ' + c.survey.pace + '%，實際約 ' + Math.round(c.actualShare * 100) + '%');
+      void paid;
+      if (c.survey && BARRIER_GAME[c.survey.barrier]) c.supply = GAMES[BARRIER_GAME[c.survey.barrier]];
+      c.actions = actionsFor(c);
+
+      var rs = r();
+      if (!c.consent) c.status = 'na';
+      else if (p.tier === 'high') c.status = rs < 0.58 ? 'todo' : rs < 0.72 ? 'review' : rs < 0.84 ? 'sched' : rs < 0.92 ? 'done' : 'declined';
+      else if (p.tier === 'mid') c.status = rs < 0.45 ? 'todo' : rs < 0.55 ? 'review' : rs < 0.75 ? 'sched' : rs < 0.92 ? 'done' : 'declined';
+      else c.status = rs < 0.2 ? 'todo' : rs < 0.45 ? 'sched' : 'done';
+      if (c.status === 'review') c.submittedBy = RM_BRANCH[c.assignee] + '｜' + c.assignee;
+
+      var o = overrides[p.uid];
+      if (o) { c.status = o.status; c.submittedBy = o.submittedBy; if (o.pace) c.pace = o.pace; c.pendingPace = o.pendingPace; }
+      return c;
+    });
+  }
+
+  function saveCase(c) {
+    var o = readLS(LS_CASES, {});
+    o[c.uid] = { status: c.status, submittedBy: c.submittedBy || null, pace: c.pace, pendingPace: c.pendingPace || null };
+    writeLS(LS_CASES, o);
+  }
+  function audit(action, count) {
+    var list = readLS(LS_AUDIT, []);
+    list.unshift({ t: new Date().toISOString(), user: role().label, action: action, count: count, local: true });
+    writeLS(LS_AUDIT, list.slice(0, 200));
+  }
+  function auditAll() {
+    return readLS(LS_AUDIT, []).concat(S.ops.audit_seed || []);
+  }
+  function scopedCases() {
+    var r = role();
+    return r.assignee ? S.cases.filter(function (c) { return c.assignee === r.assignee; }) : S.cases;
+  }
+
+  /* ================= 本機示範跑者（瀏覽器端即時評分） ================= */
   function loadLatestMarathonPlan() {
     try {
-      var raw = localStorage.getItem('sb_marathon_saved_plans_v1');
-      if (!raw) return null;
-      var parsed = JSON.parse(raw);
+      var parsed = JSON.parse(localStorage.getItem('sb_marathon_saved_plans_v1') || 'null');
       if (!parsed || typeof parsed !== 'object') return null;
       var list = Array.isArray(parsed) ? parsed : Object.keys(parsed).map(function (k) { return parsed[k]; });
-      var valid = list.filter(function (p) {
-        return p && typeof p === 'object' && Number(p.monthlySavingsTarget || 0) > 0;
-      });
+      var valid = list.filter(function (p) { return p && typeof p === 'object' && Number(p.monthlySavingsTarget || 0) > 0; });
       if (!valid.length) return null;
-      valid.sort(function (a, b) {
-        return Number(b.updatedAt || 0) - Number(a.updatedAt || 0);
-      });
+      valid.sort(function (a, b) { return Number(b.updatedAt || 0) - Number(a.updatedAt || 0); });
       return valid[0];
-    } catch (e) {
-      return null;
-    }
+    } catch (e) { return null; }
   }
-
-  function resolveScenario(plan, quest) {
-    if (plan && plan.baseId && Object.prototype.hasOwnProperty.call(BASE_ID_TO_SCENARIO, plan.baseId)) {
-      return BASE_ID_TO_SCENARIO[plan.baseId];
-    }
-    if (plan && plan.scenario && SCENARIO_LABELS[plan.scenario]) {
-      return plan.scenario;
-    }
-    if (quest && quest.scenario && SCENARIO_LABELS[quest.scenario]) {
-      return quest.scenario;
-    }
-    return 'wealth';
-  }
-
   function evaluateLocalRunner() {
-    if (!state.modelLR || !window.AIFeatures || !window.AIScore || !window.AIRules) {
-      return { status: 'loading' };
-    }
+    if (!S.model || !window.AIFeatures || !window.AIScore) return { status: 'empty' };
     try {
-      var rawState = localStorage.getItem('shibao-v1');
-      var saved = rawState ? JSON.parse(rawState) : null;
+      var saved = JSON.parse(localStorage.getItem('shibao-v1') || 'null');
       var plan = loadLatestMarathonPlan();
-
       var ledger = (saved && saved.ledger && typeof saved.ledger === 'object') ? saved.ledger : null;
       var entries = (ledger && Array.isArray(ledger.entries)) ? ledger.entries : [];
-      if (!plan || entries.length === 0) {
-        return {
-          status: 'empty',
-          hasPlan: Boolean(plan),
-          entryCount: entries.length
-        };
-      }
+      if (!plan || !entries.length) return { status: 'empty', hasPlan: Boolean(plan), entryCount: entries.length };
 
       var quest = (saved && saved.quest && typeof saved.quest === 'object') ? saved.quest : {};
-      var consentData = Boolean(saved && saved.consent && saved.consent.data);
-      var scenario = resolveScenario(plan, quest);
-
-      var nowDate = new Date();
-      var todayDate = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate());
-      var todayStr = formatLocalYmd(todayDate);
-
-      var origStart = plan.startDate || todayStr;
-      var origParts = String(origStart).slice(0, 10).split('-');
-      var effectiveStart = origStart;
-      var isRollingWindow = false;
-      if (origParts.length === 3) {
-        var origUtc = Date.UTC(parseInt(origParts[0], 10), parseInt(origParts[1], 10) - 1, parseInt(origParts[2], 10));
-        var todayUtc = Date.UTC(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate());
-        var elapsedDays = Math.floor((todayUtc - origUtc) / 86400000);
-        if (!isNaN(elapsedDays) && elapsedDays > 59) {
-          var winStart = new Date(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate() - 59);
-          effectiveStart = formatLocalYmd(winStart);
-          isRollingWindow = true;
+      var consent = Boolean(saved && saved.consent && saved.consent.data);
+      var scenario = BASE_ID_TO_SCENARIO[plan.baseId] || (GOAL_LABEL[plan.scenario] ? plan.scenario : null) ||
+        (GOAL_LABEL[quest.scenario] ? quest.scenario : 'wealth');
+      var now = new Date();
+      var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      var todayStr = today.getFullYear() + '-' + pad2(today.getMonth() + 1) + '-' + pad2(today.getDate());
+      // 計畫超過 60 天時取最近 60 天為觀察窗，與訓練特徵口徑一致
+      var start = String(plan.startDate || todayStr).slice(0, 10);
+      var sp = start.split('-');
+      if (sp.length === 3) {
+        var elapsed = daysBetween(new Date(+sp[0], +sp[1] - 1, +sp[2]), today);
+        if (elapsed > 59) {
+          var ws = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 59);
+          start = ws.getFullYear() + '-' + pad2(ws.getMonth() + 1) + '-' + pad2(ws.getDate());
         }
       }
-
-      var planInput = {
-        monthlySavingsTarget: Number(plan.monthlySavingsTarget || 0),
-        totalMonths: Number(plan.totalMonths || 12),
-        startDate: effectiveStart,
-        scenario: scenario
-      };
-
       var features = window.AIFeatures.dropoutFeatures({
-        ledger: ledger,
-        quest: quest,
-        consent: { service: consentData },
-        plan: planInput,
+        ledger: ledger, quest: quest, consent: { service: consent },
+        plan: { monthlySavingsTarget: Number(plan.monthlySavingsTarget), totalMonths: Number(plan.totalMonths || 12), startDate: start, scenario: scenario },
         now: todayStr
       });
-
-      var scored = window.AIScore.dropoutScore(features, state.modelLR);
-      var ruleScore = window.AIRules.ruleDropoutScore(features);
-      var topReasons = window.AIExplain
-        ? window.AIExplain.extractTopReasons(scored.contributions, 3)
-        : [];
-      var actions = window.AIExplain
-        ? window.AIExplain.coachingActionsForProfile(scored.tier, features)
-        : [];
-      var shibaMsg = (window.AINarrate && window.AINarrate.coachingMessage)
-        ? window.AINarrate.coachingMessage(scored.tier, scenario, features)
-        : '';
-
+      var scored = window.AIScore.dropoutScore(features, S.model);
+      var top = window.AIExplain ? window.AIExplain.extractTopReasons(scored.contributions, 3) : [];
       return {
-        status: 'ready',
-        account: (saved && saved.account) || 'local',
-        planTitle: plan.title || SCENARIO_LABELS[scenario],
-        scenario: scenario,
-        monthlyTarget: Number(plan.monthlySavingsTarget || 0),
-        totalMonths: Number(plan.totalMonths || 12),
-        origStartDate: origStart,
-        effectiveStartDate: effectiveStart,
-        todayStr: todayStr,
-        isRollingWindow: isRollingWindow,
-        entryCount: entries.length,
-        consentService: consentData,
-        features: features,
-        score: scored.score,
-        tier: scored.tier,
-        ruleScore: ruleScore,
-        topReasons: topReasons,
-        actions: actions,
-        shibaMsg: shibaMsg
+        status: 'ready', scenario: scenario, features: features, score: scored.score, tier: scored.tier,
+        pace: Number(plan.monthlySavingsTarget), consent: consent, entryCount: entries.length,
+        runner: (saved && saved.runner && saved.runner.answers) ? saved.runner : null,
+        reasons: top.map(function (t) { return { text: reasonText(t.feature, features, t.contribution), contribution: t.contribution }; }),
+        actions: window.AIExplain ? window.AIExplain.coachingActionsForProfile(scored.tier, features) : [],
+        msg: window.AINarrate ? window.AINarrate.coachingMessage(scored.tier, scenario, features) : '',
+        ruleScore: window.AIRules ? window.AIRules.ruleDropoutScore(features) : null
       };
     } catch (e) {
-      console.error('evaluateLocalRunner error:', e);
-      return { status: 'empty', hasPlan: false, entryCount: 0 };
+      console.warn('本機示範跑者評分失敗', e);
+      return { status: 'empty' };
     }
   }
 
-  /* ================= SVG Chart Builders ================= */
-
-  function buildSankeySvg(sankey, highlightScenario) {
-    if (!sankey || !Array.isArray(sankey.nodes) || !Array.isArray(sankey.links)) {
-      return '<div class="mi-empty">無航線資料</div>';
-    }
-    var W = 980, H = 550;
-    var colX = [148, 490, 815];
-    var nodeW = 16;
-    var topPad = 36, botPad = 24;
-    var usableH = H - topPad - botPad;
-
-    var nodeMap = {};
-    sankey.nodes.forEach(function (n) {
-      nodeMap[n.id] = { id: n.id, label: n.label, inVal: 0, outVal: 0 };
-    });
-    sankey.links.forEach(function (lk) {
-      if (nodeMap[lk.source]) nodeMap[lk.source].outVal += lk.value;
-      if (nodeMap[lk.target]) nodeMap[lk.target].inVal += lk.value;
-    });
-    Object.keys(nodeMap).forEach(function (id) {
-      nodeMap[id].value = Math.max(nodeMap[id].inVal, nodeMap[id].outVal);
-    });
-
-    var leftIds = ['sc_wealth', 'sc_travel', 'sc_house', 'sc_car'];
-    var midIds = [
-      'st_wealth_4', 'st_wealth_3', 'st_wealth_2', 'st_wealth_1',
-      'st_travel_4', 'st_travel_3', 'st_travel_2', 'st_travel_1',
-      'st_house_4', 'st_house_3', 'st_house_2', 'st_house_1',
-      'st_car_4', 'st_car_3', 'st_car_2', 'st_car_1',
-      'st_none'
-    ].filter(function (id) { return Boolean(nodeMap[id]); });
-    var rightIds = ['out_running', 'out_dropout'];
-
-    function layoutColumn(ids, x, gap) {
-      var totalVal = ids.reduce(function (acc, id) { return acc + (nodeMap[id] ? nodeMap[id].value : 0); }, 0);
-      var totalGap = gap * Math.max(0, ids.length - 1);
-      var scale = (usableH - totalGap) / Math.max(1, totalVal);
-      var y = topPad;
-      ids.forEach(function (id) {
-        var n = nodeMap[id];
-        if (!n) return;
-        var h = Math.max(8, n.value * scale);
-        n.x = x;
-        n.y = y;
-        n.h = h;
-        n.outCursor = y;
-        n.inCursor = y;
-        y += h + gap;
-      });
-      // Normalize slightly if min-height pushed past bottom
-      var endY = y - gap;
-      if (endY > H - botPad && endY > topPad) {
-        var factor = usableH / (endY - topPad);
-        ids.forEach(function (id) {
-          var n = nodeMap[id];
-          n.y = topPad + (n.y - topPad) * factor;
-          n.h = Math.max(6, n.h * factor);
-          n.outCursor = n.y;
-          n.inCursor = n.y;
-        });
-      }
-    }
-
-    layoutColumn(leftIds, colX[0], 18);
-    layoutColumn(midIds, colX[1], 7);
-    layoutColumn(rightIds, colX[2], 24);
-
-    function nodeColor(id) {
-      if (id.indexOf('wealth') !== -1) return SCENARIO_COLORS.wealth;
-      if (id.indexOf('travel') !== -1) return SCENARIO_COLORS.travel;
-      if (id.indexOf('house') !== -1) return SCENARIO_COLORS.house;
-      if (id.indexOf('car') !== -1) return SCENARIO_COLORS.car;
-      if (id === 'st_none') return '#64748B';
-      if (id === 'out_running') return '#12805C';
-      if (id === 'out_dropout') return '#C82B24';
-      return '#64748B';
-    }
-
-    function linkMatchesScenario(lk, sc) {
-      if (!sc || sc === 'all') return true;
-      if (lk.source === 'sc_' + sc) return true;
-      if (lk.source.indexOf('st_' + sc + '_') === 0) return true;
-      if (lk.source === 'st_none' && sc !== 'all') return false;
-      return false;
-    }
-
-    // Order links cleanly so ribbons do not cross unnecessarily
-    var midOrder = {};
-    midIds.forEach(function (id, i) { midOrder[id] = i; });
-    var leftOrder = { sc_wealth: 0, sc_travel: 1, sc_house: 2, sc_car: 3 };
-    var rightOrder = { out_running: 0, out_dropout: 1 };
-
-    var sortedLinks = sankey.links.slice().sort(function (a, b) {
-      var sa = leftOrder[a.source] !== undefined ? leftOrder[a.source] : (10 + (midOrder[a.source] || 0));
-      var sb = leftOrder[b.source] !== undefined ? leftOrder[b.source] : (10 + (midOrder[b.source] || 0));
-      if (sa !== sb) return sa - sb;
-      var ta = midOrder[a.target] !== undefined ? midOrder[a.target] : (100 + (rightOrder[a.target] || 0));
-      var tb = midOrder[b.target] !== undefined ? midOrder[b.target] : (100 + (rightOrder[b.target] || 0));
-      return ta - tb;
-    });
-
-    var linkPaths = sortedLinks.map(function (lk) {
-      var src = nodeMap[lk.source];
-      var dst = nodeMap[lk.target];
-      if (!src || !dst) return '';
-      var hSrc = (lk.value / Math.max(1, src.value)) * src.h;
-      var hDst = (lk.value / Math.max(1, dst.value)) * dst.h;
-      var y0 = src.outCursor;
-      var y1 = dst.inCursor;
-      src.outCursor += hSrc;
-      dst.inCursor += hDst;
-
-      var x0 = src.x + nodeW;
-      var x1 = dst.x;
-      var mx = (x0 + x1) / 2;
-      var d = [
-        'M', x0.toFixed(1), y0.toFixed(1),
-        'C', mx.toFixed(1), y0.toFixed(1), mx.toFixed(1), y1.toFixed(1), x1.toFixed(1), y1.toFixed(1),
-        'L', x1.toFixed(1), (y1 + hDst).toFixed(1),
-        'C', mx.toFixed(1), (y1 + hDst).toFixed(1), mx.toFixed(1), (y0 + hSrc).toFixed(1), x0.toFixed(1), (y0 + hSrc).toFixed(1),
-        'Z'
-      ].join(' ');
-
-      var col = (lk.target === 'out_dropout') ? '#C82B24' : (lk.target === 'out_running' ? '#12805C' : nodeColor(lk.source));
-      var active = linkMatchesScenario(lk, highlightScenario);
-      var opacity = highlightScenario === 'all' ? '0.28' : (active ? '0.58' : '0.07');
-      var share = pct(lk.value / Math.max(1, src.value), 1);
-
-      return '<path d="' + d + '" fill="' + col + '" fill-opacity="' + opacity + '">' +
-        '<title>' + esc(src.label) + ' → ' + esc(dst.label) + '：' + fmtNum(lk.value) + ' 人（占來源 ' + share + '）</title>' +
-        '</path>';
-    }).join('');
-
-    var totalAll = leftIds.reduce(function (acc, id) { return acc + (nodeMap[id] ? nodeMap[id].value : 0); }, 0);
-
-    var nodeRects = leftIds.concat(midIds, rightIds).map(function (id) {
-      var n = nodeMap[id];
-      if (!n) return '';
-      var col = nodeColor(id);
-      var isLeft = leftIds.indexOf(id) !== -1;
-      var isRight = rightIds.indexOf(id) !== -1;
-      var midY = n.y + n.h / 2;
-
-      var labelEl = '';
-      if (isLeft) {
-        labelEl = '<text x="' + (n.x - 8).toFixed(1) + '" y="' + (midY - 3).toFixed(1) + '" text-anchor="end" font-size="12" font-weight="800" fill="#18202C">' + esc(n.label) + '</text>' +
-          '<text x="' + (n.x - 8).toFixed(1) + '" y="' + (midY + 12).toFixed(1) + '" text-anchor="end" font-size="11" fill="#64748B">' + fmtNum(n.value) + ' 人 (' + pct(n.value / totalAll, 1) + ')</text>';
-      } else if (isRight) {
-        labelEl = '<text x="' + (n.x + nodeW + 8).toFixed(1) + '" y="' + (midY - 4).toFixed(1) + '" text-anchor="start" font-size="12.5" font-weight="800" fill="' + col + '">' + esc(n.label) + '</text>' +
-          '<text x="' + (n.x + nodeW + 8).toFixed(1) + '" y="' + (midY + 12).toFixed(1) + '" text-anchor="start" font-size="11.5" font-weight="700" fill="#475569">' + fmtNum(n.value) + ' 人 (' + pct(n.value / totalAll, 1) + ')</text>';
-      } else {
-        labelEl = '<text x="' + (n.x + nodeW + 6).toFixed(1) + '" y="' + (midY + 3.5).toFixed(1) + '" text-anchor="start" font-size="10.5" font-weight="700" fill="#1E293B">' + esc(n.label) + ' (' + fmtNum(n.value) + ')</text>';
-      }
-
-      return '<g>' +
-        '<rect x="' + n.x.toFixed(1) + '" y="' + n.y.toFixed(1) + '" width="' + nodeW + '" height="' + n.h.toFixed(1) + '" rx="3" fill="' + col + '">' +
-        '<title>' + esc(n.label) + '：' + fmtNum(n.value) + ' 人</title></rect>' +
-        labelEl +
-        '</g>';
-    }).join('');
-
-    return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="理財馬拉松航線 Sankey 圖">' +
-      '<text x="' + (colX[0] + nodeW / 2) + '" y="18" text-anchor="middle" font-size="12" font-weight="800" fill="#475569">① 選擇情境</text>' +
-      '<text x="' + (colX[1] + nodeW / 2) + '" y="18" text-anchor="middle" font-size="12" font-weight="800" fill="#475569">② 最遠完成主線站</text>' +
-      '<text x="' + (colX[2] + nodeW / 2) + '" y="18" text-anchor="middle" font-size="12" font-weight="800" fill="#475569">③ 第 6 月狀態</text>' +
-      linkPaths +
-      nodeRects +
-      '</svg>';
-  }
-
-  function buildMonthlyHitRateSvg(rows) {
-    if (!Array.isArray(rows) || !rows.length) return '<div class="mi-empty">無逐月資料</div>';
-    var W = 680, H = 285;
-    var padL = 48, padR = 96, padT = 20, padB = 38;
-    var plotW = W - padL - padR;
-    var plotH = H - padT - padB;
-
-    var xOf = function (m) { return padL + ((m - 1) / 11) * plotW; };
-    var yOf = function (v) { return padT + (1 - Math.max(0, Math.min(1, v))) * plotH; };
-
-    var grid = [0, 0.25, 0.5, 0.75, 1.0].map(function (v) {
-      var y = yOf(v);
-      return '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="#E2E8F0" stroke-dasharray="' + (v === 0 ? '' : '3 3') + '"/>' +
-        '<text x="' + (padL - 8) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" font-size="11" fill="#64748B">' + Math.round(v * 100) + '%</text>';
-    }).join('');
-
-    var xLabels = rows.map(function (r) {
-      var x = xOf(r.month);
-      return '<text x="' + x.toFixed(1) + '" y="' + (H - 14) + '" text-anchor="middle" font-size="11" fill="#64748B">M' + r.month + '</text>';
-    }).join('');
-
-    // Mark Month 2 (Day 60 snapshot)
-    var xM2 = xOf(2);
-    var snapLine = '<line x1="' + xM2.toFixed(1) + '" y1="' + padT + '" x2="' + xM2.toFixed(1) + '" y2="' + (H - padB) + '" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="4 4"/>' +
-      '<text x="' + (xM2 + 4).toFixed(1) + '" y="' + (padT + 12) + '" font-size="10.5" font-weight="700" fill="#64748B">第 60 天快照</text>';
-
-    var seriesKeys = ['stable', 'catch_up', 'sprint_stall'];
-    var paths = seriesKeys.map(function (key) {
-      var meta = CLUSTER_META[key];
-      var d = rows.map(function (r, idx) {
-        return (idx === 0 ? 'M' : 'L') + xOf(r.month).toFixed(1) + ',' + yOf(r[key]).toFixed(1);
-      }).join(' ');
-      var dots = rows.map(function (r) {
-        return '<circle cx="' + xOf(r.month).toFixed(1) + '" cy="' + yOf(r[key]).toFixed(1) + '" r="3.4" fill="#fff" stroke="' + meta.color + '" stroke-width="2">' +
-          '<title>' + meta.name + ' 第 ' + r.month + ' 月達標率：' + pct(r[key], 1) + '</title></circle>';
-      }).join('');
-      var last = rows[rows.length - 1];
-      var endY = yOf(last[key]);
-      var endLbl = '<text x="' + (W - padR + 8) + '" y="' + (endY + 4).toFixed(1) + '" font-size="11.5" font-weight="800" fill="' + meta.color + '">' + meta.name + ' ' + pct(last[key], 0) + '</text>';
-      return '<path d="' + d + '" fill="none" stroke="' + meta.color + '" stroke-width="2.6" stroke-linejoin="round"/>' + dots + endLbl;
-    }).join('');
-
-    return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="各分群逐月達標率折線圖">' +
-      grid + snapLine + paths + xLabels +
-      '</svg>';
-  }
-
-  function buildRiskHistogramSvg(bins) {
-    if (!Array.isArray(bins) || !bins.length) return '<div class="mi-empty">無風險分布資料</div>';
-    var W = 880, H = 290;
-    var padL = 52, padR = 54, padT = 26, padB = 42;
-    var plotW = W - padL - padR;
-    var plotH = H - padT - padB;
-    var maxN = Math.max.apply(null, bins.map(function (b) { return b.n; }).concat([100]));
-    var yMaxN = Math.ceil(maxN / 50) * 50;
-
-    var xOfScore = function (s) { return padL + s * plotW; };
-    var yOfN = function (n) { return padT + (1 - n / yMaxN) * plotH; };
-    var yOfRate = function (r) { return padT + (1 - Math.max(0, Math.min(1, r))) * plotH; };
-
-    // Subtle tier backgrounds
-    var bgZones = [
-      { lo: 0.0, hi: 0.2, fill: '#ECFDF5', lbl: '低風險 <0.20' },
-      { lo: 0.2, hi: 0.5, fill: '#FFFBEB', lbl: '中風險 0.20–0.50' },
-      { lo: 0.5, hi: 1.0, fill: '#FEF2F2', lbl: '高風險 ≥0.50' }
-    ].map(function (z) {
-      var x0 = xOfScore(z.lo), w = xOfScore(z.hi) - x0;
-      return '<rect x="' + x0.toFixed(1) + '" y="' + padT + '" width="' + w.toFixed(1) + '" height="' + plotH + '" fill="' + z.fill + '"/>' +
-        '<text x="' + (x0 + w / 2).toFixed(1) + '" y="' + (padT + 14) + '" text-anchor="middle" font-size="10.5" font-weight="800" fill="#64748B">' + z.lbl + '</text>';
-    }).join('');
-
-    // Horizontal grid
-    var grid = [0, 0.25, 0.5, 0.75, 1.0].map(function (frac) {
-      var y = padT + (1 - frac) * plotH;
-      return '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="#CBD5E1" stroke-opacity="0.55" stroke-dasharray="3 3"/>' +
-        '<text x="' + (padL - 8) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" font-size="11" fill="#64748B">' + Math.round(frac * yMaxN) + '</text>' +
-        '<text x="' + (W - padR + 8) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="start" font-size="11" fill="#1E293B">' + Math.round(frac * 100) + '%</text>';
-    }).join('');
-
-    // Bars
-    var bars = bins.map(function (b) {
-      var x0 = xOfScore(b.lo) + 2;
-      var bw = Math.max(4, xOfScore(b.hi) - xOfScore(b.lo) - 4);
-      var y = yOfN(b.n);
-      var h = (padT + plotH) - y;
-      var mid = (b.lo + b.hi) / 2;
-      var fill = mid < 0.2 ? '#34D399' : (mid < 0.5 ? '#FBBF24' : '#F87171');
-      return '<rect x="' + x0.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(1, h).toFixed(1) + '" rx="3" fill="' + fill + '" fill-opacity="0.78">' +
-        '<title>分數區間 [' + b.lo.toFixed(2) + ', ' + b.hi.toFixed(2) + ')：' + b.n + ' 人｜實際流失率 ' + pct(b.actual_rate, 1) + '</title></rect>';
-    }).join('');
-
-    // Overlaid actual dropout rate polyline
-    var lineD = bins.map(function (b, idx) {
-      var cx = xOfScore((b.lo + b.hi) / 2);
-      var cy = yOfRate(b.actual_rate);
-      return (idx === 0 ? 'M' : 'L') + cx.toFixed(1) + ',' + cy.toFixed(1);
-    }).join(' ');
-    var dots = bins.map(function (b) {
-      var cx = xOfScore((b.lo + b.hi) / 2);
-      var cy = yOfRate(b.actual_rate);
-      return '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="3.8" fill="#1E293B" stroke="#fff" stroke-width="1.5">' +
-        '<title>[' + b.lo.toFixed(2) + ', ' + b.hi.toFixed(2) + ') 實際流失率：' + pct(b.actual_rate, 1) + ' (n=' + b.n + ')</title></circle>';
-    }).join('');
-
-    // Tier dividers at 0.20 and 0.50
-    var dividers = [0.2, 0.5].map(function (t) {
-      var x = xOfScore(t);
-      return '<line x1="' + x.toFixed(1) + '" y1="' + padT + '" x2="' + x.toFixed(1) + '" y2="' + (padT + plotH) + '" stroke="#475569" stroke-width="1.2" stroke-dasharray="4 3"/>';
-    }).join('');
-
-    // X ticks
-    var xTicks = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0].map(function (v) {
-      var x = xOfScore(v);
-      return '<text x="' + x.toFixed(1) + '" y="' + (H - 18) + '" text-anchor="middle" font-size="11" fill="#64748B">' + v.toFixed(1) + '</text>';
-    }).join('');
-
-    return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="流失風險分數分布與實際流失率">' +
-      bgZones + grid + bars + dividers +
-      '<path d="' + lineD + '" fill="none" stroke="#1E293B" stroke-width="2.4" stroke-linejoin="round"/>' +
-      dots + xTicks +
-      '<text x="' + (padL + plotW / 2) + '" y="' + (H - 3) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">流失風險分數（校準後）</text>' +
-      '<text x="14" y="' + (padT + plotH / 2) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#64748B" transform="rotate(-90 14 ' + (padT + plotH / 2) + ')">測試集人數</text>' +
-      '<text x="' + (W - 12) + '" y="' + (padT + plotH / 2) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#1E293B" transform="rotate(90 ' + (W - 12) + ' ' + (padT + plotH / 2) + ')">實際流失率</text>' +
-      '</svg>';
-  }
-
-  function buildRadarSvg(radar, activeScenario) {
-    if (!radar || !Array.isArray(radar.axes) || !Array.isArray(radar.series)) {
-      return '<div class="mi-empty">無雷達圖資料</div>';
-    }
-    var W = 500, H = 420;
-    var cx = W / 2, cy = H / 2 + 6;
-    var R = 148;
-    var n = radar.axes.length;
-
-    function pt(idx, val) {
-      var angle = -Math.PI / 2 + (idx * 2 * Math.PI) / n;
-      var r = (Math.max(0, Math.min(100, val)) / 100) * R;
-      return { x: cx + r * Math.cos(angle), y: cy + r * Math.sin(angle) };
-    }
-
-    var rings = [20, 40, 60, 80, 100].map(function (lv) {
-      var pts = radar.axes.map(function (_, i) {
-        var p = pt(i, lv);
-        return p.x.toFixed(1) + ',' + p.y.toFixed(1);
-      }).join(' ');
-      var lblP = pt(0, lv);
-      return '<polygon points="' + pts + '" fill="none" stroke="#CBD5E1" stroke-width="' + (lv === 100 ? '1.3' : '0.9') + '" stroke-dasharray="' + (lv === 100 ? '' : '3 3') + '"/>' +
-        '<text x="' + (lblP.x + 4).toFixed(1) + '" y="' + (lblP.y + 3).toFixed(1) + '" font-size="9.5" fill="#94A3B8">' + lv + '</text>';
-    }).join('');
-
-    var spokes = radar.axes.map(function (ax, i) {
-      var edge = pt(i, 100);
-      var lbl = pt(i, 118);
-      var anchor = Math.abs(lbl.x - cx) < 12 ? 'middle' : (lbl.x > cx ? 'start' : 'end');
-      return '<line x1="' + cx + '" y1="' + cy + '" x2="' + edge.x.toFixed(1) + '" y2="' + edge.y.toFixed(1) + '" stroke="#CBD5E1" stroke-width="1"/>' +
-        '<text x="' + lbl.x.toFixed(1) + '" y="' + (lbl.y + 4).toFixed(1) + '" text-anchor="' + anchor + '" font-size="12" font-weight="800" fill="#1E293B">' + esc(ax.label) + '</text>';
-    }).join('');
-
-    // Draw inactive series first so active series sits on top
-    var orderedSeries = radar.series.slice().sort(function (a, b) {
-      var aOn = (a.scenario === activeScenario) ? 1 : 0;
-      var bOn = (b.scenario === activeScenario) ? 1 : 0;
-      return aOn - bOn;
-    });
-
-    var polys = orderedSeries.map(function (s) {
-      var col = SCENARIO_COLORS[s.scenario] || '#1D4ED8';
-      var isAll = (activeScenario === 'all');
-      var isOn = isAll || (s.scenario === activeScenario);
-      var pts = s.values.map(function (v, i) {
-        var p = pt(i, v);
-        return p.x.toFixed(1) + ',' + p.y.toFixed(1);
-      }).join(' ');
-      var fillOp = isAll ? '0.10' : (isOn ? '0.24' : '0.03');
-      var strokeOp = isAll ? '0.92' : (isOn ? '1.0' : '0.22');
-      var strokeW = isOn ? '2.5' : '1.4';
-      var dots = isOn ? s.values.map(function (v, i) {
-        var p = pt(i, v);
-        return '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="3.6" fill="' + col + '" stroke="#fff" stroke-width="1.3">' +
-          '<title>' + esc(s.label) + '・' + esc(radar.axes[i].label) + '：' + v.toFixed(1) + ' 分</title></circle>';
-      }).join('') : '';
-
-      return '<polygon points="' + pts + '" fill="' + col + '" fill-opacity="' + fillOp + '" stroke="' + col + '" stroke-opacity="' + strokeOp + '" stroke-width="' + strokeW + '" stroke-linejoin="round"/>' + dots;
-    }).join('');
-
-    return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="各情境 8 島掌握度雷達圖">' +
-      rings + spokes + polys +
-      '</svg>';
-  }
-
-  function buildSparklineSvg(values, color, maxY, unit, refLine) {
-    var W = 220, H = 96;
-    var padL = 32, padR = 8, padT = 10, padB = 22;
-    var plotW = W - padL - padR;
-    var plotH = H - padT - padB;
-    var xOf = function (i) { return padL + (i / Math.max(1, values.length - 1)) * plotW; };
-    var yOf = function (v) { return padT + (1 - Math.max(0, Math.min(maxY, v)) / maxY) * plotH; };
-
-    var refSvg = '';
-    if (refLine !== undefined && refLine !== null) {
-      var ry = yOf(refLine);
-      refSvg = '<line x1="' + padL + '" y1="' + ry.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + ry.toFixed(1) + '" stroke="#94A3B8" stroke-width="1" stroke-dasharray="3 3"/>';
-    }
-
-    var d = values.map(function (v, i) {
-      return (i === 0 ? 'M' : 'L') + xOf(i).toFixed(1) + ',' + yOf(v).toFixed(1);
-    }).join(' ');
-    var areaD = d + ' L' + xOf(values.length - 1).toFixed(1) + ',' + (padT + plotH).toFixed(1) +
-      ' L' + xOf(0).toFixed(1) + ',' + (padT + plotH).toFixed(1) + ' Z';
-
-    var firstV = values[0], lastV = values[values.length - 1];
-    var fmtVal = function (v) { return unit === '%' ? Math.round(v * 100) + '%' : v.toFixed(1); };
-
-    return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img">' +
-      '<line x1="' + padL + '" y1="' + (padT + plotH) + '" x2="' + (W - padR) + '" y2="' + (padT + plotH) + '" stroke="#CBD5E1"/>' +
-      refSvg +
-      '<path d="' + areaD + '" fill="' + color + '" fill-opacity="0.12"/>' +
-      '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="2.2" stroke-linejoin="round"/>' +
-      '<circle cx="' + xOf(0).toFixed(1) + '" cy="' + yOf(firstV).toFixed(1) + '" r="2.8" fill="' + color + '"/>' +
-      '<circle cx="' + xOf(values.length - 1).toFixed(1) + '" cy="' + yOf(lastV).toFixed(1) + '" r="2.8" fill="' + color + '"/>' +
-      '<text x="' + (padL - 4) + '" y="' + (padT + 4) + '" text-anchor="end" font-size="9.5" fill="#94A3B8">' + (unit === '%' ? Math.round(maxY * 100) + '%' : maxY) + '</text>' +
-      '<text x="' + (padL - 4) + '" y="' + (padT + plotH + 2) + '" text-anchor="end" font-size="9.5" fill="#94A3B8">0</text>' +
-      '<text x="' + padL + '" y="' + (H - 5) + '" font-size="9.5" fill="#64748B">M1: ' + fmtVal(firstV) + '</text>' +
-      '<text x="' + (W - padR) + '" y="' + (H - 5) + '" text-anchor="end" font-size="9.5" font-weight="700" fill="' + color + '">M12: ' + fmtVal(lastV) + '</text>' +
-      '</svg>';
-  }
-
-  function buildClusterOverlaySvg(clusters, field, maxY, unit, refLine) {
-    var W = 540, H = 225;
-    var padL = 46, padR = 16, padT = 18, padB = 32;
-    var plotW = W - padL - padR;
-    var plotH = H - padT - padB;
-    var xOf = function (m) { return padL + ((m - 1) / 11) * plotW; };
-    var yOf = function (v) { return padT + (1 - Math.max(0, Math.min(maxY, v)) / maxY) * plotH; };
-
-    var ticks = [0, 0.25, 0.5, 0.75, 1.0].map(function (f) {
-      var val = f * maxY;
-      var y = yOf(val);
-      var txt = unit === '%' ? Math.round(val * 100) + '%' : Math.round(val) + '天';
-      return '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="#E2E8F0" stroke-dasharray="3 3"/>' +
-        '<text x="' + (padL - 6) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" font-size="10.5" fill="#64748B">' + txt + '</text>';
-    }).join('');
-
-    var refSvg = '';
-    if (refLine !== undefined && refLine !== null) {
-      var ry = yOf(refLine);
-      refSvg = '<line x1="' + padL + '" y1="' + ry.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + ry.toFixed(1) + '" stroke="#475569" stroke-width="1.1" stroke-dasharray="5 4"/>' +
-        '<text x="' + (W - padR - 4) + '" y="' + (ry - 5).toFixed(1) + '" text-anchor="end" font-size="10" font-weight="700" fill="#475569">100% 達標線</text>';
-    }
-
-    var xLabels = [];
-    for (var m = 1; m <= 12; m++) {
-      xLabels.push('<text x="' + xOf(m).toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="10.5" fill="#64748B">M' + m + '</text>');
-    }
-
-    var lines = clusters.map(function (c) {
-      var meta = CLUSTER_META[c.key] || { name: c.name, color: '#1D4ED8' };
-      var arr = (c.monthly && c.monthly[field]) || [];
-      var d = arr.map(function (v, idx) {
-        return (idx === 0 ? 'M' : 'L') + xOf(idx + 1).toFixed(1) + ',' + yOf(v).toFixed(1);
-      }).join(' ');
-      var dots = arr.map(function (v, idx) {
-        var fmtV = unit === '%' ? (v * 100).toFixed(1) + '%' : v.toFixed(1) + ' 天';
-        return '<circle cx="' + xOf(idx + 1).toFixed(1) + '" cy="' + yOf(v).toFixed(1) + '" r="3" fill="#fff" stroke="' + meta.color + '" stroke-width="1.8">' +
-          '<title>' + esc(c.name) + ' M' + (idx + 1) + '：' + fmtV + '</title></circle>';
-      }).join('');
-      return '<path d="' + d + '" fill="none" stroke="' + meta.color + '" stroke-width="2.4" stroke-linejoin="round"/>' + dots;
-    }).join('');
-
-    return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img">' + ticks + refSvg + lines + xLabels.join('') + '</svg>';
-  }
-
-  function buildPrAucComparisonSvg(models, baseRate) {
-    var W = 520, H = 216;
-    var padL = 136, padR = 54, padT = 22, padB = 46;
-    var plotW = W - padL - padR;
-    var plotH = H - padT - padB;
-
-    var xOf = function (v) { return padL + Math.max(0, Math.min(1, v)) * plotW; };
-    var grid = [0, 0.2, 0.4, 0.6, 0.8, 1.0].map(function (v) {
-      var x = xOf(v);
-      return '<line x1="' + x.toFixed(1) + '" y1="' + padT + '" x2="' + x.toFixed(1) + '" y2="' + (H - padB) + '" stroke="#E2E8F0" stroke-dasharray="3 3"/>' +
-        '<text x="' + x.toFixed(1) + '" y="' + (H - 26) + '" text-anchor="middle" font-size="11" fill="#64748B">' + v.toFixed(1) + '</text>';
-    }).join('');
-
-    var baseX = xOf(baseRate);
-    var baseLine = '<line x1="' + baseX.toFixed(1) + '" y1="' + padT + '" x2="' + baseX.toFixed(1) + '" y2="' + (H - padB) + '" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="4 3"/>' +
-      '<text x="' + (baseX + 4).toFixed(1) + '" y="' + (padT + 11) + '" font-size="10" font-weight="700" fill="#64748B">基準率 ' + baseRate.toFixed(3) + '</text>';
-
-    var colors = { rule: '#64748B', lr_cal: '#C82B24', xgb: '#1D4ED8' };
-    var stepH = plotH / Math.max(1, models.length);
-    var rowsSvg = models.map(function (m, i) {
-      var cy = padT + stepH * (i + 0.5);
-      var col = colors[m.id] || '#1D4ED8';
-      var xVal = xOf(m.pr_auc);
-      var xLo = xOf(m.ci_lo);
-      var xHi = xOf(m.ci_hi);
-      var barH = 18;
-      var isDeployed = m.id === 'lr_cal';
-      return '<text x="' + (padL - 10) + '" y="' + (cy + 4).toFixed(1) + '" text-anchor="end" font-size="12" font-weight="' + (isDeployed ? '900' : '700') + '" fill="' + (isDeployed ? '#C82B24' : '#1E293B') + '">' + esc(m.label) + '</text>' +
-        '<rect x="' + padL + '" y="' + (cy - barH / 2).toFixed(1) + '" width="' + Math.max(2, xVal - padL).toFixed(1) + '" height="' + barH + '" rx="4" fill="' + col + '" fill-opacity="' + (isDeployed ? '0.88' : '0.68') + '"/>' +
-        '<line x1="' + xLo.toFixed(1) + '" y1="' + cy.toFixed(1) + '" x2="' + xHi.toFixed(1) + '" y2="' + cy.toFixed(1) + '" stroke="#0F172A" stroke-width="2.2"/>' +
-        '<line x1="' + xLo.toFixed(1) + '" y1="' + (cy - 5).toFixed(1) + '" x2="' + xLo.toFixed(1) + '" y2="' + (cy + 5).toFixed(1) + '" stroke="#0F172A" stroke-width="2"/>' +
-        '<line x1="' + xHi.toFixed(1) + '" y1="' + (cy - 5).toFixed(1) + '" x2="' + xHi.toFixed(1) + '" y2="' + (cy + 5).toFixed(1) + '" stroke="#0F172A" stroke-width="2"/>' +
-        '<circle cx="' + xVal.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="3.5" fill="#fff" stroke="#0F172A" stroke-width="1.8"><title>' + esc(m.label) + ' PR-AUC: ' + m.pr_auc.toFixed(4) + ' (95% CI [' + m.ci_lo.toFixed(4) + ', ' + m.ci_hi.toFixed(4) + '])</title></circle>' +
-        '<text x="' + (xHi + 7).toFixed(1) + '" y="' + (cy + 4).toFixed(1) + '" font-size="11.5" font-weight="800" fill="#0F172A">' + m.pr_auc.toFixed(3) + '</text>';
-    }).join('');
-
-    return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="三模型 PR-AUC 與 95% 信賴區間比較">' +
-      grid + baseLine + rowsSvg +
-      '<text x="' + (padL + plotW / 2) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">PR-AUC（附 95% Bootstrap 信賴區間誤差棒）</text>' +
-      '</svg>';
-  }
-
-  function buildGainSvg(gain) {
-    if (!Array.isArray(gain) || !gain.length) return '<div class="mi-empty">無增益曲線資料</div>';
-    var W = 460, H = 275;
-    var padL = 48, padR = 20, padT = 20, padB = 42;
-    var plotW = W - padL - padR;
-    var plotH = H - padT - padB;
-    var xOf = function (v) { return padL + v * plotW; };
-    var yOf = function (v) { return padT + (1 - v) * plotH; };
-
-    var grid = [0, 0.2, 0.4, 0.6, 0.8, 1.0].map(function (v) {
-      var x = xOf(v), y = yOf(v);
-      return '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="#E2E8F0" stroke-dasharray="3 3"/>' +
-        '<line x1="' + x.toFixed(1) + '" y1="' + padT + '" x2="' + x.toFixed(1) + '" y2="' + (H - padB) + '" stroke="#E2E8F0" stroke-dasharray="3 3"/>' +
-        '<text x="' + (padL - 8) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" font-size="10.5" fill="#64748B">' + Math.round(v * 100) + '%</text>' +
-        '<text x="' + x.toFixed(1) + '" y="' + (H - 22) + '" text-anchor="middle" font-size="10.5" fill="#64748B">' + Math.round(v * 100) + '%</text>';
-    }).join('');
-
-    var pathD = gain.map(function (pt, idx) {
-      return (idx === 0 ? 'M' : 'L') + xOf(pt.pct_contacted).toFixed(1) + ',' + yOf(pt.pct_captured).toFixed(1);
-    }).join(' ');
-    var areaD = pathD + ' L' + xOf(1).toFixed(1) + ',' + yOf(0).toFixed(1) + ' L' + xOf(0).toFixed(1) + ',' + yOf(0).toFixed(1) + ' Z';
-
-    var dots = gain.map(function (pt) {
-      return '<circle cx="' + xOf(pt.pct_contacted).toFixed(1) + '" cy="' + yOf(pt.pct_captured).toFixed(1) + '" r="3.6" fill="#1D4ED8" stroke="#fff" stroke-width="1.4">' +
-        '<title>前 ' + pct(pt.pct_contacted, 0) + ' 高風險跑者 → 涵蓋 ' + pct(pt.pct_captured, 1) + ' 實際流失者</title></circle>';
-    }).join('');
-
-    // Highlight 30% mark
-    var p30 = gain.find(function (p) { return Math.abs(p.pct_contacted - 0.3) < 0.01; });
-    var callout = '';
-    if (p30) {
-      var cx30 = xOf(p30.pct_contacted), cy30 = yOf(p30.pct_captured);
-      callout = '<line x1="' + cx30.toFixed(1) + '" y1="' + cy30.toFixed(1) + '" x2="' + cx30.toFixed(1) + '" y2="' + yOf(0).toFixed(1) + '" stroke="#1D4ED8" stroke-width="1.2" stroke-dasharray="3 3"/>' +
-        '<line x1="' + padL + '" y1="' + cy30.toFixed(1) + '" x2="' + cx30.toFixed(1) + '" y2="' + cy30.toFixed(1) + '" stroke="#1D4ED8" stroke-width="1.2" stroke-dasharray="3 3"/>' +
-        '<rect x="' + (cx30 + 8).toFixed(1) + '" y="' + (cy30 - 14).toFixed(1) + '" width="156" height="22" rx="6" fill="#EBF2FF" stroke="#BFDBFE"/>' +
-        '<text x="' + (cx30 + 16).toFixed(1) + '" y="' + (cy30 + 1).toFixed(1) + '" font-size="11" font-weight="800" fill="#1D4ED8">前 30% 涵蓋 ' + pct(p30.pct_captured, 1) + ' 流失</text>';
-    }
-
-    return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="累積增益曲線">' +
-      grid +
-      '<line x1="' + xOf(0) + '" y1="' + yOf(0) + '" x2="' + xOf(1) + '" y2="' + yOf(1) + '" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="5 4"/>' +
-      '<path d="' + areaD + '" fill="#1D4ED8" fill-opacity="0.10"/>' +
-      '<path d="' + pathD + '" fill="none" stroke="#1D4ED8" stroke-width="2.6"/>' +
-      callout + dots +
-      '<text x="' + (padL + plotW / 2) + '" y="' + (H - 5) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">依風險排序之陪跑觸及比例</text>' +
-      '<text x="14" y="' + (padT + plotH / 2) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#475569" transform="rotate(-90 14 ' + (padT + plotH / 2) + ')">涵蓋實際流失者比例</text>' +
-      '<text x="' + (W - padR - 6) + '" y="' + (H - padB - 8) + '" text-anchor="end" font-size="10.5" fill="#64748B">--- 隨機基準線</text>' +
-      '</svg>';
-  }
-
-  function buildCalibrationSvg(cal) {
-    if (!Array.isArray(cal) || !cal.length) return '<div class="mi-empty">無校準資料</div>';
-    var W = 460, H = 275;
-    var padL = 48, padR = 20, padT = 20, padB = 42;
-    var plotW = W - padL - padR;
-    var plotH = H - padT - padB;
-    var xOf = function (v) { return padL + v * plotW; };
-    var yOf = function (v) { return padT + (1 - v) * plotH; };
-
-    var grid = [0, 0.2, 0.4, 0.6, 0.8, 1.0].map(function (v) {
-      var x = xOf(v), y = yOf(v);
-      return '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="#E2E8F0" stroke-dasharray="3 3"/>' +
-        '<line x1="' + x.toFixed(1) + '" y1="' + padT + '" x2="' + x.toFixed(1) + '" y2="' + (H - padB) + '" stroke="#E2E8F0" stroke-dasharray="3 3"/>' +
-        '<text x="' + (padL - 8) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" font-size="10.5" fill="#64748B">' + v.toFixed(1) + '</text>' +
-        '<text x="' + x.toFixed(1) + '" y="' + (H - 22) + '" text-anchor="middle" font-size="10.5" fill="#64748B">' + v.toFixed(1) + '</text>';
-    }).join('');
-
-    var pathD = cal.map(function (b, idx) {
-      return (idx === 0 ? 'M' : 'L') + xOf(b.pred).toFixed(1) + ',' + yOf(b.obs).toFixed(1);
-    }).join(' ');
-    var maxN = Math.max.apply(null, cal.map(function (b) { return b.n; }).concat([1]));
-    var dots = cal.map(function (b) {
-      var r = 3.5 + (b.n / maxN) * 3.5;
-      return '<circle cx="' + xOf(b.pred).toFixed(1) + '" cy="' + yOf(b.obs).toFixed(1) + '" r="' + r.toFixed(1) + '" fill="#12805C" fill-opacity="0.88" stroke="#fff" stroke-width="1.4">' +
-        '<title>第 ' + b.bin + ' 組 (n=' + b.n + ')：校準分數均值 ' + b.pred.toFixed(3) + '｜實際流失率 ' + pct(b.obs, 1) + '</title></circle>';
-    }).join('');
-
-    return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Platt 校準圖">' +
-      grid +
-      '<line x1="' + xOf(0) + '" y1="' + yOf(0) + '" x2="' + xOf(1) + '" y2="' + yOf(1) + '" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="5 4"/>' +
-      '<path d="' + pathD + '" fill="none" stroke="#12805C" stroke-width="2.5"/>' +
-      dots +
-      '<text x="' + (padL + plotW / 2) + '" y="' + (H - 5) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">分箱平均流失風險分數（校準後）</text>' +
-      '<text x="14" y="' + (padT + plotH / 2) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#475569" transform="rotate(-90 14 ' + (padT + plotH / 2) + ')">實際第 6 月前流失率</text>' +
-      '<text x="' + (padL + 10) + '" y="' + (padT + 16) + '" font-size="10.5" font-weight="700" fill="#12805C">● 校準 LR（圓點大小代表人數）</text>' +
-      '<text x="' + (W - padR - 6) + '" y="' + (H - padB - 8) + '" text-anchor="end" font-size="10.5" fill="#64748B">--- 理想對角線</text>' +
-      '</svg>';
-  }
-
-  function buildFeatureWeightsSvg(weights) {
-    if (!Array.isArray(weights) || !weights.length) return '<div class="mi-empty">無特徵權重資料</div>';
-    var rowH = 26;
-    var padL = 176, padR = 64, padT = 24, padB = 28;
-    var W = 820;
-    var H = padT + weights.length * rowH + padB;
-    var plotW = W - padL - padR;
-    var maxAbs = Math.max.apply(null, weights.map(function (w) { return Math.abs(w.weight); }).concat([0.5]));
-    var axisMax = Math.ceil(maxAbs * 5) / 5; // round up to 0.2
-    var zeroX = padL + plotW / 2;
-    var xOf = function (v) { return zeroX + (v / axisMax) * (plotW / 2); };
-
-    var grid = [-axisMax, -axisMax / 2, 0, axisMax / 2, axisMax].map(function (v) {
-      var x = xOf(v);
-      return '<line x1="' + x.toFixed(1) + '" y1="' + padT + '" x2="' + x.toFixed(1) + '" y2="' + (H - padB) + '" stroke="' + (v === 0 ? '#64748B' : '#E2E8F0') + '" stroke-width="' + (v === 0 ? '1.3' : '1') + '" stroke-dasharray="' + (v === 0 ? '' : '3 3') + '"/>' +
-        '<text x="' + x.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10.5" fill="#64748B">' + (v > 0 ? '+' : '') + v.toFixed(1) + '</text>';
-    }).join('');
-
-    var rows = weights.map(function (w, i) {
-      var y = padT + i * rowH;
-      var cy = y + rowH / 2;
-      var isPos = w.weight >= 0;
-      var x0 = isPos ? zeroX : xOf(w.weight);
-      var bw = Math.max(2, Math.abs(xOf(w.weight) - zeroX));
-      var col = isPos ? '#C82B24' : '#12805C';
-      var valX = isPos ? (x0 + bw + 6) : (x0 - 6);
-      var anchor = isPos ? 'start' : 'end';
-      return '<text x="' + (padL - 10) + '" y="' + (cy + 4).toFixed(1) + '" text-anchor="end" font-size="11.5" font-weight="700" fill="#1E293B">' + esc(w.label) + '</text>' +
-        '<rect x="' + x0.toFixed(1) + '" y="' + (y + 5).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + (rowH - 10) + '" rx="3" fill="' + col + '" fill-opacity="0.85">' +
-        '<title>' + esc(w.label) + ' (' + esc(w.feature) + ')：標準化權重 ' + (isPos ? '+' : '') + w.weight.toFixed(4) + '</title></rect>' +
-        '<text x="' + valX.toFixed(1) + '" y="' + (cy + 4).toFixed(1) + '" text-anchor="' + anchor + '" font-size="11" font-weight="800" fill="' + col + '">' + (isPos ? '+' : '') + w.weight.toFixed(3) + '</text>';
-    }).join('');
-
-    return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="特徵權重圖">' +
-      '<text x="' + (zeroX - 10) + '" y="14" text-anchor="end" font-size="11" font-weight="800" fill="#12805C">← 負權重（降低流失風險）</text>' +
-      '<text x="' + (zeroX + 10) + '" y="14" text-anchor="start" font-size="11" font-weight="800" fill="#C82B24">正權重（提高流失風險）→</text>' +
-      grid + rows +
-      '</svg>';
-  }
-
-  /* ================= Tab 1: 營運總覽 ================= */
-  function computeWeightedAvgHitRate() {
-    var A = state.analytics;
-    var C = state.clusters;
-    if (!A || !Array.isArray(A.monthly_hit_rate) || !C || !Array.isArray(C.clusters)) return null;
-    var shareByKey = {};
-    C.clusters.forEach(function (c) { shareByKey[c.key] = Number(c.share || 0); });
-    var sum = 0;
-    A.monthly_hit_rate.forEach(function (row) {
-      sum += (Number(row.stable || 0) * (shareByKey.stable || 0)) +
-        (Number(row.sprint_stall || 0) * (shareByKey.sprint_stall || 0)) +
-        (Number(row.catch_up || 0) * (shareByKey.catch_up || 0));
-    });
-    return sum / Math.max(1, A.monthly_hit_rate.length);
+  /* ================= 經營總覽 ================= */
+  function weekBatches() {
+    var end = new Date(BATCH_DATE.getFullYear(), BATCH_DATE.getMonth(), BATCH_DATE.getDate() + 6);
+    return S.ops.companies.map(function (co) { return { co: co, date: nextPayday(co.payday) }; })
+      .filter(function (b) { return daysBetween(b.date, end) >= 0; })
+      .sort(function (a, b) { return a.date - b.date; });
   }
 
   function renderOverview() {
-    var el = $('#panel-overview');
-    var A = state.analytics;
-    var M = state.metrics;
-    if (!A || !M) {
-      el.innerHTML = '<div class="mi-empty">分析資料載入中…</div>';
-      return;
+    var k = S.ops.kpis;
+    var r72 = k.retention_72h;
+    var batches = weekBatches();
+    var next = batches[0];
+    var nextGroup = batches.filter(function (b) { return next && b.date.getTime() === next.date.getTime(); });
+    var cases = scopedCases();
+    var highTodo = cases.filter(function (c) { return c.tier === 'high' && c.status === 'todo'; });
+    var weekEnd = new Date(BATCH_DATE.getFullYear(), BATCH_DATE.getMonth(), BATCH_DATE.getDate() + 6);
+    var highTodoWeek = highTodo.filter(function (c) { return daysBetween(c.nextPay, weekEnd) >= 0; });
+    var reviewN = cases.filter(function (c) { return c.status === 'review'; }).length;
+    var mc = S.ops.model_card;
+    var reval = new Date(mc.next_revalidation);
+
+    var h = [];
+    h.push(pageHead('經營總覽', '2026 年 11 月營運數字・薪轉戶與馬拉松參加者'));
+    h.push('<div class="kpis">');
+    h.push('<div class="kpi hero"><div class="kpi-l">72 小時薪轉留存率</div><div class="kpi-hero-row">' +
+      '<div><div class="kpi-v num">' + pct(r72.participants) + '</div><div class="kpi-d" style="margin-top:0">參加馬拉松</div></div>' +
+      '<div class="vs">vs <b>' + pct(r72.non_participants) + '</b><br>未參加</div></div>' +
+      '<div class="kpi-d">全體 <b class="num">' + pct(r72.value) + '</b>・' + delta(r72.value, r72.prev, 'pp') + '</div></div>');
+    h.push(kpi('薪轉戶數', int(k.payroll_accounts.value), '戶', delta(k.payroll_accounts.value, k.payroll_accounts.prev, 'n')));
+    h.push(kpi('本月薪轉入帳總額', yi(k.payroll_inflow_ntd.value), '億元', delta(k.payroll_inflow_ntd.value, k.payroll_inflow_ntd.prev, 'pct')));
+    h.push(kpi('目標專戶新增存款', wan(k.goal_account_new_balance_ntd.value), '萬元', delta(k.goal_account_new_balance_ntd.value, k.goal_account_new_balance_ntd.prev, 'pct')));
+    h.push(kpi('馬拉松參加率', pct(k.participation.value), int(k.participation.participants) + ' 人', delta(k.participation.value, k.participation.prev, 'pp')));
+    h.push(kpi('跑者檔案完成率', pct(S.survey.completion, 0), int(S.survey.participants * S.survey.completion) + ' 人', '首次參加時填寫・可略過'));
+    h.push('</div>');
+
+    var rc = window.BankCharts.retentionCurve(S.ops.retention_curve);
+    h.push('<div class="grid g-3-2">');
+    h.push('<div class="pnl"><div class="pnl-h"><h3>發薪日後 30 天資金留存曲線</h3>' +
+      '<div class="legend"><span><i style="background:#C82B24"></i>參加馬拉松</span><span><i style="background:#8A94A3"></i>未參加</span></div></div>' +
+      '<div class="pnl-b" id="rc-wrap">' + rc.svg + '<p class="note">縱軸：當期薪資仍留在彰銀（活存＋目標專戶）的比例。</p></div></div>');
+
+    h.push('<div class="pnl"><div class="pnl-h"><h3>下一個發薪日</h3><a href="#companies" class="hint">代發企業 →</a></div>');
+    if (next) {
+      var n0 = nextGroup.reduce(function (s, b) { return s + b.co.payroll_accounts; }, 0);
+      h.push('<div class="cd"><span class="cd-big">' + daysBetween(BATCH_DATE, next.date) + '</span><span class="cd-t">天後・' +
+        mdw(next.date) + '<br>' + nextGroup.length + ' 家企業、' + int(n0) + ' 位薪轉戶入帳</span></div>');
     }
-
-    var totalRunners = (A.funnel[0] && A.funnel[0].n) || 0;
-    var m6Stage = A.funnel.find(function (s) { return s.stage.indexOf('第 6 月') !== -1; }) || A.funnel[4];
-    var m1HitStage = A.funnel.find(function (s) { return s.stage.indexOf('第 1 月達標') !== -1; }) || A.funnel[2];
-    var avgHitRate = computeWeightedAvgHitRate();
-
-    var funnelList = (state.funnelScenario === 'all')
-      ? A.funnel
-      : ((A.funnel_by_scenario && A.funnel_by_scenario[state.funnelScenario]) || A.funnel);
-
-    var funnelRows = funnelList.map(function (st, idx) {
-      var isGoalStage = st.stage === '達成目標';
-      var notEligible = isGoalStage && st.eligible === 0;
-      var barW = notEligible ? 0 : Math.max(2, st.rate * 100);
-      var fillCls = idx === 4 ? 'ok' : (idx === 2 ? 'warn' : (isGoalStage ? 'ok' : ''));
-      var valHtml = notEligible
-        ? '—<small>目標月數 &gt; 12 個月</small>'
-        : (fmtNum(st.n) + ' 人（' + pct(st.rate, 1) + '）' +
-          (isGoalStage && st.eligible ? '<small>限目標 ≤ 12 月・母體 ' + fmtNum(st.eligible) + ' 人</small>' : ''));
-      return '<div class="mi-funnel-row">' +
-        '<span class="mi-bar-lbl">' + (idx + 1) + '. ' + esc(st.stage) + '</span>' +
-        '<div class="mi-bar-track"><div class="mi-bar-fill ' + fillCls + '" style="width:' + barW.toFixed(1) + '%"></div></div>' +
-        '<span class="mi-bar-val">' + valHtml + '</span>' +
-        '</div>';
-    }).join('');
-
-    var scenarioPills = function (active, attr) {
-      var opts = [{ id: 'all', label: '全部情境' }].concat(SCENARIO_ORDER.map(function (id) {
-        return { id: id, label: SCENARIO_SHORT[id] };
-      }));
-      return '<div class="mi-pills" role="group">' + opts.map(function (o) {
-        return '<button type="button" class="mi-pill ' + (active === o.id ? 'on' : '') + '" ' + attr + '="' + o.id + '">' + esc(o.label) + '</button>';
-      }).join('') + '</div>';
-    };
-
-    el.innerHTML =
-      '<div class="mi-sec-head">' +
-        '<div>' +
-          '<h2>營運總覽</h2>' +
-          '<p>追蹤理財馬拉松從報名、記帳、主線學習到第 6 個月留存的整體健康度（合成資料 n=' + fmtNum(totalRunners) + '）</p>' +
-        '</div>' +
-        '<span class="mi-badge info">第 60 天快照 → 預測第 180 天前放棄</span>' +
-      '</div>' +
-
-      '<div class="mi-kpis">' +
-        '<div class="mi-kpi">' +
-          '<div class="mi-kpi-l">合成跑者數</div>' +
-          '<div class="mi-kpi-v">' + fmtNum(totalRunners) + '</div>' +
-          '<div class="mi-kpi-s">4 大人生情境・12 個月模擬</div>' +
-        '</div>' +
-        '<div class="mi-kpi">' +
-          '<div class="mi-kpi-l">第 6 月留存率</div>' +
-          '<div class="mi-kpi-v" style="color:var(--ok)">' + pct(m6Stage ? m6Stage.rate : 0, 1) + '</div>' +
-          '<div class="mi-kpi-s">' + fmtNum(m6Stage ? m6Stage.n : 0) + ' 人第 6 月仍在跑</div>' +
-        '</div>' +
-        '<div class="mi-kpi">' +
-          '<div class="mi-kpi-l">平均達標率</div>' +
-          '<div class="mi-kpi-v">' + pct(avgHitRate != null ? avgHitRate : (m1HitStage ? m1HitStage.rate : 0), 1) + '</div>' +
-          '<div class="mi-kpi-s">12 月加權平均｜第 1 月 ' + pct(m1HitStage ? m1HitStage.rate : 0, 1) + '</div>' +
-        '</div>' +
-        '<div class="mi-kpi">' +
-          '<div class="mi-kpi-l">第 6 月前流失基準率 (Base Rate)</div>' +
-          '<div class="mi-kpi-v" style="color:var(--chb-red)">' + pct(M.base_rate, 1) + '</div>' +
-          '<div class="mi-kpi-s">測試集 n=' + fmtNum(M.n_test) + ' 實際放棄占比</div>' +
-        '</div>' +
-      '</div>' +
-
-      '<div class="mi-grid-2">' +
-        '<div class="mi-card">' +
-          '<div class="mi-card-head">' +
-            '<div>' +
-              '<h3>馬拉松漏斗</h3>' +
-              '<p class="mi-card-sub">各階段留存與達標比例；「第 1 月達標」僅看首月結餘，未達標者仍可持續跑馬拉松</p>' +
-            '</div>' +
-            scenarioPills(state.funnelScenario, 'data-funnel-sc') +
-          '</div>' +
-          '<div class="mi-bars">' + funnelRows + '</div>' +
-        '</div>' +
-
-        '<div class="mi-card">' +
-          '<div class="mi-card-head">' +
-            '<div>' +
-              '<h3>各分群逐月達標率</h3>' +
-              '<p class="mi-card-sub">衝刺後停滯群在第 2 個月出現斷崖下跌，落後追趕群則逐月穩步爬升</p>' +
-            '</div>' +
-          '</div>' +
-          '<div class="mi-legend">' +
-            '<span class="mi-legend-item"><span class="mi-dot" style="background:#12805C"></span>穩定型</span>' +
-            '<span class="mi-legend-item"><span class="mi-dot" style="background:#1D4ED8"></span>落後追趕</span>' +
-            '<span class="mi-legend-item"><span class="mi-dot" style="background:#C82B24"></span>衝刺後停滯</span>' +
-          '</div>' +
-          '<div class="mi-svg-box">' + buildMonthlyHitRateSvg(A.monthly_hit_rate) + '</div>' +
-        '</div>' +
-      '</div>' +
-
-      '<div class="mi-card">' +
-        '<div class="mi-card-head">' +
-          '<div>' +
-            '<h3>馬拉松航線流向（情境 → 最遠主線站 → 第 6 月狀態）</h3>' +
-            '<p class="mi-card-sub">完成愈多主線學習站，第 6 月仍在跑的比例顯著提高；尚未完成第 1 站者有 70.6% 於第 6 月前放棄</p>' +
-          '</div>' +
-          scenarioPills(state.sankeyScenario, 'data-sankey-sc') +
-        '</div>' +
-        '<div class="mi-svg-box">' + buildSankeySvg(A.sankey, state.sankeyScenario) + '</div>' +
-      '</div>';
-
-    $$('[data-funnel-sc]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        state.funnelScenario = btn.getAttribute('data-funnel-sc');
-        renderOverview();
-      });
+    h.push('<div class="tbl-wrap"><table class="tbl compact"><thead><tr><th>代發企業</th><th>發薪日</th><th class="r">人數</th><th class="r">預估入帳</th></tr></thead><tbody>');
+    batches.forEach(function (b) {
+      h.push('<tr><td>' + esc(b.co.name) + '</td><td class="nowrap num">' + mdw(b.date) + '</td><td class="r">' + int(b.co.payroll_accounts) +
+        '</td><td class="r nowrap">' + wan(b.co.payroll_accounts * b.co.avg_salary) + ' 萬</td></tr>');
     });
-    $$('[data-sankey-sc]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        state.sankeyScenario = btn.getAttribute('data-sankey-sc');
-        renderOverview();
-      });
+    h.push('</tbody></table></div></div>');
+    h.push('</div>');
+
+    h.push('<div class="grid g-1-1">');
+    h.push('<div class="pnl"><div class="pnl-h"><h3>馬拉松轉換漏斗</h3><span class="hint">右欄：較上一階段</span></div><div class="pnl-b">');
+    var fn = S.ops.funnel, top = fn[0].n;
+    fn.forEach(function (s, i) {
+      h.push('<div class="funnel-row"><div>' + esc(s.stage) + (s.hint ? '<span class="s">' + esc(s.hint) + '</span>' : '') + '</div>' +
+        '<div class="fb"><i style="width:' + (s.n / top * 100).toFixed(1) + '%"></i></div>' +
+        '<div class="n">' + int(s.n) + '</div><div class="c">' + (i ? pct(s.n / fn[i - 1].n, 0) : '—') + '</div></div>');
     });
+    h.push('</div></div>');
+
+    h.push('<div class="pnl"><div class="pnl-h"><h3>今日待辦</h3><span class="hint">' + esc(role().label) + '</span></div><div class="pnl-b flush"><table class="tbl"><tbody>');
+    h.push(todoRow('高風險・待處理', highTodo.length + ' 位', '其中 ' + highTodoWeek.length + ' 位本週發薪', '#watchlist?tier=high&status=todo', '前往處理'));
+    h.push(todoRow('陪跑推播待主管覆核', reviewN + ' 筆', role().canApprove ? '覆核後才會發送' : '已送出，等待數位金融處覆核', '#watchlist?status=review', role().canApprove ? '前往覆核' : '查看'));
+    var gapN = cases.filter(function (c) { return c.gap >= 10 && c.status === 'todo'; }).length;
+    h.push(todoRow('新跑者・自評與實際落差大', gapN + ' 位', '想存的比例比實際多 10 個百分點以上', '#insights', '跑者洞察'));
+    h.push(todoRow('本週代發薪資批次', batches.length + ' 家', int(batches.reduce(function (s, b) { return s + b.co.payroll_accounts; }, 0)) + ' 位薪轉戶', '#companies', '查看企業'));
+    h.push(todoRow('模型下次重新驗證', ymd(reval), '剩 ' + daysBetween(BATCH_DATE, reval) + ' 天・風險管理處', '#governance', '模型與治理'));
+    h.push('</tbody></table></div></div>');
+    h.push('</div>');
+
+    $('#page-overview').innerHTML = h.join('');
+    window.BankCharts.bindRetentionCurve($('#rc-wrap svg'), S.ops.retention_curve, rc.geom);
+  }
+  function kpi(label, value, unit, d) {
+    return '<div class="kpi"><div class="kpi-l">' + esc(label) + '</div><div class="kpi-v num">' + value + '<small>' + esc(unit) + '</small></div><div class="kpi-d">' + d + '</div></div>';
+  }
+  function todoRow(t, v, sub, href, cta) {
+    return '<tr><td><b>' + esc(t) + '</b><div class="sm">' + esc(sub) + '</div></td><td class="r nowrap" style="font-size:16px;font-weight:700">' + esc(v) +
+      '</td><td class="r"><a class="btn sm" href="' + href + '">' + esc(cta) + '</a></td></tr>';
+  }
+  function pageHead(title, sub, right) {
+    return '<div class="ops-page-h"><div><h2>' + esc(title) + '</h2>' + (sub ? '<p class="sub">' + esc(sub) + '</p>' : '') + '</div>' + (right || '') + '</div>';
   }
 
-  /* ================= Tab 2: 陪跑名單 ================= */
-  function renderLiveRunnerCardHtml() {
-    var live = evaluateLocalRunner();
-    if (live.status === 'loading') {
-      return '<div class="mi-card"><div class="mi-empty">即時評分模組載入中…</div></div>';
-    }
-    if (live.status === 'empty') {
-      return '<div class="mi-card mi-live-card">' +
-        '<div class="mi-card-head">' +
-          '<div>' +
-            '<h3>目前裝置上的跑者（本機即時評分）</h3>' +
-            '<p class="mi-card-sub">自動讀取本機瀏覽器記帳與馬拉松計畫，即時計算流失風險分數（校準後）</p>' +
-          '</div>' +
-          '<button type="button" class="mi-link-btn" id="btn-refresh-live">↻ 重新偵測</button>' +
-        '</div>' +
-        '<div class="mi-empty">' +
-          '<p>先到 app 選馬拉松計畫並記幾筆帳</p>' +
-          '<a class="mi-link-btn primary" href="app.html">前往柴寶島 App →</a>' +
-        '</div>' +
-      '</div>';
-    }
-
-    var tm = TIER_META[live.tier] || TIER_META.mid;
-    var f = live.features;
-    var reasonsHtml = live.topReasons.map(function (r) {
-      var isUp = r.contribution >= 0;
-      var valTxt = window.AIExplain ? window.AIExplain.formatFeatureValue(r.feature, f[r.feature]) : '';
-      return '<li class="mi-reason-item">' +
-        '<span><b>' + esc(r.label) + '</b>' + (valTxt && r.feature.indexOf('scenario_') !== 0 ? ' <small style="color:var(--ink-3)">(' + esc(valTxt) + ')</small>' : '') + '</span>' +
-        '<span class="mi-reason-contrib ' + (isUp ? 'up' : 'down') + '">' + (isUp ? '+' : '') + r.contribution.toFixed(3) + (isUp ? ' ↑風險' : ' ↓風險') + '</span>' +
-      '</li>';
-    }).join('');
-
-    var actionsHtml = live.actions.map(function (act) {
-      return '<li>' + esc(act) + '</li>';
-    }).join('');
-
-    var windowNote = live.isRollingWindow
-      ? ('近 60 天滾動視窗（' + live.effectiveStartDate + ' ～ ' + live.todayStr + '）｜原計畫起始 ' + live.origStartDate)
-      : ('觀察視窗：' + live.effectiveStartDate + ' ～ ' + live.todayStr);
-
-    return '<div class="mi-card mi-live-card tier-' + esc(live.tier) + '" id="mi-live-runner-card">' +
-      '<div class="mi-card-head">' +
-        '<div>' +
-          '<h3>目前裝置上的跑者：' + esc(live.planTitle) + '</h3>' +
-          '<p class="mi-card-sub">' + esc(windowNote) + '｜累計記帳 ' + fmtNum(live.entryCount) + ' 筆｜月目標 NT$ ' + fmtNum(live.monthlyTarget) + '</p>' +
-        '</div>' +
-        '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">' +
-          '<span class="mi-badge info">' + esc(SCENARIO_LABELS[live.scenario] || live.scenario) + '</span>' +
-          '<span class="mi-badge ' + (live.consentService ? 'ok' : 'muted') + '">' + (live.consentService ? '✓ 已同意陪跑服務' : '未開啟陪跑服務') + '</span>' +
-          '<button type="button" class="mi-link-btn" id="btn-refresh-live">↻ 重新計算</button>' +
-        '</div>' +
-      '</div>' +
-
-      '<div class="mi-live-top">' +
-        '<div class="mi-score-box">' +
-          '<div class="mi-score-lbl">流失風險分數（校準後）</div>' +
-          '<div class="mi-score-val ' + tm.cls + '" id="mi-live-score">' + fmtScore(live.score) + '</div>' +
-          '<div><span class="mi-badge ' + tm.cls + '" id="mi-live-tier">' + esc(tm.label) + '</span></div>' +
-          '<div class="mi-score-meta">規則基準對照：' + fmtScore(live.ruleScore) + '｜在 App 記帳後切回即自動更新</div>' +
-        '</div>' +
-
-        '<div class="mi-live-cols">' +
-          '<div class="mi-subbox">' +
-            '<h4>前 3 影響原因（校準 LR 貢獻度）</h4>' +
-            '<ul class="mi-reason-list">' + reasonsHtml + '</ul>' +
-          '</div>' +
-          '<div class="mi-subbox">' +
-            '<h4>建議陪跑動作（D020 陪跑專用）</h4>' +
-            '<ul class="mi-action-list">' + actionsHtml + '</ul>' +
-          '</div>' +
-        '</div>' +
-      '</div>' +
-
-      '<div class="mi-mini-stats">' +
-        '<div class="mi-mini-stat"><b>前 30 天記帳</b><span>' + f.log_days_m1 + ' 天</span></div>' +
-        '<div class="mi-mini-stat"><b>近 30 天記帳</b><span>' + f.log_days_m2 + ' 天</span></div>' +
-        '<div class="mi-mini-stat"><b>距最後記帳</b><span>' + f.days_since_last_log + ' 天</span></div>' +
-        '<div class="mi-mini-stat"><b>近期儲蓄達成</b><span>' + pct(f.save_ratio_m2, 0) + '</span></div>' +
-        '<div class="mi-mini-stat"><b>主線學習完成</b><span>' + f.main_modules_done + ' / 4 站</span></div>' +
-        '<div class="mi-mini-stat"><b>消費預算設定</b><span>' + (f.has_budget ? '已設定' : '未設定') + '</span></div>' +
-      '</div>' +
-
-      (live.shibaMsg
-        ? '<div class="mi-shiba-note"><span>🐕</span><span>' + esc(live.shibaMsg) + '</span></div>'
-        : '') +
-    '</div>';
+  /* ================= 發薪日預警名單 ================= */
+  function selectable(c) {
+    if (!c.consent) return false;
+    if (c.status === 'todo') return true;
+    return c.status === 'review' && role().canApprove && c.submittedBy !== role().label;
   }
-
-  function refreshLiveRunnerCard() {
-    if (state.tab !== 'coaching') return;
-    var slot = $('#mi-live-slot');
-    if (!slot) return;
-    slot.innerHTML = renderLiveRunnerCardHtml();
-    var btn = $('#btn-refresh-live');
-    if (btn) btn.addEventListener('click', refreshLiveRunnerCard);
-  }
-
-  function renderCoaching() {
-    var el = $('#panel-coaching');
-    var A = state.analytics;
-    if (!A || !A.risk) {
-      el.innerHTML = '<div class="mi-empty">陪跑名單資料載入中…</div>';
-      return;
-    }
-
-    // D020 Governance Gate Check before rendering coaching list
-    var gate = window.AIRules ? window.AIRules.dropoutUsageAllowed('coaching') : { allowed: false, rule: 'MISSING', reason: '缺少規則引擎' };
-    if (!gate || !gate.allowed) {
-      el.innerHTML = '<div class="mi-card"><div class="mi-empty">D020 規則閘門未放行：' + esc(gate && gate.reason) + '</div></div>';
-      return;
-    }
-
-    var tierCards = A.risk.tiers.map(function (t) {
-      var tm = TIER_META[t.tier] || TIER_META.mid;
-      return '<div class="mi-tier-card ' + esc(t.tier) + '">' +
-        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">' +
-          '<h3 style="margin:0">' + esc(t.label) + '</h3>' +
-          '<span class="mi-badge ' + tm.cls + '">[' + t.lo.toFixed(2) + ', ' + t.hi.toFixed(2) + (t.tier === 'high' ? ']' : ')') + '</span>' +
-        '</div>' +
-        '<div class="mi-tier-stats">' +
-          '<div><b>測試集人數</b><span>' + fmtNum(t.n) + '</span></div>' +
-          '<div><b>跑者占比</b><span>' + pct(t.share, 1) + '</span></div>' +
-          '<div><b>實際流失率</b><span style="color:' + tm.color + '">' + pct(t.actual_rate, 1) + '</span></div>' +
-        '</div>' +
-        '<div style="font-size:11.5px;font-weight:800;color:var(--ink-3);margin-bottom:6px">建議陪跑動作</div>' +
-        '<ul class="mi-action-list">' + (t.actions || []).map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ul>' +
-      '</div>';
-    }).join('');
-
-    var filtered = state.profiles.filter(function (p) {
-      if (state.tierFilter !== 'all' && p.tier !== state.tierFilter) return false;
-      if (state.scenarioFilter !== 'all' && p.scenario !== state.scenarioFilter) return false;
+  function filteredCases() {
+    var w = S.wl;
+    return scopedCases().filter(function (c) {
+      if (w.pay !== 'all' && md(c.nextPay) !== w.pay) return false;
+      if (w.tier !== 'all' && c.tier !== w.tier) return false;
+      if (w.co !== 'all' && c.co.id !== w.co) return false;
+      if (w.status !== 'all' && c.status !== w.status) return false;
       return true;
+    }).sort(function (a, b) {
+      return (a.nextPay - b.nextPay) || (b.score - a.score);
     });
+  }
+  function opt(v, label, cur) { return '<option value="' + esc(v) + '"' + (v === cur ? ' selected' : '') + '>' + esc(label) + '</option>'; }
 
-    var featOrder = [
-      'log_days_m1', 'log_days_m2', 'hit_m1', 'hit_m2',
-      'save_ratio_m1', 'save_ratio_m2', 'save_slope', 'days_since_last_log',
-      'main_modules_done', 'quiz_avg', 'has_budget', 'consent_service',
-      'target_months', 'scenario'
+  function renderWatchlist() {
+    var w = S.wl;
+    var base = scopedCases();
+    var list = filteredCases();
+    var pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+    if (w.page > pages) w.page = pages;
+    var rows = list.slice((w.page - 1) * PAGE_SIZE, w.page * PAGE_SIZE);
+    var sel = Object.keys(w.selected).filter(function (u) { return w.selected[u]; });
+    var selCases = S.cases.filter(function (c) { return w.selected[c.uid]; });
+    var todoN = selCases.filter(function (c) { return c.status === 'todo'; }).length;
+    var reviewN = selCases.filter(function (c) { return c.status === 'review'; }).length;
+    var r = role();
+
+    var h = [];
+    h.push(pageHead('發薪日預警名單', '配速員每日 06:00 更新・依下一個發薪日與跳站風險排序',
+      '<span class="ops-crumb">' + (r.assignee ? '理專視角：只顯示您承辦的客戶' : '數位金融處視角：全行名單') + '</span>'));
+    h.push('<div class="strip"><span class="light"><span class="dot"></span>用途閘門 正常</span>' +
+      '<span><b>D020 用途限制：</b>風險分數僅用於陪跑，不得用於行銷或產品推薦。</span><span class="sp"></span>' +
+      '<a href="#governance">治理說明</a></div>');
+
+    var cnt = function (fn) { return base.filter(fn).length; };
+    var counters = [
+      { k: 'all', l: '本期名單', v: base.length, set: { tier: 'all', status: 'all' } },
+      { k: 'high', l: '高風險', v: cnt(function (c) { return c.tier === 'high'; }), set: { tier: 'high', status: 'all' } },
+      { k: 'todo', l: '待處理', v: cnt(function (c) { return c.status === 'todo'; }), set: { tier: 'all', status: 'todo' } },
+      { k: 'review', l: '待主管覆核', v: cnt(function (c) { return c.status === 'review'; }), set: { tier: 'all', status: 'review' } },
+      { k: 'sched', l: '已排程', v: cnt(function (c) { return c.status === 'sched'; }), set: { tier: 'all', status: 'sched' } },
+      { k: 'na', l: '未同意陪跑', v: cnt(function (c) { return c.status === 'na'; }), set: { tier: 'all', status: 'na' } }
     ];
-
-    var rowsHtml = filtered.map(function (p) {
-      var tm = TIER_META[p.tier] || TIER_META.mid;
-      var cm = CLUSTER_META[p.cluster] || { name: p.cluster, cls: 'muted' };
-      var isOpen = state.expandedUid === p.uid;
-      var reasonsBrief = (p.top_reasons || []).map(function (r) {
-        return esc(r.label) + ' (' + (r.contribution >= 0 ? '+' : '') + Number(r.contribution).toFixed(2) + ')';
-      }).join('、');
-
-      var mainRow = '<tr class="mi-row-click ' + (isOpen ? 'open' : '') + '" data-uid="' + esc(p.uid) + '">' +
-        '<td><code>' + esc(p.uid) + '</code></td>' +
-        '<td>' + esc(SCENARIO_LABELS[p.scenario] || p.scenario) + '</td>' +
-        '<td><span class="mi-badge ' + cm.cls + '">' + esc(cm.name) + '</span></td>' +
-        '<td class="num"><b>' + fmtScore(p.score) + '</b></td>' +
-        '<td><span class="mi-badge ' + tm.cls + '">' + esc(tm.shortLabel) + '</span></td>' +
-        '<td class="wrap">' + reasonsBrief + '</td>' +
-        '<td class="num" style="color:var(--info);font-weight:700">' + (isOpen ? '收合 ▴' : '展開 ▾') + '</td>' +
-      '</tr>';
-
-      if (!isOpen) return mainRow;
-
-      var featChips = featOrder.map(function (k) {
-        var spec = state.featureSpecMap[k];
-        var lbl = (spec && spec.label) || (window.AIExplain ? window.AIExplain.getFeatureLabel(k) : k);
-        var valStr = window.AIExplain ? window.AIExplain.formatFeatureValue(k, p.features[k]) : String(p.features[k]);
-        return '<div class="mi-feat-chip" title="' + esc(spec ? spec.desc : '') + '"><b>' + esc(lbl) + '</b><span>' + esc(valStr) + '</span></div>';
-      }).join('');
-
-      var actItems = (p.actions || []).map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('');
-      var detailRow = '<tr class="mi-detail-row"><td colspan="7">' +
-        '<div class="mi-detail-grid">' +
-          '<div>' +
-            '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:8px;flex-wrap:wrap">' +
-              '<b style="font-size:12.5px">第 60 天快照特徵（14 項）</b>' +
-              '<span class="mi-badge ' + (p.actual_dropout ? 'danger' : 'ok') + '">合成測試實際結果：' + (p.actual_dropout ? '第 6 月前放棄' : '第 6 月仍在跑') + '</span>' +
-            '</div>' +
-            '<div class="mi-feat-grid">' + featChips + '</div>' +
-          '</div>' +
-          '<div>' +
-            '<b style="display:block;font-size:12.5px;margin-bottom:8px">個人化陪跑動作（D020）</b>' +
-            '<ul class="mi-action-list">' + actItems + '</ul>' +
-          '</div>' +
-        '</div>' +
-      '</td></tr>';
-
-      return mainRow + detailRow;
-    }).join('');
-
-    el.innerHTML =
-      '<div class="mi-d020-bar" role="note">' +
-        '<div class="mi-d020-text">🛡️ <span>流失風險分數只用於陪跑（D020），不得用於行銷或產品推薦</span></div>' +
-        '<span class="mi-badge ok" title="' + esc(gate.reason) + '">✓ 閘門核准：' + esc(gate.rule) + '</span>' +
-      '</div>' +
-
-      '<div id="mi-live-slot">' + renderLiveRunnerCardHtml() + '</div>' +
-
-      '<div class="mi-sec-head">' +
-        '<div>' +
-          '<h2>陪跑名單與風險分級</h2>' +
-          '<p>以第 60 天記帳與學習行為計算流失風險分數（校準後），依三個級距配置陪跑資源（合成測試集 n=' + fmtNum(state.metrics ? state.metrics.n_test : 3000) + '）</p>' +
-        '</div>' +
-      '</div>' +
-
-      '<div class="mi-card">' +
-        '<h3>流失風險分數分布與實際流失率</h3>' +
-        '<p class="mi-card-sub">長條為各分數區間測試集人數（左軸），折線為該區間實際第 6 月前放棄比例（右軸），驗證分數排序單調遞增</p>' +
-        '<div class="mi-legend">' +
-          '<span class="mi-legend-item"><span class="mi-dot" style="background:#34D399"></span>低風險人數</span>' +
-          '<span class="mi-legend-item"><span class="mi-dot" style="background:#FBBF24"></span>中風險人數</span>' +
-          '<span class="mi-legend-item"><span class="mi-dot" style="background:#F87171"></span>高風險人數</span>' +
-          '<span class="mi-legend-item"><span class="mi-dot" style="background:#1E293B;border-radius:99px"></span>實際第 6 月前流失率</span>' +
-        '</div>' +
-        '<div class="mi-svg-box">' + buildRiskHistogramSvg(A.risk.bins) + '</div>' +
-      '</div>' +
-
-      '<div class="mi-grid-3">' + tierCards + '</div>' +
-
-      '<div class="mi-card">' +
-        '<div class="mi-card-head">' +
-          '<div>' +
-            '<h3>樣本跑者陪跑清單（共 ' + filtered.length + ' / ' + state.profiles.length + ' 筆合成測試樣本）</h3>' +
-            '<p class="mi-card-sub">點擊任一列即可展開完整 14 項行為特徵與客製化陪跑動作</p>' +
-          '</div>' +
-        '</div>' +
-        '<div class="mi-filter-row">' +
-          '<div class="mi-filter-group">' +
-            '<span class="mi-filter-lbl">級距：</span>' +
-            '<div class="mi-pills">' +
-              [{ id: 'all', label: '全部' }, { id: 'high', label: '高風險' }, { id: 'mid', label: '中風險' }, { id: 'low', label: '低風險' }].map(function (o) {
-                return '<button type="button" class="mi-pill ' + (state.tierFilter === o.id ? 'on' : '') + '" data-tier-f="' + o.id + '">' + o.label + '</button>';
-              }).join('') +
-            '</div>' +
-          '</div>' +
-          '<div class="mi-filter-group">' +
-            '<span class="mi-filter-lbl">情境：</span>' +
-            '<div class="mi-pills">' +
-              [{ id: 'all', label: '全部' }].concat(SCENARIO_ORDER.map(function (id) { return { id: id, label: SCENARIO_SHORT[id] }; })).map(function (o) {
-                return '<button type="button" class="mi-pill ' + (state.scenarioFilter === o.id ? 'on' : '') + '" data-sc-f="' + o.id + '">' + o.label + '</button>';
-              }).join('') +
-            '</div>' +
-          '</div>' +
-        '</div>' +
-        '<div class="mi-table-wrap">' +
-          '<table class="mi-table">' +
-            '<thead>' +
-              '<tr>' +
-                '<th>跑者編號</th><th>情境</th><th>軌跡分群</th>' +
-                '<th class="num">流失風險分數（校準後）</th><th>風險級距</th>' +
-                '<th>前 3 原因</th><th class="num">明細</th>' +
-              '</tr>' +
-            '</thead>' +
-            '<tbody>' + (rowsHtml || '<tr><td colspan="7" class="mi-empty">無符合條件之樣本</td></tr>') + '</tbody>' +
-          '</table>' +
-        '</div>' +
-      '</div>';
-
-    var btnRef = $('#btn-refresh-live');
-    if (btnRef) btnRef.addEventListener('click', refreshLiveRunnerCard);
-
-    $$('[data-tier-f]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        state.tierFilter = b.getAttribute('data-tier-f');
-        renderCoaching();
-      });
+    h.push('<div class="pnl"><div class="counters" role="tablist">');
+    counters.forEach(function (c) {
+      var on = w.tier === c.set.tier && w.status === c.set.status;
+      h.push('<button class="counter' + (on ? ' on' : '') + '" data-counter="' + c.k + '"><span class="l">' + c.l + '</span><span class="v">' + int(c.v) + '</span></button>');
     });
-    $$('[data-sc-f]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        state.scenarioFilter = b.getAttribute('data-sc-f');
-        renderCoaching();
-      });
+    h.push('</div>');
+
+    var pays = {}, cos = {};
+    base.forEach(function (c) { pays[md(c.nextPay)] = c.nextPay; cos[c.co.id] = c.co.name; });
+    h.push('<div class="filters">');
+    h.push('<label class="fld"><span>發薪日</span><select data-f="pay">' + opt('all', '全部', w.pay) +
+      Object.keys(pays).sort(function (a, b) { return pays[a] - pays[b]; }).map(function (k) { return opt(k, mdw(pays[k]), w.pay); }).join('') + '</select></label>');
+    h.push('<label class="fld"><span>風險等級</span><select data-f="tier">' + opt('all', '全部', w.tier) + opt('high', '高', w.tier) + opt('mid', '中', w.tier) + opt('low', '低', w.tier) + '</select></label>');
+    h.push('<label class="fld"><span>代發企業</span><select data-f="co">' + opt('all', '全部', w.co) +
+      Object.keys(cos).sort().map(function (k) { return opt(k, cos[k], w.co); }).join('') + '</select></label>');
+    h.push('<label class="fld"><span>處理狀態</span><select data-f="status">' + opt('all', '全部', w.status) +
+      Object.keys(STATUS).map(function (k) { return opt(k, STATUS[k].label, w.status); }).join('') + '</select></label>');
+    h.push('<span class="grow"></span><button class="btn sm" data-act="reset-filter">清除篩選</button></div>');
+
+    h.push('<div class="bulkbar"><span class="cnt">已勾選 <b>' + sel.length + '</b> 筆</span>' +
+      '<button class="btn primary sm" data-act="bulk-push"' + (todoN ? '' : ' disabled') + '>排程陪跑推播' + (todoN ? '（' + todoN + '）' : '') + '</button>' +
+      (r.canApprove ? '<button class="btn sm" data-act="bulk-approve"' + (reviewN ? '' : ' disabled') + '>覆核通過' + (reviewN ? '（' + reviewN + '）' : '') + '</button>' : '') +
+      (sel.length ? '<button class="btn link" data-act="clear-sel">取消勾選</button>' : '') +
+      '<span class="sp"></span><span class="sm" style="color:var(--ops-muted);font-size:12px">未同意陪跑者不可勾選・送出後需另一位主管覆核才發送</span></div>');
+
+    h.push('<div class="tbl-wrap"><table class="tbl wl"><thead><tr>' +
+      '<th class="c" style="width:36px"><span class="sr-only">勾選</span></th><th>客戶</th><th>代發企業</th><th>下次發薪日</th><th>已跑站數</th>' +
+      '<th>跳站風險</th><th>主要原因</th><th>建議動作</th><th>處理狀態</th><th>承辦人</th></tr></thead><tbody>');
+    if (w.page === 1) h.push(localRow());
+    if (!rows.length) h.push('<tr><td colspan="10"><div class="empty">沒有符合條件的客戶</div></td></tr>');
+    rows.forEach(function (c) {
+      var can = selectable(c);
+      var checked = !!w.selected[c.uid];
+      var tipTxt = !c.consent ? '客戶未同意陪跑服務' : can ? '' : '此狀態不需處理';
+      h.push('<tr class="clickable' + (checked ? ' sel' : '') + (S.drawerUid === c.uid ? ' on' : '') + '" data-uid="' + c.uid + '">' +
+        '<td class="c"><input type="checkbox" data-chk="' + c.uid + '" aria-label="勾選 ' + esc(c.name) + '"' + (checked ? ' checked' : '') + (can ? '' : ' disabled title="' + tipTxt + '"') + '></td>' +
+        '<td class="cust"><b>' + esc(c.name) + '</b><span class="id">' + esc(c.idm) + '</span>' +
+          '<span class="sm" style="display:block">' + (c.survey ? esc(INIT_TYPE[c.survey.type]) : '未填跑者檔案') + '</span></td>' +
+        '<td class="nowrap">' + esc(c.co.name.replace('（虛構）', '')) + '<div class="sm">' + esc(c.co.industry) + '</div></td>' +
+        '<td class="nowrap num">' + mdw(c.nextPay) + '<div class="sm">' + daysBetween(BATCH_DATE, c.nextPay) + ' 天後</div></td>' +
+        '<td class="stations">' + c.stations + '/' + TOTAL_STATIONS + '<span class="bar"><i style="width:' + (c.stations / TOTAL_STATIONS * 100) + '%"></i></span></td>' +
+        '<td>' + riskTag(c.tier, c.score) + '</td>' +
+        '<td class="reasons">' + c.short.slice(0, 2).map(function (t) { return '<div title="' + esc(t) + '">' + esc(t) + '</div>'; }).join('') + '</td>' +
+        '<td class="act">' + c.actions.slice(0, 2).map(function (a) { return '<div title="' + esc(a.text) + '">' + esc(a.text) + '</div>'; }).join('') + '</td>' +
+        '<td>' + statusTag(c) + (c.status === 'review' && c.submittedBy ? '<div class="sm">' + esc(c.submittedBy.split('｜')[1]) + ' 送件</div>' : '') + '</td>' +
+        '<td class="nowrap">' + esc(c.assignee) + '<div class="sm">' + esc(RM_BRANCH[c.assignee]) + '</div></td></tr>');
     });
-    $$('tr.mi-row-click').forEach(function (tr) {
-      tr.addEventListener('click', function () {
-        var uid = tr.getAttribute('data-uid');
-        state.expandedUid = (state.expandedUid === uid) ? null : uid;
-        renderCoaching();
-      });
-    });
+    h.push('</tbody></table></div>');
+    h.push('<div class="pager"><span>共 ' + int(list.length) + ' 筆・第 ' + w.page + '/' + pages + ' 頁</span><div class="pg">');
+    for (var i = 1; i <= pages; i++) h.push('<button data-pg="' + i + '"' + (i === w.page ? ' class="on"' : '') + '>' + i + '</button>');
+    h.push('</div></div></div>');
+
+    $('#page-watchlist').innerHTML = h.join('');
+    updateBadge();
   }
 
-  /* ================= Tab 3: 學習成效 ================= */
-  function renderLearning() {
-    var el = $('#panel-learning');
-    var A = state.analytics;
-    if (!A || !A.radar) {
-      el.innerHTML = '<div class="mi-empty">學習成效資料載入中…</div>';
-      return;
+  function localRow() {
+    var L = S.local || { status: 'empty' };
+    var head = '<td class="c"><span class="tag gray" title="本機示範列">示範</span></td><td class="cust"><b>本機使用者</b><span class="id">示範・不入名單</span></td>';
+    if (L.status !== 'ready') {
+      return '<tr class="demo">' + head + '<td colspan="8" class="muted">尚未偵測到本機的馬拉松計畫與記帳紀錄。到 <a href="app.html">使用者端 App</a> 建立計畫並記一筆帳後，這裡會即時評分。</td></tr>';
     }
-    var radar = A.radar;
-    var axes = radar.axes;
-    var axisIndexById = {};
-    axes.forEach(function (ax, i) { axisIndexById[ax.id] = i; });
+    return '<tr class="demo clickable" data-uid="__local">' + head +
+      '<td class="muted">—</td><td class="muted">—</td><td class="muted">' + L.entryCount + ' 筆記帳</td>' +
+      '<td>' + riskTag(L.tier, L.score) + '</td>' +
+      '<td class="reasons">' + L.reasons.filter(function (x) { return x.contribution > 0; }).slice(0, 2).map(function (x) { return '<div>' + esc(x.text) + '</div>'; }).join('') + '</td>' +
+      '<td class="act"><div>' + (L.tier === 'high' ? '調低配速至 ' + int(lowerPace(L.pace)) + ' 元/站' : L.tier === 'mid' ? '發薪日前一天推播提醒' : '到站後送完成肯定') + '</div><div>瀏覽器端即時評分</div></td>' +
+      '<td>' + tag('示範', 'blue') + '</td><td class="muted">—</td></tr>';
+  }
 
-    var insightsHtml = radar.series.map(function (s) {
-      var col = SCENARIO_COLORS[s.scenario] || '#1D4ED8';
-      var route = SCENARIO_ROUTES[s.scenario] || [];
-      // Overall weakest island
-      var minIdx = 0;
-      for (var i = 1; i < s.values.length; i++) {
-        if (s.values[i] < s.values[minIdx]) minIdx = i;
+  function updateBadge() {
+    var n = scopedCases().filter(function (c) { return c.tier === 'high' && c.status === 'todo'; }).length;
+    $('#nav-badge-watch').textContent = n ? String(n) : '';
+  }
+
+  function bindWatchlist() {
+    var root = $('#page-watchlist');
+    root.addEventListener('change', function (e) {
+      var t = e.target;
+      if (t.matches('select[data-f]')) {
+        S.wl[t.getAttribute('data-f')] = t.value;
+        S.wl.page = 1;
+        renderWatchlist();
+      } else if (t.matches('input[data-chk]')) {
+        S.wl.selected[t.getAttribute('data-chk')] = t.checked;
+        renderWatchlist();
       }
-      // Weakest on main route
-      var minMainId = route[0], minMainVal = 999;
-      route.forEach(function (islId) {
-        var idx = axisIndexById[islId];
-        if (idx !== undefined && s.values[idx] < minMainVal) {
-          minMainVal = s.values[idx];
-          minMainId = islId;
-        }
-      });
-      var minMainLabel = (axes[axisIndexById[minMainId]] && axes[axisIndexById[minMainId]].label) || minMainId;
-      var maxVal = Math.max.apply(null, s.values);
-      var maxIdx = s.values.indexOf(maxVal);
-
-      return '<div class="mi-insight-item" style="border-left-color:' + col + '">' +
-        '<h4><span>' + esc(s.label) + '</span><span class="mi-badge muted">主線末站偏弱</span></h4>' +
-        '<p>整體最弱：<b>' + esc(axes[minIdx].label) + '</b>（' + s.values[minIdx].toFixed(1) + ' 分，支線島嶼）；主線最弱：<b>' + esc(minMainLabel) + '</b>（' + minMainVal.toFixed(1) + ' 分，第 4 站）；最強：<b>' + esc(axes[maxIdx].label) + '</b>（' + maxVal.toFixed(1) + ' 分）。</p>' +
-      '</div>';
-    }).join('');
-
-    var tableHead = '<tr><th>情境</th>' + axes.map(function (a) { return '<th class="num">' + esc(a.label) + '</th>'; }).join('') + '<th>整體最弱／主線最弱</th></tr>';
-    var tableBody = radar.series.map(function (s) {
-      var route = SCENARIO_ROUTES[s.scenario] || [];
-      var minVal = Math.min.apply(null, s.values);
-      var minIdx = s.values.indexOf(minVal);
-      var minMainId = route[route.length - 1];
-      var minMainLabel = (axes[axisIndexById[minMainId]] && axes[axisIndexById[minMainId]].label) || '';
-      var cells = s.values.map(function (v, i) {
-        var isMain = route.indexOf(axes[i].id) !== -1;
-        var isMin = (i === minIdx);
-        var style = isMin ? 'color:var(--danger);font-weight:900;' : (isMain ? 'color:var(--ink-1);font-weight:800;' : 'color:var(--ink-3);');
-        return '<td class="num" style="' + style + '">' + v.toFixed(1) + (isMain ? ' ★' : '') + '</td>';
-      }).join('');
-      return '<tr><td><b>' + esc(s.label) + '</b></td>' + cells +
-        '<td>' + esc(axes[minIdx].label) + ' / ' + esc(minMainLabel) + '</td></tr>';
-    }).join('');
-
-    var pills = [{ id: 'all', label: '全部情境對照' }].concat(SCENARIO_ORDER.map(function (id) {
-      return { id: id, label: SCENARIO_SHORT[id] };
-    })).map(function (o) {
-      return '<button type="button" class="mi-pill ' + (state.radarScenario === o.id ? 'on' : '') + '" data-radar-sc="' + o.id + '">' + esc(o.label) + '</button>';
-    }).join('');
-
-    el.innerHTML =
-      '<div class="mi-sec-head">' +
-        '<div>' +
-          '<h2>學習成效（8 島掌握度）</h2>' +
-          '<p>比較 4 種理財馬拉松情境在 8 座知識島的平均掌握度（0–100 分），辨識學習斷點以設計陪跑提醒</p>' +
-        '</div>' +
-      '</div>' +
-
-      '<div class="mi-radar-layout">' +
-        '<div class="mi-card">' +
-          '<div class="mi-card-head">' +
-            '<div>' +
-              '<h3>各情境 8 島掌握度雷達圖</h3>' +
-              '<p class="mi-card-sub">可點選單一情境聚焦檢視主線與支線掌握落差</p>' +
-            '</div>' +
-            '<div class="mi-pills">' + pills + '</div>' +
-          '</div>' +
-          '<div class="mi-legend">' +
-            radar.series.map(function (s) {
-              return '<span class="mi-legend-item"><span class="mi-dot" style="background:' + SCENARIO_COLORS[s.scenario] + '"></span>' + esc(s.label) + '</span>';
-            }).join('') +
-          '</div>' +
-          '<div class="mi-svg-box">' + buildRadarSvg(radar, state.radarScenario) + '</div>' +
-        '</div>' +
-
-        '<div class="mi-card">' +
-          '<h3>學習斷點判讀</h3>' +
-          '<p class="mi-card-sub">四種情境皆在「存錢果園（第 1 站）」得分最高（76–78 分），沿主線第 1→4 站逐站遞減至約 52 分；未列入主線的支線島嶼普遍落在 30–31 分。</p>' +
-          '<div class="mi-insight-list">' + insightsHtml + '</div>' +
-        '</div>' +
-      '</div>' +
-
-      '<div class="mi-card">' +
-        '<h3>情境 × 8 島掌握度明細表</h3>' +
-        '<p class="mi-card-sub">標註 ★ 為該情境主線 4 站島嶼；紅字為該情境整體最低分島嶼</p>' +
-        '<div class="mi-table-wrap"><table class="mi-table"><thead>' + tableHead + '</thead><tbody>' + tableBody + '</tbody></table></div>' +
-      '</div>';
-
-    $$('[data-radar-sc]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        state.radarScenario = b.getAttribute('data-radar-sc');
-        renderLearning();
-      });
+    });
+    root.addEventListener('click', function (e) {
+      var t = e.target;
+      if (t.closest('input[data-chk]') || t.closest('a')) return;
+      var counter = t.closest('[data-counter]');
+      if (counter) {
+        var map = { all: ['all', 'all'], high: ['high', 'all'], todo: ['all', 'todo'], review: ['all', 'review'], sched: ['all', 'sched'], na: ['all', 'na'] };
+        var m = map[counter.getAttribute('data-counter')];
+        S.wl.tier = m[0]; S.wl.status = m[1]; S.wl.pay = 'all'; S.wl.co = 'all'; S.wl.page = 1;
+        renderWatchlist();
+        return;
+      }
+      var pg = t.closest('[data-pg]');
+      if (pg) { S.wl.page = Number(pg.getAttribute('data-pg')); renderWatchlist(); return; }
+      var act = t.closest('[data-act]');
+      if (act) {
+        var a = act.getAttribute('data-act');
+        if (a === 'reset-filter') { S.wl.pay = S.wl.tier = S.wl.co = S.wl.status = 'all'; S.wl.page = 1; renderWatchlist(); }
+        if (a === 'clear-sel') { S.wl.selected = {}; renderWatchlist(); }
+        if (a === 'bulk-push') openPushModal(S.cases.filter(function (c) { return S.wl.selected[c.uid]; }));
+        if (a === 'bulk-approve') openApproveModal(S.cases.filter(function (c) { return S.wl.selected[c.uid]; }));
+        return;
+      }
+      var tr = t.closest('tr[data-uid]');
+      if (tr) openDrawer(tr.getAttribute('data-uid'));
     });
   }
 
-  /* ================= Tab 4: 跑者分群 ================= */
-  function renderClusters() {
-    var el = $('#panel-clusters');
-    var C = state.clusters;
-    if (!C || !Array.isArray(C.clusters)) {
-      el.innerHTML = '<div class="mi-empty">分群資料載入中…</div>';
-      return;
-    }
-
-    var cardsHtml = C.clusters.map(function (c) {
-      var meta = CLUSTER_META[c.key] || { name: c.name, color: '#1D4ED8', cls: 'info', strategy: '' };
-      return '<div class="mi-cluster-card" style="border-top-color:' + meta.color + '">' +
-        '<div class="mi-cluster-head">' +
-          '<h3 style="margin:0">' + esc(c.name) + '</h3>' +
-          '<span class="mi-badge ' + meta.cls + '"><code>' + esc(c.key) + '</code></span>' +
-        '</div>' +
-        '<div class="mi-cluster-kpis">' +
-          '<div><b>跑者占比</b><span>' + pct(c.share, 1) + '</span></div>' +
-          '<div><b>第 6 月前流失率</b><span style="color:' + (c.dropout_rate > 0.3 ? 'var(--danger)' : (c.dropout_rate > 0.1 ? 'var(--warn)' : 'var(--ok)')) + '">' + pct(c.dropout_rate, 1) + '</span></div>' +
-        '</div>' +
-        '<div class="mi-spark-pair">' +
-          '<div class="mi-spark-box">' +
-            '<div class="mi-spark-title">逐月記帳天數（0–30 天）</div>' +
-            '<div class="mi-svg-box">' + buildSparklineSvg(c.monthly.log_days, meta.color, 30, '天', null) + '</div>' +
-          '</div>' +
-          '<div class="mi-spark-box">' +
-            '<div class="mi-spark-title">逐月儲蓄達成率（0–160%）</div>' +
-            '<div class="mi-svg-box">' + buildSparklineSvg(c.monthly.save_ratio, meta.color, 1.6, '%', 1.0) + '</div>' +
-          '</div>' +
-        '</div>' +
-        '<div class="mi-rule-box">' +
-          '<b>淺決策樹可讀規則</b>' +
-          esc(c.rule_text) +
-        '</div>' +
-        '<div style="font-size:12px;color:var(--ink-2)"><b>陪跑策略：</b>' + esc(meta.strategy) + '</div>' +
-      '</div>';
-    }).join('');
-
-    el.innerHTML =
-      '<div class="mi-sec-head">' +
-        '<div>' +
-          '<h2>跑者分群（12 個月軌跡回顧）</h2>' +
-          '<p>依逐月記帳天數與儲蓄達成率形狀進行無監督 KMeans 分群（自動選取 k=' + C.k + '），並以淺決策樹萃取中文規則</p>' +
-        '</div>' +
-        '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
-          '<span class="mi-badge info">Silhouette = ' + Number(C.silhouette).toFixed(4) + '</span>' +
-          '<span class="mi-badge ok">ARI（vs 生成原型）= ' + Number(C.ari_vs_archetype).toFixed(4) + '</span>' +
-        '</div>' +
-      '</div>' +
-
-      '<div class="mi-note-bar" role="note">' +
-        '<span>📌 <strong>使用邊界說明：</strong>分群用 12 個月完整軌跡做回顧分析，用來設計陪跑策略，不作為即時預測輸入。</span>' +
-        '<span class="mi-badge muted">k = ' + C.k + '・Silhouette ' + Number(C.silhouette).toFixed(4) + '・ARI ' + Number(C.ari_vs_archetype).toFixed(4) + '</span>' +
-      '</div>' +
-
-      '<div class="mi-grid-3">' + cardsHtml + '</div>' +
-
-      '<div class="mi-grid-2">' +
-        '<div class="mi-card">' +
-          '<h3>三群逐月記帳天數對照（M1–M12）</h3>' +
-          '<p class="mi-card-sub">衝刺後停滯群第 1 月高達 21.8 天，第 2 月驟降至 12.8 天、第 3 月跌破 6 天</p>' +
-          '<div class="mi-svg-box">' + buildClusterOverlaySvg(C.clusters, 'log_days', 30, '天', null) + '</div>' +
-        '</div>' +
-        '<div class="mi-card">' +
-          '<h3>三群逐月儲蓄達成率對照（M1–M12）</h3>' +
-          '<p class="mi-card-sub">落後追趕群前期僅 31% 達標，但持續記帳後於第 10–12 月逼近 100% 目標線</p>' +
-          '<div class="mi-svg-box">' + buildClusterOverlaySvg(C.clusters, 'save_ratio', 1.6, '%', 1.0) + '</div>' +
-        '</div>' +
-      '</div>';
+  /* ---------- 推播排程與覆核 ---------- */
+  function sendTime(c) {
+    var d = new Date(c.nextPay.getFullYear(), c.nextPay.getMonth(), c.nextPay.getDate() - 1);
+    return md(d) + ' 19:00';
   }
-
-  /* ================= Tab 5: 模型 ================= */
-  function renderModels() {
-    var el = $('#panel-models');
-    var M = state.metrics;
-    var LR = state.modelLR;
-    if (!M || !LR) {
-      el.innerHTML = '<div class="mi-empty">模型指標載入中…</div>';
-      return;
-    }
-
-    var deployLabel = {
-      rule: '<span class="mi-badge muted">規則基準</span>',
-      lr_cal: '<span class="mi-badge danger">前端部署</span>',
-      xgb: '<span class="mi-badge info">離線對照</span>'
+  function openModal(html, onOk) {
+    var m = $('#modal');
+    m.innerHTML = '<div class="ops-modal" role="dialog" aria-modal="true">' + html + '</div>';
+    m.hidden = false;
+    var close = function () { m.hidden = true; m.innerHTML = ''; };
+    m.onclick = function (e) {
+      if (e.target === m || e.target.closest('[data-m="cancel"]')) close();
+      if (e.target.closest('[data-m="ok"]') && !e.target.closest('[data-m="ok"]').disabled) { onOk(); close(); }
     };
+    var ck = $('[data-m="ck"]', m), ok = $('[data-m="ok"]', m);
+    if (ck) ck.addEventListener('change', function () { ok.disabled = !ck.checked; });
+    if (ck) ck.focus(); else if (ok) ok.focus();
+  }
 
-    var compRows = M.models.map(function (m) {
-      var hl = m.id === 'lr_cal' ? ' style="background:#FFF8F8"' : '';
-      return '<tr' + hl + '>' +
-        '<td><b>' + esc(m.label) + '</b></td>' +
-        '<td>' + (deployLabel[m.id] || '') + '</td>' +
-        '<td class="num"><b>' + m.pr_auc.toFixed(4) + '</b></td>' +
-        '<td class="num">[' + m.ci_lo.toFixed(4) + ', ' + m.ci_hi.toFixed(4) + ']</td>' +
-        '<td class="num">' + m.roc_auc.toFixed(4) + '</td>' +
-        '<td class="num">' + m.brier.toFixed(4) + '</td>' +
-      '</tr>';
+  function openPushModal(list) {
+    list = list.filter(function (c) { return c.consent && c.status === 'todo'; });
+    if (!list.length) return;
+    var rows = list.slice(0, 6).map(function (c) {
+      return '<tr><td class="cust"><b>' + esc(c.name) + '</b></td><td class="nowrap">' + md(c.nextPay) + '</td><td class="nowrap num">' + sendTime(c) +
+        '</td><td>' + riskTag(c.tier) + '</td></tr>';
     }).join('');
-
-    var lrMetrics = M.models.find(function (m) { return m.id === 'lr_cal'; }) || M.models[1];
-    var calParams = LR.calibration || {};
-
-    el.innerHTML =
-      '<div class="mi-sec-head">' +
-        '<div>' +
-          '<h2>模型評估與可解釋性</h2>' +
-          '<p>於獨立測試集（n=' + fmtNum(M.n_test) + '，依 uid 嚴格 70/15/15 切分，Base Rate ' + pct(M.base_rate, 1) + '）比較三種方法</p>' +
-        '</div>' +
-        '<span class="mi-badge danger">前端使用校準 LR；XGBoost 僅離線對照</span>' +
-      '</div>' +
-
-      '<div class="mi-note-bar" role="note">' +
-        '<span>⚙️ <strong>部署架構：</strong>前端使用校準 LR；XGBoost 僅離線對照。Platt 校準參數 <code>a = ' + Number(calParams.a || 1).toFixed(4) + '</code>、<code>b = ' + Number(calParams.b || 0).toFixed(4) + '</code>，前端純 JS 推論與離線 Python 誤差 ≤ <code>1e-6</code>。</span>' +
-        '<span class="mi-badge muted">Model ' + esc(M.model_version) + '</span>' +
-      '</div>' +
-
-      '<div class="mi-grid-2">' +
-        '<div class="mi-card">' +
-          '<h3>三模型 PR-AUC 比較（含 95% CI 誤差棒）</h3>' +
-          '<p class="mi-card-sub">95% 信賴區間採依跑者 uid 之 Bootstrap 重抽樣；校準 LR 顯著優於規則基準</p>' +
-          '<div class="mi-svg-box">' + buildPrAucComparisonSvg(M.models, M.base_rate) + '</div>' +
-        '</div>' +
-
-        '<div class="mi-card">' +
-          '<h3>測試集指標總表</h3>' +
-          '<p class="mi-card-sub">Brier Score 越低表示校準後流失風險分數與實際流失率越貼近</p>' +
-          '<div class="mi-table-wrap">' +
-            '<table class="mi-table">' +
-              '<thead>' +
-                '<tr><th>模型</th><th>角色</th><th class="num">PR-AUC</th><th class="num">95% CI</th><th class="num">ROC-AUC</th><th class="num">Brier</th></tr>' +
-              '</thead>' +
-              '<tbody>' + compRows + '</tbody>' +
-            '</table>' +
-          '</div>' +
-        '</div>' +
-      '</div>' +
-
-      '<div class="mi-grid-2">' +
-        '<div class="mi-card">' +
-          '<h3>累積增益曲線（Gain Curve）</h3>' +
-          '<p class="mi-card-sub">依校準 LR 分數由高至低優先陪跑，前 30% 名單即可涵蓋 64.3% 實際流失跑者（優於隨機對角線基準）</p>' +
-          '<div class="mi-svg-box">' + buildGainSvg(M.gain) + '</div>' +
-        '</div>' +
-
-        '<div class="mi-card">' +
-          '<h3>校準圖（Reliability Curve）</h3>' +
-          '<p class="mi-card-sub">校準 LR（10 等寬分箱，Brier = ' + (lrMetrics ? lrMetrics.brier.toFixed(4) : '—') + '）貼近理想對角線，分數可穩定用於風險分級</p>' +
-          '<div class="mi-svg-box">' + buildCalibrationSvg(M.calibration) + '</div>' +
-        '</div>' +
-      '</div>' +
-
-      '<div class="mi-card">' +
-        '<h3>校準邏輯斯迴歸特徵權重（標準化係數）</h3>' +
-        '<p class="mi-card-sub">綠條（負值）代表該特徵愈高、流失風險愈低；紅條（正值）代表該特徵愈高、流失風險愈高</p>' +
-        '<div class="mi-svg-box">' + buildFeatureWeightsSvg(M.feature_weights) + '</div>' +
-      '</div>';
-  }
-
-  /* ================= Navigation & Init ================= */
-  function renderActiveTab() {
-    $$('.mi-tab').forEach(function (t) {
-      var on = t.getAttribute('data-panel') === state.tab;
-      t.classList.toggle('on', on);
-      t.setAttribute('aria-selected', on ? 'true' : 'false');
-    });
-    ['overview', 'coaching', 'learning', 'clusters', 'models'].forEach(function (p) {
-      var sec = $('#panel-' + p);
-      if (sec) sec.hidden = (p !== state.tab);
-    });
-
-    if (state.tab === 'overview') renderOverview();
-    else if (state.tab === 'coaching') renderCoaching();
-    else if (state.tab === 'learning') renderLearning();
-    else if (state.tab === 'clusters') renderClusters();
-    else if (state.tab === 'models') renderModels();
-  }
-
-  function handleExternalUpdate() {
-    if (state.tab === 'coaching') {
-      refreshLiveRunnerCard();
-    }
-  }
-
-  async function init() {
-    $$('.mi-tab').forEach(function (t) {
-      t.addEventListener('click', function () {
-        state.tab = t.getAttribute('data-panel');
-        renderActiveTab();
+    var more = list.length > 6 ? '<p class="note">另有 ' + (list.length - 6) + ' 位，略。</p>' : '';
+    openModal(
+      '<div class="mh">排程陪跑推播</div><div class="mb">' +
+      '<div>共 <b>' + list.length + '</b> 位客戶，於各自發薪日前一天 19:00 發送 App 推播。</div>' +
+      '<table class="tbl"><thead><tr><th>客戶</th><th>發薪日</th><th>預計發送</th><th>風險</th></tr></thead><tbody>' + rows + '</tbody></table>' + more +
+      '<div><div class="sm" style="color:var(--ops-muted);font-size:12px;margin-bottom:4px">推播文案預覽（' + esc(list[0].name) + '）</div>' +
+      '<div class="msg-prev"><div class="from">柴寶島・陪跑提醒</div>' + esc(pushCopy(list[0])) + '</div>' +
+      '<p class="note">金額依每位客戶的配速代入；文案不含任何產品或優惠內容。</p></div>' +
+      '<label class="confirm"><input type="checkbox" data-m="ck"><span>我確認名單皆已同意陪跑服務，推播僅作陪跑提醒，不用於行銷或產品推薦（D020）。</span></label>' +
+      '</div><div class="mf"><button class="btn" data-m="cancel">取消</button><button class="btn primary" data-m="ok" disabled>送出主管覆核</button></div>',
+      function () {
+        list.forEach(function (c) {
+          c.status = 'review';
+          c.submittedBy = role().label;
+          delete S.wl.selected[c.uid];
+          saveCase(c);
+        });
+        audit('排程陪跑推播（送主管覆核）', list.length);
+        toast('已送出 ' + list.length + ' 筆，待主管覆核後發送');
+        refreshAll();
       });
-    });
+  }
 
-    window.addEventListener('storage', function (ev) {
-      if (!ev || !ev.key || ev.key === 'shibao-v1' || ev.key === 'sb_marathon_saved_plans_v1') {
-        handleExternalUpdate();
+  function openApproveModal(list) {
+    list = list.filter(function (c) { return c.status === 'review' && c.submittedBy !== role().label; });
+    if (!list.length || !role().canApprove) return;
+    var by = {};
+    list.forEach(function (c) { by[c.submittedBy] = (by[c.submittedBy] || 0) + 1; });
+    openModal(
+      '<div class="mh">覆核陪跑推播</div><div class="mb">' +
+      '<div>覆核 <b>' + list.length + '</b> 筆；送件人：' + Object.keys(by).map(function (k) { return esc(k) + '（' + by[k] + '）'; }).join('、') + '</div>' +
+      '<label class="confirm"><input type="checkbox" data-m="ck"><span>已檢視名單與文案，內容符合陪跑用途，同意發送。</span></label>' +
+      '</div><div class="mf"><button class="btn" data-m="cancel">取消</button><button class="btn primary" data-m="ok" disabled>覆核通過</button></div>',
+      function () {
+        list.forEach(function (c) {
+          c.status = 'sched';
+          if (c.pendingPace) { c.pace = c.pendingPace; c.pendingPace = null; }
+          delete S.wl.selected[c.uid];
+          saveCase(c);
+        });
+        audit('覆核通過陪跑推播', list.length);
+        toast('已覆核 ' + list.length + ' 筆，將於發薪日前一天發送');
+        refreshAll();
+      });
+  }
+
+  /* ---------- 客戶明細抽屜 ---------- */
+  function openDrawer(uid) {
+    S.drawerUid = uid;
+    var d = $('#drawer');
+    d.innerHTML = uid === '__local' ? localDrawer() : caseDrawer(S.cases.filter(function (c) { return c.uid === uid; })[0]);
+    d.hidden = false;
+    $('#drawer-mask').hidden = false;
+    window.BankCharts.bindTips(d);
+    $$('.tbl.wl tr[data-uid]').forEach(function (tr) { tr.classList.toggle('on', tr.getAttribute('data-uid') === uid); });
+    var x = $('.dw-x', d);
+    if (x) x.focus();
+  }
+  function closeDrawer() {
+    S.drawerUid = null;
+    $('#drawer').hidden = true;
+    $('#drawer-mask').hidden = true;
+    window.BankCharts.hideTip();
+    $$('.tbl.wl tr.on').forEach(function (tr) { tr.classList.remove('on'); });
+  }
+  function reasonRows(reasons) {
+    var max = Math.max.apply(null, reasons.map(function (x) { return Math.abs(x.contribution); }).concat([0.01]));
+    return reasons.map(function (x, i) {
+      var neg = x.contribution < 0;
+      return '<div class="rsn"><span class="k">' + (i + 1) + '</span><span>' + esc(x.text) +
+        '<span class="b" style="display:block;margin-top:4px"><i class="' + (neg ? 'neg' : '') + '" style="width:' + (Math.abs(x.contribution) / max * 100).toFixed(0) + '%"></i></span></span>' +
+        '<span class="k" style="text-align:right">' + (neg ? '拉低風險' : '推高風險') + '</span></div>';
+    }).join('');
+  }
+  function caseDrawer(c) {
+    if (!c) return '';
+    var canPace = c.consent && c.tier !== 'low' && c.status === 'todo';
+    var canPush = c.consent && c.status === 'todo';
+    var hist = c.hist.slice(-6);
+    var h = [];
+    h.push('<div class="dw-h"><div><h3>' + esc(c.name) + ' ' + riskTag(c.tier, c.score) + '</h3><div class="id">' + esc(c.idm) + '・' + esc(c.co.name) + '</div></div>' +
+      '<button class="dw-x" data-dw="close" aria-label="關閉">×</button></div><div class="dw-b">');
+    h.push('<div class="dw-sec"><dl class="dl">' +
+      '<dt>下次發薪日</dt><dd>' + mdw(c.nextPay) + '・' + daysBetween(BATCH_DATE, c.nextPay) + ' 天後</dd>' +
+      '<dt>月薪（薪轉入帳）</dt><dd>約 ' + int(c.salary) + ' 元</dd>' +
+      '<dt>目前配速</dt><dd>' + int(c.pace) + ' 元/站・占薪水 ' + Math.round(c.pace / c.salary * 100) + '%' + (c.pendingPace ? '（待覆核：' + int(c.pendingPace) + ' 元）' : '') + '</dd>' +
+      '<dt>已跑站數</dt><dd>' + c.stations + '/' + TOTAL_STATIONS + ' 站（參加 ' + c.joined + ' 次發薪）・目標：' + esc(GOAL_LABEL[c.scenario]) + '</dd>' +
+      '<dt>跑者類型</dt><dd>' + esc(RUNNER_TYPE[c.cluster].name) + '</dd>' +
+      '<dt>陪跑服務同意</dt><dd>' + (c.consent ? tag('已同意', 'green') : tag('未同意', 'gray')) + '</dd>' +
+      '<dt>處理狀態</dt><dd>' + statusTag(c) + '　承辦：' + esc(RM_BRANCH[c.assignee]) + ' ' + esc(c.assignee) + '</dd></dl></div>');
+    h.push('<div class="dw-sec"><h4>近 ' + hist.length + ' 次發薪分帳</h4>' + window.BankCharts.payHistory(hist, c.pace) +
+      '<div class="legend" style="margin-top:4px"><span><i style="background:#18202C;height:0;border-top:1px dashed #18202C"></i>配速 ' + int(c.pace) + ' 元</span><span><i class="dotk" style="background:#5C6B80"></i>達配速</span><span><i class="dotk" style="background:#A9B4C2"></i>未達配速</span></div></div>');
+    h.push('<div class="dw-sec"><h4>跳站風險原因（前 3 名）</h4>' + reasonRows(c.reasons) + '</div>');
+    h.push(surveySec(c));
+    h.push('<div class="dw-sec"><h4>建議動作</h4><ul class="acts">' + c.actions.map(function (a) { return '<li>' + esc(a.text) + '</li>'; }).join('') + '</ul>' +
+      (c.consent ? '<div class="msg-prev" style="margin-top:10px"><div class="from">推播預覽</div>' + esc(pushCopy(c)) + '</div>'
+        : '<p class="note">客戶未同意陪跑服務：只會在 App 內顯示提示，不主動推播、不調整配速。</p>') + '</div>');
+    h.push('</div><div class="dw-f">' +
+      '<button class="btn primary" data-dw="pace"' + (canPace ? '' : ' disabled') + '>套用調低配速至 ' + int(c.newPace) + ' 元/站</button>' +
+      '<button class="btn" data-dw="push"' + (canPush ? '' : ' disabled') + '>排程陪跑推播</button>' +
+      '<button class="btn" data-dw="close">關閉</button></div>');
+    return h.join('');
+  }
+  function surveySec(c) {
+    if (!c.survey) return '<div class="dw-sec"><h4>跑者檔案（首次參加問卷）</h4><p class="note">客戶略過問卷，只用行為資料判斷。</p></div>';
+    var a = c.survey;
+    var gap = c.gap;
+    return '<div class="dw-sec"><h4>跑者檔案（首次參加問卷）</h4><dl class="dl">' +
+      '<dt>初始類型</dt><dd>' + esc(INIT_TYPE[a.type]) + '　→ 目前：' + esc(RUNNER_TYPE[c.cluster].name) + '</dd>' +
+      '<dt>想存的目標</dt><dd>' + esc(SV.goal[a.goal]) + '</dd>' +
+      '<dt>自評 vs 實際</dt><dd>想存 ' + a.pace + '%・實際約 ' + Math.round(c.actualShare * 100) + '%' +
+        (gap >= 10 ? ' ' + tag('落差 ' + gap + ' 個百分點', 'amber') : '') + '</dd>' +
+      '<dt>存錢最大的敵人</dt><dd>' + esc(SV.barrier[a.barrier]) + '</dd>' +
+      '<dt>希望怎麼陪</dt><dd>' + esc(SV.coach[a.coach]) + '</dd></dl>' +
+      (gap >= 10 ? '<p class="note">落差也可能來自醫療等臨時支出，請先關心原因，不要直接認定客戶不夠自律。</p>' : '') + '</div>';
+  }
+  function localDrawer() {
+    var L = S.local;
+    if (!L || L.status !== 'ready') return '';
+    var f = L.features;
+    var h = [];
+    h.push('<div class="dw-h"><div><h3>本機使用者 ' + riskTag(L.tier, L.score) + '</h3><div class="id">示範列・瀏覽器端即時評分，不寫入名單</div></div>' +
+      '<button class="dw-x" data-dw="close" aria-label="關閉">×</button></div><div class="dw-b">');
+    h.push('<div class="dw-sec"><dl class="dl">' +
+      '<dt>目標</dt><dd>' + esc(GOAL_LABEL[L.scenario] || '—') + '</dd>' +
+      '<dt>配速</dt><dd>' + int(L.pace) + ' 元/站</dd>' +
+      '<dt>記帳筆數</dt><dd>' + L.entryCount + ' 筆</dd>' +
+      '<dt>近 30 天使用天數</dt><dd>' + Math.round(f.log_days_m2 || 0) + ' 天</dd>' +
+      '<dt>補給站完成</dt><dd>' + Math.round(f.main_modules_done || 0) + '/4</dd>' +
+      '<dt>陪跑服務同意</dt><dd>' + (L.consent ? tag('已同意', 'green') : tag('未同意', 'gray')) + '</dd>' +
+      (L.ruleScore != null ? '<dt>規則基準分數</dt><dd>' + Math.round(L.ruleScore * 100) + '（對照用）</dd>' : '') + '</dl></div>');
+    h.push('<div class="dw-sec"><h4>跳站風險原因（前 3 名）</h4>' + reasonRows(L.reasons) + '</div>');
+    if (L.runner) {
+      var ra = L.runner.answers || {}, rd = L.runner.derived || {};
+      var row = function (k, lab) { return ra[k] ? '<dt>' + lab + '</dt><dd>' + esc(SV[k][ra[k]] || ra[k]) + '</dd>' : ''; };
+      h.push('<div class="dw-sec"><h4>跑者檔案（你在前台填的問卷）</h4><dl class="dl">' +
+        (rd.type ? '<dt>初始類型</dt><dd>' + esc(INIT_TYPE[rd.type]) + '</dd>' : '') + row('job', '工作') + row('goal', '想存的目標') + row('habit', '現在怎麼存') +
+        (ra.pace ? '<dt>想先存幾成</dt><dd>' + ra.pace + '%' + (rd.pace ? '（建議起跑 ' + rd.pace + '%）' : '') + '</dd>' : '') +
+        row('barrier', '存錢的敵人') + row('conf', '跑完的把握') + row('coach', '希望怎麼陪') + '</dl></div>');
+    }
+    h.push('<div class="dw-sec"><h4>建議動作</h4><ul class="acts">' + L.actions.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ul>' +
+      (L.msg ? '<div class="msg-prev" style="margin-top:10px"><div class="from">柴寶陪跑訊息</div>' + esc(L.msg) + '</div>' : '') + '</div>');
+    h.push('</div><div class="dw-f"><button class="btn" data-dw="refresh">重新評分</button><button class="btn" data-dw="close">關閉</button></div>');
+    return h.join('');
+  }
+  function bindDrawer() {
+    $('#drawer-mask').addEventListener('click', closeDrawer);
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      if (!$('#modal').hidden) { $('#modal').hidden = true; $('#modal').innerHTML = ''; } else if (!$('#drawer').hidden) closeDrawer();
+    });
+    $('#drawer').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-dw]');
+      if (!b || b.disabled) return;
+      var a = b.getAttribute('data-dw');
+      var c = S.cases.filter(function (x) { return x.uid === S.drawerUid; })[0];
+      if (a === 'close') closeDrawer();
+      if (a === 'refresh') { S.local = evaluateLocalRunner(); openDrawer('__local'); renderWatchlist(); }
+      if (a === 'push' && c) openPushModal([c]);
+      if (a === 'pace' && c) {
+        c.pendingPace = c.newPace;
+        c.status = 'review';
+        c.submittedBy = role().label;
+        saveCase(c);
+        audit('提交調低配速 ' + int(c.pace) + '→' + int(c.newPace) + ' 元/站（送主管覆核）', 1);
+        toast('已送出調低配速，待主管覆核');
+        refreshAll();
       }
     });
-    window.addEventListener('focus', handleExternalUpdate);
-    document.addEventListener('visibilitychange', function () {
-      if (!document.hidden) handleExternalUpdate();
-    });
-
-    try {
-      var results = await Promise.all([
-        fetch('assets/ml/analytics.json').then(function (r) { return r.json(); }),
-        fetch('assets/ml/metrics.json').then(function (r) { return r.json(); }),
-        fetch('assets/ml/clusters.json').then(function (r) { return r.json(); }),
-        fetch('assets/ml/model_lr.json').then(function (r) { return r.json(); }),
-        fetch('assets/ml/sample_profiles.json').then(function (r) { return r.json(); }),
-        fetch('assets/ml/feature_spec.json').then(function (r) { return r.json(); })
-      ]);
-
-      state.analytics = results[0];
-      state.metrics = results[1];
-      state.clusters = results[2];
-      state.modelLR = results[3];
-      state.profiles = (results[4] && Array.isArray(results[4].profiles)) ? results[4].profiles : [];
-      state.featureSpec = (results[5] && Array.isArray(results[5].features)) ? results[5].features : [];
-      state.featureSpecMap = {};
-      state.featureSpec.forEach(function (item) {
-        state.featureSpecMap[item.name] = item;
-      });
-
-      var totalN = (state.analytics.funnel && state.analytics.funnel[0]) ? state.analytics.funnel[0].n : 20000;
-      $('#mi-version-line').textContent =
-        '以記帳與學習行為預測中途放棄・分數只用於陪跑（D020）｜Model ' +
-        state.modelLR.model_version + ' · 合成跑者 n=' + fmtNum(totalN);
-
-      renderActiveTab();
-    } catch (err) {
-      console.error(err);
-      $('#panel-overview').innerHTML =
-        '<div class="mi-card"><div class="mi-empty">無法載入 <code>assets/ml/*.json</code>（請透過本地 HTTP 伺服器或部署網址開啟）。</div></div>';
-    }
   }
 
-  document.addEventListener('DOMContentLoaded', init);
+  /* ================= 代發企業 ================= */
+  function renderCompanies() {
+    var cos = S.ops.companies.slice().sort(function (a, b) { return b.payroll_accounts - a.payroll_accounts; });
+    var tot = cos.reduce(function (s, c) { s.emp += c.payroll_accounts; s.part += c.participants; s.inv += c.invitable; return s; }, { emp: 0, part: 0, inv: 0 });
+    var h = [];
+    h.push(pageHead('代發企業', '前 10 大代發薪資企業・占薪轉戶 ' + pct(S.ops.companies_share_of_payroll, 0)));
+    h.push('<div class="strip" style="border-left-color:var(--info)"><b>用途：</b>給法金 RM 拜訪企業時談「員工福利儲蓄計畫」——可邀請人數多、留存提升明顯的企業優先拜訪。</div>');
+    h.push('<div class="grid g-3-2" style="grid-template-columns:minmax(0,2.4fr) minmax(300px,1fr)"><div class="pnl"><div class="pnl-h"><h3>企業清單</h3><span class="hint">點選企業查看拜訪摘要</span></div><div class="tbl-wrap"><table class="tbl co"><thead><tr>' +
+      '<th>企業</th><th class="r">員工薪轉戶</th><th class="r">馬拉松參加率</th><th class="r">72 小時留存</th><th class="r">較導入前</th><th class="r">平均每站存入</th><th class="r">可邀請未參加</th></tr></thead><tbody>');
+    cos.forEach(function (c) {
+      var diff = (c.retention_72h - c.retention_72h_before) * 100;
+      h.push('<tr class="clickable' + (S.coSel === c.id ? ' on' : '') + '" data-co="' + c.id + '"><td><b>' + esc(c.name) + '</b><div class="sm">' + esc(c.industry) + '・每月 ' + c.payday + ' 日發薪</div></td>' +
+        '<td class="r">' + int(c.payroll_accounts) + '</td><td class="r">' + pct(c.participation, 0) + '</td><td class="r">' + pct(c.retention_72h, 0) +
+        '</td><td class="r up">▲ ' + diff.toFixed(0) + ' 百分點</td><td class="r">' + int(c.avg_per_station) + ' 元</td><td class="r"><b>' + int(c.invitable) + '</b></td></tr>');
+    });
+    h.push('<tr><td><b>合計</b></td><td class="r"><b>' + int(tot.emp) + '</b></td><td class="r">' + pct(tot.part / tot.emp, 0) + '</td><td></td><td></td><td></td><td class="r"><b>' + int(tot.inv) + '</b></td></tr>');
+    h.push('</tbody></table></div></div>');
+    h.push('<div class="pnl co-card" id="co-card">' + companyCard(S.ops.companies.filter(function (c) { return c.id === S.coSel; })[0]) + '</div></div>');
+    $('#page-companies').innerHTML = h.join('');
+  }
+  function companyCard(c) {
+    if (!c) return '';
+    var rmName = CO_RM[c.id];
+    var inflow = c.payroll_accounts * c.avg_salary;
+    var bar = function (label, v, color) {
+      return '<div class="row"><span>' + label + '</span><span class="bar"><i style="width:' + (v * 100) + '%;background:' + color + '"></i></span><span class="v">' + pct(v, 0) + '</span></div>';
+    };
+    return '<div class="pnl-h"><h3>拜訪摘要</h3><button class="btn sm" data-co-act="brief">產出拜訪摘要</button></div><div class="pnl-b">' +
+      '<h4>' + esc(c.name) + '</h4><div class="meta">' + esc(c.industry) + '・每月 ' + c.payday + ' 日發薪・承辦 ' + esc(RM_BRANCH[rmName]) + ' ' + esc(rmName) + '</div>' +
+      '<dl class="dl"><dt>員工薪轉戶</dt><dd>' + int(c.payroll_accounts) + ' 人</dd><dt>已參加馬拉松</dt><dd>' + int(c.participants) + ' 人（' + pct(c.participation, 0) + '）</dd>' +
+      '<dt>每月薪轉入帳</dt><dd>約 ' + wan(inflow) + ' 萬元</dd><dt>平均每站存入</dt><dd>' + int(c.avg_per_station) + ' 元</dd></dl>' +
+      '<div class="co-compare"><div class="sm" style="font-size:12px;color:var(--ops-muted)">員工 72 小時薪轉留存率</div>' +
+      bar('導入前', c.retention_72h_before, '#A9B4C2') + bar('導入後', c.retention_72h, '#C82B24') + '</div>' +
+      '<h4 style="font-size:13px;margin-bottom:6px">拜訪話題</h4><ul class="talk">' +
+      '<li>已參加的員工平均每站存 ' + int(c.avg_per_station) + ' 元，跑完 24 站約可存 ' + (c.avg_per_station * 24 / 10000).toFixed(1) + ' 萬元。</li>' +
+      '<li>還有 ' + int(c.invitable) + ' 位員工未參加，可請人資在薪資單附上報名連結。</li>' +
+      '<li>可討論企業每站加碼（例如 100 元）作為員工福利。</li>' + coSurveyTalk(c) + '</ul></div>';
+  }
+  function coSurveyTalk(co) {
+    var list = S.cases.filter(function (c) { return c.co.id === co.id && c.survey; });
+    if (list.length < 3) return '';
+    var top = function (key) {
+      var m = {}; list.forEach(function (c) { m[c.survey[key]] = (m[c.survey[key]] || 0) + 1; });
+      var k = Object.keys(m).sort(function (a, b) { return m[b] - m[a]; })[0];
+      return { k: k, p: m[k] / list.length };
+    };
+    var g = top('goal'), b = top('barrier');
+    return '<li>員工最想存「' + esc(SV.goal[g.k]) + '」，最大的敵人是「' + esc(SV.barrier[b.k]) + '」，可據此設計福利儲蓄方案（名單樣本 ' + list.length + ' 人）。</li>';
+  }
+  function bindCompanies() {
+    $('#page-companies').addEventListener('click', function (e) {
+      var tr = e.target.closest('tr[data-co]');
+      if (tr) { S.coSel = tr.getAttribute('data-co'); renderCompanies(); return; }
+      if (e.target.closest('[data-co-act="brief"]')) {
+        var c = S.ops.companies.filter(function (x) { return x.id === S.coSel; })[0];
+        audit('產出企業拜訪摘要：' + c.name, 1);
+        toast('已產出「' + c.name + '」拜訪摘要（示範）');
+        renderGovernance();
+      }
+    });
+  }
+
+  /* ================= 補給站成效 ================= */
+  function renderSupply() {
+    var rows = S.ops.supply_stations.slice().sort(function (a, b) {
+      return (b.next_station_played - b.next_station_not_played) - (a.next_station_played - a.next_station_not_played);
+    });
+    var players = rows.reduce(function (s, r) { return s + r.players; }, 0);
+    var h = [];
+    h.push(pageHead('補給站成效', '8 款小遊戲・2026 年 11 月・對象為馬拉松參加者'));
+    h.push('<div class="pnl" style="margin-bottom:16px"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>補給站</th><th>對應主題</th><th class="r">遊玩人數</th><th class="r">完成率</th>' +
+      '<th class="r">平均星數</th><th class="r">下一站留存：玩過</th><th class="r">沒玩過</th><th class="r">差異</th></tr></thead><tbody>');
+    rows.forEach(function (r) {
+      h.push('<tr><td><b>' + esc(r.name) + '</b></td><td>' + esc(r.island) + '</td><td class="r">' + int(r.players) + '</td><td class="r">' + pct(r.completion, 0) +
+        '</td><td class="r">' + r.avg_stars.toFixed(1) + ' / 3</td><td class="r">' + pct(r.next_station_played, 0) + '</td><td class="r">' + pct(r.next_station_not_played, 0) +
+        '</td><td class="r up">+' + ((r.next_station_played - r.next_station_not_played) * 100).toFixed(0) + ' 百分點</td></tr>');
+    });
+    h.push('<tr><td><b>合計</b></td><td></td><td class="r"><b>' + int(players) + '</b></td><td colspan="5" class="sm">人次；同一人可玩多款</td></tr>');
+    h.push('</tbody></table></div></div>');
+    h.push('<div class="grid g-2-1"><div class="pnl"><div class="pnl-h"><h3>玩過 vs 沒玩過：下一站仍有分帳的比例</h3>' +
+      '<div class="legend"><span><i class="dotk" style="background:#C82B24"></i>玩過</span><span><i class="dotk" style="background:#8A94A3"></i>沒玩過</span></div></div>' +
+      '<div class="pnl-b" id="db-wrap">' + window.BankCharts.dumbbell(rows) + '</div></div>');
+    var best = rows[0];
+    h.push('<div class="pnl"><div class="pnl-h"><h3>怎麼解讀</h3></div><div class="pnl-b"><ul class="talk">' +
+      '<li>差異最大：<b>' + esc(best.name) + '</b>（+' + ((best.next_station_played - best.next_station_not_played) * 100).toFixed(0) + ' 百分點），陪跑時優先推薦。</li>' +
+      '<li>名單的「補給站推薦」依客戶目標與已完成站點自動帶入。</li>' +
+      '<li>玩過的人本來就較積極，差異不等於因果；正式導入前需以 A/B 測試驗證。</li></ul></div></div></div>');
+    var byKey = {}; S.ops.supply_stations.forEach(function (r) { byKey[r.name] = r; });
+    h.push('<div class="pnl" style="margin-top:16px"><div class="pnl-h"><h3>依「存錢最大的敵人」推薦補給站</h3><span class="hint">來自首次參加問卷</span></div><div class="tbl-wrap"><table class="tbl"><thead><tr>' +
+      '<th>存錢的敵人</th><th class="r">占填答者</th><th>優先推薦</th><th class="r">玩過的下一站留存</th></tr></thead><tbody>');
+    S.survey.barriers.forEach(function (b) {
+      var gname = GAMES[b.game], st = byKey[gname];
+      h.push('<tr><td><b>' + esc(b.label) + '</b></td><td class="r">' + pct(b.share, 0) + '</td><td>' + esc(gname) + '</td><td class="r">' +
+        (st ? pct(st.next_station_played, 0) + ' <span class="sm">（+' + ((st.next_station_played - st.next_station_not_played) * 100).toFixed(0) + '）</span>' : '—') + '</td></tr>');
+    });
+    h.push('</tbody></table></div></div>');
+    $('#page-supply').innerHTML = h.join('');
+    window.BankCharts.bindTips($('#db-wrap'));
+  }
+
+  /* ================= 跑者洞察（首次參加問卷 × 行為） ================= */
+  function barList(items, color, sub) {
+    var max = Math.max.apply(null, items.map(function (x) { return x.share; }));
+    return items.map(function (x) {
+      return '<div class="funnel-row ins-row"><div>' + esc(x.label) + '</div><div class="fb"><i style="width:' + (x.share / max * 100).toFixed(1) + '%;background:' + color + '"></i></div>' +
+        '<div class="n">' + pct(x.share, 0) + '</div><div class="c">' + (sub ? sub(x) : '') + '</div></div>';
+    }).join('');
+  }
+  function renderInsights() {
+    var sv = S.survey, n = sv.participants * sv.completion;
+    var h = [];
+    h.push(pageHead('跑者洞察', '首次參加時的跑者檔案問卷・' + sv.period.replace('-', ' 年 ') + ' 月・填答 ' + int(n) + ' 人'));
+    h.push('<div class="strip" style="border-left-color:var(--info)"><b>為什麼要問：</b>新跑者還沒有行為資料（冷啟動），先用 7 題問卷了解「為什麼存、為什麼存不下」，再由實際行為接手。</div>');
+
+    h.push('<div class="kpis ins-kpis">');
+    h.push(kpi('跑者檔案完成率', pct(sv.completion, 0), int(n) + ' 人', '另有 ' + pct(sv.skipped_any, 0) + ' 略過部分題目'));
+    var topG = sv.goals.slice().sort(function (a, b) { return b.share - a.share; })[0];
+    var topB = sv.barriers[0];
+    h.push(kpi('最多人想存', topG.label, pct(topG.share, 0), '理財動機第一名'));
+    h.push(kpi('最大的存錢敵人', topB.label, pct(topB.share, 0), '補給站優先強化'));
+    var big = sv.gap_bands[sv.gap_bands.length - 1];
+    h.push(kpi('自評落差 ≥10 個百分點', pct(big.share, 0), '的跑者', '6 個月放棄 ' + pct(big.dropout, 0)));
+    h.push('</div>');
+
+    h.push('<div class="grid g-1-1">');
+    h.push('<div class="pnl"><div class="pnl-h"><h3>想存的目標</h3><span class="hint">右欄：72 小時留存</span></div><div class="pnl-b">' +
+      barList(sv.goals, '#C82B24', function (x) { return pct(x.r72, 0); }) +
+      '<p class="note">未填問卷者 72 小時留存 ' + pct(sv.no_survey.r72, 0) + '。「先養成習慣」的人最需要陪跑。</p></div></div>');
+    h.push('<div class="pnl"><div class="pnl-h"><h3>存錢最大的敵人</h3><span class="hint">右欄：推薦補給站</span></div><div class="pnl-b">' +
+      barList(sv.barriers, '#5C6B80', function (x) { return '<span class="sm">' + esc(GAMES[x.game]) + '</span>'; }) + '</div></div>');
+    h.push('</div>');
+
+    h.push('<div class="pnl" style="margin-bottom:16px"><div class="pnl-h"><h3>不同目標的資金留存</h3>' +
+      '<div class="legend"><span><i class="dotk" style="background:#C82B24"></i>72 小時</span><span><i class="dotk" style="background:#A9B4C2"></i>30 天</span></div></div>' +
+      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>目標</th><th class="r">占填答者</th><th style="width:46%">留存率</th><th class="r">72 小時</th><th class="r">30 天</th></tr></thead><tbody>');
+    sv.goals.concat([{ label: sv.no_survey.label, share: null, r72: sv.no_survey.r72, r30: sv.no_survey.r30 }]).forEach(function (g) {
+      h.push('<tr><td><b>' + esc(g.label) + '</b></td><td class="r">' + (g.share == null ? '—' : pct(g.share, 0)) + '</td><td>' +
+        '<div class="ins-dbar"><i style="width:' + (g.r72 * 100) + '%;background:#C82B24"></i></div><div class="ins-dbar"><i style="width:' + (g.r30 * 100) + '%;background:#A9B4C2"></i></div></td>' +
+        '<td class="r">' + pct(g.r72, 0) + '</td><td class="r">' + pct(g.r30, 0) + '</td></tr>');
+    });
+    h.push('</tbody></table></div></div>');
+
+    h.push('<div class="pnl" style="margin-bottom:16px"><div class="pnl-h"><h3>初始跑者類型 → 參加 3 個月後的實際類型</h3><span class="hint">問卷規則分群（尚未經機器學習驗證）</span></div>' +
+      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>初始類型（問卷）</th><th class="r">占填答者</th><th class="r">→ 穩定型</th><th class="r">→ 衝刺後停滯</th><th class="r">→ 落後追趕</th><th class="r">6 個月放棄</th><th>起跑策略</th></tr></thead><tbody>');
+    sv.init_types.forEach(function (t) {
+      var cell = function (v) { return '<td class="r"><span class="ins-heat" style="background:rgba(200,43,36,' + (v * 0.55).toFixed(2) + ')">' + pct(v, 0) + '</span></td>'; };
+      h.push('<tr><td class="nowrap"><b>' + esc(t.label) + '</b></td><td class="r">' + pct(t.share, 0) + '</td>' + cell(t.to.stable) + cell(t.to.sprint_stall) + cell(t.to.catch_up) +
+        '<td class="r">' + pct(t.dropout, 0) + '</td><td>' + esc(t.strategy) + '</td></tr>');
+    });
+    h.push('</tbody></table></div><div class="pnl-b"><p class="note" style="margin:0">問卷分群在「剛加入」時就能用；行為分群要累積幾站才準。兩者並存：前者決定起跑配速，後者接手陪跑。</p></div></div>');
+
+    var gl = S.cases.filter(function (c) { return c.survey; }).sort(function (a, b) { return b.gap - a.gap; }).slice(0, 6);
+    h.push('<div class="grid g-1-1"><div class="pnl"><div class="pnl-h"><h3>自評 vs 實際：預期落差</h3><span class="hint">落差 = 想存比例 − 實際比例</span></div><div class="pnl-b">' +
+      barList(sv.gap_bands, '#B7791F', function (x) { return '放棄 ' + pct(x.dropout, 0); }) +
+      '<p class="note">落差越大越容易放棄。建議先關心原因、調低配速，而不是要求追上原目標。</p></div></div>');
+    h.push('<div class="pnl"><div class="pnl-h"><h3>落差最大的名單客戶</h3><a class="hint" href="#watchlist">預警名單 →</a></div><div class="tbl-wrap"><table class="tbl compact"><thead><tr><th>客戶</th><th class="r">想存</th><th class="r">實際</th><th class="r">落差</th><th>跳站風險</th></tr></thead><tbody>');
+    gl.forEach(function (c) {
+      h.push('<tr class="clickable" data-uid="' + c.uid + '"><td><b>' + esc(c.name) + '</b><div class="sm">' + esc(INIT_TYPE[c.survey.type]) + '</div></td><td class="r">' + c.survey.pace + '%</td><td class="r">' +
+        Math.round(c.actualShare * 100) + '%</td><td class="r"><b>' + c.gap + '</b></td><td>' + riskTag(c.tier, c.score) + '</td></tr>');
+    });
+    h.push('</tbody></table></div></div></div>');
+
+    $('#page-insights').innerHTML = h.join('');
+  }
+  function bindInsights() {
+    $('#page-insights').addEventListener('click', function (e) {
+      var tr = e.target.closest('tr[data-uid]');
+      if (tr) openDrawer(tr.getAttribute('data-uid'));
+    });
+  }
+
+  /* ================= 模型與治理 ================= */
+  function renderGovernance() {
+    var mc = S.ops.model_card;
+    var m = S.metrics;
+    var g30 = (m.gain || []).filter(function (g) { return Math.abs(g.pct_contacted - 0.3) < 1e-6; })[0] || { pct_captured: 0 };
+    var nonConsent = S.cases.filter(function (c) { return !c.consent; }).length;
+    var h = [];
+    h.push(pageHead('模型與治理', '配速員模型卡、成效、治理檢核與稽核紀錄'));
+
+    h.push('<div class="grid g-1-1"><div class="pnl"><div class="pnl-h"><h3>模型卡</h3>' + tag('上線中', 'green') + '</div><div class="pnl-b"><dl class="dl">' +
+      '<dt>名稱</dt><dd>' + esc(mc.name) + '</dd>' +
+      '<dt>用途</dt><dd>找出發薪日前可能跳站的參加者，安排陪跑（調低配速、提醒、補給站）</dd>' +
+      '<dt>預測目標</dt><dd>未來 6 個月內放棄馬拉松的機率；名單依下一個發薪日排序作為跳站預警</dd>' +
+      '<dt>資料</dt><dd>合成資料 ' + int(mc.training_rows) + ' 人；上線版只用 App 行為（分帳、使用天數、補給站），不用性別、年齡。跑者檔案問卷特徵仍在實驗（見下方）</dd>' +
+      '<dt>使用模型</dt><dd>校準邏輯斯迴歸（可在前端逐項解釋原因）</dd>' +
+      '<dt>版本／上線日</dt><dd>' + esc(mc.version) + '／' + esc(mc.launch_date.replace(/-/g, '/')) + '</dd>' +
+      '<dt>負責單位</dt><dd>' + esc(mc.owner) + '</dd>' +
+      '<dt>獨立驗證</dt><dd>' + esc(mc.validator) + '</dd>' +
+      '<dt>下次重新驗證</dt><dd>' + esc(mc.next_revalidation.replace(/-/g, '/')) + '</dd></dl></div></div>');
+
+    h.push('<div class="pnl"><div class="pnl-h"><h3>成效</h3><span class="hint">測試集 ' + int(m.n_test) + ' 人</span></div><div class="pnl-b"><div class="gain-line">' +
+      '<div style="flex:1 1 200px" class="big">優先陪跑風險最高的 <b>30%</b> 名單，<br>可涵蓋 <b>' + pct(g30.pct_captured, 0) + '</b> 之後會放棄的人。' +
+      '<p class="note">隨機挑 30% 只能涵蓋約 30%。</p></div>' +
+      '<div style="flex:0 1 280px">' + window.BankCharts.gainCurve(m.gain, 0.3) + '<div class="legend" style="justify-content:center"><span>橫軸：陪跑名單比例・縱軸：涵蓋會放棄者</span></div></div></div></div>');
+    h.push('</div></div>');
+    h.push('<div class="pnl" style="margin-bottom:16px">' + techBlock() + '</div>');
+
+    h.push('<div class="pnl" style="margin-bottom:16px"><div class="pnl-h"><h3>三種跑者與陪跑策略</h3><span class="hint">依前 12 站的分帳與使用行為分群</span></div><div class="tbl-wrap"><table class="tbl"><thead><tr>' +
+      '<th>跑者類型</th><th class="r">占參加者</th><th class="r">6 個月內放棄比例</th><th>陪跑策略</th></tr></thead><tbody>');
+    (S.clusters.clusters || []).forEach(function (c) {
+      var t = RUNNER_TYPE[c.key] || { name: c.name, strategy: '' };
+      h.push('<tr><td class="nowrap"><b>' + esc(t.name) + '</b></td><td class="r">' + pct(c.share, 0) + '</td><td class="r">' + pct(c.dropout_rate, 0) + '</td><td>' + esc(t.strategy) + '</td></tr>');
+    });
+    h.push('</tbody></table></div></div>');
+
+    var bm = (m.models || []).filter(function (x) { return x.id === 'lr_cal'; })[0] || {};
+    h.push('<div class="grid g-1-1"><div class="pnl"><div class="pnl-h"><h3>問卷有沒有幫上忙？（消融實驗）</h3>' + tag('實驗中', 'amber') + '</div><div class="tbl-wrap"><table class="tbl"><thead><tr>' +
+      '<th>模型版本</th><th>使用資料</th><th class="r">PR-AUC</th><th class="r">ROC-AUC</th><th class="r">涵蓋率@30%</th></tr></thead><tbody>' +
+      '<tr><td><b>A</b></td><td>只用問卷</td><td class="r muted">待實測</td><td class="r muted">待實測</td><td class="r muted">待實測</td></tr>' +
+      '<tr><td><b>B</b> ' + tag('上線', 'green') + '</td><td>只用行為</td><td class="r">' + (bm.pr_auc || 0).toFixed(3) + '</td><td class="r">' + (bm.roc_auc || 0).toFixed(3) + '</td><td class="r">' + pct(g30.pct_captured, 0) + '</td></tr>' +
+      '<tr><td><b>C</b></td><td>問卷＋行為</td><td class="r muted">待實測</td><td class="r muted">待實測</td><td class="r muted">待實測</td></tr>' +
+      '</tbody></table></div><div class="pnl-b"><p class="note" style="margin:0">三個版本用同一個預測時點、同一批測試對象比較；累積 3 個月問卷資料後實測。C 沒有明顯勝過 B，就不把問卷放進模型。</p></div></div>');
+    h.push('<div class="pnl"><div class="pnl-h"><h3>跑者檔案：每一題的用途</h3><span class="hint">沒有用途的題目就不問</span></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>題目</th><th>資料欄位</th><th>用途</th></tr></thead><tbody>');
+    SURVEY_USE.forEach(function (r) { h.push('<tr><td class="nowrap"><b>' + esc(r[0]) + '</b></td><td class="nowrap num">' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td></tr>'); });
+    h.push('</tbody></table></div><div class="pnl-b"><p class="note" style="margin:0">刻意不問：年齡、性別、精確薪資、婚姻、資產與負債。</p></div></div></div>');
+
+    var checks = [
+      ['ok', '用途限制 D020', '風險分數只用於陪跑；名單頁與推播文案皆不得帶入產品或優惠', '已落實'],
+      ['ok', '客戶同意陪跑', '只對同意「陪跑服務」者主動聯繫；本期 ' + nonConsent + ' 位未同意者僅於 App 內提示', '已落實'],
+      ['ok', '個資去識別化與遮罩', '名單姓名、身分證字號遮罩顯示；匯出僅提供遮罩版', '已落實'],
+      ['ok', '不使用敏感特徵（公平性）', '模型不含性別、年齡、居住地；每月檢視各類跑者的陪跑觸及率', '已落實'],
+      ['ok', '問卷自願、不換點數', '300 Point 在參加時就發放；問卷每題可略過，未填者權益相同', '已落實'],
+      ['ok', '人工覆核後才發送', '推播與配速調整須由送件人以外的主管覆核', '已落實'],
+      ['warn', '模型監控：分數分布漂移', '本月 PSI ' + mc.drift_psi.toFixed(2) + '（門檻 ' + mc.drift_threshold.toFixed(2) + '），超過門檻即暫停名單並重新驗證', '監控中']
+    ];
+    h.push('<div class="grid g-1-1"><div class="pnl"><div class="pnl-h"><h3>治理檢核</h3></div><ul class="checklist">');
+    checks.forEach(function (c) {
+      h.push('<li><span class="ck' + (c[0] === 'warn' ? ' warn' : '') + '" aria-hidden="true">' + (c[0] === 'warn' ? '!' : '✓') + '</span><div><div class="t">' + esc(c[1]) + '</div><div class="d">' + esc(c[2]) +
+        '</div></div>' + tag(c[3], c[0] === 'warn' ? 'amber' : 'green') + '</li>');
+    });
+    h.push('</ul></div>');
+
+    var fsc = [
+      ['治理與問責', '數位金融處負責模型，風險管理處獨立驗證；所有操作留稽核紀錄'],
+      ['以人為本', '分數只決定「誰先被陪跑」，是否聯繫由行員判斷；客戶可隨時婉拒'],
+      ['隱私保護', '只用客戶同意範圍內的 App 行為資料；名單遮罩、不外流'],
+      ['系統穩健與安全', '版本控管、上線前回測、漂移監控與一鍵停用名單'],
+      ['透明可解釋', '每位客戶列出前 3 名原因；邏輯斯迴歸權重可逐項檢視'],
+      ['公平與包容', '不使用敏感特徵；各類跑者的觸及率與婉拒率每月檢視']
+    ];
+    h.push('<div class="pnl"><div class="pnl-h"><h3>金管會「金融業運用人工智慧(AI)指引」對照</h3></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>原則</th><th>本系統做法</th></tr></thead><tbody>');
+    fsc.forEach(function (r) { h.push('<tr><td class="nowrap"><b>' + esc(r[0]) + '</b></td><td>' + esc(r[1]) + '</td></tr>'); });
+    h.push('</tbody></table></div></div></div>');
+
+    var logs = auditAll();
+    h.push('<div class="pnl"><div class="pnl-h"><h3>稽核紀錄</h3><div style="display:flex;gap:8px;align-items:center"><span class="hint">共 ' + logs.length + ' 筆</span>' +
+      '<button class="btn sm" data-gv="reset">重設示範資料</button></div></div><div class="tbl-wrap"><table class="tbl audit"><thead><tr><th>時間</th><th>操作人</th><th>動作</th><th class="r">對象筆數</th></tr></thead><tbody>');
+    logs.slice(0, 30).forEach(function (l) {
+      h.push('<tr><td class="nowrap num">' + stamp(l.t) + '</td><td class="nowrap">' + esc(l.user) + (l.local ? ' ' + tag('本機', 'blue') : '') + '</td><td>' + esc(l.action) + '</td><td class="r">' + int(l.count) + '</td></tr>');
+    });
+    h.push('</tbody></table></div></div>');
+
+    $('#page-governance').innerHTML = h.join('');
+  }
+  function techBlock() {
+    var m = S.metrics, cl = S.clusters;
+    var h = ['<details class="tech"><summary>技術指標（模型驗證用）</summary><div class="tech-b">'];
+    h.push('<div class="kv"><span>測試集</span><b>' + int(m.n_test) + ' 人</b><span>放棄基準率</span><b>' + pct(m.base_rate, 1) + '</b><span>分群 Silhouette</span><b>' + cl.silhouette.toFixed(2) +
+      '</b><span>分群 ARI</span><b>' + cl.ari_vs_archetype.toFixed(2) + '</b></div>');
+    h.push('<div><h5>三模型比較</h5><div class="tbl-wrap"><table class="tbl"><thead><tr><th>模型</th><th class="r">PR-AUC</th><th class="r">95% 信賴區間</th><th class="r">ROC-AUC</th><th class="r">Brier</th></tr></thead><tbody>');
+    m.models.forEach(function (x) {
+      h.push('<tr><td>' + esc(x.label) + (x.id === 'lr_cal' ? ' ' + tag('上線', 'green') : '') + '</td><td class="r">' + x.pr_auc.toFixed(3) + '</td><td class="r nowrap">' + x.ci_lo.toFixed(3) + '–' + x.ci_hi.toFixed(3) +
+        '</td><td class="r">' + x.roc_auc.toFixed(3) + '</td><td class="r">' + x.brier.toFixed(3) + '</td></tr>');
+    });
+    h.push('</tbody></table></div><p class="note">XGBoost 僅離線對照；上線採可解釋的校準邏輯斯迴歸。</p></div>');
+    h.push('<div><h5>校準（預測 vs 實際放棄率，10 組）</h5><div class="tbl-wrap"><table class="tbl"><tbody><tr><th>預測</th>' +
+      m.calibration.map(function (b) { return '<td class="r">' + pct(b.pred, 0) + '</td>'; }).join('') + '</tr><tr><th>實際</th>' +
+      m.calibration.map(function (b) { return '<td class="r">' + pct(b.obs, 0) + '</td>'; }).join('') + '</tr></tbody></table></div></div>');
+    h.push('</div></details>');
+    return h.join('');
+  }
+  function bindGovernance() {
+    $('#page-governance').addEventListener('click', function (e) {
+      if (!e.target.closest('[data-gv="reset"]')) return;
+      openModal('<div class="mh">重設示範資料</div><div class="mb">清除本機的案件狀態與稽核紀錄，回到初始合成資料。</div>' +
+        '<div class="mf"><button class="btn" data-m="cancel">取消</button><button class="btn primary" data-m="ok">重設</button></div>', function () {
+        localStorage.removeItem(LS_CASES);
+        localStorage.removeItem(LS_AUDIT);
+        S.wl.selected = {};
+        buildCases();
+        refreshAll();
+        toast('已重設示範資料');
+      });
+    });
+  }
+
+  /* ================= 路由與角色 ================= */
+  function refreshAll() {
+    renderOverview();
+    renderWatchlist();
+    renderGovernance();
+    if (S.drawerUid && S.drawerUid !== '__local') openDrawer(S.drawerUid);
+  }
+  function route() {
+    var raw = (location.hash || '#overview').slice(1);
+    var parts = raw.split('?');
+    var page = ['overview', 'watchlist', 'companies', 'supply', 'insights', 'governance'].indexOf(parts[0]) >= 0 ? parts[0] : 'overview';
+    if (page === 'watchlist' && parts[1]) {
+      S.wl.pay = 'all'; S.wl.tier = 'all'; S.wl.co = 'all'; S.wl.status = 'all'; S.wl.page = 1;
+      parts[1].split('&').forEach(function (kv) {
+        var p = kv.split('=');
+        if (Object.prototype.hasOwnProperty.call(S.wl, p[0])) S.wl[p[0]] = decodeURIComponent(p[1] || 'all');
+      });
+      renderWatchlist();
+    }
+    S.page = page;
+    $$('.ops-page').forEach(function (s) { s.hidden = s.id !== 'page-' + page; });
+    $$('.ops-nav-i').forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-page') === page); });
+    document.title = $('#page-' + page).getAttribute('data-title') + '｜彰銀 薪轉留存營運台（概念原型）';
+    closeDrawer();
+    window.scrollTo(0, 0);
+  }
+  function bindRole() {
+    var sel = $('#role-select');
+    sel.value = S.role;
+    sel.addEventListener('change', function () {
+      S.role = sel.value;
+      writeLS(LS_ROLE, S.role);
+      S.wl.selected = {};
+      S.wl.page = 1;
+      refreshAll();
+      toast('已切換為「' + role().label + '」視角');
+    });
+  }
+
+  function load(name) {
+    return fetch('assets/ml/' + name, { cache: 'no-cache' }).then(function (r) {
+      if (!r.ok) throw new Error(name + ' ' + r.status);
+      return r.json();
+    });
+  }
+
+  function init() {
+    S.role = ROLES[readLS(LS_ROLE, 'mgr')] ? readLS(LS_ROLE, 'mgr') : 'mgr';
+    Promise.all([load('bank_ops.json'), load('metrics.json'), load('clusters.json'), load('model_lr.json'), load('sample_profiles.json'), load('runner_survey.json')])
+      .then(function (res) {
+        S.ops = res[0]; S.metrics = res[1]; S.clusters = res[2]; S.model = res[3]; S.profiles = res[4].profiles || []; S.survey = res[5];
+        var bm = String(S.ops.data_batch || '').match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+        if (bm) $('#data-batch').textContent = bm[1] + '/' + bm[2] + '/' + bm[3] + ' ' + bm[4] + ':' + bm[5];
+        buildCases();
+        S.local = evaluateLocalRunner();
+        renderOverview();
+        renderWatchlist();
+        renderCompanies();
+        renderSupply();
+        renderInsights();
+        renderGovernance();
+        bindWatchlist();
+        bindDrawer();
+        bindCompanies();
+        bindInsights();
+        bindGovernance();
+        bindRole();
+        window.addEventListener('hashchange', route);
+        window.addEventListener('storage', function (e) {
+          if (e.key === 'shibao-v1' || e.key === 'sb_marathon_saved_plans_v1') { S.local = evaluateLocalRunner(); renderWatchlist(); }
+        });
+        route();
+      })
+      .catch(function (err) {
+        console.error(err);
+        $('#ops-main').innerHTML = '<div class="pnl"><div class="empty">資料載入失敗，請以本機伺服器開啟（python3 -m http.server）。</div></div>';
+      });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 })();

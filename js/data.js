@@ -552,5 +552,62 @@
       route: ['payment', 'insure', 'trust', 'savings', 'credit', 'loan', 'invest', 'fx'] },
   };
 
-  window.SB.DATA = { islands, home, onboarding, personas };
+  /* =============== 首次參加・跑者檔案問卷（7 題，每題可略過） ===============
+   * feature：後台對應的資料欄位；use：這題拿來做什麼（不做行銷）。
+   * 刻意不問：年齡、性別、精確薪資、婚姻、資產負債（個資最小化）。 */
+  const runnerSurvey = [
+    { id: 'job', feature: 'Job_Type', use: '對應薪轉來源與代發企業，調整發薪日提醒', q: '你現在的工作是？',
+      options: [
+        { label: '學生（含打工）', value: 'student', emoji: '🎒' },
+        { label: '上班族', value: 'office', emoji: '💼' },
+        { label: '軍公教', value: 'public', emoji: '🏛️' },
+        { label: '自營・接案', value: 'freelance', emoji: '🧑‍💻' },
+        { label: '其他', value: 'other', emoji: '✨' },
+      ] },
+    { id: 'goal', feature: 'Goal_Type', use: '推薦馬拉松路線', q: '這次最想存到什麼？',
+      options: [
+        { label: '緊急預備金', value: 'emergency', emoji: '🛟' },
+        { label: '出國旅行', value: 'travel', emoji: '✈️' },
+        { label: '第一桶金', value: 'wealth', emoji: '💰' },
+        { label: '買車、結婚等大筆支出', value: 'big', emoji: '🎁' },
+        { label: '先養成存錢習慣', value: 'habit', emoji: '🌱' },
+      ] },
+    { id: 'habit', feature: 'Saving_Habit', use: '跑者分群的起點', q: '你現在怎麼存錢？',
+      options: [
+        { label: '發薪就先存一筆', value: 'payfirst', emoji: '🏦' },
+        { label: '月底剩多少存多少', value: 'leftover', emoji: '🪙' },
+        { label: '想存，但常存不下來', value: 'struggle', emoji: '😵‍💫' },
+        { label: '還沒開始存', value: 'none', emoji: '🐣' },
+      ] },
+    { id: 'pace', feature: 'Declared_Save_Ratio', use: '建議起跑配速', q: '每次發薪，你想先存幾成？',
+      options: [
+        { label: '5%｜輕鬆跑', value: '5', emoji: '🚶' },
+        { label: '10%｜穩定跑', value: '10', emoji: '🏃' },
+        { label: '20%｜加速跑', value: '20', emoji: '🏃‍♂️' },
+        { label: '30% 以上｜衝刺', value: '30', emoji: '🚀' },
+      ] },
+    { id: 'barrier', feature: 'Saving_Barrier', use: '推薦補給站小遊戲', q: '存錢最大的敵人是？',
+      options: [
+        { label: '忍不住買東西', value: 'impulse', emoji: '🛍️' },
+        { label: '月底就沒錢了', value: 'monthend', emoji: '📉' },
+        { label: '突然要花錢', value: 'shock', emoji: '🚑' },
+        { label: '很難持續', value: 'persist', emoji: '😮‍💨' },
+        { label: '沒有明確目標', value: 'nogoal', emoji: '❓' },
+      ] },
+    { id: 'conf', feature: 'Self_Efficacy', use: '跑者分群、放棄風險預測', q: '跑完 6 個月，你有幾成把握？',
+      options: [
+        { label: '不太有把握', value: 'low', emoji: '😟' },
+        { label: '一半一半', value: 'mid', emoji: '🙂' },
+        { label: '很有把握', value: 'high', emoji: '😎' },
+      ] },
+    { id: 'coach', feature: 'Coach_Pref', use: '決定柴寶什麼時候提醒你（不是行銷同意）', q: '你希望柴寶怎麼陪你？',
+      options: [
+        { label: '發薪日提醒我', value: 'payday', emoji: '🔔' },
+        { label: '落後時再提醒', value: 'behind', emoji: '🐢' },
+        { label: '每週一次小結', value: 'weekly', emoji: '🗓️' },
+        { label: '不用提醒，我自己來', value: 'none', emoji: '🔕' },
+      ] },
+  ];
+
+  window.SB.DATA = { islands, home, onboarding, personas, runnerSurvey };
 })();

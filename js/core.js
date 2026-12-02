@@ -99,6 +99,10 @@
     ledger: defaultLedger(),
     events: [],
     session: { source: 'unknown', ref: null },
+    // 優惠活動「發薪日儲蓄馬拉松」：首次參加送 300 Point（與問卷是否填寫無關）
+    campaign: { joined: false, joinedAt: null, points: 0, rewarded: false },
+    // 首次參加時的跑者檔案問卷（每題皆可略過；null 表示整份略過）
+    runner: null,
   });
   function migrate(s) {
     const res = Object.assign(fresh(), s);
@@ -110,6 +114,10 @@
     res.consent = Object.assign({ data: false, marketing: false }, s.consent || {});
     res.account = s.account !== undefined ? s.account : null;
     res.uniCourses = s.uniCourses || {};
+    // 舊版已完成入島問卷（或示範帳號）視為已參加活動
+    res.campaign = Object.assign({ joined: false, joinedAt: null, points: 0, rewarded: false },
+      s.campaign || (s.onboarded ? { joined: true, rewarded: true, points: 300 } : {}));
+    res.runner = (s.runner && typeof s.runner === 'object') ? s.runner : null;
     const dp = defaultPlanner();
     const sp = (s && s.planner && typeof s.planner === 'object') ? s.planner : {};
     res.planner = {
@@ -160,6 +168,26 @@
   SB.setRoute = (route) => {
     SB.state.route = Array.isArray(route) && route.length ? [...new Set([...route, ...ISLAND_IDS])] : ISLAND_IDS.slice();
     SB.save();
+  };
+  /* 優惠活動：參加馬拉松（首次參加入帳 300 Point，只發一次） */
+  SB.CAMPAIGN_POINTS = 300;
+  SB.joinCampaign = () => {
+    const c = SB.state.campaign = Object.assign({ joined: false, joinedAt: null, points: 0, rewarded: false }, SB.state.campaign || {});
+    const first = !c.rewarded;
+    c.joined = true;
+    if (!c.joinedAt) c.joinedAt = Date.now();
+    if (first) { c.rewarded = true; c.points = (c.points || 0) + SB.CAMPAIGN_POINTS; }
+    SB.state.onboarded = true;
+    SB.save();
+    SB.track('onboard', null, first ? SB.CAMPAIGN_POINTS : 0, { meta: { via: 'offers-campaign' } });
+    SB.emit('campaign', c);
+    return first;
+  };
+  /* 跑者檔案：answers 為 { 題目id: 選項value }，未答的題目不存 */
+  SB.setRunnerProfile = (answers, derived) => {
+    SB.state.runner = answers ? { answers: Object.assign({}, answers), derived: derived || null, at: Date.now() } : null;
+    SB.save();
+    SB.emit('profile', SB.state.profile);
   };
   SB.setOnboarded = (val = true) => {
     SB.state.onboarded = !!val;

@@ -1,0 +1,40 @@
+{
+  "_note": "首次參加跑者檔案問卷的彙總數字（合成資料，手寫示意，非 ml/ 產出）。母體為 2026 年 11 月馬拉松參加者 20,000 人。",
+  "period": "2026-11",
+  "participants": 20000,
+  "completion": 0.78,
+  "skipped_any": 0.21,
+  "jobs": [
+    { "key": "office", "label": "上班族", "share": 0.58 },
+    { "key": "student", "label": "學生（含打工）", "share": 0.14 },
+    { "key": "public", "label": "軍公教", "share": 0.12 },
+    { "key": "freelance", "label": "自營・接案", "share": 0.11 },
+    { "key": "other", "label": "其他", "share": 0.05 }
+  ],
+  "goals": [
+    { "key": "emergency", "label": "緊急預備金", "share": 0.30, "r72": 0.70, "r30": 0.50 },
+    { "key": "travel", "label": "出國旅行", "share": 0.25, "r72": 0.74, "r30": 0.52 },
+    { "key": "wealth", "label": "第一桶金", "share": 0.20, "r72": 0.69, "r30": 0.49 },
+    { "key": "big", "label": "大筆支出", "share": 0.14, "r72": 0.71, "r30": 0.51 },
+    { "key": "habit", "label": "先養成習慣", "share": 0.11, "r72": 0.58, "r30": 0.38 }
+  ],
+  "no_survey": { "label": "未填問卷", "r72": 0.61, "r30": 0.42 },
+  "barriers": [
+    { "key": "impulse", "label": "忍不住買東西", "share": 0.34, "game": "savings" },
+    { "key": "monthend", "label": "月底就沒錢了", "share": 0.26, "game": "credit" },
+    { "key": "shock", "label": "突然要花錢", "share": 0.18, "game": "insure" },
+    { "key": "persist", "label": "很難持續", "share": 0.14, "game": "invest" },
+    { "key": "nogoal", "label": "沒有明確目標", "share": 0.08, "game": "savings" }
+  ],
+  "init_types": [
+    { "key": "steady", "label": "穩健儲蓄型", "share": 0.32, "dropout": 0.14, "to": { "stable": 0.62, "sprint_stall": 0.24, "catch_up": 0.14 }, "strategy": "維持配速、少打擾" },
+    { "key": "goal", "label": "目標導向型", "share": 0.28, "dropout": 0.24, "to": { "stable": 0.38, "sprint_stall": 0.44, "catch_up": 0.18 }, "strategy": "常給目標進度與成就感" },
+    { "key": "challenger", "label": "高動機挑戰型", "share": 0.23, "dropout": 0.39, "to": { "stable": 0.14, "sprint_stall": 0.64, "catch_up": 0.22 }, "strategy": "起跑配速上限 10%，跑順再加速" },
+    { "key": "explorer", "label": "理財探索型", "share": 0.17, "dropout": 0.33, "to": { "stable": 0.20, "sprint_stall": 0.30, "catch_up": 0.50 }, "strategy": "低門檻任務＋補給站引導" }
+  ],
+  "gap_bands": [
+    { "label": "做到或超過自評", "share": 0.41, "dropout": 0.12 },
+    { "label": "落差 1–9 個百分點", "share": 0.36, "dropout": 0.24 },
+    { "label": "落差 10 個百分點以上", "share": 0.23, "dropout": 0.47 }
+  ]
+}

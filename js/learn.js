@@ -1658,7 +1658,7 @@
       h('button', { class: 'sb-btn block', onclick: () => SB.modal({
         title: '要清除所有進度嗎？',
         html: '柴寶幣、徽章、島嶼建設和學習歷程都會歸零，而且<b>無法復原</b>喔。',
-        buttons: [{ label: '先不要', cls: 'alt' }, { label: '確定清除', cls: '', onClick: () => { SB.closeOverlay(ov); SB.reset(); setTimeout(onboarding, 420); } }],
+        buttons: [{ label: '先不要', cls: 'alt' }, { label: '確定清除', cls: '', onClick: () => { SB.closeOverlay(ov); SB.reset(); setTimeout(() => { if (SB.campaign) SB.campaign.open(); }, 420); } }],
       }) }, '🗑️ 清除進度')));
   }
 

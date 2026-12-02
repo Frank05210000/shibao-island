@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>柴寶島 理財馬拉松營運與陪跑平台</title>
+  <link rel="icon" href="assets/img/shiba-head.png">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/ai.css">
+</head>
+<body>
+  <header class="mi-topbar">
+    <div class="mi-topbar-inner">
+      <div class="mi-brand">
+        <img src="assets/img/shiba-head.png" alt="柴寶">
+        <div>
+          <div class="mi-brand-t">柴寶島 理財馬拉松營運與陪跑平台</div>
+          <div class="mi-brand-s" id="mi-version-line">以記帳與學習行為預測中途放棄・分數只用於陪跑（D020）｜載入分析數據中…</div>
+        </div>
+      </div>
+      <div class="mi-top-links">
+        <a class="mi-link-btn" href="index.html">← 產品入口</a>
+        <a class="mi-link-btn primary" href="app.html">開啟使用者端 App →</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="mi-banner" role="note">
+    <div class="mi-banner-inner">
+      <strong>⚠️ 合成資料與用途聲明：</strong>
+      <span>本平台所有統計、分群與模型指標皆源自 20,000 名合成模擬跑者（<code>synthetic: true</code>），僅用於驗證特徵管線、分數校準與可解釋陪跑流程，不代表真實銀行客戶數據；流失風險分數受 D020 閘門保護，只用於理財馬拉松陪跑。</span>
+    </div>
+  </div>
+
+  <nav class="mi-nav-wrap" aria-label="理財馬拉松營運工作區">
+    <div class="mi-nav" role="tablist">
+      <button class="mi-tab on" data-panel="overview" role="tab" aria-selected="true">1. 營運總覽</button>
+      <button class="mi-tab" data-panel="coaching" role="tab" aria-selected="false">2. 陪跑名單</button>
+      <button class="mi-tab" data-panel="learning" role="tab" aria-selected="false">3. 學習成效</button>
+      <button class="mi-tab" data-panel="clusters" role="tab" aria-selected="false">4. 跑者分群</button>
+      <button class="mi-tab" data-panel="models" role="tab" aria-selected="false">5. 模型</button>
+    </div>
+  </nav>
+
+  <main class="mi-main">
+    <!-- Panel 1: 營運總覽 -->
+    <section id="panel-overview" class="mi-panel"></section>
+
+    <!-- Panel 2: 陪跑名單 -->
+    <section id="panel-coaching" class="mi-panel" hidden></section>
+
+    <!-- Panel 3: 學習成效 -->
+    <section id="panel-learning" class="mi-panel" hidden></section>
+
+    <!-- Panel 4: 跑者分群 -->
+    <section id="panel-clusters" class="mi-panel" hidden></section>
+
+    <!-- Panel 5: 模型 -->
+    <section id="panel-models" class="mi-panel" hidden></section>
+  </main>
+
+  <script src="js/ai/features.js"></script>
+  <script src="js/ai/rules.js"></script>
+  <script src="js/ai/score.js"></script>
+  <script src="js/ai/explain.js"></script>
+  <script src="js/ai/narrate.js"></script>
+  <script src="js/ai/dashboard.js"></script>
+</body>
+</html>

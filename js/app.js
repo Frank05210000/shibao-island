@@ -6,7 +6,10 @@
 
   SB.app = SB.app || {};
 
-  let currentTab = 'island';
+  let currentTab = 'home';
+  // 柴寶島（馬拉松主頁）與活動頁都屬於「優惠」底下的活動，不佔導覽列
+  const TAB_OWNER = { island: 'offers', event: 'offers' };
+  SB.app.currentTab = () => currentTab;
 
   SB.app.goTab = function (name) {
     if (name === 'more') {
@@ -23,8 +26,9 @@
     currentTab = name;
 
     // Update tab bar buttons .on and aria-current
+    const owner = TAB_OWNER[name] || name;
     SB.$$('#tabbar button').forEach((b) => {
-      const match = b.dataset.tab === name;
+      const match = b.dataset.tab === owner;
       b.classList.toggle('on', match);
       if (match) {
         b.setAttribute('aria-current', 'page');
@@ -42,6 +46,10 @@
     const bkOffers = SB.$('#bk-offers');
     const bkPay = SB.$('#bk-pay');
     const bkFinance = SB.$('#bk-finance');
+    const bkEvent = SB.$('#bk-event');
+    const evCta = SB.$('#ev-cta');
+    if (bkEvent) bkEvent.hidden = (name !== 'event');
+    if (evCta) evCta.hidden = (name !== 'event');
 
     if (name === 'island') {
       if (bkHome) bkHome.hidden = true;
@@ -71,7 +79,10 @@
       if (bkPay) bkPay.hidden = (name !== 'pay');
       if (bkFinance) bkFinance.hidden = (name !== 'finance');
 
-      if (SB.bank && typeof SB.bank.render === 'function') {
+      if (name === 'event') {
+        if (SB.campaign) SB.campaign.render();
+        if (bkEvent) bkEvent.scrollTop = 0;
+      } else if (SB.bank && typeof SB.bank.render === 'function') {
         SB.bank.render(name);
       }
     }
@@ -90,10 +101,10 @@
   call(SB.learn, 'init', SB.$('#dock'));
   if (SB.bank && typeof SB.bank.init === 'function') SB.bank.init();
   call(SB.homeHub, 'init');
+  call(SB.campaign, 'init');
 
-  if (q.has('tab')) {
-    SB.app.goTab(q.get('tab'));
-  }
+  // 一打開就是 e財寶 首頁；柴寶島要從「優惠 › 發薪日儲蓄馬拉松」進入
+  SB.app.goTab(q.get('tab') || 'home');
   if (q.get('view') === 'marathon' && SB.marathon && typeof SB.marathon.open === 'function') {
     SB.marathon.open();
   }

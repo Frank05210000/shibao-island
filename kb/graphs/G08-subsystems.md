@@ -28,7 +28,7 @@ flowchart TB
     S6["S6 示範與銀行端<br/><small>demo.js、ai/*.js</small>"]
   end
 
-  subgraph CORE["S0 平台核心 <small>core.js・app.js・bank.js・marathon.js・app.css</small>"]
+  subgraph CORE["S0 平台核心 <small>core.js・app.js・bank.js・campaign.js・marathon.js・app.css</small>"]
     direction LR
     ST[("狀態<br/>SB.state")]
     RULE["規則<br/>升級・幣・徽章・難度"]
@@ -69,7 +69,7 @@ flowchart TB
 | S3 | 學習與適性 | `learn.js` 第 1–3 段 | 入島問卷、推薦航線、適性測驗、e財寶 模擬任務 | `SB.learn.onboarding / startQuiz / startTask / buildRoute` |
 | S4 | 成長與主頁（畫面） | `home-hub.js`、`rec-gate.js`、`js/ledger/ledger.js`、`js/ledger/ledger-ui.js`、`learn.js` 第 4–6 段 | 個人化金融主頁（Dashboard + AI 柴寶夥伴）、8 學院柴寶金融學堂、新手任務、8 島成長護照 | `SB.homeHub.*`、`SB.learn.init / openGrowth / nextAction / openUniversity / showBeginnerTasks` |
 | S5 | 小遊戲 | `games/*.js` | 8 個島各一個遊戲，只回報結果，不寫狀態 | `SB.registerGame({id, start(ctx)})`，結束呼叫 `ctx.finish` |
-| S6 | 示範與銀行端 | `demo.js`；`ai/features.js` `ai/score.js` `ai/rules.js` `ai/explain.js` `ai/narrate.js` `ai/dashboard.js`（獨立頁 `ai.html`，只讀存檔與合成模型） | 3 個示範帳號切換、銀行端 Marketing Intelligence Platform、可解釋 AI 決策與護欄對話層 | `SB.demo.*`；`AIFeatures` / `AIScore` / `AIRules` / `AIExplain` / `AINarrate` |
+| S6 | 示範與銀行端 | `demo.js`；`ai/features.js` `ai/score.js` `ai/rules.js` `ai/explain.js` `ai/narrate.js` `ai/bank-charts.js` `ai/dashboard.js`（獨立頁 `ai.html`，只讀存檔與合成模型） | 3 個示範帳號切換、銀行端薪轉留存營運台、可解釋 AI 決策與護欄對話層 | `SB.demo.*`；`AIFeatures` / `AIScore` / `AIRules` / `AIExplain` / `AINarrate` / `BankCharts` |
 | S7 | 內容資料 | `data.js` | 8 島文案、題庫、任務步驟、問卷題目 | `SB.DATA` |
 
 S4 的「規則」（學習里程碑、記帳、幣、徽章）在 S0 的 `core.js` 裡；S4 只負責「畫出來」。這樣規則只有一份，地圖和成長頁看到的數字一定一致。
@@ -96,6 +96,7 @@ flowchart LR
     direction TB
     ev_account(["account<br/>切示範帳號"])
     ev_badge(["badge"])
+    ev_campaign(["campaign"])
     ev_coins(["coins<br/>幣變動"])
     ev_consent(["consent"])
     ev_holding(["holding<br/>持有變動"])
@@ -111,6 +112,7 @@ flowchart LR
   subgraph LISTEN["聽眾"]
     direction TB
     l_bank["S0 bank.js"]
+    l_campaign["S0 campaign.js"]
     l_core["S0 core.js"]
     l_learn["S3/S4 learn.js"]
     l_ledger_ui["S4 ledger-ui.js"]
@@ -119,14 +121,15 @@ flowchart LR
     l_panel["S2 panel.js"]
   end
   e_app --> ev_nav
-  e_core --> ev_badge & ev_coins & ev_consent & ev_holding & ev_ledger & ev_planner & ev_profile & ev_progress & ev_quest & ev_reset & ev_track
-  e_demo --> ev_account & ev_coins & ev_holding & ev_ledger & ev_profile & ev_progress
+  e_core --> ev_badge & ev_campaign & ev_coins & ev_consent & ev_holding & ev_ledger & ev_planner & ev_profile & ev_progress & ev_quest & ev_reset & ev_track
+  e_demo --> ev_account & ev_campaign & ev_coins & ev_holding & ev_ledger & ev_profile & ev_progress
   e_home_hub --> ev_nav
   e_learn --> ev_coins & ev_nav & ev_profile
   e_panel --> ev_nav
   ev_account --> l_map3d & l_panel
   ev_badge -.-> none_badge["（沒人聽）"]
   style none_badge fill:none,stroke:none
+  ev_campaign --> l_bank & l_campaign
   ev_coins --> l_bank & l_core & l_map3d
   ev_consent -.-> none_consent["（沒人聽）"]
   style none_consent fill:none,stroke:none
@@ -138,7 +141,7 @@ flowchart LR
   ev_profile --> l_map3d
   ev_progress --> l_bank & l_map3d & l_panel
   ev_quest --> l_learn & l_map3d & l_panel
-  ev_reset --> l_bank & l_map3d & l_panel
+  ev_reset --> l_bank & l_campaign & l_map3d & l_panel
   ev_track -.-> none_track["（沒人聽）"]
   style none_track fill:none,stroke:none
 ```

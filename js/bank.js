@@ -730,10 +730,9 @@
     return `${base}${name}.png`;
   };
 
+  // 首頁各模塊對應銀行各部門，不在首頁加活動入口；馬拉松一律從「優惠」進入
   function toIsland() {
-    if (typeof SB.toast === 'function') {
-      SB.toast('「理財馬拉松」即將接上此入口！', '🏃');
-    }
+    if (SB.campaign && typeof SB.campaign.open === 'function') SB.campaign.open();
   }
 
   function mockToast(text) {
@@ -788,23 +787,6 @@
         </button>
       </div>
 
-      <div class="sb-card tab bk-island-entry" id="bk-entry-card" role="button" tabindex="0" aria-label="進入柴寶島">
-        <div class="bk-tab-corner">›</div>
-        <div class="bk-entry-head">
-          <span class="sb-chip">🏝️ 柴寶島專區</span>
-        </div>
-        <div class="bk-entry-title">柴寶島金融探險</div>
-        <div class="bk-entry-sub">今天的任務：探索「存款島」學習定存活存與賺取金幣！</div>
-        <div class="bk-entry-foot">
-          <div class="bk-entry-badges">
-            <span class="bk-entry-badge">Lv. <b id="bk-stat-lvl">${lvl}</b></span>
-            <span class="bk-entry-badge">🪙 <b id="bk-stat-coin">${formattedCoins}</b> 柴寶幣</span>
-          </div>
-          <div class="bk-entry-pup">
-            <img src="${getImgPath('shiba-wave')}" alt="柴寶" onerror="this.parentElement.textContent='🐕'">
-          </div>
-        </div>
-      </div>
 
       <div class="bk-grid">
         <div class="sb-card tab bk-card-yellow" data-act="臺幣總額" role="button" tabindex="0">
@@ -859,10 +841,8 @@
 
     // Bind event handlers
     const taskBtn = container.querySelector('#bk-task-btn');
-    if (taskBtn) taskBtn.addEventListener('click', toIsland);
+    if (taskBtn) taskBtn.addEventListener('click', () => mockToast('查看任務'));
 
-    const entryCard = container.querySelector('#bk-entry-card');
-    if (entryCard) entryCard.addEventListener('click', toIsland);
 
     container.querySelectorAll('[data-act]').forEach((el) => {
       el.addEventListener('click', (e) => {
@@ -877,6 +857,16 @@
   let offersSlideIdx = 0;
 
   const OFFER_SLIDES = [
+    {
+      id: 'marathon',
+      badge: '🏃 送 300 Point',
+      img: 'shiba-cheer',
+      imgMode: 'contain',
+      bg: 'linear-gradient(145deg, #FFF3D6 0%, #FFE1A1 100%)',
+      title: '發薪日儲蓄馬拉松',
+      desc: '薪水入帳那天，先替未來的自己存一筆。',
+      event: true
+    },
     {
       id: 'twqr',
       badge: '💳 掃碼回饋',
@@ -938,6 +928,9 @@
         </button>
       </div>
 
+      <div class="bk-member-title">精選活動</div>
+      <div id="bk-promo-slot"></div>
+
       <div class="bk-member-title">柴好鑽會員</div>
       <div class="bk-member-grid">
         <div class="sb-card tab bk-card-yellow" data-act="柴好鑽等級" role="button" tabindex="0">
@@ -959,8 +952,6 @@
         </div>
       </div>
 
-      <div class="bk-member-title">理財活動</div>
-      <div id="bk-promo-slot"></div>
 
       <p class="bk-note">非官方概念原型 · 優惠內容為學生競賽示意</p>
     `;
@@ -1000,13 +991,15 @@
           applySlide(Number(dot.dataset.slide) || 0);
           return;
         }
-        mockToast(OFFER_SLIDES[offersSlideIdx].action);
+        const cur = OFFER_SLIDES[offersSlideIdx];
+        if (cur.event) { toIsland(); return; }
+        mockToast(cur.action);
       });
     }
 
     const promoSlot = container.querySelector('#bk-promo-slot');
-    if (promoSlot && SB.homeHub && typeof SB.homeHub.promoCarousel === 'function') {
-      promoSlot.replaceWith(SB.homeHub.promoCarousel());
+    if (promoSlot && SB.campaign && typeof SB.campaign.offerCard === 'function') {
+      promoSlot.replaceWith(SB.campaign.offerCard());
     }
 
     if (offersTimer) clearInterval(offersTimer);
@@ -1099,11 +1092,11 @@
           ${SVG.dollar}
         </div>
         <h3 class="bk-finance-h">理財專區</h3>
-        <p class="bk-finance-p">示範版僅開放「首頁」、「優惠」與「柴寶島」。<br>如需體驗金融素養遊戲與建設島嶼，請點選下方按鈕前往「柴寶島」。</p>
-        <button class="sb-btn" id="bk-go-island-btn">前往柴寶島探索</button>
+        <p class="bk-finance-p">示範版只開放「優惠」裡的發薪日儲蓄馬拉松。</p>
+        <button class="sb-btn" id="bk-go-island-btn">看馬拉松活動</button>
       </div>
 
-      <p class="bk-note">非官方概念原型 · 示範版僅開放首頁、優惠與柴寶島</p>
+      <p class="bk-note">非官方概念原型</p>
     `;
 
     const goBtn = container.querySelector('#bk-go-island-btn');
@@ -1142,6 +1135,9 @@
       SB.on('coins', updateStats);
       SB.on('reset', updateStats);
       SB.on('progress', updateStats);
+      const refreshOffers = () => { const el = document.getElementById('bk-offers'); if (el) renderOffers(el); };
+      SB.on('campaign', refreshOffers);
+      SB.on('reset', refreshOffers);
     }
   }
 

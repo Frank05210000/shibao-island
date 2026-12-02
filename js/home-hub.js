@@ -58,6 +58,7 @@
         box-sizing: border-box;
       }
       #hub-wrap * { box-sizing: border-box; min-width: 0; }
+      .hb-back { display: inline-flex; align-items: center; height: 36px; margin: 0 0 6px; padding: 0 14px 0 10px; border: 0; border-radius: 999px; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.06); font-size: 15px; font-weight: 700; color: var(--ink, #333); cursor: pointer; }
       #hub-wrap[hidden] { display: none !important; }
 
       /* 1. Compact Header */
@@ -590,6 +591,9 @@
 
     hubEl.innerHTML = '';
 
+    // 0. 這裡是「優惠」裡的活動，提供返回
+    hubEl.append(h('button', { type: 'button', class: 'hb-back', onclick: () => SB.app.goTab('offers') }, '‹ 優惠'));
+
     // 1. 問候
     hubEl.append(
       h('div', { class: 'hb-top' },
@@ -679,7 +683,7 @@
     const mapWrap = SB.$('#map-wrap');
     const hud = SB.$('#hud');
     const dock = SB.$('#dock');
-    const isIslandTab = SB.$('#tabbar button[data-tab="island"]')?.classList.contains('on');
+    const isIslandTab = SB.app && typeof SB.app.currentTab === 'function' && SB.app.currentTab() === 'island';
 
     if (!isIslandTab) {
       if (hubEl) hubEl.hidden = true;
