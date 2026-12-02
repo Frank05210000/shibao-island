@@ -96,11 +96,6 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
 .pn-badge.wip{background:var(--pill,#ECECEC);color:var(--ink-3,#9A9A9A)}
 
 /* apply card */
-.pn-apply-card{background:var(--p-yellow,#FFF6DA);border:none;border-radius:20px;padding:16px;box-shadow:none;display:flex;flex-direction:column;gap:8px}
-.pn-apply-q{font:600 14.5px/1.45 var(--round);color:var(--ink,#333);margin:0 0 4px}
-.pn-apply-opts{display:grid;gap:6px}
-.pn-apply-opt{padding:10px 12px;border-radius:12px;border:1.5px solid var(--line,#EBEBEB);background:var(--card,#fff);color:var(--ink,#333);font:500 13px var(--round);text-align:left;transition:opacity .15s}
-.pn-apply-opt:active{opacity:.8}
 
 /* setting card */
 .pn-setting-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 2px;font:400 12px/1.4 var(--round);color:var(--ink,#333)}
@@ -174,13 +169,6 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
     const s = SB.island(id);
     const hasLearn = (fn) => SB.learn && typeof SB.learn[fn] === 'function';
 
-    // 知識完成數
-    const kRead = !!s.read;
-    const kQuiz = s.quiz >= 70;
-    const kApply = !!s.apply;
-    const kUni = !!s.uni;
-    const knowDone = (kRead ? 1 : 0) + (kQuiz ? 1 : 0) + (kApply ? 1 : 0) + (kUni ? 1 : 0);
-
     // 行動完成數
     const aGame = s.game > 0;
     const aTask = !!s.task;
@@ -191,37 +179,8 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
 
     const wrap = h('div', { class: 'pn-cond-grid' });
 
-    // 1. 知識條件群
+    // 行動條件群（小遊戲、e財寶 模擬操作、真實設定）
     const gid = d.game || id, g = SB.games && SB.games[gid];
-    const quizBtn = h('button', { class: 'pn-act q', onclick: () => (hasLearn('startQuiz') ? SB.learn.startQuiz(id) : SB.toast('小測驗準備中', '🚧')) },
-      h('span', { class: 'pn-act-ic' }, '📝'),
-      h('span', { class: 'pn-act-t' }, h('b', null, '小測驗'), h('small', null, '依你的程度出題・70% 過關')),
-      h('span', { class: 'pn-act-s' },
-        kQuiz ? h('span', { class: 'pn-badge ok' }, '✓ 過關') : h('span', { class: 'pn-badge go' }, s.quiz ? '再挑戰 ›' : '去挑戰 ›'),
-        s.quiz ? h('span', null, `最佳 ${s.quiz}%`) : null));
-
-    // 情境應用卡
-    let applyEl;
-    if (d.apply && !kApply) {
-      applyEl = h('div', { class: 'pn-apply-card' },
-        h('div', { class: 'pn-apply-q' }, '💡 情境應用題：', d.apply.q),
-        h('div', { class: 'pn-apply-opts' }, d.apply.options.map((opt) =>
-          h('button', { class: 'pn-apply-opt', onclick: () => {
-            SB.markMilestone(id, 'apply');
-            SB.addCoins(10, '情境應用');
-            SB.toast('完成情境應用題！知識 +1', '💡');
-            SB.confetti && SB.confetti();
-            rerender();
-          } }, opt))));
-    }
-
-    const knowGroup = h('div', { class: 'pn-cond-group' },
-      h('div', { class: 'pn-cond-gh' }, '🧠 知識條件（認識與理解）', h('span', { class: 'cnt' }, `完成 ${knowDone} 項`)),
-      quizBtn,
-      applyEl || null,
-      kUni ? h('div', { class: 'sb-chip', style: 'margin-top:8px;background:var(--p-mint,#DCF1F0);color:#1F7A6F;border:none;' }, '🏛️ 柴寶金融學堂學分已入帳 ✓') : null);
-
-    // 2. 行動條件群
     const gameBtn = h('button', { class: 'pn-act g', onclick: () => { SB.closeSheet(); SB.startGame(gid); } },
       gid === 'payment' || gid === 'savings'
         ? SB.img(`games/${gid}`, '', 'pn-act-ic pn-game-art', '🎮')
@@ -262,7 +221,7 @@ img.pn-step-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
         aCalc ? h('span', { class: 'sb-chip', style: 'background:var(--p-mint,#DCF1F0);color:#1F7A6F;border:none;font-size:11px;' }, '🎯 儲蓄目標已設定') : null,
         aAlert ? h('span', { class: 'sb-chip', style: 'background:var(--p-mint,#DCF1F0);color:#1F7A6F;border:none;font-size:11px;' }, '🔔 防詐通知已開啟') : null) : null);
 
-    wrap.append(knowGroup, actGroup);
+    wrap.append(actGroup);
     return wrap;
   }
 
