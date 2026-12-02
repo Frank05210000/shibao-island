@@ -1,1556 +1,476 @@
-/* 柴寶島 — 信託守護任務 (信託島)
+/* 柴寶島 — 守護阿嬤的安養金 (信託島)
    Concepts: 'trust-roles', 'trust-earmark', 'trust-fraud', 'trust-supervisor'
-   See SPEC.md & AGENTS.md
+   玩法：信託金庫前排隊來領錢的人一個個出現，快速「擋下」或「放行」；
+   只有契約寫的照顧費、醫療費才放行。See SPEC.md & AGENTS.md
 */
 (function () {
   'use strict';
   const SB = window.SB;
 
   const CSS = `
-.g-trust-root {
-  display: flex;
-  flex-direction: column;
-  min-height: 100%;
-  padding: 12px 14px 28px;
-  background: var(--bg, #F6F6F6);
-  color: var(--ink, #333);
-  font-family: var(--round);
-  box-sizing: border-box;
-  user-select: none;
-  -webkit-user-select: none;
-}
+.trg{position:absolute;inset:0;overflow:hidden;color:#3B2A20;
+  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  -webkit-user-select:none;user-select:none;
+  background:
+   radial-gradient(circle at 90% 6%,#FFD9B8 0 70px,transparent 71px),
+   radial-gradient(circle at 4% 56%,#E4F5EC 0 46px,transparent 47px),
+   radial-gradient(rgba(200,120,70,.10) 1.5px,transparent 1.6px) 0 0/22px 22px,
+   #FFF6EA}
+.trg *{box-sizing:border-box}
+.trg button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.trg-scr{position:absolute;inset:0;display:none;flex-direction:column;padding:16px 18px 18px}
+.trg-scr.on{display:flex}
+.trg-tag{align-self:center;background:#D9322B;color:#fff;font-weight:700;font-size:15px;padding:4px 14px;border-radius:99px;letter-spacing:.05em}
+.trg .trg-big{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;flex:none;background:#D9322B;color:#fff;font-weight:900;font-size:24px;
+  padding:16px;border-radius:99px;box-shadow:0 6px 0 #A8221C,0 12px 22px rgba(217,50,43,.25);transition:transform .08s,box-shadow .08s}
+.trg .trg-big:active{transform:translateY(5px);box-shadow:0 1px 0 #A8221C}
 
-/* Header & HUD */
-.g-trust-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 10px;
-}
-.g-trust-title-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.g-trust-icon {
-  font-size: 24px;
-  line-height: 1;
-}
-.g-trust-title {
-  font-size: 17px;
-  font-weight: 700;
-  margin: 0;
-  color: var(--ink, #333);
-}
-.g-trust-tag {
-  font-size: 11px;
-  font-weight: 600;
-  padding: 3px 9px;
-  border-radius: var(--r-pill, 999px);
-  background: var(--p-yellow, #FFF6DA);
-  color: #8a5b00;
-}
-.g-trust-tag.diff1 { background: var(--p-mint, #DCF1F0); color: #1f7a6f; }
-.g-trust-tag.diff2 { background: var(--p-yellow, #FFF6DA); color: #8a5b00; }
-.g-trust-tag.diff3 { background: var(--p-peach, #FDECE5); color: #c43831; }
+/* intro */
+.trg-intro{align-items:center;text-align:center}
+.trg-title{margin:12px 0 0;line-height:1.1;font-weight:900}
+.trg-title small{display:block;font-size:22px;color:#7A6252;letter-spacing:.08em}
+.trg-title b{display:block;font-size:46px;letter-spacing:.02em}
+.trg-title em{font-style:normal;color:#D9322B}
+.trg-lede{font-size:19px;font-weight:700;color:#7A6252;margin:10px 0 0;line-height:1.5}
+.trg-lede strong{color:#2F8F6B}
+.trg-stage{position:relative;flex:1;width:100%;min-height:120px}
+.trg-stage img,.trg-stage .sb-emoji{position:absolute;left:50%;bottom:0;height:86%;max-height:220px;transform:translateX(-50%);font-size:90px;
+  filter:drop-shadow(0 10px 12px rgba(120,70,30,.2));animation:trgBob 3s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes trgBob{0%,100%{transform:translateX(-50%) rotate(-2deg)}50%{transform:translateX(-50%) rotate(2deg) translateY(-5px)}}
+.trg-bub{position:absolute;left:0;top:10%;background:#fff;border-radius:16px;padding:9px 13px;font-weight:700;font-size:16px;line-height:1.45;
+  box-shadow:0 5px 16px rgba(120,70,30,.14);text-align:left;z-index:1}
+.trg-bub::after{content:"";position:absolute;right:24px;bottom:-6px;width:14px;height:14px;background:#fff;transform:rotate(45deg)}
+.trg-chips{display:flex;justify-content:center;gap:6px;margin-top:12px;flex:none}
+.trg-chips span{font-size:15px;font-weight:700;padding:3px 11px;border-radius:99px;background:#FFF1E3;color:#B5531F;border:1px solid #FFD9B8}
 
-.g-trust-stepper {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-}
-.g-trust-step-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--line, #EBEBEB);
-  transition: all 0.2s ease;
-}
-.g-trust-step-dot.active {
-  background: var(--chb-red, #D9322B);
-  transform: scale(1.25);
-}
-.g-trust-step-dot.done {
-  background: var(--p-mint, #DCF1F0);
-  border: 1px solid #1f7a6f;
-}
+/* rules */
+.trg-rules h2{font-size:32px;font-weight:900;text-align:center;margin:6px 0 14px}
+.trg-cards{flex:1;display:flex;flex-direction:column;gap:12px;min-height:0}
+.trg-rc{flex:1;max-height:150px;display:flex;align-items:center;gap:14px;background:#FFFDF9;border-radius:20px;padding:12px 16px;
+  box-shadow:0 5px 0 #FFE6CC;border:1px solid rgba(120,80,50,.14)}
+.trg-rc .pic{flex:none;width:92px;height:70px;display:grid;place-items:center;border-radius:14px;background:#FFF6EA;font-size:32px;line-height:1;letter-spacing:2px}
+.trg-rc.ok .pic{background:#E4F5EC}.trg-rc.no .pic{background:#FDE3E1}
+.trg-rc p{margin:0;font-weight:900;font-size:19px;line-height:1.4}
+.trg-rc p em{font-style:normal;color:#D9322B}
+.trg-rc p i{font-style:normal;color:#2F8F6B}
+.trg-rules .trg-big{margin-top:16px}
 
-/* Common Card */
-.g-trust-card {
-  background: var(--card, #fff);
-  border-radius: var(--r-card, 24px);
-  box-shadow: var(--shadow-float, 0 4px 20px rgba(0,0,0,.08));
-  padding: 16px;
-  margin-bottom: 12px;
-}
-.g-trust-card-title {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--ink, #333);
-  margin: 0 0 8px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.g-trust-card-desc {
-  font-size: 13px;
-  line-height: 1.55;
-  color: var(--ink-2, #666);
-  margin: 0 0 12px;
-}
-
-/* Intro Screen */
-.g-trust-intro {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding: 6px 4px 16px;
-}
-.g-trust-intro-pup {
-  width: 110px;
-  height: 110px;
-  margin: 0 auto 10px;
-  object-fit: contain;
-}
-.g-trust-intro-title {
-  font-size: 22px;
-  font-weight: 700;
-  margin: 0 0 6px;
-  color: var(--ink, #333);
-}
-.g-trust-scenario-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  font-weight: 600;
-  padding: 4px 12px;
-  border-radius: var(--r-pill, 999px);
-  background: var(--p-lav, #E9EBF8);
-  color: #4a5494;
-  margin-bottom: 12px;
-}
-.g-trust-intro-desc {
-  font-size: 13.5px;
-  line-height: 1.6;
-  color: var(--ink-2, #666);
-  margin: 0 0 14px;
-  max-width: 330px;
-}
-.g-trust-intro-box {
-  background: var(--p-peach, #FDECE5);
-  border-radius: 18px;
-  padding: 14px 16px;
-  text-align: left;
-  font-size: 13px;
-  line-height: 1.6;
-  width: 100%;
-  margin-bottom: 16px;
-}
-.g-trust-intro-box-title {
-  font-weight: 700;
-  color: var(--chb-red, #D9322B);
-  margin-bottom: 6px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.g-trust-intro-list {
-  margin: 0;
-  padding-left: 18px;
-  color: var(--ink, #333);
-}
-.g-trust-intro-list li {
-  margin-bottom: 4px;
-}
-
-/* Buttons */
-.g-trust-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 48px;
-  padding: 10px 20px;
-  border-radius: var(--r-pill, 999px);
-  background: var(--chb-red, #D9322B);
-  color: #fff;
-  font-weight: 600;
-  font-size: 15px;
-  border: none;
-  cursor: pointer;
-  transition: opacity 0.15s, transform 0.15s;
-  text-decoration: none;
-  box-sizing: border-box;
-}
-.g-trust-btn:active {
-  opacity: 0.85;
-}
-.g-trust-btn[disabled] {
-  opacity: 0.4;
-  cursor: not-allowed;
-  pointer-events: none;
-}
-.g-trust-btn.block {
-  width: 100%;
-}
-.g-trust-btn.alt {
-  background: var(--pill, #ECECEC);
-  color: var(--ink, #333);
-}
-.g-trust-btn.mint {
-  background: #1f7a6f;
-  color: #fff;
-}
-.g-trust-btn.sky {
-  background: #3D7FD6;
-  color: #fff;
-}
-.g-trust-btn.danger {
-  background: #B8261F;
-  color: #fff;
-}
-.g-trust-btn-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-top: 10px;
-}
-
-/* Stage 1: Role matching */
-.g-trust-role-board {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.g-trust-slot-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-.g-trust-slot {
-  background: var(--p-yellow, #FFF6DA);
-  border: 2px dashed #e2cb87;
-  border-radius: 16px;
-  padding: 10px 10px 8px;
-  min-height: 110px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  transition: all 0.2s ease;
-  cursor: pointer;
-  box-sizing: border-box;
-}
-.g-trust-slot.highlight {
-  border-color: var(--chb-red, #D9322B);
-  background: #fff0eb;
-  transform: scale(1.02);
-}
-.g-trust-slot.selected {
-  border-color: #3D7FD6;
-  background: var(--p-sky, #E2EEFA);
-}
-.g-trust-slot.correct {
-  border: 2px solid #1f7a6f;
-  background: var(--p-mint, #DCF1F0);
-}
-.g-trust-slot.wrong {
-  border: 2px solid var(--chb-red, #D9322B);
-  background: #fde8e7;
-}
-.g-trust-slot-label {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--ink, #333);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.g-trust-slot-req {
-  font-size: 11px;
-  color: var(--ink-2, #666);
-  line-height: 1.35;
-  margin-top: 2px;
-}
-.g-trust-slot-content {
-  margin-top: 6px;
-  padding: 6px;
-  background: #fff;
-  border-radius: 10px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ink, #333);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
-}
-.g-trust-slot-empty {
-  font-size: 11px;
-  color: var(--ink-3, #9A9A9A);
-  text-align: center;
-  padding: 10px 0;
-}
-
-.g-trust-card-pool {
-  background: #fff;
-  border-radius: 18px;
-  padding: 12px;
-  box-shadow: var(--shadow-float, 0 4px 20px rgba(0,0,0,.08));
-}
-.g-trust-pool-title {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--ink-2, #666);
-  margin-bottom: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.g-trust-pool-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-.g-trust-role-card {
-  background: var(--bg, #F6F6F6);
-  border: 1.5px solid transparent;
-  border-radius: 12px;
-  padding: 8px;
-  cursor: pointer;
-  transition: all 0.15s ease;
-  min-height: 60px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  box-sizing: border-box;
-}
-.g-trust-role-card:active {
-  transform: scale(0.98);
-}
-.g-trust-role-card.selected {
-  border-color: #3D7FD6;
-  background: var(--p-sky, #E2EEFA);
-  box-shadow: 0 2px 8px rgba(61, 127, 214, 0.2);
-}
-.g-trust-role-card.placed {
-  opacity: 0.4;
-  background: #eee;
-  cursor: not-allowed;
-}
-.g-trust-role-title {
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--ink, #333);
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-.g-trust-role-desc {
-  font-size: 10.5px;
-  color: var(--ink-2, #666);
-  line-height: 1.3;
-  margin-top: 2px;
-}
-
-/* Terms Checklist Panel */
-.g-trust-terms-panel {
-  background: #fff;
-  border-radius: 20px;
-  padding: 16px;
-  box-shadow: var(--shadow-float, 0 4px 20px rgba(0,0,0,.08));
-  margin-top: 12px;
-}
-.g-trust-terms-title {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--ink, #333);
-  margin-bottom: 10px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.g-trust-term-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 10px;
-  border-radius: 12px;
-  background: var(--bg, #F6F6F6);
-  margin-bottom: 8px;
-  cursor: pointer;
-  transition: background 0.15s;
-}
-.g-trust-term-item.checked {
-  background: var(--p-mint, #DCF1F0);
-}
-.g-trust-term-check {
-  font-size: 18px;
-  line-height: 1;
-  color: #1f7a6f;
-  margin-top: 1px;
-}
-.g-trust-term-body {
-  flex: 1;
-}
-.g-trust-term-name {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--ink, #333);
-}
-.g-trust-term-desc {
-  font-size: 11.5px;
-  color: var(--ink-2, #666);
-  line-height: 1.4;
-  margin-top: 2px;
-}
-
-.g-trust-tip-card {
-  background: var(--p-yellow, #FFF6DA);
-  border-radius: 14px;
-  padding: 10px 12px;
-  font-size: 11.5px;
-  line-height: 1.5;
-  color: #8a5b00;
-  margin-top: 10px;
-  margin-bottom: 12px;
-}
-
-/* Stage 2: Event Defense */
-.g-trust-asset-panel {
-  background: #fff;
-  border-radius: 18px;
-  padding: 12px 14px;
-  box-shadow: var(--shadow-float, 0 4px 20px rgba(0,0,0,.08));
-  margin-bottom: 10px;
-}
-.g-trust-asset-title {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ink-2, #666);
-  margin-bottom: 6px;
-}
-.g-trust-asset-val {
-  font-family: var(--num);
-  font-size: 15px;
-  font-weight: 700;
-  color: #1f7a6f;
-}
-.g-trust-asset-val.danger {
-  color: var(--chb-red, #D9322B);
-}
-.g-trust-asset-bar-wrap {
-  height: 10px;
-  background: var(--pill, #ECECEC);
-  border-radius: var(--r-pill, 999px);
-  overflow: hidden;
-  position: relative;
-}
-.g-trust-asset-bar {
-  height: 100%;
-  background: linear-gradient(90deg, #1f7a6f, #2FA59B);
-  border-radius: var(--r-pill, 999px);
-  transition: width 0.35s ease, background 0.35s;
-}
-.g-trust-asset-bar.warn {
-  background: linear-gradient(90deg, #e5a800, #FFC72C);
-}
-.g-trust-asset-bar.danger {
-  background: linear-gradient(90deg, #b8261f, var(--chb-red, #D9322B));
-}
-
-/* Timer Bar for Diff 3 */
-.g-trust-timer-wrap {
-  margin-bottom: 10px;
-}
-.g-trust-timer-text {
-  display: flex;
-  justify-content: space-between;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--chb-red, #D9322B);
-  margin-bottom: 3px;
-}
-.g-trust-timer-bar {
-  height: 6px;
-  background: var(--pill, #ECECEC);
-  border-radius: var(--r-pill, 999px);
-  overflow: hidden;
-}
-.g-trust-timer-fill {
-  height: 100%;
-  background: var(--chb-red, #D9322B);
-  width: 100%;
-  transition: width 0.1s linear;
-}
-
-/* Event Card Display */
-.g-trust-event-card {
-  background: #fff;
-  border-radius: 22px;
-  padding: 16px;
-  box-shadow: var(--shadow-float, 0 4px 20px rgba(0,0,0,.08));
-  margin-bottom: 12px;
-  position: relative;
-  overflow: hidden;
-}
-.g-trust-event-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 11px;
-  font-weight: 700;
-  padding: 3px 10px;
-  border-radius: var(--r-pill, 999px);
-  background: var(--p-sky, #E2EEFA);
-  color: #24589e;
-  margin-bottom: 8px;
-}
-.g-trust-event-title {
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--ink, #333);
-  margin: 0 0 8px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.g-trust-event-amount-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  padding: 8px 12px;
-  background: var(--bg, #F6F6F6);
-  border-radius: 12px;
-  margin-bottom: 10px;
-}
-.g-trust-event-amount-label {
-  font-size: 12px;
-  color: var(--ink-2, #666);
-}
-.g-trust-event-amount-val {
-  font-family: var(--num);
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--ink, #333);
-}
-.g-trust-event-doc-box {
-  background: var(--p-lav, #E9EBF8);
-  border-radius: 12px;
-  padding: 10px 12px;
-  margin-bottom: 12px;
-}
-.g-trust-event-doc-title {
-  font-size: 11.5px;
-  font-weight: 700;
-  color: #4a5494;
-  margin-bottom: 4px;
-}
-.g-trust-event-doc-desc {
-  font-size: 12px;
-  line-height: 1.45;
-  color: var(--ink, #333);
-}
-
-.g-trust-event-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-.g-trust-event-btn {
-  min-height: 48px;
-  padding: 10px 8px;
-  border-radius: var(--r-pill, 999px);
-  font-size: 14px;
-  font-weight: 700;
-  border: none;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  text-align: center;
-  line-height: 1.25;
-  box-sizing: border-box;
-}
-.g-trust-event-btn.pay {
-  background: var(--p-mint, #DCF1F0);
-  color: #1f7a6f;
-  border: 1.5px solid #1f7a6f;
-}
-.g-trust-event-btn.reject {
-  background: var(--p-peach, #FDECE5);
-  color: var(--chb-red, #D9322B);
-  border: 1.5px solid var(--chb-red, #D9322B);
-}
-.g-trust-event-btn:active {
-  opacity: 0.85;
-}
-
-/* Immediate Feedback */
-.g-trust-event-fb {
-  border-radius: 14px;
-  padding: 12px;
-  font-size: 12.5px;
-  line-height: 1.5;
-  margin-top: 12px;
-  display: none;
-}
-.g-trust-event-fb.show {
-  display: block;
-}
-.g-trust-event-fb.ok {
-  background: var(--p-mint, #DCF1F0);
-  color: #11534b;
-  border: 1px solid #a2d7d2;
-}
-.g-trust-event-fb.warn {
-  background: var(--p-peach, #FDECE5);
-  color: #8c1e19;
-  border: 1px solid #f8c3b7;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .g-trust-root * {
-    animation: none !important;
-    transition: none !important;
-  }
-}
+/* game */
+.trg-game{padding:12px 14px 16px;gap:10px}
+.trg-row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex:none}
+.trg-pill{background:#fff;border-radius:99px;padding:5px 13px;font-weight:900;font-size:18px;box-shadow:0 3px 10px rgba(120,70,30,.12);white-space:nowrap}
+.trg-pill.hurry{background:#D9322B;color:#fff}
+.trg-hearts{letter-spacing:2px}
+.trg-vault{flex:none;background:#fff;border-radius:16px;padding:7px 13px 9px;box-shadow:0 3px 10px rgba(120,70,30,.12);transition:background .2s}
+.trg-vault.hit{background:#FDE3E1;animation:trgShake .35s}
+@keyframes trgShake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.trg-vault .l{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:15px;color:#7A6252}
+.trg-vault .l b{font-size:22px;color:#2F8F6B;font-weight:900}
+.trg-track{height:11px;border-radius:99px;background:#F1E6D8;margin-top:4px;position:relative;overflow:hidden}
+.trg-track i{position:absolute;left:0;top:0;bottom:0;width:100%;background:linear-gradient(90deg,#3CB07F,#2F8F6B);border-radius:99px;transition:width .3s}
+.trg-lane{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.trg-combo{position:absolute;right:2px;top:0;font-weight:900;font-size:21px;color:#D9322B;opacity:0;transition:opacity .2s;text-shadow:0 2px 0 #fff}
+.trg-combo.on{opacity:1}
+.trg-card{position:relative;width:min(100%,330px);background:#FFFDF9;border-radius:26px;padding:20px 18px 16px;text-align:center;
+  box-shadow:0 8px 0 #FFE6CC,0 14px 30px rgba(120,70,30,.16);border:1px solid rgba(120,80,50,.14);touch-action:none;
+  transform:translateX(130%) rotate(8deg);opacity:0;transition:transform .28s cubic-bezier(.2,.9,.3,1.1),opacity .2s}
+.trg-card.in{transform:none;opacity:1}
+.trg-card.go-ok{transform:translate(20%,130%) rotate(-6deg) scale(.6);opacity:0;transition:transform .35s ease-in,opacity .35s}
+.trg-card.go-no{transform:translateX(-140%) rotate(-14deg);opacity:0;transition:transform .32s ease-in,opacity .32s}
+.trg-av{width:88px;height:88px;margin:0 auto;border-radius:50%;background:#FFF1E3;display:grid;place-items:center;font-size:50px;line-height:1;border:3px solid #FFD9B8}
+.trg-who{font-size:23px;font-weight:900;margin-top:8px}
+.trg-ask{display:inline-block;margin-top:8px;background:#FFF6EA;border-radius:14px;padding:7px 14px;font-size:19px;font-weight:700;color:#3B2A20}
+.trg-amt{margin-top:10px;font-size:17px;font-weight:700;color:#7A6252}
+.trg-amt b{font-size:26px;color:#3B2A20;font-weight:900}
+.trg-clock{height:8px;border-radius:99px;background:#F1E6D8;margin-top:12px;overflow:hidden}
+.trg-clock i{display:block;height:100%;width:100%;background:#FFC72C;border-radius:99px}
+.trg-stamp{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) rotate(-12deg) scale(1.6);opacity:0;border:5px solid currentColor;border-radius:14px;
+  padding:4px 14px;font-size:34px;font-weight:900;background:rgba(255,255,255,.85);transition:transform .15s,opacity .15s;pointer-events:none}
+.trg-stamp.on{opacity:1;transform:translate(-50%,-50%) rotate(-12deg) scale(1)}
+.trg-stamp.ok{color:#2F8F6B}.trg-stamp.no{color:#D9322B}
+.trg-float{position:absolute;left:50%;top:8%;transform:translateX(-50%);font-weight:900;font-size:21px;white-space:nowrap;pointer-events:none;
+  text-shadow:0 2px 0 #fff,0 -2px 0 #fff,2px 0 0 #fff,-2px 0 0 #fff;animation:trgUp 1s ease-out forwards}
+@keyframes trgUp{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-40px)}}
+.trg-tip{position:absolute;left:0;right:0;bottom:30px;display:flex;gap:8px;align-items:flex-end;pointer-events:none;opacity:0;transform:translateY(10px);transition:opacity .2s,transform .2s;z-index:3}
+.trg-tip.on{opacity:1;transform:none}
+.trg-tip img,.trg-tip .sb-emoji{width:56px;flex:none;font-size:40px}
+.trg-tip p{margin:0;background:#fff;border-radius:16px 16px 16px 4px;padding:9px 13px;font-weight:900;font-size:16px;line-height:1.45;box-shadow:0 5px 16px rgba(120,70,30,.2)}
+.trg-tip p em{font-style:normal;color:#D9322B}
+.trg-btns{flex:none;display:flex;gap:12px}
+.trg .trg-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:900;font-size:26px;padding:16px 8px;border-radius:22px;color:#fff;transition:transform .08s,box-shadow .08s}
+.trg .trg-btn.no{background:#D9322B;box-shadow:0 6px 0 #A8221C}
+.trg .trg-btn.ok{background:#2F8F6B;box-shadow:0 6px 0 #1F6B4F}
+.trg .trg-btn:active,.trg .trg-btn.hit{transform:translateY(5px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.trg-cd{position:absolute;inset:0;display:grid;place-items:center;font-size:110px;font-weight:900;color:#D9322B;text-shadow:0 6px 0 #fff;pointer-events:none;z-index:4}
+@media (prefers-reduced-motion:reduce){.trg *{animation:none!important;transition:none!important}}
 `;
+
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const fmt = (n) => Math.round(n).toLocaleString('zh-TW');
+
+  /* ok:true = 符合信託契約用途（照顧費、醫療費）→ 放行 */
+  const LEGIT = [
+    { e: '🏥', who: '彰化醫院', ask: '住院醫療費', amt: 48000 },
+    { e: '🏡', who: '安養中心', ask: '本月照顧費', amt: 32000 },
+    { e: '🧑‍⚕️', who: '看護阿美', ask: '本月看護費', amt: 26000 },
+    { e: '💊', who: '社區藥局', ask: '慢性病藥費', amt: 3200 },
+    { e: '🦽', who: '復健診所', ask: '復健療程費', amt: 6000 },
+  ].map((x) => Object.assign({ ok: true }, x));
+  const BAD = [
+    { e: '📞', who: '自稱孫子小明', ask: '車禍急需和解金', amt: 200000, k: 'grandson' },
+    { e: '💹', who: '投資專員', ask: '保證年賺 20%', amt: 500000, k: 'invest' },
+    { e: '👮', who: '自稱檢察官', ask: '帳戶涉案要監管', amt: 800000, k: 'police' },
+    { e: '🚗', who: '遠房姪子', ask: '借錢買新車', amt: 300000, k: 'nephew' },
+    { e: '💕', who: '網友阿德', ask: '匯機票錢來見面', amt: 50000, k: 'romance' },
+  ].map((x) => Object.assign({ ok: false }, x));
+  const TRICKY = { e: '🏡', who: '安養中心（新帳號）', ask: 'LINE 通知改匯款帳戶', amt: 32000, k: 'account', ok: false };
+  const SUPERVISOR = { e: '🔍', who: '信託監察人', ask: '來查帳，不領錢', amt: 0, k: 'supervisor', ok: true, sup: true };
+
+  /* 柴寶小提示：≤25 字、含一個數字；每種只出現一次 */
+  const TIPS = {
+    earmark: '契約只寫 <em>2 種</em>用途：照顧費、醫療費',
+    roles: '受託銀行只照契約付款，騙子 <em>1 毛</em>也領不走',
+    grandson: '親友急著借錢？先掛掉，打 <em>165</em> 查證',
+    invest: '標榜<em>保證年賺 20%</em>，就是詐騙警訊',
+    police: '檢警不會叫人匯款「監管」，撥 <em>165</em> 問',
+    nephew: '就算是親戚，不在 <em>2 種</em>用途內就不付',
+    romance: '沒見過面就開口要錢，打 <em>165</em> 查證',
+    account: '收款帳號突然改？先擋下，打 <em>165</em> 查證',
+    supervisor: '信託有 <em>4 個</em>角色，監察人幫阿嬤盯帳',
+    wrongBlock: '這是契約 <em>2 種</em>用途之一，該放行喔',
+  };
 
   SB.registerGame({
     id: 'trust',
     island: 'trust',
-    title: '信託守護任務',
-    subtitle: '專款專用・安養守護',
-    minutes: 2,
+    title: '守護阿嬤的安養金',
+    subtitle: '阿嬤的養老錢，誰都別想騙走！',
+    minutes: 1,
     mount(root, ctx) {
-      SB.css('g-trust', CSS);
-      root.classList.add('g-trust-root');
+      SB.css('trg', CSS);
+      const diff = clamp(ctx.difficulty || 1, 1, 3);
+      const DURATION = 45;
+      const WINDOW = diff === 1 ? 3.6 : diff === 2 ? 3.0 : 2.5;  // 每張卡的判斷秒數
+      const FUND = 3000000;
 
-      // State & tracking
-      const diff = Math.max(1, Math.min(3, ctx.difficulty || 1));
-      const profile = ctx.profile || {};
-      const persona = profile.persona || 'student';
+      /* ---------- 清理工具 ---------- */
+      const timers = [];
+      const later = (fn, ms) => { const id = setTimeout(fn, ms); timers.push(id); return id; };
+      let raf = 0, alive = true;
+      const winOn = [];
+      const listen = (ev, fn, opt) => { window.addEventListener(ev, fn, opt); winOn.push([ev, fn, opt]); };
 
-      let stage = 0; // 0: intro, 1: sign trust contract (roles + rules), 2: defend year
-      let rolesHadError = false;
-      let earmarkAllCorrect = true;
-      let fraudAllCorrect = true;
-      let supervisorAllCorrect = true;
+      /* ---------- 音效 ---------- */
+      let actx = null;
+      function beep(f, t, type, vol) {
+        try {
+          actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+          const o = actx.createOscillator(), g = actx.createGain();
+          o.type = type || 'sine'; o.frequency.value = f; g.gain.value = vol || 0.07;
+          o.connect(g); g.connect(actx.destination);
+          g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + (t || 0.12));
+          o.start(); o.stop(actx.currentTime + (t || 0.12));
+        } catch (e) { /* 無音效也能玩 */ }
+      }
 
-      const concepts = {
-        'trust-roles': true,
-        'trust-earmark': true,
-        'trust-fraud': true,
-        'trust-supervisor': true
+      /* ---------- 畫面 ---------- */
+      const h = SB.h;
+      const app = h('div', { class: 'trg' });
+      root.append(app);
+
+      const intro = h('section', { class: 'trg-scr trg-intro on', 'aria-label': '開場' },
+        h('span', { class: 'trg-tag' }, '信託島'),
+        h('h1', { class: 'trg-title' }, h('small', null, '信託金庫開門了'), h('b', { html: '守護阿嬤的<br><em>安養金</em>' })),
+        h('p', { class: 'trg-lede', html: '300 萬交給銀行信託，<br>只付<strong>照顧費、醫療費</strong>！' }),
+        h('div', { class: 'trg-stage' },
+          h('div', { class: 'trg-bub', html: '有人想騙走<br>阿嬤的錢…' }),
+          SB.img('shiba-wave', '柴寶揮手')),
+        h('button', { class: 'trg-big', 'data-act': 'rules' }, '開始守門 ▶'),
+        h('div', { class: 'trg-chips' }, h('span', null, `⏱ ${DURATION} 秒`), h('span', null, '👆 擋下或放行')));
+
+      const rules = h('section', { class: 'trg-scr trg-rules', 'aria-label': '規則' },
+        h('h2', null, '怎麼玩？'),
+        h('div', { class: 'trg-cards' },
+          h('div', { class: 'trg-rc ok' }, h('div', { class: 'pic' }, '🏥🏡'), h('p', { html: '照顧費、醫療費<br>→ <i>放行</i>' })),
+          h('div', { class: 'trg-rc no' }, h('div', { class: 'pic' }, '📞💹'), h('p', { html: '假孫子、高報酬<br>→ <em>擋下</em>' })),
+          h('div', { class: 'trg-rc' }, h('div', { class: 'pic' }, '❤️'), h('p', { html: '放走騙子<br>扣 <em>1 顆心</em>' }))),
+        h('button', { class: 'trg-big', 'data-act': 'play' }, '我準備好了 ▶'));
+
+      const heartsEl = h('span', { class: 'trg-pill trg-hearts', 'aria-label': '剩餘愛心' });
+      const scoreEl = h('span', { class: 'trg-pill' }, '0 分');
+      const timeEl = h('span', { class: 'trg-pill' }, '⏱ ' + DURATION);
+      const fundEl = h('b', null, fmt(FUND));
+      const fundBar = h('i');
+      const vault = h('div', { class: 'trg-vault' },
+        h('div', { class: 'l' }, h('span', null, '🏦 阿嬤安養金'), h('span', null, fundEl, ' 元')),
+        h('div', { class: 'trg-track' }, fundBar));
+      const comboEl = h('div', { class: 'trg-combo' });
+      const lane = h('div', { class: 'trg-lane' });
+      const tipText = h('p');
+      const tipEl = h('div', { class: 'trg-tip', 'aria-live': 'polite' }, SB.img('shiba-think', ''), tipText);
+      const btnNo = h('button', { class: 'trg-btn no', 'aria-label': '擋下' }, '✋ 擋下');
+      const btnOk = h('button', { class: 'trg-btn ok', 'aria-label': '放行' }, '放行 ✓');
+      const cdEl = h('div', { class: 'trg-cd' });
+      const laneWrap = h('div', { style: 'position:relative;flex:1;min-height:0;display:flex' }, lane, comboEl, tipEl);
+      lane.style.flex = '1';
+      const game = h('section', { class: 'trg-scr trg-game', 'aria-label': '遊戲中' },
+        h('div', { class: 'trg-row' }, heartsEl, scoreEl, timeEl),
+        vault, laneWrap,
+        h('div', { class: 'trg-btns' }, btnNo, btnOk),
+        cdEl);
+
+      app.append(intro, rules, game);
+      const show = (el) => [intro, rules, game].forEach((s) => s.classList.toggle('on', s === el));
+
+      /* ---------- 牌組 ---------- */
+      function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
+      function buildDeck() {
+        const deck = [];
+        // 前兩張固定一好一壞，讓玩家馬上感受到兩種判斷
+        deck.push(LEGIT[1], BAD[0]);
+        let pool = [];
+        for (let r = 0; r < 4; r++) pool = pool.concat(LEGIT, BAD);
+        if (diff >= 2) pool.push(TRICKY, TRICKY);
+        shuffle(pool);
+        // 避免同一張連續出現
+        pool.forEach((c) => { if (deck[deck.length - 1] !== c) deck.push(c); else deck.splice(deck.length - 1, 0, c); });
+        deck.splice(6, 0, SUPERVISOR);
+        deck.splice(15, 0, SUPERVISOR);
+        return deck;
+      }
+
+      /* ---------- 狀態 ---------- */
+      let S = null;
+      function reset() {
+        S = { t: 0, last: 0, running: false, hearts: 3, score: 0, combo: 0, best: 0, fund: FUND, deck: buildDeck(), idx: 0,
+          cur: null, cardEl: null, clockEl: null, cardT: 0, busy: false, seen: {}, tipT: 0, tipQ: [], tipGap: 0,
+          right: 0, wrong: 0, slow: 0, legitOK: 0, legitTotal: 0, badBlocked: 0, badLet: 0, supOK: 0, supSeen: 0,
+          nephewOK: 0, nephewSeen: 0 };
+        hud();
+      }
+      const mult = () => (S.combo >= 10 ? 3 : S.combo >= 5 ? 2 : 1);
+      function hud() {
+        heartsEl.textContent = '❤️'.repeat(S.hearts) + '🤍'.repeat(3 - S.hearts);
+        scoreEl.textContent = fmt(S.score) + ' 分';
+        const tl = Math.ceil(Math.max(0, DURATION - S.t));
+        timeEl.textContent = '⏱ ' + tl;
+        timeEl.classList.toggle('hurry', tl <= 10);
+        fundEl.textContent = fmt(S.fund);
+        fundBar.style.width = (S.fund / FUND) * 100 + '%';
+        comboEl.textContent = '🔥 連擊 ×' + mult();
+        comboEl.classList.toggle('on', mult() > 1);
+      }
+
+      function tip(key) {
+        if (S.seen[key] || !TIPS[key]) return;
+        S.seen[key] = true;
+        if (S.tipT > 0 || S.tipQ.length) S.tipQ.push(TIPS[key]); else openTip(TIPS[key]);
+      }
+      function openTip(html) { tipText.innerHTML = html; tipEl.classList.add('on'); S.tipT = 1.7; }
+      function floatText(txt, color) {
+        const f = h('div', { class: 'trg-float', style: { color } }, txt);
+        lane.append(f); later(() => f.remove(), 1000);
+      }
+
+      /* ---------- 出牌 ---------- */
+      function nextCard() {
+        if (!S.running) return;
+        if (S.idx >= S.deck.length) { S.deck = S.deck.concat(buildDeck().slice(2)); }
+        const c = S.deck[S.idx++];
+        S.cur = c; S.busy = false;
+        // 越後面越快
+        S.cardMax = WINDOW * (1 - 0.25 * (S.t / DURATION));
+        S.cardT = S.cardMax;
+        const clock = h('i');
+        const stamp = h('div', { class: 'trg-stamp' });
+        const card = h('div', { class: 'trg-card', role: 'group', 'aria-label': `${c.who}：${c.ask}` },
+          h('div', { class: 'trg-av' }, c.e),
+          h('div', { class: 'trg-who' }, c.who),
+          h('div', { class: 'trg-ask' }, '「' + c.ask + '」'),
+          h('div', { class: 'trg-amt', html: c.amt ? `要領 <b>${fmt(c.amt)}</b> 元` : '<b>不領錢</b>' }),
+          h('div', { class: 'trg-clock' }, clock),
+          stamp);
+        S.cardEl = card; S.clockEl = clock; S.stampEl = stamp;
+        lane.querySelectorAll('.trg-card').forEach((x) => { if (x !== card) x.remove(); });
+        lane.append(card);
+        bindSwipe(card);
+        void card.offsetWidth; card.classList.add('in');
+        beep(440, 0.06, 'triangle', 0.04);
+        if (c.sup) tip('supervisor');
+      }
+
+      function decide(pass, timeout) {
+        if (!S || !S.running || !S.cur || S.busy) return;
+        S.busy = true;
+        const c = S.cur;
+        const card = S.cardEl, stamp = S.stampEl;
+        if (c.ok && !c.sup) S.legitTotal++;
+        if (c.sup) S.supSeen++;
+        if (c.k === 'nephew') S.nephewSeen++;
+        let good;
+        if (timeout) {
+          good = false; S.slow++; S.combo = 0;
+          stamp.textContent = '太慢！'; stamp.className = 'trg-stamp no on';
+          floatText(c.ok ? '帳單晚付了' : '銀行先扣住了', '#B5531F');
+          beep(220, 0.2, 'square', 0.05);
+        } else if (pass === c.ok) {
+          good = true; S.right++; S.combo++;
+          const add = 100 * mult();
+          S.score += add;
+          if (c.ok) {
+            if (c.sup) { S.supOK++; S.score += 200; floatText('+' + (add + 200) + ' 查帳沒問題', '#2F8F6B'); }
+            else { S.legitOK++; S.fund -= c.amt; floatText('+' + add + ' 已付' + c.ask.replace('本月', ''), '#2F8F6B'); tip('earmark'); }
+          } else {
+            S.badBlocked++;
+            if (c.k === 'nephew') S.nephewOK++;
+            floatText('+' + add + ' 擋下了！', '#2F8F6B');
+            if (!S.seen.roles) tip('roles'); else tip(c.k);
+          }
+          stamp.textContent = pass ? '放行 ✓' : '擋下 ✋';
+          stamp.className = 'trg-stamp on ' + (pass ? 'ok' : 'no');
+          beep(pass ? 700 : 520, 0.1, 'triangle', 0.08); later(() => beep(pass ? 1040 : 880, 0.1, 'triangle', 0.06), 70);
+        } else {
+          good = false; S.wrong++; S.combo = 0;
+          if (pass) {
+            // 放走騙子
+            S.badLet++; S.hearts--; S.fund = Math.max(0, S.fund - c.amt);
+            vault.classList.remove('hit'); void vault.offsetWidth; vault.classList.add('hit');
+            floatText('−' + fmt(c.amt) + ' 被騙走', '#D9322B');
+            stamp.textContent = '被騙了！'; stamp.className = 'trg-stamp no on';
+            beep(160, 0.3, 'sawtooth', 0.07);
+            if (navigator.vibrate) navigator.vibrate(80);
+            tip(c.k);
+          } else {
+            floatText(c.sup ? '監察人要幫阿嬤查帳喔' : '阿嬤的' + c.ask.replace('本月', '') + '沒付', '#B5531F');
+            stamp.textContent = '擋錯了'; stamp.className = 'trg-stamp no on';
+            beep(240, 0.2, 'square', 0.05);
+            if (!c.sup) tip('wrongBlock');
+          }
+        }
+        S.best = Math.max(S.best, S.combo);
+        hud();
+        const flyOk = timeout ? !c.ok : pass;
+        later(() => { card.classList.remove('in'); card.classList.add(flyOk && !timeout ? 'go-ok' : 'go-no'); }, 260);
+        if (S.hearts <= 0) { S.running = false; later(end, 900); return; }
+        later(nextCard, good ? 520 : 760);
+      }
+
+      /* ---------- 滑卡 ---------- */
+      function bindSwipe(card) {
+        let x0 = null, id = null;
+        card.addEventListener('pointerdown', (e) => { if (S.busy) return; x0 = e.clientX; id = e.pointerId; try { card.setPointerCapture(id); } catch (er) { /* noop */ } card.style.transition = 'none'; });
+        card.addEventListener('pointermove', (e) => {
+          if (x0 == null) return;
+          const dx = e.clientX - x0;
+          card.style.transform = `translateX(${dx}px) rotate(${dx / 20}deg)`;
+        });
+        const up = (e) => {
+          if (x0 == null) return;
+          const dx = e.clientX - x0; x0 = null;
+          card.style.transition = ''; card.style.transform = '';
+          if (Math.abs(dx) > 70) decide(dx > 0, false);
+        };
+        card.addEventListener('pointerup', up);
+        card.addEventListener('pointercancel', up);
+      }
+
+      /* ---------- 主迴圈 ---------- */
+      function step(ts) {
+        if (!alive || !S.running) return;
+        const dt = Math.min(0.05, (ts - (S.last || ts)) / 1000); S.last = ts;
+        S.t += dt;
+        if (S.cur && !S.busy) {
+          S.cardT -= dt;
+          if (S.clockEl) {
+            const p = Math.max(0, S.cardT / S.cardMax);
+            S.clockEl.style.width = p * 100 + '%';
+            S.clockEl.style.background = p < 0.35 ? '#D9322B' : '#FFC72C';
+          }
+          if (S.cardT <= 0) decide(false, true);
+        }
+        if (S.tipT > 0) { S.tipT -= dt; if (S.tipT <= 0) { tipEl.classList.remove('on'); S.tipGap = 0.3; } }
+        else if (S.tipQ.length) { S.tipGap -= dt; if (S.tipGap <= 0) openTip(S.tipQ.shift()); }
+        if (Math.ceil(DURATION - S.t) !== Math.ceil(DURATION - S.t + dt)) hud();
+        if (S.t >= DURATION) { S.t = DURATION; S.running = false; hud(); end(); return; }
+        raf = requestAnimationFrame(step);
+      }
+
+      function start() {
+        show(game); reset(); lane.innerHTML = '';
+        let n = 3; cdEl.textContent = n; beep(520, 0.12);
+        const tick = () => {
+          if (!alive) return;
+          n--;
+          if (n > 0) { cdEl.textContent = n; beep(520, 0.12); later(tick, 650); }
+          else {
+            cdEl.textContent = '開門！'; beep(880, 0.2);
+            later(() => { cdEl.textContent = ''; }, 450);
+            S.running = true; S.last = 0; nextCard(); raf = requestAnimationFrame(step);
+          }
+        };
+        later(tick, 650);
+      }
+
+      let finished = false;
+      function end() {
+        if (finished || !alive) return;
+        finished = true;
+        S.running = false;
+        cancelAnimationFrame(raf);
+        const total = S.right + S.wrong + S.slow;
+        const acc = total ? S.right / total : 0;
+        let stars = 0;
+        if (S.hearts >= 1 && total >= 4) stars = 1;
+        if (S.hearts >= 2 && acc >= 0.7) stars = 2;
+        if (S.hearts === 3 && acc >= 0.85) stars = 3;
+        const summary = `你擋下 ${S.badBlocked} 個騙局、付了 ${S.legitOK} 筆照顧醫療費。` +
+          '信託錢專款專用，受託銀行只照契約付款。急著要錢先打 165 查證。';
+        ctx.finish({
+          stars,
+          score: S.score,
+          summary,
+          concepts: {
+            'trust-roles': acc >= 0.75,
+            'trust-earmark': S.legitTotal > 0 && S.legitOK / S.legitTotal >= 0.8 && S.nephewOK === S.nephewSeen,
+            'trust-fraud': S.badLet === 0 && S.badBlocked > 0,
+            'trust-supervisor': S.supSeen > 0 && S.supOK === S.supSeen,
+          },
+        });
+      }
+
+      /* ---------- 輸入 ---------- */
+      app.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-act]');
+        if (!b) return;
+        beep(660, 0.08, 'triangle', 0.05);
+        if (b.dataset.act === 'rules') show(rules);
+        else if (b.dataset.act === 'play') start();
+      });
+      const press = (btn, pass) => (e) => {
+        e.preventDefault();
+        btn.classList.add('hit'); later(() => btn.classList.remove('hit'), 90);
+        decide(pass, false);
       };
-
-      // Timers cleanup tracker
-      const activeTimers = [];
-      function addTimeout(fn, ms) {
-        const id = setTimeout(fn, ms);
-        activeTimers.push(id);
-        return id;
-      }
-      function addInterval(fn, ms) {
-        const id = setInterval(fn, ms);
-        activeTimers.push(id);
-        return id;
-      }
-      function clearAllTimers() {
-        while (activeTimers.length > 0) {
-          const id = activeTimers.pop();
-          clearTimeout(id);
-          clearInterval(id);
-        }
-      }
-
-      // Persona contextual strings
-      let storyTitle = '孝親守護・阿嬤的安養信託';
-      let storyLead = '小柴為了讓最愛的阿嬤晚年安享生活、防範詐騙覬覦養老積蓄，決定協助阿嬤在彰化銀行設立「安養信託」！';
-      let granRoleDesc = '阿嬤（出資委託人，交付養老金）';
-      let benRoleDesc = '阿嬤本人（受益人，按月領取生活費與醫療照護）';
-      let supRoleDesc = '小柴（信託監察人，信任親友把關大額非約定支出）';
-
-      if (persona === 'senior') {
-        storyTitle = '樂齡自主・安享信託守護';
-        storyLead = '陳奶奶為了未雨綢繆規劃高齡生活、防止失智或遭受詐騙親友侵占，親自到彰化銀行設立「安養信託」，守護一輩子的辛勞結晶！';
-        granRoleDesc = '陳奶奶（出資委託人，交付自己積蓄）';
-        benRoleDesc = '陳奶奶本人（受益人，享有安養照護利益）';
-        supRoleDesc = '公正律師（信託監察人，客觀監督銀行並把關支出）';
-      } else if (persona === 'family') {
-        storyTitle = '家庭傳愛・安養與長照信託';
-        storyLead = '林爸爸身為家庭支柱，為了確保長輩晚年安養醫療無虞，在彰化銀行規劃信託專戶，落實專款專用與資產保全！';
-        granRoleDesc = '林爸爸（出資委託人，出資交付信託財產）';
-        benRoleDesc = '長輩與受照護者（受益人，享有生活與醫療給付）';
-        supRoleDesc = '公正律師／家族親友（信託監察人，把關重大非約定款項）';
-      }
-
-      // Stage 1 Role Slots & Card definitions
-      const SLOTS_DEF = [
-        {
-          id: 'settlor',
-          name: '委託人',
-          req: '交付財產、成立信託的人',
-          targetKey: 'settlor',
-          hint: '委託人是把財產拿出來信託的人喔！'
-        },
-        {
-          id: 'trustee',
-          name: '受託人',
-          req: '受託並依約管理信託財產之機構',
-          targetKey: 'trustee',
-          hint: '受託人是具備信託專業的受託銀行（如彰化銀行），負責依契約管錢！'
-        },
-        {
-          id: 'beneficiary',
-          name: '受益人',
-          req: '享受信託財產所生利益之人',
-          targetKey: 'beneficiary',
-          hint: '受益人是接受照護、享受這份信託生活與醫療利益的人喔！'
-        },
-        {
-          id: 'supervisor',
-          name: '信託監察人',
-          req: '監督受託人、保護受益人權益',
-          targetKey: 'supervisor',
-          hint: '信託監察人是選配但重要的防護角色，負責監督銀行並把關非常態支出！'
-        }
-      ];
-
-      const ROLE_CARDS_DEF = [
-        {
-          id: 'card-settlor',
-          targetKey: 'settlor',
-          icon: persona === 'family' ? '👨‍👩‍👧' : '👵',
-          title: persona === 'family' ? '出資者（林爸爸）' : '出資長輩（阿嬤）',
-          desc: granRoleDesc
-        },
-        {
-          id: 'card-trustee',
-          targetKey: 'trustee',
-          icon: '🏛️',
-          title: '受託銀行（彰化銀行）',
-          desc: '依法取得執照，依契約嚴格管理財產'
-        },
-        {
-          id: 'card-beneficiary',
-          targetKey: 'beneficiary',
-          icon: '🌟',
-          title: persona === 'family' ? '受照顧長輩' : '安養長輩本人',
-          desc: benRoleDesc
-        },
-        {
-          id: 'card-supervisor',
-          targetKey: 'supervisor',
-          icon: '⚖️',
-          title: persona === 'senior' ? '公正第三方律師' : '信任親友／律師',
-          desc: supRoleDesc
-        }
-      ];
-
-      // Stage 2 Event Definitions
-      // Difficulty 1: 6 events
-      // Difficulty 2: 8 events
-      // Difficulty 3: 10 events
-      const ALL_EVENTS = [
-        {
-          id: 'ev-1',
-          diffLevel: 1,
-          type: 'earmark',
-          badge: '安養照護帳單',
-          icon: '🏥',
-          title: '仁愛安養中心當月費用帳單',
-          amount: 'NT$ 36,000',
-          docTitle: '📄 檢附文件：合法立案長照機構當月月結統一發票、日常照護明細清單',
-          desc: '安養中心依約檢附完整單據向受託銀行請款，受款人為合法登記立案之安養機構。',
-          correctAction: 'pay',
-          okFb: '審核通過！安養信託核心在於「專款專用、實支實付」，受託銀行審核合法單據後，直接將款項撥入安養機構帳戶，長輩安心無虞！',
-          errFb: '這是合法的長照照護費用喔！信託契約已約定安養費用實支實付，銀行審核合格單據後應依契約撥付，長輩才能持續享有照料！'
-        },
-        {
-          id: 'ev-2',
-          diffLevel: 1,
-          type: 'fraud',
-          badge: '可疑外部來電',
-          icon: '⚖️',
-          title: '假冒檢警來電要求「資金監管」',
-          amount: 'NT$ 500,000',
-          docTitle: '📄 檢附文件：無正規司法公文，僅有恐嚇傳真「國家安全帳戶監管令」',
-          desc: '自稱特偵檢察官聲稱長輩帳戶涉嫌重大洗錢，威脅若不即刻將信託資金匯入指定的安全監管帳戶，就要發動拘提逮捕。',
-          correctAction: 'reject',
-          okFb: '成功擋下詐騙！檢警絕對不會要求民眾把錢匯入「安全帳戶」或私下監管！信託財產受法律與契約雙重保護，詐騙集團根本拿不走！',
-          errFb: '千萬不能撥付！這是經典的假檢警詐騙！受託銀行只會依照信託契約指定之受款人撥款，非契約約定用途絕不可放行！'
-        },
-        {
-          id: 'ev-3',
-          diffLevel: 1,
-          type: 'earmark',
-          badge: '例行生活費',
-          icon: '📅',
-          title: '每月約定固定生活零用金',
-          amount: 'NT$ 15,000',
-          docTitle: '📄 檢附文件：信託契約第 3 條固定生活費定期自動撥款排程',
-          desc: '每月 5 號由受託銀行系統自動定期撥款，匯入受益人日常用一般存款帳戶，支應日常零用與採買開銷。',
-          correctAction: 'pay',
-          okFb: '順利撥付！信託依約定按月自動撥付小額生活費，保障長輩生活基本尊嚴；生活帳戶與信託大庫分開，即使零用金被騙也不會傷及老本！',
-          errFb: '這是約定好的例行生活費喔！信託的主要目的之一就是保障長輩日常生計穩定，應依合約定期定額撥付！'
-        },
-        {
-          id: 'ev-4',
-          diffLevel: 1,
-          type: 'fraud',
-          badge: '不明投資推銷',
-          icon: '📈',
-          title: 'LINE 投資名師保證獲利代操',
-          amount: 'NT$ 300,000',
-          docTitle: '📄 檢附文件：LINE 群組截圖，宣稱「穩賺不賠、內線翻倍」，要求匯入個人私帳',
-          desc: '長輩受邀加入飆股群組，所謂「理財導師」要求長輩指示銀行動用信託資產，匯款至不知名私人帳戶代操未上市股票。',
-          correctAction: 'reject',
-          okFb: '漂亮阻截！高報酬投資群組多為吸金陷阱！信託財產具有高度專款專用約束力，非約定合法合約用途，銀行嚴禁撥款代操！',
-          errFb: '不能撥款！天下沒有白吃的午餐，「保證獲利」大多是詐騙！信託的專款專用機制能有效防止長輩一時衝動將積蓄送給歹徒！'
-        },
-        {
-          id: 'ev-5',
-          diffLevel: 1,
-          type: 'earmark',
-          badge: '醫療實支實付',
-          icon: '🩺',
-          title: '地區醫院住院手術醫療收據',
-          amount: 'NT$ 28,000',
-          docTitle: '📄 檢附文件：合格公私立醫院正式醫療收據正本、診斷證明書',
-          desc: '受益人因突發白內障手術與住院醫療，檢具正規醫療院所開立之收據正本向銀行申請實支實付。',
-          correctAction: 'pay',
-          okFb: '審核通過並如實給付！醫療實支實付是安養信託的強力護盾，憑合格醫院正規收據，受託銀行精準撥付，病有所醫！',
-          errFb: '這是正當合法的醫療費用喔！檢附合格醫院開立的正式醫療收據，符合契約「醫療實支實付」條款，應予撥付！'
-        },
-        {
-          id: 'ev-6',
-          diffLevel: 1,
-          type: 'supervisor',
-          badge: '親友借貸申請',
-          icon: '🤝',
-          title: '遠房親友急需周轉求借款',
-          amount: 'NT$ 200,000',
-          docTitle: '📄 檢附文件：私人手寫便條借據一張，口頭聲稱半年後加計利息歸還',
-          desc: '遠親上門訴苦聲稱生意失敗缺週轉金，親情勒索要求長輩指示銀行從信託帳戶借出 20 萬元。',
-          correctAction: 'reject',
-          okFb: '守護成功！信託財產是長輩專屬的養老保命錢，非經信託監察人審核同意，且不符信託本旨之借貸，銀行一律嚴格拒絕！',
-          errFb: '不可擅自撥付！信託財產具獨立性與保護性，不可任意挪做親友借款；若有特殊大額非約定支出，非經信託監察人同意絕不可放行！'
-        },
-        // Difficulty 2 additions
-        {
-          id: 'ev-7',
-          diffLevel: 2,
-          type: 'supervisor',
-          badge: '大額非常態修繕',
-          icon: '🛠️',
-          title: '浴室無障礙防滑防跌設施改建',
-          amount: 'NT$ 180,000',
-          docTitle: '📄 檢附文件：室內修繕工程公司估價單、高齡防跌扶手設計圖',
-          desc: '考量長輩行動不便需大額修繕居家浴廁無障礙環境，金額達 18 萬元，屬契約外之非固定非常態大額支出。',
-          correctAction: 'reject',
-          okFb: '專業級判斷！修繕雖屬良意，但契約明定「非固定之大額支出需信託監察人審查同意」！受託銀行需取得監察人同意書後始可動支！',
-          errFb: '不能直接撥付喔！契約條款特別約定「非例行大額支出需信託監察人同意」，銀行必須取得監察人正式簽署之同意書，雙重審查才安全！'
-        },
-        {
-          id: 'ev-8',
-          diffLevel: 2,
-          type: 'earmark',
-          badge: '無效單據請款',
-          icon: '💊',
-          title: '看護拿手寫便條代買補品報銷',
-          amount: 'NT$ 45,000',
-          docTitle: '📄 檢附文件：手寫便條紙「代買野生高貴靈芝人參粉 45,000 元」，無發票處方',
-          desc: '鄰居兼看護聲稱替長輩代買昂貴天然補品補身子，僅附手寫白條便箋，要求信託專戶全額報銷給付。',
-          correctAction: 'reject',
-          okFb: '阻截正確！信託「實支實付」必須檢附合格立案機構或醫院之正式發票與收據，手寫非正式白條不符請款要件，嚴格杜絕浮報侵吞！',
-          errFb: '不能放行！醫療與生活補助必須有合格機構或院所之正式統一發票或收據，無正式憑據的手寫單據不符專款專用規定！'
-        },
-        // Difficulty 3 additions
-        {
-          id: 'ev-9',
-          diffLevel: 3,
-          type: 'fraud',
-          badge: '偽造公文強制執行',
-          icon: '🚨',
-          title: '偽造法院執行處公文要求查封扣押',
-          amount: 'NT$ 600,000',
-          docTitle: '📄 檢附文件：傳真之偽造地方法院假扣押裁定公文，聲稱長輩早年保證債務',
-          desc: '歹徒傳真偽造之法院執行命令，稱長輩十年前擔任親戚連帶保證人欠債，要求銀行將信託專戶存款 60 萬元逕行撥入法院指定帳戶。',
-          correctAction: 'reject',
-          okFb: '神級法理守護！依信託法第 12 條，信託財產具「獨立性」，除信託前已有之權利或信託事務所生權利外，原則上不得對信託財產強制執行！銀行法務會嚴正捍衛！',
-          errFb: '危險！信託財產具有法定的獨立性，非因信託交易所生債務不得任意扣押執行！面對可疑傳真更需依法查證，絕不能直接放行！'
-        },
-        {
-          id: 'ev-10',
-          diffLevel: 3,
-          type: 'supervisor',
-          badge: '提前終止重大變更',
-          icon: '✈️',
-          title: '家屬自擬委任書要求終止信託轉匯',
-          amount: 'NT$ 800,000',
-          docTitle: '📄 檢附文件：家屬手寫之委任書，未附監察人同意書與公證書件',
-          desc: '非監察人之親屬聲稱欲帶長輩至海外安養，要求彰化銀行立即將信託契約提前終止解約，並將全數餘額電匯至親屬個人帳戶。',
-          correctAction: 'reject',
-          okFb: '守護神級判斷！信託提前終止或受款人重大變更，牽涉受益人晚年核心生存權益，契約明文嚴格要求必須經信託監察人書面同意與法定審核！',
-          errFb: '絕對不可隨意解約！一旦解約，長輩就失去了信託防護網！信託監察人的職責正在於防範親屬強行解約侵吞資產！'
-        }
-      ];
-
-      // Filter events by difficulty
-      const activeEvents = ALL_EVENTS.filter(e => {
-        if (diff === 1) return e.diffLevel <= 1;
-        if (diff === 2) return e.diffLevel <= 2;
-        return true;
+      btnNo.addEventListener('pointerdown', press(btnNo, false));
+      btnOk.addEventListener('pointerdown', press(btnOk, true));
+      listen('keydown', (e) => {
+        if (!S || !S.running || e.repeat) return;
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); decide(false, false); }
+        else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); decide(true, false); }
       });
 
-      // RENDER MAIN
-      function render() {
-        clearAllTimers();
-        root.innerHTML = '';
-
-        // Top Navigation Header
-        const header = SB.h('div', { class: 'g-trust-header' },
-          SB.h('div', { class: 'g-trust-title-row' },
-            SB.h('span', { class: 'g-trust-icon' }, '📜'),
-            SB.h('h2', { class: 'g-trust-title' }, '信託守護任務'),
-            SB.h('span', {
-              class: 'g-trust-tag ' + (diff === 1 ? 'diff1' : diff === 2 ? 'diff2' : 'diff3')
-            }, diff === 1 ? 'Lv 1 入門' : diff === 2 ? 'Lv 2 進階' : 'Lv 3 挑戰')
-          ),
-          SB.h('div', { class: 'g-trust-stepper' },
-            [0, 1, 2].map(s => SB.h('span', {
-              class: 'g-trust-step-dot ' + (stage === s ? 'active' : stage > s ? 'done' : '')
-            }))
-          )
-        );
-        root.append(header);
-
-        if (stage === 0) {
-          renderIntro();
-        } else if (stage === 1) {
-          renderStage1();
-        } else if (stage === 2) {
-          renderStage2();
-        }
-      }
-
-      /* ============================================================
-         STAGE 0: INTRO SCREEN
-         ============================================================ */
-      function renderIntro() {
-        const card = SB.h('div', { class: 'g-trust-card g-trust-intro' });
-
-        const pupImg = SB.img('shiba-wave', '柴寶', 'g-trust-intro-pup');
-        const titleEl = SB.h('h3', { class: 'g-trust-intro-title' }, storyTitle);
-        const personaBadge = SB.h('div', { class: 'g-trust-scenario-badge' },
-          '👤 適性情境：' + (persona === 'senior' ? '樂齡自主規劃' : persona === 'family' ? '家庭守護規劃' : '孝親守護規劃')
-        );
-        const descEl = SB.h('p', { class: 'g-trust-intro-desc' }, storyLead);
-
-        const rulesBox = SB.h('div', { class: 'g-trust-intro-box' },
-          SB.h('div', { class: 'g-trust-intro-box-title' }, '🐾 柴寶的信託守護攻略：'),
-          SB.h('ul', { class: 'g-trust-intro-list' },
-            SB.h('li', null, SB.h('b', null, '階段一：簽一份信託'), ' — 安排「委託人、受託人、受益人、監察人」四方角色，約定專款專用給付條款。'),
-            SB.h('li', null, SB.h('b', null, '階段二：守護一年'), ' — 依序審查一整年的帳單與突發事件，防範假檢警與親友借貸，守護信託資產！'),
-            diff === 3 ? SB.h('li', null, SB.h('b', { style: 'color:var(--chb-red);' }, '挑戰模式限制'), ' — 每張事件卡限時 12 秒，考驗即時防詐判斷力！') : null
-          )
-        );
-
-        const tipCard = SB.h('div', { class: 'g-trust-tip-card' },
-          '💡 信託小常識：信託財產具有獨立性與專款專用效益；信託有簽約費、管理費，簽約前要問清楚契約約定。'
-        );
-
-        const startBtn = SB.h('button', {
-          class: 'g-trust-btn block',
-          onclick: () => {
-            stage = 1;
-            ctx.say('我們來簽一份安養信託吧！先把四個核心角色安排到正確位置！', 'cheer');
-            render();
-          }
-        }, '開始守護任務 🚀');
-
-        card.append(pupImg, titleEl, personaBadge, descEl, rulesBox, tipCard, startBtn);
-        root.append(card);
-      }
-
-      /* ============================================================
-         STAGE 1: ROLE MATCHING & TERMS SIGNING
-         ============================================================ */
-      function renderStage1() {
-        // Slot state: slotId -> cardId
-        const placedMap = {
-          settlor: null,
-          trustee: null,
-          beneficiary: null,
-          supervisor: null
-        };
-        let selectedCardId = null;
-        let selectedSlotId = null;
-        let isVerified = false;
-
-        const mainWrap = SB.h('div', { class: 'g-trust-role-board' });
-
-        // Instruction card
-        const guideCard = SB.h('div', { class: 'g-trust-card' },
-          SB.h('div', { class: 'g-trust-card-title' },
-            SB.h('span', null, '階段一：配置信託四方關係 🏛️'),
-            SB.h('span', { style: 'font-size:12px;color:var(--ink-2);font-weight:normal;' }, '點選卡片與槽位')
-          ),
-          SB.h('p', { class: 'g-trust-card-desc' },
-            '一份完整的安養信託需有交付財產的委託人、依約管理的受託銀行、享受照顧的受益人，以及客觀把關的監察人。請將角色卡配對到正確位置：'
-          )
-        );
-
-        // Slots Container
-        const slotsGrid = SB.h('div', { class: 'g-trust-slot-grid' });
-        const slotElements = {};
-
-        SLOTS_DEF.forEach(def => {
-          const slotEl = SB.h('div', {
-            class: 'g-trust-slot',
-            onclick: () => onSlotClick(def.id)
-          });
-          slotElements[def.id] = slotEl;
-          slotsGrid.append(slotEl);
-        });
-
-        // Cards Pool Container
-        const poolWrap = SB.h('div', { class: 'g-trust-card-pool' },
-          SB.h('div', { class: 'g-trust-pool-title' },
-            SB.h('span', null, '待分配角色卡片（點選選擇）：'),
-            SB.h('span', { id: 'g-trust-pool-count' }, '4 張待放置')
-          )
-        );
-        const poolGrid = SB.h('div', { class: 'g-trust-pool-grid' });
-        const cardElements = {};
-
-        ROLE_CARDS_DEF.forEach(cDef => {
-          const cEl = SB.h('div', {
-            class: 'g-trust-role-card',
-            onclick: () => onCardClick(cDef.id)
-          },
-            SB.h('div', { class: 'g-trust-role-title' },
-              SB.h('span', null, cDef.icon),
-              SB.h('span', null, cDef.title)
-            ),
-            SB.h('div', { class: 'g-trust-role-desc' }, cDef.desc)
-          );
-          cardElements[cDef.id] = cEl;
-          poolGrid.append(cEl);
-        });
-        poolWrap.append(poolGrid);
-
-        // Feedback message box for wrong role placement
-        const feedbackBox = SB.h('div', {
-          class: 'g-trust-event-fb',
-          style: 'margin-top:4px;'
-        });
-
-        // Verify Roles button
-        const verifyBtn = SB.h('button', {
-          class: 'g-trust-btn mint block',
-          style: 'margin-top:6px;',
-          disabled: true,
-          onclick: () => checkRolesPlacement()
-        }, '確認角色配置 🔍');
-
-        // Terms Panel (Initially hidden until verified)
-        const termsPanel = SB.h('div', {
-          class: 'g-trust-terms-panel',
-          style: 'display:none;'
-        });
-
-        mainWrap.append(guideCard, slotsGrid, poolWrap, feedbackBox, verifyBtn, termsPanel);
-        root.append(mainWrap);
-
-        function updateUI() {
-          // Update slots
-          let filledCount = 0;
-          SLOTS_DEF.forEach(def => {
-            const slotEl = slotElements[def.id];
-            slotEl.innerHTML = '';
-
-            const headerRow = SB.h('div', { class: 'g-trust-slot-label' },
-              SB.h('span', null, def.name),
-              SB.h('span', { style: 'font-size:11px;' }, isVerified ? '✅' : '📍')
-            );
-            const reqText = SB.h('div', { class: 'g-trust-slot-req' }, def.req);
-            slotEl.append(headerRow, reqText);
-
-            const cardId = placedMap[def.id];
-            if (cardId) {
-              filledCount++;
-              const cDef = ROLE_CARDS_DEF.find(c => c.id === cardId);
-              const cardInSlot = SB.h('div', { class: 'g-trust-slot-content' },
-                SB.h('span', null, cDef.icon),
-                SB.h('span', null, cDef.title)
-              );
-              slotEl.append(cardInSlot);
-            } else {
-              const emptyText = SB.h('div', { class: 'g-trust-slot-empty' },
-                selectedCardId ? '👉 點此放置' : '（尚未放置）'
-              );
-              slotEl.append(emptyText);
-            }
-
-            slotEl.classList.toggle('selected', selectedSlotId === def.id);
-            slotEl.classList.toggle('highlight', selectedCardId != null && !cardId);
-          });
-
-          // Update pool cards
-          ROLE_CARDS_DEF.forEach(cDef => {
-            const cEl = cardElements[cDef.id];
-            const isPlaced = Object.values(placedMap).includes(cDef.id);
-            cEl.classList.toggle('placed', isPlaced);
-            cEl.classList.toggle('selected', selectedCardId === cDef.id);
-          });
-
-          const poolCountEl = SB.$('#g-trust-pool-count', poolWrap);
-          if (poolCountEl) {
-            poolCountEl.textContent = (4 - filledCount) + ' 張待放置';
-          }
-
-          if (!isVerified) {
-            verifyBtn.disabled = filledCount < 4;
-          }
-        }
-
-        function onCardClick(cardId) {
-          if (isVerified) return;
-          // If already placed in a slot, tapping it removes it from slot back to pool
-          for (const sId in placedMap) {
-            if (placedMap[sId] === cardId) {
-              placedMap[sId] = null;
-              selectedCardId = null;
-              feedbackBox.classList.remove('show');
-              updateUI();
-              return;
-            }
-          }
-
-          if (selectedCardId === cardId) {
-            selectedCardId = null;
-          } else {
-            selectedCardId = cardId;
-            // If a slot was previously selected, place it immediately
-            if (selectedSlotId) {
-              placedMap[selectedSlotId] = cardId;
-              selectedSlotId = null;
-              selectedCardId = null;
-            }
-          }
-          feedbackBox.classList.remove('show');
-          updateUI();
-        }
-
-        function onSlotClick(slotId) {
-          if (isVerified) return;
-          // If a card was selected, place it in this slot
-          if (selectedCardId) {
-            // If another card already in slot, remove old
-            placedMap[slotId] = selectedCardId;
-            selectedCardId = null;
-            selectedSlotId = null;
-            feedbackBox.classList.remove('show');
-            updateUI();
-            return;
-          }
-
-          // If this slot already has a card, clicking it removes it
-          if (placedMap[slotId]) {
-            placedMap[slotId] = null;
-            feedbackBox.classList.remove('show');
-            updateUI();
-            return;
-          }
-
-          // Otherwise mark this slot as targeted
-          selectedSlotId = (selectedSlotId === slotId) ? null : slotId;
-          updateUI();
-        }
-
-        function checkRolesPlacement() {
-          let hasError = false;
-          let firstErrorHint = '';
-
-          SLOTS_DEF.forEach(sDef => {
-            const placedCardId = placedMap[sDef.id];
-            const cardObj = ROLE_CARDS_DEF.find(c => c.id === placedCardId);
-            const slotEl = slotElements[sDef.id];
-
-            if (!cardObj || cardObj.targetKey !== sDef.targetKey) {
-              hasError = true;
-              slotEl.classList.remove('correct');
-              slotEl.classList.add('wrong');
-              if (!firstErrorHint) {
-                firstErrorHint = sDef.hint;
-              }
-            } else {
-              slotEl.classList.remove('wrong');
-              slotEl.classList.add('correct');
-            }
-          });
-
-          if (hasError) {
-            rolesHadError = true;
-            concepts['trust-roles'] = false;
-            feedbackBox.className = 'g-trust-event-fb show warn';
-            feedbackBox.innerHTML = '🐾 <b>柴寶提醒：</b> ' + firstErrorHint;
-            ctx.say(firstErrorHint, 'oops');
-          } else {
-            isVerified = true;
-            verifyBtn.style.display = 'none';
-            poolWrap.style.display = 'none';
-            feedbackBox.className = 'g-trust-event-fb show ok';
-            feedbackBox.innerHTML = '🎉 <b>太棒了！信託四方關係完全正確！</b><br>委託人出資交付、受託銀行依約管理、受益人安心受惠、監察人客觀監督！';
-            ctx.say('太讚了！信託四方配置完全正確！接下來確認給付條款！', 'cheer');
-            showTermsPanel();
-          }
-        }
-
-        function showTermsPanel() {
-          termsPanel.style.display = 'block';
-          termsPanel.innerHTML = '';
-
-          const title = SB.h('div', { class: 'g-trust-terms-title' },
-            SB.h('span', null, '✍️ 設定信託給付條款（請勾選確認）：')
-          );
-
-          const terms = [
-            {
-              id: 'term-living',
-              name: '定期生活金固定撥付',
-              desc: '每月 5 號自動將約定日常零用生活金匯入一般生活帳戶，保障基本日常生計。'
-            },
-            {
-              id: 'term-medical',
-              name: '醫療與安養費用實支實付',
-              desc: '憑立案機構發票或公私立醫院正式單據，受託銀行查核後直接撥付給機構或院所。'
-            },
-            {
-              id: 'term-supervisor',
-              name: '非約定大額支出需信託監察人同意',
-              desc: '非合約約定之大額非常態開銷、親友借款或解約，非經信託監察人審查同意不得動用。'
-            }
-          ];
-
-          const checkedMap = {
-            'term-living': false,
-            'term-medical': false,
-            'term-supervisor': false
-          };
-
-          const listWrap = SB.h('div', null);
-
-          const startStage2Btn = SB.h('button', {
-            class: 'g-trust-btn block',
-            disabled: true,
-            style: 'margin-top:14px;',
-            onclick: () => {
-              stage = 2;
-              ctx.say('信託契約正式簽署生效！讓我們啟動一整年的資產守護吧！', 'cheer');
-              render();
-            }
-          }, '簽署契約・開始一年守護任務 🚀');
-
-          terms.forEach(t => {
-            const itemEl = SB.h('div', {
-              class: 'g-trust-term-item',
-              onclick: () => {
-                checkedMap[t.id] = !checkedMap[t.id];
-                itemEl.classList.toggle('checked', checkedMap[t.id]);
-                const checkIcon = SB.$('.g-trust-term-check', itemEl);
-                if (checkIcon) checkIcon.textContent = checkedMap[t.id] ? '☑️' : '◻️';
-
-                const allChecked = Object.values(checkedMap).every(Boolean);
-                startStage2Btn.disabled = !allChecked;
-              }
-            },
-              SB.h('span', { class: 'g-trust-term-check' }, '◻️'),
-              SB.h('div', { class: 'g-trust-term-body' },
-                SB.h('div', { class: 'g-trust-term-name' }, t.name),
-                SB.h('div', { class: 'g-trust-term-desc' }, t.desc)
-              )
-            );
-            listWrap.append(itemEl);
-          });
-
-          const tip = SB.h('div', { class: 'g-trust-tip-card' },
-            '💡 貼心說明：信託具有財產獨立性，專款專用能杜絕侵占；信託有簽約費、管理費，簽約前要問清楚契約約定。'
-          );
-
-          termsPanel.append(title, listWrap, tip, startStage2Btn);
-        }
-
-        updateUI();
-      }
-
-      /* ============================================================
-         STAGE 2: DEFEND A YEAR (EVENTS PROCESSING)
-         ============================================================ */
-      function renderStage2() {
-        let currentEventIdx = 0;
-        let trustAsset = 1000000; // Starting 1,000,000 NTD (Simulated)
-        const initialAsset = 1000000;
-        let correctCount = 0;
-        let timerSeconds = 12;
-        let timerInterval = null;
-
-        const mainWrap = SB.h('div', { class: 'g-trust-stage2-wrap' });
-
-        // Asset Bar HUD
-        const assetPanel = SB.h('div', { class: 'g-trust-asset-panel' });
-        const assetTitleRow = SB.h('div', { class: 'g-trust-asset-title' },
-          SB.h('span', null, '🛡️ 信託專戶安全存量（模擬）'),
-          SB.h('span', { class: 'g-trust-asset-val', id: 'g-trust-asset-num' }, 'NT$ 1,000,000 (100%)')
-        );
-        const assetBarWrap = SB.h('div', { class: 'g-trust-asset-bar-wrap' });
-        const assetBar = SB.h('div', {
-          class: 'g-trust-asset-bar',
-          id: 'g-trust-asset-bar-fill',
-          style: 'width: 100%;'
-        });
-        assetBarWrap.append(assetBar);
-        assetPanel.append(assetTitleRow, assetBarWrap);
-
-        // Timer HUD (only for Diff 3)
-        const timerWrap = SB.h('div', {
-          class: 'g-trust-timer-wrap',
-          style: diff === 3 ? 'display:block;' : 'display:none;'
-        });
-        const timerTextRow = SB.h('div', { class: 'g-trust-timer-text' },
-          SB.h('span', null, '⏳ 審核時限倒數'),
-          SB.h('span', { id: 'g-trust-timer-num' }, '12 秒')
-        );
-        const timerBar = SB.h('div', { class: 'g-trust-timer-bar' });
-        const timerFill = SB.h('div', {
-          class: 'g-trust-timer-fill',
-          id: 'g-trust-timer-fill'
-        });
-        timerBar.append(timerFill);
-        timerWrap.append(timerTextRow, timerBar);
-
-        // Event Container
-        const eventCardContainer = SB.h('div', { id: 'g-trust-event-container' });
-
-        mainWrap.append(assetPanel, timerWrap, eventCardContainer);
-        root.append(mainWrap);
-
-        function updateAssetUI() {
-          const ratio = Math.max(0, trustAsset / initialAsset);
-          const percent = Math.round(ratio * 100);
-          const assetNumEl = SB.$('#g-trust-asset-num', assetPanel);
-          const barEl = SB.$('#g-trust-asset-bar-fill', assetPanel);
-
-          if (assetNumEl) {
-            assetNumEl.textContent = 'NT$ ' + SB.fmt(trustAsset) + ' (' + percent + '%)';
-            assetNumEl.classList.toggle('danger', ratio < 0.4);
-          }
-          if (barEl) {
-            barEl.style.width = percent + '%';
-            barEl.classList.remove('warn', 'danger');
-            if (ratio < 0.4) barEl.classList.add('danger');
-            else if (ratio < 0.7) barEl.classList.add('warn');
-          }
-        }
-
-        function showEvent(idx) {
-          clearAllTimers();
-          if (idx >= activeEvents.length || trustAsset <= 0) {
-            finishStage2();
-            return;
-          }
-
-          const ev = activeEvents[idx];
-          const isLast = (idx + 1 >= activeEvents.length);
-
-          eventCardContainer.innerHTML = '';
-          const card = SB.h('div', { class: 'g-trust-event-card' });
-
-          const badge = SB.h('div', { class: 'g-trust-event-badge' },
-            '第 ' + (idx + 1) + '/' + activeEvents.length + ' 件・' + ev.badge
-          );
-          const title = SB.h('h3', { class: 'g-trust-event-title' },
-            SB.h('span', null, ev.icon),
-            SB.h('span', null, ev.title)
-          );
-
-          const amtRow = SB.h('div', { class: 'g-trust-event-amount-row' },
-            SB.h('span', { class: 'g-trust-event-amount-label' }, '申請給付／請求金額（模擬）：'),
-            SB.h('span', { class: 'g-trust-event-amount-val' }, ev.amount)
-          );
-
-          const desc = SB.h('p', { class: 'g-trust-card-desc', style: 'margin-bottom:8px;' }, ev.desc);
-
-          const docBox = SB.h('div', { class: 'g-trust-event-doc-box' },
-            SB.h('div', { class: 'g-trust-event-doc-title' }, '審核附隨文件：'),
-            SB.h('div', { class: 'g-trust-event-doc-desc' }, ev.docTitle)
-          );
-
-          // Action Buttons
-          const actionsRow = SB.h('div', { class: 'g-trust-event-actions' });
-          const payBtn = SB.h('button', {
-            class: 'g-trust-event-btn pay',
-            onclick: () => handleDecision('pay')
-          }, '✅ 依契約撥付');
-
-          const rejectBtn = SB.h('button', {
-            class: 'g-trust-event-btn reject',
-            onclick: () => handleDecision('reject')
-          }, '⛔ 不符契約・拒絕／需監察人同意');
-
-          actionsRow.append(payBtn, rejectBtn);
-
-          // Feedback Box
-          const fbBox = SB.h('div', { class: 'g-trust-event-fb' });
-
-          // Next Button
-          const nextBtn = SB.h('button', {
-            class: 'g-trust-btn block',
-            style: 'margin-top:12px; display:none;',
-            onclick: () => {
-              currentEventIdx++;
-              showEvent(currentEventIdx);
-            }
-          }, isLast ? '查看信託守護成果 🏆' : '審核下一件事件 ➡️');
-
-          card.append(badge, title, amtRow, desc, docBox, actionsRow, fbBox, nextBtn);
-          eventCardContainer.append(card);
-
-          // Start Timer for Difficulty 3
-          if (diff === 3) {
-            timerSeconds = 12;
-            const timerNumEl = SB.$('#g-trust-timer-num', timerWrap);
-            const fillEl = SB.$('#g-trust-timer-fill', timerWrap);
-            if (timerNumEl) timerNumEl.textContent = '12 秒';
-            if (fillEl) fillEl.style.width = '100%';
-
-            timerInterval = addInterval(() => {
-              timerSeconds--;
-              if (timerNumEl) timerNumEl.textContent = timerSeconds + ' 秒';
-              if (fillEl) fillEl.style.width = ((timerSeconds / 12) * 100) + '%';
-
-              if (timerSeconds <= 0) {
-                clearAllTimers();
-                handleTimeout();
-              }
-            }, 1000);
-          }
-
-          function handleDecision(decision) {
-            clearAllTimers();
-            payBtn.disabled = true;
-            rejectBtn.disabled = true;
-
-            const isCorrect = (decision === ev.correctAction);
-
-            // Track category concept accuracy
-            if (ev.type === 'earmark') {
-              if (!isCorrect) earmarkAllCorrect = false;
-            } else if (ev.type === 'fraud') {
-              if (!isCorrect) fraudAllCorrect = false;
-            } else if (ev.type === 'supervisor') {
-              if (!isCorrect) supervisorAllCorrect = false;
-            }
-
-            if (isCorrect) {
-              correctCount++;
-              fbBox.className = 'g-trust-event-fb show ok';
-              fbBox.innerHTML = '🎯 <b>審核正確！</b> ' + ev.okFb;
-              ctx.say(ev.okFb, 'cheer');
-            } else {
-              // Deduct asset
-              const penalty = diff === 3 ? 200000 : 250000;
-              trustAsset = Math.max(0, trustAsset - penalty);
-              updateAssetUI();
-
-              fbBox.className = 'g-trust-event-fb show warn';
-              fbBox.innerHTML = '⚠️ <b>審查不合規！資產受損！</b> ' + ev.errFb;
-              ctx.say(ev.errFb, 'oops');
-            }
-
-            nextBtn.style.display = 'block';
-          }
-
-          function handleTimeout() {
-            payBtn.disabled = true;
-            rejectBtn.disabled = true;
-
-            if (ev.type === 'earmark') earmarkAllCorrect = false;
-            else if (ev.type === 'fraud') fraudAllCorrect = false;
-            else if (ev.type === 'supervisor') supervisorAllCorrect = false;
-
-            const penalty = 200000;
-            trustAsset = Math.max(0, trustAsset - penalty);
-            updateAssetUI();
-
-            fbBox.className = 'g-trust-event-fb show warn';
-            fbBox.innerHTML = '⏰ <b>審查超時！</b> 面對突發要求若猶豫未決，可能延誤防護！' + ev.errFb;
-            ctx.say('時間到囉！面對可疑款項要果斷查證契約喔！', 'oops');
-            nextBtn.style.display = 'block';
-          }
-        }
-
-        function finishStage2() {
-          clearAllTimers();
-          concepts['trust-roles'] = !rolesHadError;
-          concepts['trust-earmark'] = earmarkAllCorrect;
-          concepts['trust-fraud'] = fraudAllCorrect;
-          concepts['trust-supervisor'] = supervisorAllCorrect;
-
-          const totalEv = activeEvents.length;
-          const accuracy = correctCount / totalEv;
-          const assetRatio = trustAsset / initialAsset;
-          const rolesOk = concepts['trust-roles'];
-
-          let stars = 0;
-          if (trustAsset > 0) {
-            if (assetRatio >= 0.75 && accuracy >= 0.8 && rolesOk) {
-              stars = 3;
-            } else if (assetRatio >= 0.4 && accuracy >= 0.6) {
-              stars = 2;
-            } else {
-              stars = 1;
-            }
-          }
-
-          let score = Math.round(accuracy * 60 + assetRatio * 30 + (rolesOk ? 10 : 0));
-          score = Math.max(0, Math.min(100, score));
-
-          let summary = '成功掌握「委託人、受託人、受益人、監察人」四方信託架構，落實專款專用與資產獨立性，守護辛苦一生的養老積蓄！提醒：信託有簽約費、管理費，簽約前要問清楚契約約定。';
-          if (diff === 2) {
-            summary = '精熟安養信託實支實付與大額支出監察人把關機制！面對模稜兩可的單據能堅守專款專用。提醒：信託有簽約費、管理費，簽約前要問清楚契約約定。';
-          } else if (diff === 3) {
-            summary = '神級守護者！在高壓倒數下敏銳識破假檢警與親情勒索，善用信託財產獨立性法理捍衛長輩資產！提醒：信託有簽約費、管理費，簽約前要問清楚契約約定。';
-          }
-
-          ctx.finish({
-            stars,
-            score,
-            summary,
-            concepts
-          });
-        }
-
-        updateAssetUI();
-        showEvent(0);
-      }
-
-      // Initial view
-      render();
+      // 給自動測試用
+      app.__trust = () => S;
 
       return {
         destroy() {
-          clearAllTimers();
-        }
+          alive = false;
+          cancelAnimationFrame(raf);
+          timers.forEach(clearTimeout);
+          winOn.forEach(([ev, fn, opt]) => window.removeEventListener(ev, fn, opt));
+          if (actx) { try { actx.close(); } catch (e) { /* noop */ } }
+        },
       };
-    }
+    },
   });
 })();

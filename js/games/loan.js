@@ -1,1031 +1,487 @@
-/* 柴寶島 — 遊戲：還款橋梁 (貸款峽谷)
+/* 柴寶島 — 遊戲：還款橋梁疊疊樂 (貸款峽谷)
  * Concepts: 'equal-payment', 'equal-principal', 'debt-ratio', 'grace-period'
+ *
+ * 玩法：每一塊「月付積木」在峽谷上方左右滑動，點一下放下去，疊穩就往上蓋，
+ * 疊滿 10 塊橋就通車。開局選「本息平均」（積木一樣大）或「本金平均」（先大後小）。
+ * 月付超過家庭月收入 1/3 的積木會變紅、搖晃，比較難放。
+ * 例子：房貸 500 萬、20 年、年利率 2.2%，前 2 年寬限期只繳利息。
  */
 (function () {
   'use strict';
   const SB = window.SB;
 
   const CSS = `
-.g-loan {
-  padding: 12px 14px 28px;
-  color: var(--ink, #333);
-  font-family: inherit;
-}
-.gl-intro {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 12px;
-  padding: 16px 8px;
-}
-.gl-intro-pup {
-  width: 120px;
-  height: 120px;
-  object-fit: contain;
-}
-.gl-title {
-  font-size: 24px;
-  font-weight: 700;
-  margin: 0;
-  color: var(--ink, #333);
-}
-.gl-desc {
-  font-size: 14px;
-  line-height: 1.6;
-  color: var(--ink-2, #666);
-  margin: 0;
-  max-width: 330px;
-}
-.gl-rule-box {
-  background: var(--p-lav, #E8E7F5);
-  border: none;
-  border-radius: var(--r-card, 20px);
-  padding: 14px 16px;
-  text-align: left;
-  font-size: 13px;
-  line-height: 1.55;
-  width: 100%;
-  max-width: 340px;
-  box-shadow: none;
-  color: var(--ink, #333);
-}
-.gl-rule-box b {
-  color: var(--chb-red, #D9322B);
-}
-.gl-canyon-card {
-  position: relative;
-  background: linear-gradient(180deg, #b8e6f5 0%, #d8f1fb 50%, #f6deb3 82%, #856144 100%);
-  border: 1.5px solid var(--line, #EBEBEB);
-  border-radius: var(--r-card, 20px);
-  height: 160px;
-  overflow: hidden;
-  box-shadow: var(--shadow-float, 0 4px 20px rgba(0,0,0,.08));
-  margin-bottom: 12px;
-}
-.gl-cliff-left {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 68px;
-  height: 90px;
-  background: #6e4e37;
-  border-top-right-radius: 16px;
-  border: none;
-  z-index: 2;
-}
-.gl-cliff-left::before {
-  content: '🚩起點';
-  position: absolute;
-  top: 6px;
-  left: 8px;
-  font-size: 11px;
-  font-weight: 700;
-  color: #fff;
-  background: rgba(0,0,0,0.5);
-  padding: 2px 6px;
-  border-radius: 6px;
-}
-.gl-cliff-right {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 68px;
-  height: 90px;
-  background: #6e4e37;
-  border-top-left-radius: 16px;
-  border: none;
-  z-index: 2;
-}
-.gl-cliff-right::before {
-  content: '🏆還清';
-  position: absolute;
-  top: 6px;
-  right: 8px;
-  font-size: 11px;
-  font-weight: 700;
-  color: #fff;
-  background: #1F7A6F;
-  padding: 2px 6px;
-  border-radius: 6px;
-}
-.gl-canyon-depth {
-  position: absolute;
-  bottom: 6px;
-  left: 70px;
-  right: 70px;
-  text-align: center;
-  font-size: 11px;
-  font-weight: 600;
-  color: #7a5435;
-  opacity: 0.9;
-}
-.gl-bridge-track {
-  position: absolute;
-  top: 68px;
-  left: 64px;
-  right: 64px;
-  height: 24px;
-  display: flex;
-  align-items: flex-end;
-  gap: 3px;
-  border-bottom: 2px dashed rgba(59,42,32,0.35);
-  z-index: 3;
-}
-.gl-plank {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  height: 100%;
-  border-radius: 4px;
-  overflow: hidden;
-  border: 1px solid var(--line, #EBEBEB);
-  background: #fff;
-  box-shadow: none;
-  transition: transform 0.25s, height 0.25s;
-}
-.gl-plank-p {
-  background: #3DA89A;
-  width: 100%;
-  transition: height 0.3s;
-}
-.gl-plank-i {
-  background: var(--chb-yellow, #FFC72C);
-  width: 100%;
-  transition: height 0.3s;
-}
-.gl-plank.active {
-  transform: scaleY(1.08);
-  border-color: var(--chb-red, #D9322B);
-}
-.gl-shiba-walker {
-  position: absolute;
-  top: 24px;
-  left: 56px;
-  width: 40px;
-  height: 40px;
-  z-index: 5;
-  transition: left 0.5s cubic-bezier(0.34, 1.3, 0.64, 1);
-}
-.gl-shiba-walker img, .gl-shiba-walker span {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-.gl-legend {
-  position: absolute;
-  top: 6px;
-  left: 8px;
-  display: flex;
-  gap: 8px;
-  z-index: 4;
-}
-.gl-legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 11px;
-  font-weight: 600;
-  background: rgba(255,255,255,0.95);
-  border: 1px solid var(--line, #EBEBEB);
-  border-radius: 99px;
-  padding: 2px 8px;
-  color: var(--ink, #333);
-}
-.gl-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-}
-.gl-dot.p { background: #3DA89A; }
-.gl-dot.i { background: var(--chb-yellow, #FFC72C); }
-
-.gl-hud {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-.gl-hud-cell {
-  background: var(--card, #fff);
-  border: 1.5px solid var(--line, #EBEBEB);
-  border-radius: 14px;
-  padding: 8px 6px;
-  text-align: center;
-  box-shadow: none;
-}
-.gl-hud-lbl {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--ink-2, #666);
-  margin-bottom: 2px;
-}
-.gl-hud-val {
-  font-family: var(--num);
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--ink, #333);
-  white-space: nowrap;
-}
-.gl-hud-val.danger { color: var(--chb-red, #D9322B); }
-.gl-hud-val.safe { color: #1F7A6F; }
-
-.gl-dti-wrap {
-  background: var(--card, #fff);
-  border: 1.5px solid var(--line, #EBEBEB);
-  border-radius: 16px;
-  padding: 10px 14px;
-  margin-bottom: 12px;
-  box-shadow: none;
-}
-.gl-dti-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 12px;
-  font-weight: 700;
-  margin-bottom: 6px;
-  color: var(--ink, #333);
-}
-.gl-dti-meter {
-  position: relative;
-  height: 8px;
-  background: var(--pill, #ECECEC);
-  border-radius: 99px;
-  border: none;
-  overflow: hidden;
-}
-.gl-dti-fill {
-  height: 100%;
-  width: 0%;
-  background: linear-gradient(90deg, #3DA89A 0%, var(--chb-yellow, #FFC72C) 40%, var(--chb-red, #D9322B) 75%);
-  transition: width 0.35s ease;
-  border-radius: 99px;
-}
-.gl-dti-safe-mark {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 33.33%;
-  width: 2px;
-  background: var(--ink-3, #999);
-  z-index: 2;
-}
-.gl-dti-sub {
-  font-size: 11px;
-  color: var(--ink-2, #666);
-  margin-top: 4px;
-  display: flex;
-  justify-content: space-between;
-}
-
-.gl-card {
-  background: var(--card, #fff);
-  border: none;
-  border-radius: var(--r-card, 24px);
-  padding: 16px;
-  box-shadow: var(--shadow-float, 0 4px 20px rgba(0,0,0,.08));
-  margin-bottom: 12px;
-}
-.gl-stage-title {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 15px;
-  font-weight: 700;
-  margin-bottom: 8px;
-  color: var(--ink, #333);
-}
-.gl-stage-title .tag {
-  background: var(--p-lav, #E8E7F5);
-  border: none;
-  border-radius: 99px;
-  padding: 2px 10px;
-  font-size: 11px;
-  font-weight: 600;
-  color: #5544AA;
-}
-.gl-question {
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.5;
-  margin-bottom: 12px;
-  color: var(--ink, #333);
-}
-.gl-options {
-  display: grid;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-.gl-opt-btn {
-  background: var(--pill, #ECECEC);
-  border: 1.5px solid transparent;
-  border-radius: 14px;
-  padding: 12px 14px;
-  text-align: left;
-  font-size: 13px;
-  font-weight: 500;
-  box-shadow: none;
-  transition: opacity 0.15s, background 0.15s, border-color 0.15s;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-.gl-opt-btn:active {
-  opacity: .85;
-}
-.gl-opt-btn.selected {
-  background: var(--p-mint, #DCF1F0);
-  border-color: #1F7A6F;
-  color: #1F7A6F;
-  box-shadow: none;
-}
-.gl-opt-title {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--ink, #333);
-}
-.gl-opt-btn.selected .gl-opt-title {
-  color: #1F7A6F;
-}
-.gl-opt-desc {
-  font-size: 12px;
-  color: var(--ink-2, #666);
-  line-height: 1.35;
-}
-.gl-opt-btn.selected .gl-opt-desc {
-  color: #1F7A6F;
-}
-
-.gl-toggle-group {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-.gl-toggle-btn {
-  background: var(--pill, #ECECEC);
-  border: 1.5px solid transparent;
-  border-radius: 12px;
-  padding: 10px 8px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ink, #333);
-  text-align: center;
-  cursor: pointer;
-  transition: background 0.15s, color 0.15s;
-}
-.gl-toggle-btn.on {
-  background: var(--p-mint, #DCF1F0);
-  border-color: #1F7A6F;
-  color: #1F7A6F;
-  box-shadow: none;
-}
-
-.gl-feedback {
-  background: var(--p-mint, #DCF1F0);
-  border: none;
-  border-radius: 14px;
-  padding: 12px 14px;
-  font-size: 13px;
-  line-height: 1.5;
-  margin-bottom: 10px;
-  display: none;
-  color: var(--ink, #333);
-}
-.gl-feedback.show {
-  display: block;
-}
-.gl-feedback b {
-  color: var(--chb-red, #D9322B);
-}
-.gl-actions {
-  display: flex;
-  gap: 8px;
-}
+.lb-wrap{position:absolute;inset:0;overflow:hidden;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:#3B2A20;-webkit-user-select:none;user-select:none;
+  background:radial-gradient(circle at 90% 6%,#FFD9B8 0 64px,transparent 65px),radial-gradient(circle at 4% 44%,#FFE4E1 0 38px,transparent 39px),radial-gradient(rgba(200,120,70,.10) 1.5px,transparent 1.6px) 0 0/22px 22px,#FFF6EA}
+.lb-wrap *{box-sizing:border-box}
+.lb-scr{position:absolute;inset:0;display:none;flex-direction:column;padding:16px 18px 18px}
+.lb-scr.on{display:flex}
+.lb-tag{align-self:center;background:#D9322B;color:#fff;font-weight:700;font-size:15px;padding:4px 14px;border-radius:99px;letter-spacing:.05em}
+.lb-story{font-size:17px;font-weight:700;color:#7A6252;text-align:center;margin:12px 0 0;line-height:1.5}
+.lb-story b{color:#D9322B}
+.lb-title{font-size:46px;font-weight:900;text-align:center;line-height:1.08;margin:8px 0 0}
+.lb-title em{font-style:normal;color:#D9322B;display:block}
+.lb-stage{position:relative;flex:1;min-height:110px}
+.lb-stage>img,.lb-stage>.sb-emoji{position:absolute;left:50%;bottom:0;height:92%;max-height:230px;transform:translateX(-50%);filter:drop-shadow(0 10px 12px rgba(120,70,30,.2));animation:lb-bob 3s ease-in-out infinite;transform-origin:50% 100%;font-size:110px;line-height:1}
+@keyframes lb-bob{0%,100%{transform:translateX(-50%) rotate(-2deg)}50%{transform:translateX(-50%) rotate(2deg) translateY(-5px)}}
+.lb-big{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:#D9322B;color:#fff;font-family:inherit;font-weight:900;font-size:22px;line-height:1.2;padding:15px;border:0;border-radius:99px;cursor:pointer;
+  box-shadow:0 6px 0 #A8221C,0 12px 22px rgba(217,50,43,.25);transition:transform .1s,box-shadow .1s;margin-top:10px}
+.lb-big:active{transform:translateY(5px);box-shadow:0 1px 0 #A8221C}
+.lb-chips{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:12px}
+.lb-chip{font-size:15px;font-weight:700;padding:3px 11px;border-radius:99px;background:#FFF1E3;color:#B5531F;border:1px solid #FFD9B8}
+.lb-h2{font-size:30px;font-weight:900;text-align:center;margin:auto 0 0}
+.lb-cards{display:grid;gap:10px;margin-top:14px}
+.lb-card{display:flex;align-items:center;gap:12px;background:#FFFDF9;border-radius:16px;padding:10px 14px;font-weight:700;font-size:17px;line-height:1.4;box-shadow:0 4px 0 #FFE6CC;border:1px solid rgba(120,80,50,.14)}
+.lb-ico{flex:none;width:58px;height:42px;position:relative;display:flex;align-items:center;justify-content:center}
+.lb-blk{display:block;height:14px;border-radius:4px;background:#2F8F6B;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.lb-blk.red{background:#D9322B;animation:lb-shake .25s linear infinite}
+.lb-blk.gold{background:#FFC72C}
+@keyframes lb-shake{0%,100%{transform:translateX(-2px) rotate(-2deg)}50%{transform:translateX(2px) rotate(2deg)}}
+.lb-tap{position:absolute;right:2px;bottom:-4px;width:20px;height:20px;border-radius:50%;background:rgba(217,50,43,.25);border:3px solid #D9322B;animation:lb-ping 1s ease-out infinite}
+@keyframes lb-ping{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.3);opacity:.2}}
+.lb-col{display:flex;flex-direction:column-reverse;align-items:center;gap:3px}
+.lb-pick-t{font-weight:900;font-size:20px;text-align:center;margin:18px 0 10px}
+.lb-picks{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:auto}
+.lb-pick{background:#fff;border:3px solid #FFC72C;border-radius:18px;padding:12px 6px 14px;box-shadow:0 5px 0 #E0A800;cursor:pointer;font-family:inherit;color:#3B2A20;display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .1s,box-shadow .1s}
+.lb-pick:active{transform:translateY(4px);box-shadow:0 1px 0 #E0A800}
+.lb-pick b{font-size:20px;font-weight:900}
+.lb-pick span{font-size:15px;color:#7A6252;font-weight:700}
+.lb-pick .lb-col{height:62px;justify-content:flex-start}
+.lb-pick .lb-blk{height:9px}
+.lb-game{padding:0}
+.lb-cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer;display:block}
+.lb-hud{position:absolute;left:10px;right:10px;top:10px;display:flex;justify-content:space-between;align-items:center;gap:6px;pointer-events:none}
+.lb-pill{background:#fff;border-radius:99px;padding:5px 12px;font-weight:900;font-size:17px;box-shadow:0 3px 10px rgba(120,70,30,.12);white-space:nowrap}
+.lb-pill.hurry{background:#D9322B;color:#fff}
+.lb-inc{position:absolute;left:50%;top:54px;transform:translateX(-50%);background:rgba(255,255,255,.92);border-radius:99px;padding:4px 12px;font-weight:700;font-size:15px;white-space:nowrap;pointer-events:none;box-shadow:0 3px 10px rgba(120,70,30,.1)}
+.lb-inc b{color:#D9322B}
+.lb-combo{position:absolute;right:12px;top:92px;font-weight:900;font-size:22px;color:#D9322B;opacity:0;transition:opacity .2s;text-shadow:0 2px 0 #fff;pointer-events:none}
+.lb-combo.on{opacity:1}
+.lb-tip{position:absolute;left:10px;right:10px;bottom:14px;display:flex;gap:8px;align-items:flex-end;pointer-events:none;opacity:0;transform:translateY(10px);transition:opacity .2s,transform .2s}
+.lb-tip.on{opacity:1;transform:none}
+.lb-tip>img,.lb-tip>.sb-emoji{width:54px;flex:none;font-size:40px}
+.lb-tip p{margin:0;background:#fff;border-radius:16px 16px 16px 4px;padding:10px 12px;font-weight:900;font-size:16px;line-height:1.45;box-shadow:0 4px 14px rgba(120,70,30,.2)}
+.lb-tip p em{font-style:normal;color:#D9322B}
+.lb-cd{position:absolute;inset:0;display:grid;place-items:center;font-size:92px;font-weight:900;color:#D9322B;text-shadow:0 6px 0 #fff;pointer-events:none}
+/* 手機版平台底部有一條固定的說明膠囊（約距底 88~112px），按鈕與提示避開它 */
+@media (max-width:899px),(max-height:699px){.lb-scr{padding-bottom:122px}.lb-game{padding:0}.lb-tip{bottom:124px}}
+@media (prefers-reduced-motion:reduce){.lb-wrap *{animation:none!important;transition:none!important}}
 `;
 
-  /* Amortization math helpers */
-  function calcPMT(principal, annualRate, months) {
-    if (months <= 0) return 0;
-    const i = annualRate / 12;
-    if (i === 0) return Math.round(principal / months);
-    const p = Math.pow(1 + i, months);
-    return Math.round(principal * (i * p) / (p - 1));
-  }
+  /* ---- 金融數字（固定例子，畫面上的數字都從這裡算） ---- */
+  const LOAN = 5000000, RATE = 0.022 / 12, YEARS = 20, GRACE = 2, INCOME = 90000;
+  const LIMIT = Math.round(INCOME / 3); // 30,000
+  const N_AFTER = (YEARS - GRACE) * 12; // 216 期
+  const INTEREST_ONLY = Math.round(LOAN * RATE); // 9,167
+  const EQ_PAY = Math.round(LOAN * RATE / (1 - Math.pow(1 + RATE, -N_AFTER))); // ≈ 28,055
+  const PRIN = LOAN / N_AFTER; // 每月還本 ≈ 23,148
+  const YEAR_LIST = [1, 3, 5, 7, 9, 11, 13, 15, 17, 19];
 
-  function calcEqualPaymentPlan(principal, annualRate, months) {
-    const pmt = calcPMT(principal, annualRate, months);
-    const totalPay = pmt * months;
-    const totalInterest = Math.max(0, totalPay - principal);
-    return { monthly: pmt, firstMonth: pmt, lastMonth: pmt, totalInterest };
+  function buildBlocks(mode) {
+    return YEAR_LIST.map((y) => {
+      if (y <= GRACE) return { year: y, pay: INTEREST_ONLY, grace: true };
+      if (mode === 'eq') return { year: y, pay: EQ_PAY };
+      const m = (y - GRACE - 1) * 12;
+      return { year: y, pay: Math.round(PRIN + (LOAN - PRIN * m) * RATE) };
+    });
   }
-
-  function calcEqualPrincipalPlan(principal, annualRate, months) {
-    if (months <= 0) return { monthly: 0, firstMonth: 0, lastMonth: 0, totalInterest: 0 };
-    const i = annualRate / 12;
-    const pMonth = principal / months;
-    const firstMonth = Math.round(pMonth + principal * i);
-    const lastMonth = Math.round(pMonth + (principal / months) * i);
-    const totalInterest = Math.round(principal * i * (months + 1) / 2);
-    return { monthly: Math.round((firstMonth + lastMonth) / 2), firstMonth, lastMonth, totalInterest };
-  }
-
-  function calcGracePeriodPlan(principal, annualRate, totalMonths, graceMonths) {
-    const i = annualRate / 12;
-    const graceMonthly = Math.round(principal * i);
-    const remainMonths = totalMonths - graceMonths;
-    const pmtAfter = calcPMT(principal, annualRate, remainMonths);
-    const totalInterest = Math.round((graceMonthly * graceMonths) + (pmtAfter * remainMonths) - principal);
-    return { graceMonthly, pmtAfter, totalInterest };
-  }
+  const fmt = (n) => Math.round(n).toLocaleString('zh-TW');
 
   SB.registerGame({
     id: 'loan',
     island: 'loan',
-    title: '還款橋梁',
-    subtitle: '計算月付與利息，跨越貸款峽谷',
-    minutes: 2,
+    title: '還款橋梁疊疊樂',
+    subtitle: '一個月一塊，疊出回家的橋',
+    minutes: 1,
     mount(root, ctx) {
-      SB.css('g-loan', CSS);
-      root.classList.add('g-loan');
-
+      SB.css('gp-loan', CSS);
       const diff = Math.max(1, Math.min(3, ctx.difficulty || 1));
-      let currentStage = 0;
-      let score = 0;
+      const DURATION = 50;
       const timers = [];
-      const concepts = {
-        'equal-payment': false,
-        'equal-principal': false,
-        'debt-ratio': false,
-        'grace-period': false
-      };
+      let raf = 0, alive = true;
+      const later = (fn, ms) => { const t = setTimeout(() => { if (alive) fn(); }, ms); timers.push(t); return t; };
 
-      function setTimer(fn, ms) {
-        const t = setTimeout(fn, ms);
-        timers.push(t);
-        return t;
+      /* ---------- 音效 ---------- */
+      let actx = null;
+      function beep(f, t = 0.12, type = 'sine', vol = 0.08) {
+        try {
+          actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+          const o = actx.createOscillator(), g = actx.createGain();
+          o.type = type; o.frequency.value = f; g.gain.value = vol;
+          o.connect(g); g.connect(actx.destination);
+          g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + t);
+          o.start(); o.stop(actx.currentTime + t);
+        } catch (e) { /* 沒有音效也能玩 */ }
       }
 
-      /* Game state definition based on difficulty */
-      let stages = [];
+      /* ---------- DOM ---------- */
+      const h = SB.h;
+      const wrap = h('div', { class: 'lb-wrap' });
+      root.append(wrap);
 
-      if (diff === 1) {
-        // Difficulty 1: Guided fundamental choices
-        stages = [
-          {
-            type: 'method_compare',
-            title: '關卡 1/3：還款積木大對決',
-            subtitle: '本息平均攤還 vs 本金平均攤還',
-            principal: 3000000,
-            rate: 0.022,
-            years: 20,
-            salary: 45000,
-            q: '柴寶想借房屋貸款 300 萬元 (20年期、年利率 2.2% 示意)。希望「總利息支出最少」，該挑選哪一種還款方式？',
-            options: [
-              {
-                id: 'equal_principal',
-                title: '本金平均攤還 (每月本金固定)',
-                desc: '前期付款較多，但本金快速減少，整體總利息最省！',
-                correct: true,
-                feedback: '答對了！本金平均攤還因為每個月都償還固定本金，剩餘本金降得快，總利息比本息攤還省下數萬元！'
-              },
-              {
-                id: 'equal_payment',
-                title: '本息平均攤還 (每月還款固定)',
-                desc: '每期繳納相同金額，好記好規劃，但總利息支出較多。',
-                correct: false,
-                feedback: '本息平均攤還雖然每期繳一樣多很好規劃，但因為前期本金還得慢，總利息支出其實比本金攤還多喔！'
-              }
-            ]
-          },
-          {
-            type: 'dti_choice',
-            title: '關卡 2/3：安全負債比試煉',
-            subtitle: '月付金不宜超過月薪 1/3',
-            principal: 300000,
-            rate: 0.05,
-            salary: 40000,
-            q: '柴寶月薪 4 萬元，申辦信用貸款 30 萬元 (年利率 5% 示意)。專家建議「月付金不超過收入 1/3 (約 13,333 元)」，該選幾年期最安全？',
-            options: [
-              {
-                id: 'y1',
-                title: '1 年期 (12 期)',
-                desc: '月付金約 25,682 元 (佔月薪 64.2% 嚴重超載！)',
-                correct: false,
-                feedback: '選 1 年期月付金高達 2.5 萬，負債比超過 64%，生活費被嚴重壓縮，橋樑承受不了負擔！'
-              },
-              {
-                id: 'y3',
-                title: '3 年期 (36 期)',
-                desc: '月付金約 8,991 元 (佔月薪 22.5% 安全健康！)',
-                correct: true,
-                feedback: '太棒了！3 年期月付金約 9,000 元，遠低於 1/3 (13,333元) 的警戒線，負擔輕鬆且利息適中！'
-              },
-              {
-                id: 'y7',
-                title: '7 年期 (84 期)',
-                desc: '月付金約 4,240 元 (佔月薪 10.6%，但總利息多繳一倍多)',
-                correct: false,
-                feedback: '7 年期雖然月付低，但對於 30 萬信貸來說拉太長，總利息支出足足比 3 年期多了 1.5 倍以上喔！'
-              }
-            ]
-          },
-          {
-            type: 'prepay_concept',
-            title: '關卡 3/3：提前還款魔法',
-            subtitle: '年終獎金的省利息妙招',
-            principal: 3000000,
-            rate: 0.022,
-            years: 20,
-            salary: 45000,
-            q: '工作滿兩年，柴寶領到年終獎金 20 萬元。如果拿來「提前償還貸款本金」，橋樑會發生什麼變化？',
-            options: [
-              {
-                id: 'p1',
-                title: '直接抵扣本金，省下後續大筆利息！',
-                desc: '計息基礎立刻縮小，後續每月利息減少，大幅降低總利息！',
-                correct: true,
-                feedback: '正確！提前償還本金能直接削減計息母數，就像縮減了橋樑上的利息負重，幫自己省下大筆利息！'
-              },
-              {
-                id: 'p2',
-                title: '只是預先支付未來利息，總利息一樣多',
-                desc: '利息一開始就固定算好了，提早還不會省錢。',
-                correct: false,
-                feedback: '不對喔！銀行利息是依據「剩餘本金」逐月計息的。只要提早還本金，後面的利息就會立刻變少！'
-              }
-            ]
-          }
-        ];
-      } else if (diff === 2) {
-        // Difficulty 2: Budget constraints & mortgage duration decision
-        stages = [
-          {
-            type: 'method_compare',
-            title: '關卡 1/3：房貸攤還試算',
-            subtitle: '800 萬房貸的大額利息震撼',
-            principal: 8000000,
-            rate: 0.022,
-            years: 30,
-            salary: 60000,
-            q: '貸款 800 萬元 (30年、利率 2.2% 示意)。若選擇「本金平均攤還」，首月繳款與總利息會如何？',
-            options: [
-              {
-                id: 'opt_principal',
-                title: '首月繳款高達 36,889 元，但總利息少近 30 萬元！',
-                desc: '前期負擔沉重 (首月 3.68 萬)，但總利息約 265 萬 vs 本息攤還約 294 萬。',
-                correct: true,
-                feedback: '答對了！本金平均攤還能省近 30 萬利息，但首月負擔超過 3.6 萬，必須評估初期現金流是否充足！'
-              },
-              {
-                id: 'opt_payment',
-                title: '首月月付金跟本息攤還一樣，且利息完全沒差別',
-                desc: '兩種方法只是名稱不同，每期付款和利息都相同。',
-                correct: false,
-                feedback: '兩者差異很大！本金平均攤還初期還款壓力大，但總利息能省下可觀金額！'
-              }
-            ]
-          },
-          {
-            type: 'dti_choice',
-            title: '關卡 2/3：購屋年期與負債比抉擇',
-            subtitle: '20 年 vs 30 年 vs 40 年房貸',
-            principal: 8000000,
-            rate: 0.022,
-            salary: 60000,
-            q: '柴寶月薪 6 萬元，貸款 800 萬 (2.2%)。依據「月負債比 ≤ 1/3 (約 20,000 元) ~ 50% (30,000 元)」的安全防線，該如何評估？',
-            options: [
-              {
-                id: 'y20',
-                title: '選 20 年期 (月付約 41,200 元)',
-                desc: '月負債比高達 68.7% 嚴重超出單人薪資負擔，風險過高！',
-                correct: false,
-                feedback: '20 年期月付突破 4 萬元，佔了月薪將近七成，稍微有意外開銷就可能斷頭違約！'
-              },
-              {
-                id: 'y30',
-                title: '選 30 年期 (月付約 30,400 元) 並做好收支控管',
-                desc: '月負債比約 50.7%，若有伴侶雙薪或預備金，為較均衡的期數選擇。',
-                correct: true,
-                feedback: '正解！30 年期將月付壓在約 3 萬元，兼顧生活開銷，再搭配日後獎金提前還本，是目前最常見的做法！'
-              },
-              {
-                id: 'y40',
-                title: '選 40 年期 (月付約 25,000 元)，把錢全拿去吃喝玩樂',
-                desc: '雖然月付降到 2.5 萬，但總利息高達 400 萬以上，幾乎是借一棟賠半棟！',
-                correct: false,
-                feedback: '40 年期雖然每個月最少，但總利息高達 400 多萬元！不能只看月付低就揮霍，利息成本極為驚人！'
-              }
-            ]
-          },
-          {
-            type: 'prepay_concept',
-            title: '關卡 3/3：提早還本 50 萬的威力',
-            subtitle: '加速擺脫長年房貸枷鎖',
-            principal: 8000000,
-            rate: 0.022,
-            years: 30,
-            salary: 60000,
-            q: '在 30 年房貸的第 3 年，柴寶將投資獲利的 50 萬元整筆提前償還房貸本金，會產生什麼效益？',
-            options: [
-              {
-                id: 'p1',
-                title: '縮減剩餘 27 年的本金，省下約 15~20 萬元的利息支出！',
-                desc: '提早還款讓後續每期利息直接打折，累積省下可觀資金。',
-                correct: true,
-                feedback: '太聰明了！提前償還 50 萬本金，能直接讓後面 27 年的利息滾動大幅減少，省下一大筆利息！'
-              },
-              {
-                id: 'p2',
-                title: '利息完全不會少，反而需要繳交鉅額違約罰款',
-                desc: '只要超過綁約期（通常1~3年），銀行都會禁止任何還本。',
-                correct: false,
-                feedback: '多數銀行在綁約期（通常 2~3 年）過後，都允許免違約金部分或全額提前償還本金，能大幅省息！'
-              }
-            ]
-          }
-        ];
-      } else {
-        // Difficulty 3: Grace period trap + rate hike shock
-        stages = [
-          {
-            type: 'method_compare',
-            title: '關卡 1/3：本金與本息的長程博弈',
-            subtitle: '1000 萬大額房貸的精算',
-            principal: 10000000,
-            rate: 0.022,
-            years: 30,
-            salary: 70000,
-            q: '柴寶貸款 1000 萬 (30年、2.2%)。本息攤還總利息約 368 萬，本金攤還約 331 萬。面對利息相差 37 萬元的抉擇：',
-            options: [
-              {
-                id: 'opt1',
-                title: '若初期收入充裕，選本金平均攤還可實打實省下 37 萬利息！',
-                desc: '首月需繳約 46,111 元，考驗初期現金流實力。',
-                correct: true,
-                feedback: '答對了！若個人或家庭初期現金流充足，本金平均攤還是最高效節省利息的武器！'
-              },
-              {
-                id: 'opt2',
-                title: '選本金平均攤還後，中途不能隨時變更，一定會破產',
-                desc: '本金平均攤還是違法的高利貸公式。',
-                correct: false,
-                feedback: '本金平均攤還是各大銀行正規合法且利息最省的攤還方式，只要衡量好初期還款能力即可！'
-              }
-            ]
-          },
-          {
-            type: 'grace_trap',
-            title: '關卡 2/3：寬限期的糖衣毒藥',
-            subtitle: '前 3 年只還利息，第 4 年風暴來襲',
-            principal: 10000000,
-            rate: 0.022,
-            years: 30,
-            graceYears: 3,
-            salary: 70000,
-            q: '建商強力推薦「3 年寬限期，每月只要繳約 18,333 元利息超輕鬆！」。柴寶月薪 7 萬元。寬限期結束後（第 4 年開始）會發生什麼事？',
-            options: [
-              {
-                id: 'gt1',
-                title: '本金在寬限期一毛都沒少！第 4 年起月付金暴增至 41,050 元！',
-                desc: '剩餘本金被壓縮在剩下的 27 年內攤還，月付金額直接飆漲 2.2 倍！',
-                correct: true,
-                feedback: '精闢透徹！寬限期只是「延後還本金」，前三年本金完全沒降，第四年開始每個月要付超過 4.1 萬元，壓力暴增！'
-              },
-              {
-                id: 'gt2',
-                title: '前三年繳的 1.8 萬都是本金，第 4 年月付金會變得更便宜',
-                desc: '寬限期是政府補助的免息優惠。',
-                correct: false,
-                feedback: '觀念錯誤！寬限期繳的「全部都是純利息」，本金完全沒還到！寬限期結束還款金額會立刻大幅暴增！'
-              }
-            ]
-          },
-          {
-            type: 'rate_hike',
-            title: '關卡 3/3：升息雙重重擊',
-            subtitle: '寬限期結束又遇央行升息 2 碼 (0.5%)',
-            principal: 10000000,
-            rate: 0.027,
-            years: 30,
-            salary: 70000,
-            q: '承上題，第 4 年寬限期結束時，若央行升息 0.5% (利率由 2.2% 升為 2.7%)，月付金再飆破 43,800 元 (佔月薪 62.5%)！該如何應對？',
-            options: [
-              {
-                id: 'rh1',
-                title: '嚴禁把寬限期省下的錢花光，需備妥緊急預備金，或盡量縮短寬限期！',
-                desc: '不盲目使用寬限期，維持健康月負債比，避免資金鏈斷裂違約。',
-                correct: true,
-                feedback: '太優秀了！面對升息與寬限期結束的雙重衝擊，最穩健的做法就是不輕易用滿寬限期，並保有充足的流動資金！'
-              },
-              {
-                id: 'rh2',
-                title: '只要辦理無限次轉貸換銀行，就可以一輩子只繳利息不用還本金',
-                desc: '轉貸完全沒有成本與審核門檻。',
-                correct: false,
-                feedback: '不可行！轉貸有高額規費與手續費，且銀行會嚴格審核年齡、收入與負債比，絕不可能無限期只繳利息！'
-              }
-            ]
-          }
-        ];
+      const blk = (w, cls) => h('i', { class: 'lb-blk ' + (cls || ''), style: { width: w + 'px' } });
+
+      const intro = h('section', { class: 'lb-scr on' },
+        h('span', { class: 'lb-tag' }, '貸款峽谷'),
+        h('p', { class: 'lb-story', html: `柴寶家買房，房貸 <b>500 萬</b>，<br>要一塊一塊疊成回家的橋！` }),
+        h('h1', { class: 'lb-title' }, '還款橋梁', h('em', null, '疊疊樂')),
+        h('div', { class: 'lb-stage' }, SB.img('shiba-wave', '柴寶揮手')),
+        h('button', { class: 'lb-big', onclick: () => { beep(660); show(rules); } }, '開始搭橋 ▶'),
+        h('div', { class: 'lb-chips' }, h('span', { class: 'lb-chip' }, '⏱ 50 秒'), h('span', { class: 'lb-chip' }, '👆 點一下放積木')));
+
+      const rules = h('section', { class: 'lb-scr' },
+        h('h2', { class: 'lb-h2' }, '怎麼玩？'),
+        h('div', { class: 'lb-cards' },
+          h('div', { class: 'lb-card' }, h('span', { class: 'lb-ico' }, blk(46), h('span', { class: 'lb-tap' })), '對準下面那塊，點一下放下'),
+          h('div', { class: 'lb-card' }, h('span', { class: 'lb-ico' }, blk(50, 'red')), '月付超過收入 1/3，會變紅搖晃'),
+          h('div', { class: 'lb-card' }, h('span', { class: 'lb-ico' }, blk(24, 'gold')), '寬限期很輕，之後會變重')),
+        h('p', { class: 'lb-pick-t' }, '選一種還法開工'),
+        h('div', { class: 'lb-picks' },
+          h('button', { class: 'lb-pick', onclick: () => begin('eq') },
+            h('span', { class: 'lb-col' }, blk(56), blk(56), blk(56), blk(56), blk(22, 'gold')),
+            h('b', null, '本息平均'), h('span', null, '每月一樣多')),
+          h('button', { class: 'lb-pick', onclick: () => begin('pr') },
+            h('span', { class: 'lb-col' }, blk(44), blk(52), blk(60, 'red'), blk(66, 'red'), blk(22, 'gold')),
+            h('b', null, '本金平均'), h('span', null, '先多後少'))));
+
+      const cv = h('canvas', { class: 'lb-cv', 'aria-label': '遊戲畫面：點一下把月付積木放下去' });
+      const elHearts = h('span', { class: 'lb-pill' }, '❤️❤️❤️');
+      const elCount = h('span', { class: 'lb-pill' }, '0 / 10');
+      const elTime = h('span', { class: 'lb-pill' }, '⏱ 50');
+      const elCombo = h('div', { class: 'lb-combo' });
+      const elTipTxt = h('p');
+      const elTip = h('div', { class: 'lb-tip' }, SB.img('shiba-think', ''), elTipTxt);
+      const elCd = h('div', { class: 'lb-cd' });
+      const game = h('section', { class: 'lb-scr lb-game' }, cv,
+        h('div', { class: 'lb-hud' }, elHearts, elCount, elTime),
+        h('div', { class: 'lb-inc', html: `月收入 ${fmt(INCOME)}｜1/3 = <b>${fmt(LIMIT)}</b>` }),
+        elCombo, elTip, elCd);
+      wrap.append(intro, rules, game);
+
+      function show(s) { [intro, rules, game].forEach((x) => x.classList.toggle('on', x === s)); }
+
+      /* ---------- 圖 ---------- */
+      const imgCheer = new Image(); imgCheer.src = 'assets/img/shiba-cheer.png';
+      const imgOops = new Image(); imgOops.src = 'assets/img/shiba-oops.png';
+
+      /* ---------- 畫布 ---------- */
+      const g = cv.getContext('2d');
+      let W = 0, H = 0;
+      function resize() {
+        const r = cv.getBoundingClientRect();
+        if (!r.width) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = r.width; H = r.height;
+        cv.width = W * dpr; cv.height = H * dpr;
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', resize);
+
+      /* ---------- 狀態 ---------- */
+      const BH = 34, BASE_H = 26;
+      let S = null;
+      wrap._state = () => S; // 測試用（不掛 window）
+
+      function maxW() { return Math.min(W * 0.5, 220); }
+      function wOf(pay) { return Math.max(100, pay / 32400 * maxW()); }
+      function groundY() { return H - (window.innerWidth < 900 || window.innerHeight < 700 ? 128 : 46); }
+      function sy(wy) { return groundY() - wy + S.cam; } // world→screen
+
+      function begin(mode) {
+        beep(880, 0.15, 'triangle');
+        S = {
+          mode, blocks: buildBlocks(mode), idx: 0, placed: [], hearts: 3, time: DURATION, score: 0,
+          combo: 0, best: 0, cam: 0, state: 'wait', cur: null, falling: [], floats: [],
+          seen: {}, tipT: 0, last: 0, hurt: 0, redFalls: 0, redTotal: 0, postGraceOk: null,
+          endT: 0, walk: 0, t: 0, done: false,
+        };
+        show(game); resize();
+        S.baseX = W / 2;
+        updateHud(); spawn(); draw();
+        let n = 3; elCd.textContent = n; beep(520);
+        const iv = setInterval(() => {
+          if (!alive) return clearInterval(iv);
+          n--;
+          if (n > 0) { elCd.textContent = n; beep(520); return; }
+          clearInterval(iv); elCd.textContent = '開工！'; beep(880, 0.2);
+          later(() => { elCd.textContent = ''; }, 500);
+          S.state = 'slide'; S.last = 0; raf = requestAnimationFrame(loop);
+        }, 600);
+        timers.push(iv);
       }
 
-      function renderIntro() {
-        root.innerHTML = '';
-        const intro = SB.h('div', { class: 'gl-intro' },
-          SB.img('shiba-wave', '柴寶', 'gl-intro-pup'),
-          SB.h('h2', { class: 'gl-title' }, '還款橋梁'),
-          SB.h('p', { class: 'gl-desc' }, '每個月的貸款還款就像一片片積木。選對還款方式、守住安全月負債比，幫助柴寶安全跨越貸款峽谷！'),
-          SB.h('div', { class: 'gl-rule-box' },
-            SB.h('div', null, '🪵 ', SB.h('b', null, '本金與利息：'), '還款包含真正累積資產的本金，與付給銀行的利息。'),
-            SB.h('div', { style: 'margin-top:6px' }, '⚖️ ', SB.h('b', null, '1/3 安全防線：'), '每月總還款額不宜超過月收入 33% (1/3)。'),
-            diff === 3 ? SB.h('div', { style: 'margin-top:6px' }, '⚠️ ', SB.h('b', null, '挑戰警訊：'), '小心寬限期結束與升息雙重壓力！') : null
-          ),
-          SB.h('button', {
-            class: 'sb-btn mint block',
-            style: 'margin-top:8px; max-width:320px;',
-            onclick: () => startStage(0)
-          }, '開始搭建橋樑 🌉')
-        );
-        root.append(intro);
+      function topWorld() { return BASE_H + S.placed.length * BH; }
+      function topX() { return S.placed.length ? S.placed[S.placed.length - 1].x : S.baseX; }
+      function topW() { return S.placed.length ? S.placed[S.placed.length - 1].w : maxW() * 0.9; }
+
+      function spawn() {
+        const b = S.blocks[S.idx];
+        const w = wOf(b.pay);
+        const red = b.pay > LIMIT;
+        const fromLeft = Math.random() < 0.5;
+        S.cur = { ...b, w, red, x: fromLeft ? w / 2 + 8 : W - w / 2 - 8, dir: fromLeft ? 1 : -1, wy: 0, vy: 0, shake: 0 };
+        if (red) S.redTotal++;
+        // 第一次遇到某種積木，柴寶說一句
+        if (b.grace) tip('grace', `寬限期只繳利息，月付才 <em>${fmt(INTEREST_ONLY)}</em> 元`);
+        else if (S.idx === 1) tip('after', `寬限期結束要還本金，月付跳到 <em>${fmt(b.pay)}</em>！`);
+        else if (red) tip('red', `月付超過收入 1/3（<em>${fmt(LIMIT)}</em>）太吃緊！`);
+        else if (S.mode === 'pr') tip('pr', `本金平均：每月固定還本 <em>${fmt(PRIN)}</em>，利息越繳越少`);
+        else tip('eq', `本息平均：每月都繳 <em>${fmt(b.pay)}</em>，好規劃`);
       }
 
-      function startStage(stageIdx) {
-        currentStage = stageIdx;
-        if (stageIdx >= stages.length) {
-          finishGame();
+      function tip(key, html) {
+        if (S.seen[key]) return;
+        S.seen[key] = true;
+        elTipTxt.innerHTML = html;
+        elTip.classList.add('on'); S.tipT = 1.9;
+      }
+
+      function updateHud() {
+        elHearts.textContent = '❤️'.repeat(Math.max(0, S.hearts)) + '🤍'.repeat(3 - Math.max(0, S.hearts));
+        elCount.textContent = `🧱 ${S.placed.length} / ${S.blocks.length}`;
+        const t = Math.ceil(S.time);
+        elTime.textContent = '⏱ ' + t;
+        elTime.classList.toggle('hurry', t <= 10);
+        elCombo.textContent = '✨ 完美 ×' + S.combo;
+        elCombo.classList.toggle('on', S.combo >= 2);
+      }
+
+      function floatText(x, wy, txt, c) { S.floats.push({ x, wy, txt, c, t: 0 }); }
+
+      function drop() {
+        if (!S || S.state !== 'slide') return;
+        S.state = 'drop';
+        S.cur.vy = 0;
+        beep(420, 0.06, 'square', 0.04);
+      }
+
+      function land() {
+        const c = S.cur;
+        const dx = c.x - topX();
+        // 偏太多就放不穩：容許範圍＝較窄那塊寬度的一定比例（難度越高越嚴）
+        const tol = Math.min(topW(), c.w) * [0, 0.34, 0.29, 0.24][diff];
+        const perfectTol = [0, 9, 7, 6][diff];
+        if (Math.abs(dx) > tol) {
+          // 沒放穩：掉進峽谷
+          S.falling.push({ ...c, rot: 0, vr: Math.sign(dx || 1) * 3, vx: Math.sign(dx || 1) * 90 });
+          S.hearts--; S.combo = 0; S.hurt = 0.7;
+          if (c.red) S.redFalls++;
+          if (S.idx === 1) S.postGraceOk = false;
+          floatText(c.x, c.wy + BH, '掉下去了！', '#D9322B');
+          beep(160, 0.3, 'sawtooth', 0.07);
+          if (navigator.vibrate) navigator.vibrate(60);
+          tip('fall', '差一點！要<em>對準</em>下面那塊再點');
+          updateHud();
+          if (S.hearts <= 0) { S.state = 'over'; later(end, 700); return; }
+          S.state = 'wait';
+          later(() => { spawn(); S.state = 'slide'; }, 550);
           return;
         }
-        renderStageView(stages[stageIdx]);
+        let x = c.x, gain = Math.round(100 - 50 * Math.abs(dx) / tol), label = '+' + gain, col = '#2F8F6B';
+        if (Math.abs(dx) <= perfectTol) {
+          x = topX(); S.combo++; S.best = Math.max(S.best, S.combo);
+          gain = 100 + 50 * Math.min(S.combo, 4); label = '完美！+' + gain; col = '#B5531F';
+          beep(660 + S.combo * 60, 0.14, 'triangle', 0.09);
+        } else {
+          S.combo = 0;
+          beep(520, 0.1, 'triangle', 0.07);
+        }
+        if (S.idx === 1 && S.postGraceOk === null) S.postGraceOk = true;
+        S.score += gain;
+        S.placed.push({ ...c, x, settle: c.red ? 1 : 0.3 });
+        floatText(x, topWorld() + 10, label, col);
+        S.idx++;
+        updateHud();
+        if (S.idx >= S.blocks.length) {
+          S.state = 'bridge'; S.walk = 0;
+          S.score += Math.ceil(S.time) * 10;
+          beep(660, 0.15); later(() => beep(990, 0.3), 150);
+          return;
+        }
+        S.state = 'wait';
+        later(() => { spawn(); S.state = 'slide'; }, 220);
       }
 
-      function renderStageView(st) {
-        root.innerHTML = '';
-
-        // Calculate values based on stage definition
-        let pmtEq = calcEqualPaymentPlan(st.principal, st.rate, (st.years || 20) * 12);
-        let pmtPrin = calcEqualPrincipalPlan(st.principal, st.rate, (st.years || 20) * 12);
-        let curMode = 'equal_payment'; // 'equal_payment' or 'equal_principal'
-
-        // Canyon Visual Container
-        const canyon = SB.h('div', { class: 'gl-canyon-card' },
-          SB.h('div', { class: 'gl-legend' },
-            SB.h('div', { class: 'gl-legend-item' }, SB.h('span', { class: 'gl-dot p' }), '本金'),
-            SB.h('div', { class: 'gl-legend-item' }, SB.h('span', { class: 'gl-dot i' }), '利息')
-          ),
-          SB.h('div', { class: 'gl-cliff-left' }),
-          SB.h('div', { class: 'gl-cliff-right' }),
-          SB.h('div', { class: 'gl-canyon-depth' }, '深邃貸款峽谷'),
-          SB.h('div', { class: 'gl-bridge-track', id: 'gl-plank-track' }),
-          SB.h('div', { class: 'gl-shiba-walker', id: 'gl-walker' }, SB.img('shiba-cheer', '柴寶'))
-        );
-
-        // HUD summary
-        const hud = SB.h('div', { class: 'gl-hud' },
-          SB.h('div', { class: 'gl-hud-cell' },
-            SB.h('div', { class: 'gl-hud-lbl' }, '每月還款'),
-            SB.h('div', { class: 'gl-hud-val', id: 'gl-hud-pmt' }, '$' + SB.fmt(pmtEq.monthly))
-          ),
-          SB.h('div', { class: 'gl-hud-cell' },
-            SB.h('div', { class: 'gl-hud-lbl' }, '總利息支出'),
-            SB.h('div', { class: 'gl-hud-val', id: 'gl-hud-interest' }, '$' + Math.round(pmtEq.totalInterest / 10000) + '萬')
-          ),
-          SB.h('div', { class: 'gl-hud-cell' },
-            SB.h('div', { class: 'gl-hud-lbl' }, '月負債比 (DTI)'),
-            SB.h('div', { class: 'gl-hud-val', id: 'gl-hud-dti' }, Math.round((pmtEq.monthly / st.salary) * 100) + '%')
-          )
-        );
-
-        // DTI Gauge
-        const dtiWrap = SB.h('div', { class: 'gl-dti-wrap' },
-          SB.h('div', { class: 'gl-dti-head' },
-            SB.h('span', null, '月薪 $' + SB.fmt(st.salary) + ' 收支負擔檢測'),
-            SB.h('span', { id: 'gl-dti-status', style: 'color:#1F7A6F;font-weight:700;' }, '健康安全')
-          ),
-          SB.h('div', { class: 'gl-dti-meter' },
-            SB.h('div', { class: 'gl-dti-safe-mark' }),
-            SB.h('div', { class: 'gl-dti-fill', id: 'gl-dti-fill' })
-          ),
-          SB.h('div', { class: 'gl-dti-sub' },
-            SB.h('span', null, '0%'),
-            SB.h('span', { style: 'color:var(--ink, #333);font-weight:600;' }, '▲ 1/3 安全上限 (33%)'),
-            SB.h('span', null, '100%')
-          )
-        );
-
-        // Interactive stage question card
-        const card = SB.h('div', { class: 'gl-card' });
-        card.append(
-          SB.h('div', { class: 'gl-stage-title' },
-            SB.h('span', { class: 'tag' }, st.title),
-            SB.h('span', { style: 'font-size:12px;color:var(--ink-2, #666);' }, st.subtitle)
-          ),
-          SB.h('div', { class: 'gl-question' }, st.q)
-        );
-
-        // If stage allows interactive toggling of repayment mode
-        if (st.type === 'method_compare') {
-          const toggleWrap = SB.h('div', { class: 'gl-toggle-group' },
-            SB.h('button', {
-              class: 'gl-toggle-btn on',
-              id: 'btn-mode-eq',
-              onclick: () => switchMode('equal_payment')
-            }, '本息平均攤還\n(每期固定)'),
-            SB.h('button', {
-              class: 'gl-toggle-btn',
-              id: 'btn-mode-prin',
-              onclick: () => switchMode('equal_principal')
-            }, '本金平均攤還\n(總利息較省)')
-          );
-          card.append(toggleWrap);
+      function loop(ts) {
+        if (!alive || !S) return;
+        const dt = Math.min(0.05, (ts - (S.last || ts)) / 1000); S.last = ts;
+        S.t += dt;
+        if (S.state === 'slide' || S.state === 'drop' || S.state === 'wait') {
+          S.time -= dt;
+          if (S.time <= 0) { S.time = 0; S.state = 'over'; updateHud(); later(end, 300); }
         }
+        if (Math.ceil(S.time) !== Math.ceil(S.time + dt)) updateHud();
+        if (S.tipT > 0) { S.tipT -= dt; if (S.tipT <= 0) elTip.classList.remove('on'); }
+        if (S.hurt > 0) S.hurt -= dt;
 
-        // Render options
-        const optsContainer = SB.h('div', { class: 'gl-options' });
-        let selectedOpt = null;
+        const c = S.cur;
+        const sliderWorld = topWorld() + 96;
+        if (c && S.state === 'slide') {
+          const speed = (W * [0, 0.62, 0.78, 0.95][diff]) * (c.red ? 1.3 : 1) * (1 + S.idx * 0.025);
+          c.x += c.dir * speed * dt;
+          const lo = c.w / 2 + 6, hi = W - c.w / 2 - 6;
+          if (c.x < lo) { c.x = lo; c.dir = 1; }
+          if (c.x > hi) { c.x = hi; c.dir = -1; }
+          c.wy = sliderWorld;
+          c.shake = c.red ? Math.sin(S.t * 32) * (2 + diff) : 0;
+        } else if (c && S.state === 'drop') {
+          c.vy += 2800 * dt;
+          c.wy -= c.vy * dt;
+          if (c.wy <= topWorld()) { c.wy = topWorld(); S.state = 'landing'; land(); }
+        }
+        // 相機：讓滑動積木一直在 HUD 下方
+        const want = Math.max(0, sliderWorld + BH - (groundY() - 120));
+        S.cam += (want - S.cam) * Math.min(1, dt * 5);
 
-        st.options.forEach((opt) => {
-          const btn = SB.h('button', {
-            class: 'gl-opt-btn',
-            onclick: () => {
-              SB.$$('.gl-opt-btn', optsContainer).forEach(b => b.classList.remove('selected'));
-              btn.classList.add('selected');
-              selectedOpt = opt;
-              if (opt.id === 'equal_principal' && st.type === 'method_compare') {
-                switchMode('equal_principal');
-              } else if (opt.id === 'equal_payment' && st.type === 'method_compare') {
-                switchMode('equal_payment');
-              }
-              submitBtn.disabled = false;
-            }
-          },
-            SB.h('div', { class: 'gl-opt-title' }, opt.title),
-            SB.h('div', { class: 'gl-opt-desc' }, opt.desc)
-          );
-          optsContainer.append(btn);
+        for (let i = S.falling.length - 1; i >= 0; i--) {
+          const f = S.falling[i];
+          f.vy += 1600 * dt; f.wy -= f.vy * dt; f.x += f.vx * dt; f.rot += f.vr * dt;
+          if (sy(f.wy) > H + 120) S.falling.splice(i, 1);
+        }
+        S.placed.forEach((p) => { if (p.settle > 0) p.settle = Math.max(0, p.settle - dt * 0.8); });
+        for (let i = S.floats.length - 1; i >= 0; i--) { S.floats[i].t += dt; if (S.floats[i].t > 0.9) S.floats.splice(i, 1); }
+
+        if (S.state === 'bridge') {
+          S.walk += dt / 1.8;
+          if (S.walk >= 1 && !S.done) { S.done = true; later(end, 350); }
+        }
+        draw();
+        raf = requestAnimationFrame(loop);
+      }
+
+      function rr(x, y, w, hh, r) {
+        g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + hh, r); g.arcTo(x + w, y + hh, x, y + hh, r);
+        g.arcTo(x, y + hh, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+      }
+
+      function drawBlock(b, x, wy, shake, rot) {
+        const y = sy(wy) - BH;
+        const col = b.grace ? '#FFC72C' : b.red ? '#D9322B' : '#2F8F6B';
+        const dark = b.grace ? '#D9A400' : b.red ? '#A8221C' : '#20664C';
+        g.save();
+        g.translate(x + (shake || 0), y + BH / 2);
+        if (rot) g.rotate(rot);
+        g.fillStyle = dark; rr(-b.w / 2, -BH / 2 + 4, b.w, BH - 2, 7); g.fill();
+        g.fillStyle = col; rr(-b.w / 2, -BH / 2, b.w, BH - 4, 7); g.fill();
+        g.fillStyle = 'rgba(255,255,255,.22)'; rr(-b.w / 2 + 5, -BH / 2 + 3, b.w - 10, 5, 3); g.fill();
+        g.fillStyle = b.grace ? '#3B2A20' : '#fff';
+        g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.font = '900 15px "Noto Sans TC",sans-serif';
+        const txt = b.grace ? `寬限 ${fmt(b.pay)}` : `第${b.year}年 ${fmt(b.pay)}`;
+        g.fillText(txt, 0, -1);
+        g.restore();
+      }
+
+      function draw() {
+        if (!S || !W) return;
+        g.clearRect(0, 0, W, H);
+        const deckWorld = BASE_H + S.blocks.length * BH;
+        const cliffW = Math.max(26, W * 0.1);
+        // 遠山
+        g.fillStyle = '#FBE3C8';
+        g.beginPath(); g.moveTo(0, sy(deckWorld * 0.7)); g.lineTo(W * 0.3, sy(deckWorld + 60)); g.lineTo(W * 0.6, sy(deckWorld * 0.8));
+        g.lineTo(W * 0.85, sy(deckWorld + 30)); g.lineTo(W, sy(deckWorld * 0.6)); g.lineTo(W, H); g.lineTo(0, H); g.fill();
+        // 河
+        g.fillStyle = '#9ED3E6'; g.fillRect(0, sy(0) - 4, W, H);
+        g.fillStyle = 'rgba(255,255,255,.5)';
+        for (let i = 0; i < 6; i++) { const wx = ((S.t * 30 + i * 80) % (W + 80)) - 40; g.fillRect(wx, sy(0) + 14 + (i % 2) * 12, 34, 3); }
+        // 懸崖
+        [[0, cliffW], [W - cliffW, cliffW]].forEach(([x, w]) => {
+          g.fillStyle = '#C98B5B'; g.fillRect(x, sy(deckWorld), w, H);
+          g.fillStyle = '#B47547';
+          for (let k = 1; k < 6; k++) g.fillRect(x, sy(deckWorld - k * 60), w, 6);
+          g.fillStyle = '#6DBB6F'; g.fillRect(x, sy(deckWorld) - 6, w, 10);
         });
-        card.append(optsContainer);
-
-        // Feedback box
-        const feedbackBox = SB.h('div', { class: 'gl-feedback', id: 'gl-fb' });
-        card.append(feedbackBox);
-
-        // Action button
-        const submitBtn = SB.h('button', {
-          class: 'sb-btn block',
-          disabled: true,
-          onclick: () => handleSubmit()
-        }, '確認決策 🔨');
-
-        card.append(SB.h('div', { class: 'gl-actions' }, submitBtn));
-
-        root.append(canyon, hud, dtiWrap, card);
-
-        // Initialize Planks & Walker position
-        updatePlanks(curMode);
-        updateDtiGauge(pmtEq.monthly, st.salary);
-        updateWalker(currentStage);
-
-        function switchMode(mode) {
-          curMode = mode;
-          const eqBtn = SB.$('#btn-mode-eq', root);
-          const prinBtn = SB.$('#btn-mode-prin', root);
-          if (eqBtn && prinBtn) {
-            eqBtn.classList.toggle('on', mode === 'equal_payment');
-            prinBtn.classList.toggle('on', mode === 'equal_principal');
+        // 橋墩
+        g.fillStyle = '#8C7B6B'; rr(S.baseX - maxW() * 0.45, sy(BASE_H), maxW() * 0.9, BASE_H + 8, 6); g.fill();
+        g.fillStyle = '#A89685'; rr(S.baseX - maxW() * 0.45, sy(BASE_H), maxW() * 0.9, 8, 4); g.fill();
+        // 已放好的積木
+        S.placed.forEach((p, i) => {
+          const wob = p.settle > 0 ? Math.sin(S.t * 26 + i) * p.settle * 0.06 : 0;
+          drawBlock(p, p.x, BASE_H + i * BH, 0, wob);
+        });
+        // 掉落中的積木
+        S.falling.forEach((f) => drawBlock(f, f.x, f.wy, 0, f.rot));
+        // 目前的積木
+        const c = S.cur;
+        if (c && (S.state === 'slide' || S.state === 'drop')) {
+          if (S.state === 'slide') {
+            // 吊繩
+            g.strokeStyle = 'rgba(59,42,32,.35)'; g.lineWidth = 2;
+            g.beginPath(); g.moveTo(c.x, 0); g.lineTo(c.x, sy(c.wy) - BH); g.stroke();
+            // 收入 1/3 虛線框
+            const lw = wOf(LIMIT);
+            g.setLineDash([6, 5]); g.strokeStyle = c.red ? '#D9322B' : 'rgba(47,143,107,.6)'; g.lineWidth = 2;
+            rr(c.x - lw / 2, sy(c.wy) - BH - 5, lw, BH + 6, 9); g.stroke(); g.setLineDash([]);
+            // 對準輔助線
+            g.strokeStyle = 'rgba(59,42,32,.12)'; g.setLineDash([3, 6]);
+            g.beginPath(); g.moveTo(c.x, sy(c.wy)); g.lineTo(c.x, sy(topWorld())); g.stroke(); g.setLineDash([]);
           }
-
-          const currentPlan = mode === 'equal_payment' ? pmtEq : pmtPrin;
-          const pmtEl = SB.$('#gl-hud-pmt', root);
-          const intEl = SB.$('#gl-hud-interest', root);
-          const dtiEl = SB.$('#gl-hud-dti', root);
-
-          if (pmtEl) {
-            if (mode === 'equal_payment') {
-              pmtEl.textContent = '$' + SB.fmt(currentPlan.monthly);
-            } else {
-              pmtEl.textContent = '首月 $' + SB.fmt(currentPlan.firstMonth);
-            }
-          }
-          if (intEl) intEl.textContent = '$' + Math.round(currentPlan.totalInterest / 10000) + '萬';
-          if (dtiEl) dtiEl.textContent = Math.round((currentPlan.firstMonth / st.salary) * 100) + '%';
-
-          updateDtiGauge(currentPlan.firstMonth, st.salary);
-          updatePlanks(mode);
+          drawBlock(c, c.x, c.wy, c.shake, c.red ? Math.sin(S.t * 20) * 0.05 : 0);
         }
-
-        function updatePlanks(mode) {
-          const track = SB.$('#gl-plank-track', root);
-          if (!track) return;
-          track.innerHTML = '';
-          const count = 12; // 12 sample planks across time
-          for (let i = 0; i < count; i++) {
-            const plank = SB.h('div', { class: 'gl-plank' });
-            let pRatio = 0.5;
-            let iRatio = 0.5;
-
-            if (mode === 'equal_payment') {
-              // Principal portion increases over time, interest decreases
-              pRatio = 0.2 + (i / count) * 0.7;
-              iRatio = 1 - pRatio;
-            } else {
-              // Equal principal: principal is constant, interest decreases
-              pRatio = 0.6;
-              iRatio = Math.max(0.1, 0.4 - (i / count) * 0.35);
-            }
-
-            const pBar = SB.h('div', { class: 'gl-plank-p', style: { height: Math.round(pRatio * 100) + '%' } });
-            const iBar = SB.h('div', { class: 'gl-plank-i', style: { height: Math.round(iRatio * 100) + '%' } });
-            plank.append(iBar, pBar);
-            track.append(plank);
-          }
+        // 柴寶在左邊懸崖上；完成時走過橋
+        const img = S.hurt > 0 ? imgOops : imgCheer;
+        const ih = 64, iw = ih * ((img.naturalWidth / img.naturalHeight) || 0.8);
+        let px = cliffW * 0.5 + 10;
+        if (S.state === 'bridge' || S.done) {
+          // 橋面
+          g.fillStyle = '#8B5A33'; g.fillRect(0, sy(deckWorld) - 8, W, 10);
+          g.fillStyle = '#D9322B'; for (let x = 6; x < W; x += 26) g.fillRect(x, sy(deckWorld) - 26, 4, 18);
+          g.fillRect(0, sy(deckWorld) - 28, W, 4);
+          px = cliffW * 0.5 + 10 + (W - cliffW - 20) * Math.min(1, S.walk);
+          g.font = '900 30px "Noto Sans TC",sans-serif'; g.textAlign = 'center';
+          g.lineWidth = 6; g.strokeStyle = '#fff'; g.strokeText('橋梁通車！', W / 2, sy(deckWorld) - 96);
+          g.fillStyle = '#D9322B'; g.fillText('橋梁通車！', W / 2, sy(deckWorld) - 96);
         }
-
-        function updateDtiGauge(monthlyPayment, salary) {
-          const ratio = Math.min(100, Math.round((monthlyPayment / salary) * 100));
-          const fill = SB.$('#gl-dti-fill', root);
-          const status = SB.$('#gl-dti-status', root);
-          if (fill) fill.style.width = ratio + '%';
-          if (status) {
-            if (ratio <= 33) {
-              status.textContent = '健康安全 (≤ 1/3)';
-              status.style.color = '#1F7A6F';
-            } else if (ratio <= 50) {
-              status.textContent = '收支警戒 (33%~50%)';
-              status.style.color = '#B8860B';
-            } else {
-              status.textContent = '負擔超載 (> 50%)！';
-              status.style.color = 'var(--chb-red, #D9322B)';
-            }
-          }
+        if (img.complete && img.naturalWidth) {
+          const bob = Math.sin(S.t * 6) * 2;
+          g.drawImage(img, Math.min(W - iw / 2, Math.max(iw / 2 - 10, px)) - iw / 2, sy(deckWorld) - ih - 4 + bob, iw, ih);
         }
-
-        function updateWalker(stage) {
-          const walker = SB.$('#gl-walker', root);
-          if (!walker) return;
-          const pct = Math.min(85, 15 + stage * 32);
-          walker.style.left = pct + '%';
-        }
-
-        let answered = false;
-        function handleSubmit() {
-          if (!selectedOpt || answered) return;
-          answered = true;
-
-          const isOk = !!selectedOpt.correct;
-          if (isOk) {
-            score += 100;
-            if (st.type === 'method_compare') {
-              concepts['equal-principal'] = true;
-              concepts['equal-payment'] = true;
-            } else if (st.type === 'dti_choice') {
-              concepts['debt-ratio'] = true;
-            } else if (st.type === 'grace_trap' || st.type === 'rate_hike') {
-              concepts['grace-period'] = true;
-            }
-            ctx.say(selectedOpt.feedback, 'cheer');
-          } else {
-            ctx.say(selectedOpt.feedback, 'oops');
-          }
-
-          feedbackBox.innerHTML = (isOk ? '🎉 <b>判斷正確！</b> ' : '💡 <b>觀念提醒：</b> ') + selectedOpt.feedback;
-          feedbackBox.classList.add('show');
-
-          submitBtn.textContent = currentStage + 1 < stages.length ? '下一關 ➡️' : '查看搭建成果 🏁';
-          submitBtn.classList.add(isOk ? 'mint' : 'alt');
-          submitBtn.onclick = () => {
-            startStage(currentStage + 1);
-          };
-        }
-      }
-
-      function finishGame() {
-        const stars = score >= 300 ? 3 : score >= 200 ? 2 : score >= 100 ? 1 : 0;
-        let summary = '恭喜完成還款橋梁！學會區分本息與本金攤還，牢記月付金不超過月薪 1/3 的安全線，才能走得長遠穩健！';
-        if (diff === 3) {
-          summary = '成功跨越貸款峽谷！看透寬限期「只繳利息、延後還本」的本質，並防範未來升息風險，是真正的理財高手！';
-        }
-
-        ctx.finish({
-          stars,
-          score,
-          summary,
-          concepts
+        // 飄字
+        g.textAlign = 'center'; g.textBaseline = 'middle';
+        S.floats.forEach((f) => {
+          g.globalAlpha = 1 - f.t / 0.9;
+          g.font = '900 22px "Noto Sans TC",sans-serif';
+          const y = sy(f.wy) - 20 - f.t * 50;
+          g.lineWidth = 5; g.strokeStyle = '#fff'; g.strokeText(f.txt, f.x, y);
+          g.fillStyle = f.c; g.fillText(f.txt, f.x, y);
+          g.globalAlpha = 1;
         });
       }
 
-      // Initial view
-      renderIntro();
+      window.addEventListener('keydown', onKey);
+      function onKey(e) {
+        if (!game.classList.contains('on')) return;
+        if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); drop(); }
+      }
+      cv.addEventListener('pointerdown', (e) => { e.preventDefault(); drop(); });
+
+      function end() {
+        if (!alive) return;
+        const n = S.blocks.length, placed = S.placed.length, completed = placed === n;
+        const stars = completed ? (S.hearts >= 2 ? 3 : 2) : placed >= 5 ? 1 : 0;
+        const concepts = {};
+        if (S.mode === 'eq') concepts['equal-payment'] = completed;
+        else concepts['equal-principal'] = completed;
+        concepts['debt-ratio'] = completed && S.redFalls <= 1;
+        if (placed >= 1) concepts['grace-period'] = S.postGraceOk === true;
+        const first = S.mode === 'eq'
+          ? '本息平均每月一樣多，好規劃但總利息較多。'
+          : '本金平均先多後少，總利息較少但前期較重。';
+        const summary = first + '常見建議月付別超過收入 1/3。寬限期只繳利息，之後月付會變高。';
+        ctx.finish({ stars, score: S.score, summary, concepts });
+      }
 
       return {
         destroy() {
-          timers.forEach((t) => clearTimeout(t));
+          alive = false;
+          cancelAnimationFrame(raf);
+          timers.forEach((t) => { clearTimeout(t); clearInterval(t); });
           timers.length = 0;
-        }
+          window.removeEventListener('resize', resize);
+          window.removeEventListener('keydown', onKey);
+        },
       };
-    }
+    },
   });
 })();

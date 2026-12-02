@@ -53,8 +53,8 @@ img{display:block;max-width:100%}
 }
 .pitch-kicker{font-weight:700;color:var(--chb-red);letter-spacing:.08em;margin:0 0 6px;font-size:13px}
 #pitch h1{font-size:48px;margin:0 0 8px;letter-spacing:.04em;color:var(--ink);font-weight:700;text-shadow:none}
-.pitch-lead{font-size:16px;line-height:1.65;font-weight:500;color:var(--ink-2);margin:0 0 20px}
-.pitch-list{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:10px}
+.pitch-lead{font-size:26px;line-height:1.5;font-weight:800;color:var(--ink);margin:0 0 28px;text-wrap:balance}
+.pitch-list{display:none}
 .pitch-list li{background:var(--card);border:none;border-radius:18px;padding:12px 16px;line-height:1.55;font-size:14px;box-shadow:var(--shadow-float);color:var(--ink)}
 .pitch-list b{display:block;font-size:15px;font-weight:600;margin-bottom:2px;color:var(--ink)}
 .pitch-foot{font-weight:600;color:var(--chb-red);font-size:14px}
@@ -63,7 +63,7 @@ img{display:block;max-width:100%}
 .pitch-demo-title{font-size:15px;font-weight:600;margin:0 0 10px;display:flex;align-items:center;gap:6px;color:var(--ink)}
 .pitch-demo-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .pitch-demo-btns .sb-btn{min-height:44px;padding:6px 4px;font-size:12px;white-space:nowrap}
-.pitch-demo-row2 .sb-btn{min-height:44px;padding:6px 8px;font-size:12.5px;white-space:nowrap}
+.pitch-demo-row2 .sb-btn{min-height:44px;padding:6px 8px;font-size:14px;white-space:nowrap}
 
 /* ---------- app regions ---------- */
 #hud{position:absolute;z-index:20;left:0;right:0;top:var(--status-h)}
@@ -253,6 +253,7 @@ img{display:block;max-width:100%}
 
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
-.pitch-note{font-size:12px;line-height:1.6;color:var(--ink-3);margin-top:14px;padding-top:10px;border-top:1px dashed var(--line)}
-#m-disclaimer{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 88px);z-index:999;margin:0;padding:4px 12px;border-radius:var(--r-pill);background:rgba(0,0,0,.6);color:#fff;font-size:11px;font-weight:500;white-space:nowrap;pointer-events:none}
+.pitch-note{font-size:13px;line-height:1.6;color:var(--ink-3);margin-top:14px;padding-top:10px;border-top:1px dashed var(--line)}
+#m-disclaimer{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 88px);z-index:999;margin:0;padding:4px 12px;border-radius:var(--r-pill);background:rgba(0,0,0,.6);color:#fff;font-size:13px;font-weight:500;white-space:nowrap;pointer-events:none}
 @media (min-width:900px) and (min-height:700px){#m-disclaimer{display:none}}
+body:has(.sb-ov.game) #m-disclaimer{display:none}

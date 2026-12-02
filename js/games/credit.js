@@ -1,1009 +1,398 @@
-/* 柴寶島 — 信用卡山：月底帳單大作戰 (credit.js)
+/* 柴寶島 — 信用卡山：帳單打地鼠 (credit.js)
  * 概念：revolving-interest, minimum-payment, credit-score, installment
- * 規則與台灣金融法規：循環信用利率上限 15%、違約金、聯徵中心信用評分 (200-800分)
+ * 玩法：帳單一張張冒出，期限內點「全額繳清」；只繳最低或漏掉 → 循環利息雪球變大；分期誘惑別點。
+ * 金融事實（台灣）：循環信用利率上限 15%（每月約 1.25%）；只繳最低應繳，其餘金額計循環利息；
+ *   遲繳紀錄會在聯徵中心揭露 1 年；聯徵信用評分 200–800 分。
  */
 (function () {
   'use strict';
   const SB = window.SB;
 
   const CSS = `
-.g-credit {
-  max-width: 430px;
-  margin: 0 auto;
-  padding: 12px 14px 28px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  color: var(--ink, #333);
-  font-family: var(--round);
-}
-.g-credit * { box-sizing: border-box; }
-
-/* HUD Dashboard */
-.g-credit-hud {
-  background: var(--card, #fff);
-  border: none;
-  border-radius: var(--r-card, 24px);
-  box-shadow: var(--shadow-float, 0 4px 20px rgba(0,0,0,.08));
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.g-credit-hud-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.g-credit-month-badge {
-  font-weight: 600;
-  font-size: 13px;
-  background: var(--p-yellow, #FFF6DA);
-  color: #8a5b00;
-  padding: 4px 12px;
-  border-radius: var(--r-pill, 999px);
-  border: none;
-}
-.g-credit-diff-badge {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--ink-2, #666);
-}
-
-/* Stat Grid */
-.g-credit-stats {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-.g-credit-stat {
-  background: var(--pill, #ECECEC);
-  border: none;
-  border-radius: 14px;
-  padding: 8px 12px;
-  display: flex;
-  flex-direction: column;
-}
-.g-credit-stat .lbl {
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--ink-2, #666);
-}
-.g-credit-stat .val {
-  font-family: var(--num);
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--ink, #333);
-}
-.g-credit-stat.danger .val { color: var(--chb-red, #D9322B); }
-.g-credit-stat.warn .val { color: #d97706; }
-.g-credit-stat.good .val { color: #1F7A6F; }
-
-/* Credit Score Gauge */
-.g-credit-gauge-box {
-  background: var(--pill, #ECECEC);
-  border: none;
-  border-radius: 18px;
-  padding: 10px 14px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.g-credit-gauge-svg {
-  width: 90px;
-  height: 52px;
-  flex-shrink: 0;
-}
-.g-credit-gauge-info {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-.g-credit-gauge-title {
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--ink-2, #666);
-  display: flex;
-  justify-content: space-between;
-}
-.g-credit-gauge-val {
-  font-family: var(--num);
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--ink, #333);
-  line-height: 1.2;
-}
-.g-credit-gauge-desc {
-  font-size: 11px;
-  font-weight: 600;
-}
-
-/* Card sections */
-.g-credit-panel {
-  background: var(--card, #fff);
-  border: none;
-  border-radius: var(--r-card, 24px);
-  box-shadow: var(--shadow-float, 0 4px 20px rgba(0,0,0,.08));
-  padding: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  animation: gCreditSlideIn .25s ease-out;
-}
-@keyframes gCreditSlideIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.g-credit-title {
-  margin: 0;
-  font-size: 17px;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--ink, #333);
-}
-.g-credit-desc {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--ink-2, #666);
-  font-weight: 400;
-}
-
-/* Temptation & Event item */
-.g-credit-item-card {
-  background: var(--pill, #ECECEC);
-  border: none;
-  border-radius: 16px;
-  padding: 12px 14px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.g-credit-item-icon {
-  font-size: 32px;
-  line-height: 1;
-}
-img.g-credit-item-icon {
-  width: 52px;
-  height: 52px;
-  object-fit: contain;
-  flex: none;
-}
-.g-credit-item-body {
-  flex: 1;
-}
-.g-credit-item-name {
-  font-weight: 600;
-  font-size: 15px;
-  color: var(--ink, #333);
-}
-.g-credit-item-sub {
-  font-size: 12px;
-  color: var(--ink-2, #666);
-  margin-top: 2px;
-  font-weight: 400;
-}
-.g-credit-item-price {
-  font-family: var(--num);
-  font-weight: 700;
-  font-size: 16px;
-  color: var(--chb-red, #D9322B);
-  text-align: right;
-  flex-shrink: 0;
-}
-
-/* Action choices */
-.g-credit-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.g-credit-opt-btn {
-  width: 100%;
-  padding: 12px 14px;
-  border-radius: 16px;
-  border: 1.5px solid var(--line, #EBEBEB);
-  box-shadow: none;
-  background: var(--card, #fff);
-  text-align: left;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  cursor: pointer;
-  transition: opacity .15s;
-}
-.g-credit-opt-btn:active {
-  opacity: .8;
-}
-.g-credit-opt-btn .opt-title {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ink, #333);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.g-credit-opt-btn .opt-desc {
-  font-size: 12px;
-  color: var(--ink-2, #666);
-  line-height: 1.4;
-  font-weight: 400;
-}
-.g-credit-opt-btn.rec {
-  border-color: #1F7A6F;
-  background: var(--p-mint, #DCF1F0);
-}
-.g-credit-opt-btn.warn {
-  border-color: var(--chb-yellow, #FFC72C);
-  background: var(--p-yellow, #FFF6DA);
-}
-.g-credit-opt-btn.danger {
-  border-color: var(--chb-red, #D9322B);
-  background: var(--p-peach, #FDECE5);
-}
-
-/* Bill card style */
-.g-credit-bill-box {
-  background: var(--card, #fff);
-  border: 1.5px dashed var(--line, #EBEBEB);
-  border-radius: 18px;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.g-credit-bill-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 13px;
-}
-.g-credit-bill-row.total {
-  border-top: 1px solid var(--line, #EBEBEB);
-  padding-top: 8px;
-  font-size: 15px;
-  font-weight: 600;
-}
-.g-credit-bill-row.total .val {
-  font-family: var(--num);
-  color: var(--chb-red, #D9322B);
-  font-size: 18px;
-  font-weight: 700;
-}
-
-/* Month Summary Breakdown */
-.g-credit-summary-list {
-  background: var(--pill, #ECECEC);
-  border: none;
-  border-radius: 16px;
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 13px;
-}
-.g-credit-summary-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.g-credit-summary-row.plus { color: #1F7A6F; font-weight: 600; }
-.g-credit-summary-row.minus { color: var(--chb-red, #D9322B); font-weight: 600; }
-
-/* Intro screen */
-.g-credit-intro {
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  padding: 16px 8px;
-}
-.g-credit-intro-pup {
-  width: 110px;
-  height: 110px;
-  object-fit: contain;
-}
-.g-credit-rules-card {
-  text-align: left;
-  background: var(--pill, #ECECEC);
-  border: none;
-  border-radius: 18px;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  font-size: 13px;
-  line-height: 1.55;
-  color: var(--ink, #333);
-}
-.g-credit-rules-card b {
-  color: var(--chb-red, #D9322B);
-  font-weight: 600;
-}
+.gc{position:relative;height:100%;min-height:520px;overflow:hidden;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:#3B2A20;-webkit-user-select:none;user-select:none;
+  background:radial-gradient(circle at 88% 8%,#FFD9B8 0 14%,transparent 15%),radial-gradient(circle at 6% 52%,#FFE4E1 0 9%,transparent 10%),radial-gradient(rgba(200,120,70,.10) 1.5px,transparent 1.6px) 0 0/22px 22px,#FFF6EA}
+.gc *{box-sizing:border-box}
+:where(.gc) button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gc-scr{position:absolute;inset:0;display:none;flex-direction:column;padding:16px 18px 18px}
+.gc-scr.on{display:flex}
+.gc-tag{align-self:center;background:#D9322B;color:#fff;font-weight:700;font-size:15px;padding:4px 14px;border-radius:99px}
+.gc-title{margin:14px 0 0;text-align:center;font-weight:900;line-height:1.08;font-size:46px}
+.gc-title em{font-style:normal;color:#D9322B}
+.gc-lede{text-align:center;font-weight:700;font-size:18px;color:#7A6252;line-height:1.5;margin:10px 0 0}
+.gc-lede strong{color:#2F8F6B}
+.gc-stage{position:relative;flex:1;min-height:120px}
+.gc-stage img,.gc-stage .sb-emoji{position:absolute;left:50%;bottom:0;height:88%;max-height:220px;transform:translateX(-50%);filter:drop-shadow(0 8px 10px rgba(120,70,30,.2));animation:gcBob 3s ease-in-out infinite;transform-origin:50% 100%}
+.gc-stage .sb-emoji{font-size:120px;line-height:1;height:auto}
+@keyframes gcBob{0%,100%{transform:translateX(-50%) rotate(-2deg)}50%{transform:translateX(-50%) rotate(2deg) translateY(-5px)}}
+.gc-big{display:flex;align-items:center;justify-content:center;width:100%;background:#D9322B;color:#fff!important;font-weight:900;font-size:23px;padding:16px;border-radius:99px;box-shadow:0 6px 0 #A8221C,0 12px 22px rgba(217,50,43,.25);transition:transform .1s,box-shadow .1s;flex:none}
+.gc-big:active{transform:translateY(5px);box-shadow:0 1px 0 #A8221C}
+.gc-chips{display:flex;justify-content:center;gap:8px;margin-top:12px}
+.gc-chip{font-size:15px;font-weight:700;padding:3px 12px;border-radius:99px;background:#FFF1E3;color:#B5531F;border:1px solid #FFD9B8}
+.gc-h2{text-align:center;font-size:32px;font-weight:900;margin:6px 0 14px}
+.gc-cards{display:grid;gap:12px;flex:1;align-content:center}
+.gc-card{display:flex;align-items:center;gap:14px;background:#FFFDF9;border-radius:20px;padding:14px 16px;box-shadow:0 5px 0 #FFE6CC;border:1px solid rgba(120,80,50,.14);font-weight:900;font-size:18px;line-height:1.4}
+.gc-card i{font-style:normal;font-size:40px;flex:none;width:52px;text-align:center}
+.gc-card em{font-style:normal;color:#2F8F6B}
+.gc-card em.r{color:#D9322B}
+/* play */
+.gc-play{padding:12px 12px 14px}
+.gc-hud{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.gc-pill{background:#fff;border-radius:99px;padding:5px 12px;font-weight:900;font-size:17px;box-shadow:0 3px 10px rgba(120,70,30,.12);white-space:nowrap}
+.gc-pill.hurry{background:#D9322B;color:#fff}
+.gc-score{margin-top:10px;background:#fff;border-radius:16px;padding:8px 12px 10px;box-shadow:0 3px 10px rgba(120,70,30,.12)}
+.gc-score .l{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:15px;color:#7A6252}
+.gc-score .l b{font-size:22px;font-weight:900;color:#2F8F6B;transition:color .2s}
+.gc-score .l b.down{color:#D9322B}
+.gc-track{height:10px;border-radius:99px;background:#F1E6D8;margin-top:5px;overflow:hidden}
+.gc-track i{display:block;height:100%;width:50%;background:linear-gradient(90deg,#FFC72C,#3CB07F 60%,#2F8F6B);border-radius:99px;transition:width .3s}
+.gc-pill.hot{color:#D9322B}
+.gc-grid{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);gap:10px;margin-top:12px;min-height:0}
+.gc-slot{position:relative;border-radius:18px;background:rgba(255,230,204,.55);border:2px dashed rgba(181,83,31,.18);overflow:hidden;min-height:88px}
+.gc-slot::after{content:"📭";position:absolute;inset:0;display:grid;place-items:center;font-size:26px;opacity:.25;pointer-events:none}
+.gc-bill{position:absolute;inset:4px;border-radius:14px;background:#fff;box-shadow:0 4px 0 #F1D2B6;display:flex;flex-direction:column;padding:7px 8px 8px;gap:5px;z-index:1;animation:gcPop .18s ease-out}
+@keyframes gcPop{from{transform:translateY(60%) scale(.8);opacity:0}to{transform:none;opacity:1}}
+.gc-bill .top{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:15px}
+.gc-bill .amt{font-size:17px;color:#3B2A20}
+.gc-bill .bar{height:6px;border-radius:99px;background:#F1E6D8;overflow:hidden}
+.gc-bill .bar i{display:block;height:100%;width:100%;background:#2F8F6B;border-radius:99px;transform-origin:left}
+.gc-bill.late .bar i{background:#D9322B}
+.gc-bill .btns{flex:1;display:flex;gap:5px;min-height:0}
+.gc-full{flex:1;border-radius:12px!important;background:#2F8F6B!important;color:#fff!important;font-weight:900!important;font-size:17px!important;box-shadow:0 4px 0 #1F6B4F;line-height:1.15}
+.gc-full:active{transform:translateY(3px);box-shadow:0 1px 0 #1F6B4F}
+.gc-min{flex:none;width:44px;border-radius:12px!important;background:#EDE3D8!important;color:#7A6252!important;font-weight:700!important;font-size:15px!important;line-height:1.15}
+.gc-bill.trap{background:linear-gradient(160deg,#FFF3C4,#FFE08A);box-shadow:0 4px 0 #E8B93A}
+.gc-trap{flex:1;border-radius:12px!important;background:#fff!important;color:#B5531F!important;font-weight:900!important;font-size:16px!important;border:2px solid #F3C34B!important;line-height:1.2}
+.gc-bill.out{animation:gcOut .25s ease-in forwards}
+@keyframes gcOut{to{transform:translateY(-30%) scale(.7);opacity:0}}
+.gc-float{position:absolute;left:50%;top:40%;transform:translateX(-50%);font-weight:900;font-size:22px;z-index:4;pointer-events:none;text-shadow:0 2px 0 #fff,0 -2px 0 #fff,2px 0 0 #fff,-2px 0 0 #fff;animation:gcFloat .8s ease-out forwards;white-space:nowrap}
+@keyframes gcFloat{to{transform:translate(-50%,-44px);opacity:0}}
+.gc-snow{flex:none;height:86px;margin-top:10px;position:relative;display:flex;align-items:flex-end;gap:10px;background:#fff;border-radius:18px;padding:8px 12px;box-shadow:0 3px 10px rgba(120,70,30,.12)}
+.gc-ball{flex:none;width:70px;height:70px;display:grid;place-items:end center}
+.gc-ball i{display:block;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#DCE9F5 55%,#A9C3DC);box-shadow:inset -3px -4px 0 rgba(90,120,160,.25),0 3px 6px rgba(60,80,110,.2);transition:width .35s,height .35s}
+.gc-snow .t{flex:1;align-self:center;font-weight:700;font-size:15px;color:#7A6252;line-height:1.4}
+.gc-snow .t b{display:block;font-size:22px;font-weight:900;color:#3B2A20}
+.gc-snow .t b.hot{color:#D9322B}
+.gc-snow.shake{animation:gcShake .35s}
+@keyframes gcShake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.gc-tip{position:absolute;left:12px;right:12px;bottom:106px;display:flex;gap:8px;align-items:flex-end;pointer-events:none;opacity:0;transform:translateY(10px);transition:opacity .2s,transform .2s;z-index:5}
+.gc-tip.on{opacity:1;transform:none}
+.gc-tip img,.gc-tip .sb-emoji{width:54px;flex:none;font-size:40px}
+.gc-tip p{margin:0;background:#fff;border-radius:16px 16px 16px 4px;padding:10px 12px;font-weight:900;font-size:16px;line-height:1.45;box-shadow:0 5px 16px rgba(120,70,30,.22)}
+.gc-tip p em{font-style:normal;color:#D9322B}
+.gc-cd{position:absolute;inset:0;display:grid;place-items:center;font-size:96px;font-weight:900;color:#D9322B;text-shadow:0 6px 0 #fff;pointer-events:none;z-index:6}
+.gc-cd:empty{display:none}
+.gc-hurt{animation:gcHurt .4s}
+@keyframes gcHurt{30%{background-color:rgba(217,50,43,.12)}}
+@media (prefers-reduced-motion:reduce){.gc *{animation:none!important;transition:none!important}}
 `;
+
+  const DURATION = 45;
+  const TIPS = {
+    full: '全額繳清，循環利息 <em>0 元</em>，信用穩穩加分！',
+    min: '只繳最低，其餘會計循環利息，年利率最高 <em>15%</em>！',
+    miss: '遲繳紀錄會在聯徵留 <em>1 年</em>，借錢會變難！',
+    snow: '循環利息每月約 <em>1.25%</em>，欠越久雪球越大！',
+    trap: '分期常有手續費，<em>12 期</em>加起來可能更貴！',
+    dodge: '先算分期<em>總費用</em>，不只看每月 1 千多元。',
+    streak: '連續準時繳 <em>5 次</em>，信用分數往上爬！',
+  };
 
   SB.registerGame({
     id: 'credit',
     island: 'credit',
-    title: '月底帳單大作戰',
-    subtitle: '模擬信用卡生活：掌控循環利息與信用分數！',
-    minutes: 2.5,
+    title: '帳單打地鼠',
+    subtitle: '月底帳單狂冒出，快全額繳清！',
+    minutes: 1,
     mount(root, ctx) {
-      SB.css('g-credit', CSS);
-      root.classList.add('g-credit');
+      SB.css('game-credit-v2', CSS);
+      const h = SB.h;
+      const diff = Math.max(1, Math.min(3, ctx.difficulty || 1));
+      const LIFE = [0, 2.9, 2.45, 2.05][diff];
+      const GAP = [0, 0.95, 0.8, 0.68][diff];
 
-      const difficulty = Math.max(1, Math.min(3, ctx.difficulty || 1));
-      const totalMonths = difficulty === 1 ? 4 : 6;
-      let activeTimers = [];
-      const addTimer = (fn, ms) => {
-        const id = setTimeout(fn, ms);
-        activeTimers.push(id);
-        return id;
+      let raf = 0, alive = true;
+      const timers = new Set();
+      const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); if (alive) fn(); }, ms); timers.add(t); return t; };
+
+      /* 音效：第一次點擊後才建立 AudioContext */
+      let actx = null;
+      function beep(f, t = 0.12, type = 'sine', vol = 0.07) {
+        try {
+          actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+          const o = actx.createOscillator(), g = actx.createGain();
+          o.type = type; o.frequency.value = f; g.gain.value = vol;
+          o.connect(g); g.connect(actx.destination);
+          g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + t);
+          o.start(); o.stop(actx.currentTime + t);
+        } catch (e) { /* 靜音也能玩 */ }
+      }
+
+      const wrap = h('div', { class: 'gc' });
+      root.append(wrap);
+
+      /* ---------- 1 開場 ---------- */
+      const intro = h('section', { class: 'gc-scr on' },
+        h('span', { class: 'gc-tag' }, '信用卡山・月底結帳日'),
+        h('h1', { class: 'gc-title' }, '帳單', h('em', null, '打地鼠')),
+        h('p', { class: 'gc-lede', html: '帳單一張張冒出來，<br>趕在期限前<strong>全額繳清</strong>！' }),
+        h('div', { class: 'gc-stage' }, SB.img('shiba-wave', '柴寶揮手', '', '🐕')),
+        h('button', { class: 'gc-big', onclick: () => { beep(660); show(rules); } }, '開始繳帳單 ▶'),
+        h('div', { class: 'gc-chips' }, h('span', { class: 'gc-chip' }, '⏱ ' + DURATION + ' 秒'), h('span', { class: 'gc-chip' }, '👆 點帳單')));
+
+      /* ---------- 2 規則卡 ---------- */
+      const rules = h('section', { class: 'gc-scr' },
+        h('h2', { class: 'gc-h2' }, '怎麼玩？'),
+        h('div', { class: 'gc-cards' },
+          h('div', { class: 'gc-card', html: '<i>🧾</i><span>帳單冒出來，點<em>「全額繳清」</em></span>' }),
+          h('div', { class: 'gc-card', html: '<i>⛄</i><span>只繳最低或漏掉，<em class="r">利息雪球</em>變大</span>' }),
+          h('div', { class: 'gc-card', html: '<i>🎁</i><span>黃色分期誘惑<em class="r">別點</em>，等它消失</span>' })),
+        h('button', { class: 'gc-big', style: 'margin-top:16px', onclick: () => { beep(660); startPlay(); } }, '我準備好了 ▶'));
+
+      /* ---------- 3 遊戲 ---------- */
+      const elHearts = h('span', { class: 'gc-pill' });
+      const elPts = h('span', { class: 'gc-pill' });
+      const elTime = h('span', { class: 'gc-pill' });
+      const elCs = h('b');
+      const elCsBar = h('i');
+      const slots = [0, 1, 2, 3, 4, 5].map(() => h('div', { class: 'gc-slot' }));
+      const elBall = h('i');
+      const elDebt = h('b', null, 'NT$ 0');
+      const elSnow = h('div', { class: 'gc-snow' }, h('div', { class: 'gc-ball' }, elBall), h('div', { class: 't' }, '⛄ 循環利息雪球', elDebt));
+      const elTipP = h('p');
+      const elTip = h('div', { class: 'gc-tip' }, SB.img('shiba-think', '', '', '🐕'), elTipP);
+      const elCd = h('div', { class: 'gc-cd' });
+      const play = h('section', { class: 'gc-scr gc-play' },
+        h('div', { class: 'gc-hud' }, elHearts, elPts, elTime),
+        h('div', { class: 'gc-score' }, h('div', { class: 'l' }, h('span', null, '💳 信用分數'), h('span', null, elCs, ' / 800')), h('div', { class: 'gc-track' }, elCsBar)),
+        h('div', { class: 'gc-grid' }, slots),
+        elSnow, elTip, elCd);
+
+      wrap.append(intro, rules, play);
+      function show(s) { [intro, rules, play].forEach((x) => x.classList.toggle('on', x === s)); }
+
+      /* ---------- 狀態 ---------- */
+      const S = {
+        running: false, time: DURATION, hearts: 3, pts: 0, cs: 620, combo: 0, best: 0, debt: 0, interest: 0,
+        spawnT: 0.3, last: 0, bills: [], seen: {}, tipT: 0, n: 0,
+        snowLvl: 0, full: 0, min: 0, miss: 0, trapTap: 0, trapDodge: 0, traps: 0, streak: 0,
       };
 
-      // Game state
-      const state = {
-        month: 1,
-        totalMonths,
-        difficulty,
-        bankBalance: difficulty === 1 ? 32000 : difficulty === 2 ? 28000 : 25000,
-        monthlySalary: difficulty === 1 ? 36000 : difficulty === 2 ? 32000 : 30000,
-        monthlyLivingCost: 16000,
-        cardDebt: 0,           // unpaid rolled-over debt
-        monthPurchases: 0,     // new purchases this month
-        accruedInterest: 0,    // total interest paid
-        accruedLateFees: 0,    // total late fees paid
-        creditScore: 660,      // JCIC 200-800 scale
-        installmentFee: 0,     // active installment fees
-        delinquentMonths: 0,   // consecutive missed payments
-        // Evaluation metrics
-        understoodMinPay: true,
-        avoidedRevolving: true,
-        maintainedCredit: true,
-        handledInstallment: true,
-        goodDecisionsCount: 0,
-      };
-
-      // Scenarios per month
-      const scenarios = [
-        {
-          month: 1,
-          item: '聚餐慶生・頂級和牛火鍋',
-          desc: '朋友升遷邀請慶祝，大家提議吃豪華和牛套餐。',
-          cost: 2400,
-          icon: '🍲',
-          allowSkip: true,
-          skipLabel: '理性婉拒，改吃平價簡餐（花費 $300）',
-          skipCost: 300,
-          explanation: '適度享受社交之餘，評估預算才是成熟理財的第一步！',
-        },
-        {
-          month: 2,
-          item: '限時特賣・潮牌運動鞋',
-          desc: '百貨週年慶廣告狂炸，這雙鞋是今年限量款！',
-          cost: 4500,
-          icon: '👟',
-          allowSkip: true,
-          skipLabel: '鞋櫃還有好多雙，這次先忍耐跳過！',
-          skipCost: 0,
-          explanation: '分清「需要」還是「想要」，避免非必要刷卡消費！',
-        },
-        {
-          month: 3,
-          isSpecial: true,
-          type: difficulty === 1 ? 'easy' : difficulty === 2 ? 'installment' : 'shock',
-          icon: difficulty === 2 ? '💻' : difficulty === 3 ? '🛵' : '📚',
-        },
-        {
-          month: 4,
-          item: '降噪藍牙耳機',
-          desc: '上班通勤搭捷運時想專心聽音樂與Podcast。',
-          cost: 5200,
-          icon: '🎧',
-          allowSkip: true,
-          skipLabel: '現有有線耳機還好好的，暫時不買',
-          skipCost: 0,
-          explanation: '延遲享樂能幫你守住更多緊急預備金。',
-        },
-        {
-          month: 5,
-          item: '週末快閃國內小旅行',
-          desc: '難得連續假期，朋友約去花蓮兩天一夜放鬆充電。',
-          cost: 6500,
-          icon: '🏖️',
-          allowSkip: true,
-          skipLabel: '改安排台北近郊一日健行（花費 $600）',
-          skipCost: 600,
-          explanation: '休閒生活不需要花大錢，聰明規劃也能很精彩！',
-        },
-        {
-          month: 6,
-          item: '年底大掃除・智慧掃地機器人',
-          desc: '年底電商大促銷，號稱解放雙手的必備家電！',
-          cost: 7800,
-          icon: '🤖',
-          allowSkip: true,
-          skipLabel: '自己動手掃拖當作運動，省下大筆開銷！',
-          skipCost: 0,
-          explanation: '年終理財做好預算控管，迎接新年不留卡債！',
-        },
-      ];
-
-      // Gauge SVG generator
-      function renderGauge(score) {
-        // Clamp 200..800
-        const cl = Math.max(200, Math.min(800, score));
-        const pct = (cl - 200) / 600; // 0..1
-        const angle = -180 + pct * 180; // -180 to 0 deg
-        const rad = (angle * Math.PI) / 180;
-        const cx = 45, cy = 46, r = 36;
-        const nx = cx + r * Math.cos(rad);
-        const ny = cy + r * Math.sin(rad);
-
-        let color = '#f05a3c'; // red
-        let status = '偏低 (需警惕)';
-        if (score >= 700) {
-          color = '#3a9e68'; // green
-          status = '優良 (信用極佳)';
-        } else if (score >= 600) {
-          color = '#e09a10'; // sun
-          status = '尚可 (正常繳款)';
-        }
-
-        return `
-          <svg class="g-credit-gauge-svg" viewBox="0 0 90 52">
-            <path d="M 9 46 A 36 36 0 0 1 81 46" fill="none" stroke="var(--line,#EBEBEB)" stroke-width="8" stroke-linecap="round"/>
-            <path d="M 9 46 A 36 36 0 0 1 ${nx.toFixed(1)} ${ny.toFixed(1)}" fill="none" stroke="${color}" stroke-width="8" stroke-linecap="round"/>
-            <circle cx="45" cy="46" r="4" fill="var(--ink,#333)"/>
-            <line x1="45" y1="46" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="var(--ink,#333)" stroke-width="2.5" stroke-linecap="round"/>
-          </svg>
-          <div class="g-credit-gauge-info">
-            <div class="g-credit-gauge-title">
-              <span>聯徵信用評分</span>
-              <span style="color:${color}">${status}</span>
-            </div>
-            <div class="g-credit-gauge-val" style="color:${color}">${Math.round(score)} <span style="font-size:12px;color:var(--ink-2,#666)">/ 800</span></div>
-            <div class="g-credit-gauge-desc" style="color:var(--ink-2,#666)">
-              ${score >= 650 ? '準時全額繳款是加分關鍵' : '遲繳或只繳最低將衝擊信用！'}
-            </div>
-          </div>
-        `;
+      function mult() { return S.combo >= 8 ? 3 : S.combo >= 4 ? 2 : 1; }
+      function hud() {
+        elHearts.textContent = '❤️'.repeat(Math.max(0, S.hearts)) + '🤍'.repeat(3 - Math.max(0, S.hearts));
+        elPts.textContent = '⭐ ' + SB.fmt(S.pts) + (mult() > 1 ? '  🔥×' + mult() : '');
+        elPts.classList.toggle('hot', mult() > 1);
+        const t = Math.ceil(S.time);
+        elTime.textContent = '⏱ ' + t;
+        elTime.classList.toggle('hurry', t <= 10);
+        elCs.textContent = Math.round(S.cs);
+        elCsBar.style.width = ((S.cs - 200) / 600 * 100).toFixed(1) + '%';
+        elDebt.textContent = 'NT$ ' + SB.fmt(S.debt);
+        elDebt.classList.toggle('hot', S.debt > 0);
+        const size = Math.min(70, 16 + Math.sqrt(S.debt) * 0.42);
+        elBall.style.width = elBall.style.height = size + 'px';
+      }
+      function csDelta(d) {
+        S.cs = Math.max(200, Math.min(800, S.cs + d));
+        elCs.classList.toggle('down', d < 0);
+      }
+      function tip(key) {
+        if (S.seen[key]) return;
+        S.seen[key] = true;
+        elTipP.innerHTML = TIPS[key];
+        elTip.classList.add('on');
+        S.tipT = 1.7;
+      }
+      function floatAt(slot, txt, color) {
+        const f = h('div', { class: 'gc-float', style: { color } }, txt);
+        slot.append(f);
+        later(() => f.remove(), 820);
+      }
+      function hurt() {
+        play.classList.remove('gc-hurt'); void play.offsetWidth; play.classList.add('gc-hurt');
+        elSnow.classList.remove('shake'); void elSnow.offsetWidth; elSnow.classList.add('shake');
+        if (navigator.vibrate) try { navigator.vibrate(50); } catch (e) { /* ignore */ }
       }
 
-      function updateHUD() {
-        const hudEl = root.querySelector('.g-credit-hud');
-        if (!hudEl) return;
-        const diffText = difficulty === 1 ? 'Lv.1 體驗入門' : difficulty === 2 ? 'Lv.2 實戰進階' : 'Lv.3 嚴峻挑戰';
-        hudEl.innerHTML = `
-          <div class="g-credit-hud-head">
-            <span class="g-credit-month-badge">📅 第 ${state.month} / ${state.totalMonths} 個月</span>
-            <span class="g-credit-diff-badge">${diffText}</span>
-          </div>
-          <div class="g-credit-stats">
-            <div class="g-credit-stat ${state.bankBalance < 5000 ? 'danger' : 'good'}">
-              <span class="lbl">💰 活存帳戶餘額</span>
-              <span class="val">NT$ ${SB.fmt(state.bankBalance)}</span>
-            </div>
-            <div class="g-credit-stat ${state.cardDebt + state.monthPurchases > 0 ? 'warn' : ''}">
-              <span class="lbl">💳 當期卡債餘額</span>
-              <span class="val">NT$ ${SB.fmt(state.cardDebt + state.monthPurchases)}</span>
-            </div>
-            <div class="g-credit-stat ${state.accruedInterest > 0 ? 'danger' : ''}">
-              <span class="lbl">📈 累計循環利息 (年息15%)</span>
-              <span class="val">NT$ ${SB.fmt(state.accruedInterest)}</span>
-            </div>
-            <div class="g-credit-stat ${state.accruedLateFees > 0 ? 'danger' : ''}">
-              <span class="lbl">⚠️ 累計違約金</span>
-              <span class="val">NT$ ${SB.fmt(state.accruedLateFees)}</span>
-            </div>
-          </div>
-          <div class="g-credit-gauge-box">
-            ${renderGauge(state.creditScore)}
-          </div>
-        `;
+      function removeBill(b, cls) {
+        b.done = true;
+        S.bills.splice(S.bills.indexOf(b), 1);
+        b.el.classList.add('out');
+        later(() => b.el.remove(), 260);
+        if (cls) b.el.classList.add(cls);
       }
 
-      // --- SCREEN 1: INTRO ---
-      function showIntro() {
-        root.innerHTML = '';
-        const intro = SB.h('div', { class: 'g-credit-panel g-credit-intro' },
-          SB.img('shiba-wave', '柴寶', 'g-credit-intro-pup'),
-          SB.h('h3', { class: 'sb-h', style: 'margin:0;font-size:20px;' }, '月底帳單大作戰 💳'),
-          SB.h('p', { class: 'sb-muted', style: 'font-size:14px;margin:0;' }, '年輕人的信用卡生活挑戰！你能順利生存不留卡債嗎？'),
-          SB.h('div', { class: 'g-credit-rules-card' },
-            SB.h('div', { html: '💡 <b>核心生存法則：</b>' }),
-            SB.h('div', null, '1. 每月有固定收入與生活基本開銷，並面臨各種消費誘惑。'),
-            SB.h('div', { html: '2. 月底收到帳單，決定繳款策略：<b>繳清全額</b>、<b>最低應繳</b>、<b>繳部分</b>或<b>忘記繳</b>。' }),
-            SB.h('div', { html: '3. 未繳清款項將計收<b>循環信用利息（法定上限 15% 年利率）</b>！' }),
-            SB.h('div', { html: '4. 遲繳會產生<b>違約金</b>並在聯徵中心留下不良信用紀錄！' }),
-            SB.h('div', { style: 'margin-top:4px;color:var(--ink, #333);font-weight:600;' },
-              difficulty === 1 ? '🌱 入門模式：4 個月體驗，附帶清楚提示。' :
-              difficulty === 2 ? '⚡ 進階模式：6 個月考驗，小心分期「0利率」的手續費陷阱！' :
-              '🔥 挑戰模式：6 個月考驗，遭遇突發財務衝擊與預借現金誘惑！')
-          ),
-          SB.h('button', {
-            class: 'sb-btn block',
-            style: 'margin-top:6px;',
-            onclick: () => startMonth()
-          }, '開始挑戰 🚀')
-        );
-        root.append(intro);
-      }
-
-      // --- SCREEN 2: START OF MONTH (SALARY & TEMPTATION) ---
-      function startMonth() {
-        root.innerHTML = '';
-        // Add HUD
-        const hud = SB.h('div', { class: 'g-credit-hud' });
-        root.append(hud);
-
-        // Salary income step
-        let netSalary = state.monthlySalary - state.monthlyLivingCost;
-        if (state.month === 3 && difficulty === 3) {
-          // Income shock in difficulty 3: bonuses cut
-          netSalary -= 6000;
-        }
-        state.bankBalance += netSalary;
-        updateHUD();
-
-        const scenario = scenarios[state.month - 1];
-
-        if (scenario.isSpecial) {
-          renderSpecialScenario(scenario);
+      function spawn() {
+        const free = slots.filter((s) => !S.bills.some((b) => b.slot === s));
+        if (!free.length) return;
+        const slot = free[Math.floor(Math.random() * free.length)];
+        S.n++;
+        const isTrap = S.n > 3 && Math.random() < 0.17;
+        const life = LIFE * (1 - 0.18 * (1 - S.time / DURATION));
+        const b = { slot, trap: isTrap, life, t: life, amt: (3 + Math.floor(Math.random() * 18)) * 1000, done: false };
+        const barI = h('i');
+        if (isTrap) {
+          S.traps++;
+          b.el = h('div', { class: 'gc-bill trap' },
+            h('div', { class: 'top' }, h('span', null, '🎁 0 利率分期？'), h('span', null, '')),
+            h('div', { class: 'bar' }, barI),
+            h('div', { class: 'btns' }, h('button', { class: 'gc-trap', onclick: () => tapTrap(b) }, '每月只要 1,500！')));
         } else {
-          renderRegularTemptation(scenario, netSalary);
+          b.el = h('div', { class: 'gc-bill' },
+            h('div', { class: 'top' }, h('span', null, '🧾 帳單'), h('span', { class: 'amt' }, 'NT$ ' + SB.fmt(b.amt))),
+            h('div', { class: 'bar' }, barI),
+            h('div', { class: 'btns' },
+              h('button', { class: 'gc-full', onclick: () => payFull(b) }, '全額繳清'),
+              h('button', { class: 'gc-min', onclick: () => payMin(b) }, '只繳最低')));
         }
+        b.bar = barI;
+        slot.append(b.el);
+        S.bills.push(b);
       }
 
-      function renderRegularTemptation(sc, netSalary) {
-        const panel = SB.h('div', { class: 'g-credit-panel' },
-          SB.h('div', { style: 'display:flex;justify-content:space-between;align-items:center;' },
-            SB.h('h3', { class: 'g-credit-title' }, `月初第一站：消費誘惑 ✨`),
-            SB.h('span', { class: 'sb-chip' }, `薪資淨入帳 +$${SB.fmt(netSalary)}`)
-          ),
-          SB.h('p', { class: 'g-credit-desc' },
-            `領薪水扣除生活固定支出後，你迎來了本月的消費選擇：`
-          ),
-          SB.h('div', { class: 'g-credit-item-card' },
-            SB.img('icons/item-' + ({ '🍲': 'hotpot', '👟': 'sneakers', '💻': 'laptop', '🛵': 'scooter', '📚': 'books', '🎧': 'headphones', '🏖️': 'trip', '🤖': 'robot-vacuum' }[sc.icon] || 'x'), '', 'g-credit-item-icon', sc.icon),
-            SB.h('div', { class: 'g-credit-item-body' },
-              SB.h('div', { class: 'g-credit-item-name' }, sc.item),
-              SB.h('div', { class: 'g-credit-item-sub' }, sc.desc)
-            ),
-            SB.h('div', { class: 'g-credit-item-price' }, `NT$ ${SB.fmt(sc.cost)}`)
-          ),
-          SB.h('div', { class: 'g-credit-actions' },
-            SB.h('button', {
-              class: 'g-credit-opt-btn',
-              onclick: () => {
-                state.monthPurchases += sc.cost;
-                ctx.say('💳 刷卡成功！享受當下很開心，但月底記得看帳單喔！', 'think');
-                goToBilling();
-              }
-            },
-              SB.h('span', { class: 'opt-title' }, `💳 豪氣刷卡！買下去 (${sc.item})`),
-              SB.h('span', { class: 'opt-desc' }, `計入本期信用卡消費 NT$ ${SB.fmt(sc.cost)}`)
-            ),
-            SB.h('button', {
-              class: 'g-credit-opt-btn rec',
-              onclick: () => {
-                state.goodDecisionsCount++;
-                if (sc.skipCost > 0) {
-                  state.bankBalance -= sc.skipCost;
-                  ctx.say('💡 理性選擇平價替代方案，荷包踏實許多！', 'cheer');
-                } else {
-                  ctx.say('🐾 成功克制衝動消費！把錢留給更重要的目標！', 'cheer');
-                }
-                goToBilling();
-              }
-            },
-              SB.h('span', { class: 'opt-title' }, `🌿 ${sc.skipLabel}`),
-              SB.h('span', { class: 'opt-desc' }, sc.skipCost > 0 ? `現付 NT$ ${SB.fmt(sc.skipCost)}，不增加信用卡負擔` : '忍耐不刷卡，花費 NT$ 0')
-            )
-          )
-        );
-        root.append(panel);
+      function payFull(b) {
+        if (b.done || !S.running) return;
+        removeBill(b);
+        S.full++; S.combo++; S.streak++; S.best = Math.max(S.best, S.combo);
+        const add = 100 * mult();
+        S.pts += add;
+        csDelta(6);
+        floatAt(b.slot, '+' + add, '#2F8F6B');
+        beep(620 + Math.min(S.combo, 12) * 30, 0.1, 'triangle');
+        if (S.streak === 5) tip('streak'); else tip('full');
+        hud();
       }
-
-      function renderSpecialScenario(sc) {
-        if (sc.type === 'installment') {
-          // Difficulty 2 Month 3: Laptop 0-interest vs fee trap
-          const laptopCost = 24000;
-          const feePerMonth = 150;
-          const panel = SB.h('div', { class: 'g-credit-panel' },
-            SB.h('h3', { class: 'g-credit-title' }, `💻 筆電故障！分期付款考驗`),
-            SB.h('p', { class: 'g-credit-desc' },
-              `工作兼修課用的筆記型電腦突然黑屏壞掉，必須立刻購置新電腦（原價 NT$ 24,000）：`
-            ),
-            SB.h('div', { class: 'g-credit-actions' },
-              SB.h('button', {
-                class: 'g-credit-opt-btn warn',
-                onclick: () => {
-                  state.handledInstallment = false;
-                  // Trap chosen: 12 months fee 150 each
-                  state.installmentFee = feePerMonth;
-                  state.monthPurchases += 2000 + feePerMonth; // 1st month principal + fee
-                  ctx.say('⚠️ 注意！商家號稱「0利率」，但每月收150元手續費，12期多付1800元，年化利率高達13.8%！', 'oops');
-                  goToBilling();
-                }
-              },
-                SB.h('span', { class: 'opt-title' }, `⚡ 選擇「12期 0 利率分期」`),
-                SB.h('span', { class: 'opt-desc' }, `每期本金 $2,000 + 每期帳管手續費 $150（總手續費達 $1,800！）`)
-              ),
-              SB.h('button', {
-                class: 'g-credit-opt-btn rec',
-                onclick: () => {
-                  state.handledInstallment = true;
-                  state.goodDecisionsCount++;
-                  if (state.bankBalance >= laptopCost) {
-                    state.monthPurchases += laptopCost;
-                    ctx.say('👏 帳戶有充足存款時一次刷卡付清，免除後續手續費與負擔！', 'cheer');
-                  } else {
-                    state.monthPurchases += 8000;
-                    ctx.say('👍 懂得量入為出，選購性價比高的平價機種！', 'cheer');
-                  }
-                  goToBilling();
-                }
-              },
-                SB.h('span', { class: 'opt-title' }, `🎯 理性權衡：評估一次付清或買平價二手`),
-                SB.h('span', { class: 'opt-desc' }, `平價整備品只要 NT$ 8,000，一次付清不被收冤枉手續費`)
-              )
-            )
-          );
-          root.append(panel);
-        } else if (sc.type === 'shock') {
-          // Difficulty 3 Month 3: Emergency shock + Cash advance trap
-          const repairCost = 12000;
-          const panel = SB.h('div', { class: 'g-credit-panel' },
-            SB.h('h3', { class: 'g-credit-title', style: 'color:var(--red);' }, `🚨 突發財務危機：機車縮缸大修！`),
-            SB.h('p', { class: 'g-credit-desc' },
-              `上班途中機車拋錨，引擎嚴重損壞需修繕費 NT$ 12,000！此時銀行發來簡訊：「急需資金？信用卡一鍵預借現金！」`
-            ),
-            SB.h('div', { class: 'g-credit-actions' },
-              SB.h('button', {
-                class: 'g-credit-opt-btn danger',
-                onclick: () => {
-                  state.avoidedRevolving = false;
-                  state.bankBalance += 10000; // got cash
-                  state.bankBalance -= repairCost;
-                  // Cash advance fee: 3.5% + NT$100 = $450
-                  state.cardDebt += 10450;
-                  state.creditScore -= 50; // JCIC hits cash advance heavily!
-                  ctx.say('💥 預借現金是大忌！不僅要收高額手續費與15%日息，聯徵中心還會立即大幅扣分！', 'oops');
-                  goToBilling();
-                }
-              },
-                SB.h('span', { class: 'opt-title', style: 'color:var(--red);' }, `💸 使用「信用卡預借現金」NT$ 10,000`),
-                SB.h('span', { class: 'opt-desc' }, `手續費 3.5%+$100 ($450) + 當日起算 15% 循環利息 + 聯徵分數大扣！`)
-              ),
-              SB.h('button', {
-                class: 'g-credit-opt-btn rec',
-                onclick: () => {
-                  state.goodDecisionsCount++;
-                  state.bankBalance -= repairCost;
-                  ctx.say('🛡️ 堅持不動用預借現金！動用備用金或平日累積存款化解危機！', 'cheer');
-                  goToBilling();
-                }
-              },
-                SB.h('span', { class: 'opt-title' }, `🛡️ 咬牙動用緊急預備金支出`),
-                SB.h('span', { class: 'opt-desc' }, `直接由活存支付維修費 NT$ 12,000，絕不借高利卡債`)
-              )
-            )
-          );
-          root.append(panel);
+      function payMin(b) {
+        if (b.done || !S.running) return;
+        removeBill(b);
+        S.min++; S.combo = 0; S.streak = 0;
+        S.debt += Math.round(b.amt * 0.9);
+        S.pts += 20;
+        csDelta(-10);
+        floatAt(b.slot, '雪球 +' + SB.fmt(b.amt * 0.9), '#D9322B');
+        beep(240, 0.18, 'square', 0.05);
+        hurt(); tip('min'); hud();
+      }
+      function tapTrap(b) {
+        if (b.done || !S.running) return;
+        removeBill(b);
+        S.trapTap++; S.combo = 0;
+        S.debt += 1800;
+        csDelta(-8);
+        floatAt(b.slot, '手續費 +1,800', '#D9322B');
+        beep(200, 0.2, 'sawtooth', 0.05);
+        hurt(); tip('trap'); hud();
+      }
+      function expire(b) {
+        removeBill(b);
+        if (b.trap) {
+          S.trapDodge++; S.pts += 50;
+          floatAt(b.slot, '忍住了 +50', '#2F8F6B');
+          beep(880, 0.12, 'triangle');
+          tip('dodge');
         } else {
-          // Easy mode fallback for month 3
-          renderRegularTemptation({
-            item: '專業證照進修課程',
-            desc: '想提升職場競爭力，購買線上專業實戰班。',
-            cost: 3200,
-            icon: '📚',
-            allowSkip: true,
-            skipLabel: '先借閱圖書館專業書籍自修（花費 $0）',
-            skipCost: 0,
-          }, netSalary);
+          S.miss++; S.hearts--; S.combo = 0; S.streak = 0;
+          S.debt += b.amt;
+          csDelta(-40);
+          floatAt(b.slot, '遲繳！', '#D9322B');
+          beep(150, 0.3, 'sawtooth', 0.07);
+          hurt(); tip('miss');
         }
+        hud();
       }
 
-      // --- SCREEN 3: BILL ARRIVES & PAYMENT DECISION ---
-      function goToBilling() {
-        updateHUD();
-        // Remove previous panel
-        const prevPanel = root.querySelector('.g-credit-panel');
-        if (prevPanel) prevPanel.remove();
+      function loop(ts) {
+        if (!alive || !S.running) return;
+        const dt = Math.min(0.05, (ts - (S.last || ts)) / 1000); S.last = ts;
+        S.time -= dt;
+        if (S.time <= 0 || S.hearts <= 0) { S.time = Math.max(0, S.time); hud(); return end(); }
 
-        // Calculate bill amounts
-        const totalDue = state.cardDebt + state.monthPurchases;
-        // Taiwan minimum payment: 10% of new purchases + 100% of rolled over card debt / interest (or minimum NT$ 1,000)
-        let minDue = 0;
-        if (totalDue > 0) {
-          minDue = Math.max(1000, Math.round(state.cardDebt + state.monthPurchases * 0.1));
-          minDue = Math.min(totalDue, minDue);
+        /* 循環利息：每秒當一個月，月息約 15%/12 */
+        if (S.debt > 0) {
+          const inc = S.debt * (0.15 / 12) * dt;
+          S.debt += inc; S.interest += inc;
+          if (!S.seen.snow && S.debt > 8000) tip('snow');
+        }
+        /* 雪球每滾過 3 萬元就壓掉一顆心 */
+        const lvl = Math.floor(S.debt / 30000);
+        if (lvl > S.snowLvl) {
+          S.snowLvl = lvl; S.hearts--;
+          floatAt(elSnow, '雪球太大！−❤️', '#D9322B');
+          beep(140, 0.35, 'sawtooth', 0.07);
+          hurt(); hud();
         }
 
-        const billPanel = SB.h('div', { class: 'g-credit-panel' },
-          SB.h('h3', { class: 'g-credit-title' }, `📬 月底帳單送達！請選擇繳款方式`),
-          SB.h('div', { class: 'g-credit-bill-box' },
-            SB.h('div', { class: 'g-credit-bill-row' },
-              SB.h('span', null, '📅 帳單週期'),
-              SB.h('span', null, `第 ${state.month} 期信用卡帳單`)
-            ),
-            SB.h('div', { class: 'g-credit-bill-row' },
-              SB.h('span', null, '🛍️ 本期新增消費'),
-              SB.h('span', null, `NT$ ${SB.fmt(state.monthPurchases)}`)
-            ),
-            state.cardDebt > 0 ? SB.h('div', { class: 'g-credit-bill-row', style: 'color:var(--chb-red, #D9322B);' },
-              SB.h('span', null, '⚠️ 上期未繳卡債滾入'),
-              SB.h('span', null, `NT$ ${SB.fmt(state.cardDebt)}`)
-            ) : null,
-            SB.h('div', { class: 'g-credit-bill-row total' },
-              SB.h('span', null, '本期應繳總金額'),
-              SB.h('span', { class: 'val' }, `NT$ ${SB.fmt(totalDue)}`)
-            ),
-            totalDue > 0 ? SB.h('div', { class: 'g-credit-bill-row', style: 'color:var(--ink-2, #666);font-size:12px;' },
-              SB.h('span', null, '📌 最低應繳金額'),
-              SB.h('span', { style: 'font-weight:700;color:var(--ink, #333);' }, `NT$ ${SB.fmt(minDue)}`)
-            ) : null
-          ),
-          totalDue === 0 ? SB.h('div', { style: 'text-align:center;padding:12px;' },
-            SB.h('p', { style: 'font-weight:700;color:#1F7A6F;' }, '🎉 本期無須繳款（消費金額為 $0）！'),
-            SB.h('button', {
-              class: 'sb-btn block',
-              onclick: () => settleMonth('zero', 0, 0, 0, 0)
-            }, '進入月結明細 ➡️')
-          ) : SB.h('div', { class: 'g-credit-actions' },
-            // OPTION 1: PAY FULL
-            SB.h('button', {
-              class: 'g-credit-opt-btn rec',
-              onclick: () => handlePayChoice('full', totalDue, minDue)
-            },
-              SB.h('span', { class: 'opt-title' }, `🟢 【繳清全額】NT$ ${SB.fmt(totalDue)}`),
-              SB.h('span', { class: 'opt-desc' },
-                difficulty === 1 ? '💡 柴寶推薦：完全免付循環利息，聯徵信用評分上升！' : '全額繳清享有免息期，不留任何卡債'
-              )
-            ),
-            // OPTION 2: PAY MINIMUM
-            SB.h('button', {
-              class: 'g-credit-opt-btn warn',
-              onclick: () => handlePayChoice('min', totalDue, minDue)
-            },
-              SB.h('span', { class: 'opt-title' }, `🟡 【繳最低應繳】NT$ ${SB.fmt(minDue)}`),
-              SB.h('span', { class: 'opt-desc' },
-                `只繳最低，剩餘款項計收 15% 循環信用年利率！`
-              )
-            ),
-            // OPTION 3: PAY PARTIAL (50%)
-            SB.h('button', {
-              class: 'g-credit-opt-btn',
-              onclick: () => handlePayChoice('partial', totalDue, minDue)
-            },
-              SB.h('span', { class: 'opt-title' }, `🟠 【繳部分金額】NT$ ${SB.fmt(Math.round(totalDue * 0.5))}`),
-              SB.h('span', { class: 'opt-desc' },
-                `繳納 50% 帳單，未清償部分下期仍依 15% 計算利息`
-              )
-            ),
-            // OPTION 4: MISS PAYMENT / LATE
-            SB.h('button', {
-              class: 'g-credit-opt-btn danger',
-              onclick: () => handlePayChoice('late', totalDue, minDue)
-            },
-              SB.h('span', { class: 'opt-title', style: 'color:var(--red);' }, `🔴 【忘記繳 / 遲繳】繳 NT$ 0`),
-              SB.h('span', { class: 'opt-desc' },
-                `違約金 + 15% 循環利息 + 聯徵中心留下信用污點！`
-              )
-            )
-          )
-        );
-        root.append(billPanel);
+        S.spawnT -= dt;
+        if (S.spawnT <= 0) {
+          spawn();
+          const p = 1 - S.time / DURATION;
+          S.spawnT = GAP * (1 - 0.3 * p) + Math.random() * 0.25;
+        }
+        for (const b of S.bills.slice()) {
+          b.t -= dt;
+          b.bar.style.transform = 'scaleX(' + Math.max(0, b.t / b.life) + ')';
+          if (!b.trap && b.t < b.life * 0.35) b.el.classList.add('late');
+          if (b.t <= 0) expire(b);
+        }
+        if (S.tipT > 0) { S.tipT -= dt; if (S.tipT <= 0) elTip.classList.remove('on'); }
+        if (Math.ceil(S.time) !== Math.ceil(S.time + dt)) hud();
+        else { elDebt.textContent = 'NT$ ' + SB.fmt(S.debt); }
+        raf = requestAnimationFrame(loop);
       }
 
-      function handlePayChoice(choice, totalDue, minDue) {
-        let payment = 0;
-        let interest = 0;
-        let lateFee = 0;
-        let scoreDelta = 0;
-
-        if (choice === 'full') {
-          if (state.bankBalance < totalDue) {
-            SB.toast('活存帳戶餘額不足以全額繳清！請選擇其他繳款方式', '⚠️');
-            return;
+      function startPlay() {
+        show(play); hud();
+        let n = 3;
+        elCd.textContent = n; beep(520);
+        const step = () => {
+          n--;
+          if (n > 0) { elCd.textContent = n; beep(520); later(step, 650); }
+          else {
+            elCd.textContent = '繳！'; beep(880, 0.2);
+            later(() => { elCd.textContent = ''; }, 450);
+            S.running = true; S.last = 0; raf = requestAnimationFrame(loop);
           }
-          payment = totalDue;
-          state.delinquentMonths = 0;
-          scoreDelta = 18;
-          ctx.say('🎉 全額繳清最聰明！享受免息期，聯徵信用分數穩健提升！', 'cheer');
-        } else if (choice === 'min') {
-          if (state.bankBalance < minDue) {
-            SB.toast('活存帳戶餘額連最低應繳都付不出來！', '⚠️');
-            return;
-          }
-          payment = minDue;
-          state.understoodMinPay = false; // triggered the minimum trap
-          state.avoidedRevolving = false;
-          // In Taiwan, revolving interest cap is 15% annual (~1.25% monthly) on remaining debt
-          const remainingDebt = totalDue - minDue;
-          interest = Math.round(remainingDebt * (0.15 / 12));
-          scoreDelta = -6;
-          ctx.say('🐕 只繳最低，剩下的卡債會啟動年利率 15% 的循環利息，利滾利負擔沉重！', 'think');
-        } else if (choice === 'partial') {
-          const partAmt = Math.round(totalDue * 0.5);
-          if (state.bankBalance < partAmt) {
-            SB.toast('活存帳戶餘額不足以支付該部分金額！', '⚠️');
-            return;
-          }
-          payment = partAmt;
-          state.avoidedRevolving = false;
-          const remainingDebt = totalDue - partAmt;
-          interest = Math.round(remainingDebt * (0.15 / 12));
-          scoreDelta = -2;
-          ctx.say('💡 有比最低多繳一點，但未清償的部分下個月還是會被計收 15% 循環利息喔！', 'think');
-        } else if (choice === 'late') {
-          payment = 0;
-          state.delinquentMonths++;
-          state.maintainedCredit = false;
-          // Late fee in Taiwan: 1st month 300, 2nd month 400, 3rd month 500
-          lateFee = state.delinquentMonths === 1 ? 300 : state.delinquentMonths === 2 ? 400 : 500;
-          // Full amount enters revolving interest
-          interest = Math.round(totalDue * (0.15 / 12));
-          scoreDelta = -65; // Severe penalty on JCIC score
-          ctx.say('😱 糟了！信用卡遲繳除了被罰違約金與利息，更會在聯徵中心留下不良紀錄，嚴重影響未來買房房貸！', 'oops');
-        }
-
-        settleMonth(choice, payment, totalDue, interest, lateFee, scoreDelta);
-      }
-
-      function settleMonth(choice, payment, totalDue, interest, lateFee, scoreDelta = 0) {
-        state.bankBalance -= payment;
-        const newCardDebt = Math.max(0, totalDue - payment) + interest + lateFee;
-        state.cardDebt = newCardDebt;
-        state.accruedInterest += interest;
-        state.accruedLateFees += lateFee;
-        state.creditScore = Math.max(200, Math.min(800, state.creditScore + scoreDelta));
-        state.monthPurchases = 0; // reset purchases for next month
-
-        updateHUD();
-
-        const prevPanel = root.querySelector('.g-credit-panel');
-        if (prevPanel) prevPanel.remove();
-
-        const summaryPanel = SB.h('div', { class: 'g-credit-panel' },
-          SB.h('h3', { class: 'g-credit-title' }, `📊 第 ${state.month} 期帳單結算明細`),
-          SB.h('div', { class: 'g-credit-summary-list' },
-            SB.h('div', { class: 'g-credit-summary-row' },
-              SB.h('span', null, '本期實際繳款'),
-              SB.h('span', { class: 'minus' }, `- NT$ ${SB.fmt(payment)}`)
-            ),
-            interest > 0 ? SB.h('div', { class: 'g-credit-summary-row' },
-              SB.h('span', null, '計收循環利息 (15% 年率)'),
-              SB.h('span', { class: 'minus' }, `+ NT$ ${SB.fmt(interest)}`)
-            ) : SB.h('div', { class: 'g-credit-summary-row' },
-              SB.h('span', null, '循環利息'),
-              SB.h('span', { class: 'plus' }, `NT$ 0 (免息)`)
-            ),
-            lateFee > 0 ? SB.h('div', { class: 'g-credit-summary-row' },
-              SB.h('span', null, '遲繳違約金'),
-              SB.h('span', { class: 'minus' }, `+ NT$ ${SB.fmt(lateFee)}`)
-            ) : null,
-            SB.h('div', { class: 'g-credit-summary-row' },
-              SB.h('span', null, '未繳清卡債餘額'),
-              SB.h('span', { style: `font-weight:700;color:${state.cardDebt > 0 ? 'var(--chb-red, #D9322B)' : '#1F7A6F'};` },
-                `NT$ ${SB.fmt(state.cardDebt)}`
-              )
-            ),
-            SB.h('div', { class: 'g-credit-summary-row' },
-              SB.h('span', null, '聯徵信用分數變動'),
-              SB.h('span', { class: scoreDelta >= 0 ? 'plus' : 'minus' },
-                scoreDelta >= 0 ? `+${scoreDelta} 分` : `${scoreDelta} 分`
-              )
-            )
-          ),
-          SB.h('button', {
-            class: 'sb-btn block',
-            style: 'margin-top:6px;',
-            onclick: () => {
-              if (state.month >= state.totalMonths) {
-                showFinalReport();
-              } else {
-                state.month++;
-                startMonth();
-              }
-            }
-          }, state.month >= state.totalMonths ? '查看最終理財成績單 🏆' : `進入第 ${state.month + 1} 個月 ➡️`)
-        );
-        root.append(summaryPanel);
-      }
-
-      // --- SCREEN 4: FINAL REPORT ---
-      function showFinalReport() {
-        root.innerHTML = '';
-        const hud = SB.h('div', { class: 'g-credit-hud' });
-        root.append(hud);
-        updateHUD();
-
-        let stars = 0;
-        let score = 0;
-
-        // Scoring evaluation
-        if (state.creditScore >= 720 && state.accruedInterest === 0 && state.accruedLateFees === 0) {
-          stars = 3;
-          score = 98;
-        } else if (state.creditScore >= 640 && state.accruedLateFees === 0) {
-          stars = 2;
-          score = 82;
-        } else if (state.creditScore >= 520) {
-          stars = 1;
-          score = 65;
-        } else {
-          stars = 0;
-          score = 40;
-        }
-
-        const concepts = {
-          'revolving-interest': state.accruedInterest <= 50,
-          'minimum-payment': state.understoodMinPay,
-          'credit-score': state.creditScore >= 650,
-          'installment': state.handledInstallment,
         };
-
-        const summaryText = stars >= 2 ?
-          '太棒了！你展現了優秀的信用管理能力：全額準時繳清、避免15%循環利息陷阱，累積了珍貴的聯徵優良紀錄！' :
-          '要特別注意：信用卡最低應繳與遲繳會引發最高15%循環利息與聯徵信用污點，建立按時全額繳款習慣才能守護財務健康！';
-
-        const reportPanel = SB.h('div', { class: 'g-credit-panel', style: 'text-align:center;' },
-          SB.h('h3', { class: 'sb-h', style: 'margin:0;font-size:20px;' }, '🏆 6個月信用卡生存結算'),
-          SB.h('p', { class: 'sb-muted', style: 'margin:0;font-size:13px;' },
-            `最終活存 NT$ ${SB.fmt(state.bankBalance)} ｜ 聯徵評分 ${Math.round(state.creditScore)} 分`
-          ),
-          SB.h('div', { class: 'g-credit-summary-list', style: 'text-align:left;margin-top:6px;' },
-            SB.h('div', { class: 'g-credit-summary-row' },
-              SB.h('span', null, '💸 總共支付循環利息'),
-              SB.h('span', { style: `font-weight:700;color:${state.accruedInterest > 0 ? 'var(--chb-red, #D9322B)' : '#1F7A6F'};` },
-                `NT$ ${SB.fmt(state.accruedInterest)}`
-              )
-            ),
-            SB.h('div', { class: 'g-credit-summary-row' },
-              SB.h('span', null, '⚠️ 總共支付違約金'),
-              SB.h('span', { style: `font-weight:700;color:${state.accruedLateFees > 0 ? 'var(--chb-red, #D9322B)' : '#1F7A6F'};` },
-                `NT$ ${SB.fmt(state.accruedLateFees)}`
-              )
-            ),
-            SB.h('div', { class: 'g-credit-summary-row' },
-              SB.h('span', null, '🏛️ 最終聯徵信用評級'),
-              SB.h('span', { style: 'font-weight:700;color:var(--ink, #333);' },
-                state.creditScore >= 700 ? '優良等級 (房貸信貸綠燈)' : state.creditScore >= 600 ? '尚可普通' : '偏低警示 (可能遭銀行拒貸)'
-              )
-            )
-          ),
-          SB.h('button', {
-            class: 'sb-btn block',
-            style: 'margin-top:10px;',
-            onclick: () => {
-              ctx.finish({
-                stars,
-                score,
-                summary: summaryText,
-                concepts
-              });
-            }
-          }, '完成挑戰並結算 🏁')
-        );
-        root.append(reportPanel);
+        later(step, 650);
       }
 
-      // Initial kickoff
-      showIntro();
+      function end() {
+        S.running = false;
+        cancelAnimationFrame(raf);
+        elTip.classList.remove('on');
+        S.bills.slice().forEach((b) => removeBill(b));
+        elCd.textContent = S.hearts <= 0 ? '卡債爆了！' : '收工！';
+        elCd.style.fontSize = '56px';
+        beep(S.hearts > 0 ? 990 : 200, 0.3, 'triangle');
+        const billsSeen = S.full + S.min + S.miss;
+        const ratio = billsSeen ? S.full / billsSeen : 0;
+        let stars = 0;
+        if (S.hearts > 0 && ratio >= 0.85 && S.min <= 1 && S.trapTap === 0) stars = 3;
+        else if (S.hearts > 0 && ratio >= 0.65) stars = 2;
+        else if (ratio >= 0.4) stars = 1;
+        const score = Math.max(0, Math.round(S.pts + (S.cs - 620) * 2 - S.interest / 10));
+        const lines = [];
+        if (S.min || S.miss) lines.push('只繳最低或遲繳，其餘會計最高 15% 循環利息。');
+        else lines.push('全額繳清，循環利息就是 0 元。');
+        lines.push(S.trapTap ? '分期先算總手續費再決定。' : '準時全額繳，信用分數一路往上。');
+        lines.push('卡費當月繳清，才不會滾成雪球。');
+        const concepts = {
+          'revolving-interest': S.debt < 10000,
+          'minimum-payment': S.min === 0,
+          'credit-score': S.miss <= 1 && S.cs >= 620,
+          installment: S.trapTap === 0,
+        };
+        later(() => ctx.finish({ stars, score, summary: lines.join(''), concepts }), 1100);
+      }
 
       return {
         destroy() {
-          activeTimers.forEach((t) => clearTimeout(t));
-          activeTimers = [];
-        }
+          alive = false; S.running = false;
+          cancelAnimationFrame(raf);
+          timers.forEach((t) => clearTimeout(t)); timers.clear();
+          try { actx && actx.close(); } catch (e) { /* ignore */ }
+        },
       };
-    }
+    },
   });
 })();
