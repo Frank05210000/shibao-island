@@ -1,5 +1,5 @@
 /* 彰銀 薪轉留存營運台 Controller（S6 銀行端後台）
- * 頁面：經營總覽／發薪日預警名單／代發企業／補給站成效／跑者洞察／模型與治理
+ * 頁面：經營總覽／發薪日預警名單／代發企業／模型與治理
  * 資料：assets/ml/*.json（皆為合成資料）；案件狀態與稽核紀錄只存在本機 localStorage。
  */
 (function () {
@@ -64,15 +64,6 @@
   };
   var INIT_TYPE = { steady: '穩健儲蓄型', goal: '目標導向型', challenger: '高動機挑戰型', explorer: '理財探索型' };
   var BARRIER_GAME = { impulse: 'savings', monthend: 'credit', shock: 'insure', persist: 'invest', nogoal: 'savings' };
-  var SURVEY_USE = [
-    ['工作', 'Job_Type', '對應薪轉來源、發薪日提醒時間'],
-    ['想存的目標', 'Goal_Type', '推薦馬拉松路線'],
-    ['現在怎麼存錢', 'Saving_Habit', '初始跑者分群'],
-    ['想先存幾成', 'Declared_Save_Ratio', '建議起跑配速；與實際比較算出「預期落差」'],
-    ['存錢最大的敵人', 'Saving_Barrier', '推薦補給站小遊戲'],
-    ['跑完的把握', 'Self_Efficacy', '初始分群、放棄風險預測（實驗中）'],
-    ['希望怎麼陪', 'Coach_Pref', '推播時機；不等於行銷同意']
-  ];
   function pick(r, arr) { var x = r(), acc = 0; for (var i = 0; i < arr.length; i++) { acc += arr[i][1]; if (x <= acc) return arr[i][0]; } return arr[arr.length - 1][0]; }
   /** 依跑者行為類型合成一份問卷作答（示範用；與前台 derive 規則一致） */
   function synthSurvey(p, r) {
@@ -134,7 +125,6 @@
     var ub = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate());
     return Math.round((ub - ua) / 86400000);
   }
-  function yi(v) { return (v / 1e8).toFixed(2); }
   function wan(v) { return int(v / 1e4); }
   function delta(cur, prev, mode) {
     // mode: 'pp' 百分點, 'pct' 成長率, 'n' 人數
@@ -291,7 +281,10 @@
       }
       var stations = hist.filter(function (h) { return h.amount > 0; }).length;
       var f = p.features;
-      var reasons = (p.top_reasons || []).map(function (t) {
+      // 過濾 quiz_avg 正向貢獻：模型中因共線性使測驗高分被列為提高風險，不合理
+      var reasons = (p.top_reasons || []).filter(function (t) {
+        return !(t.feature === 'quiz_avg' && t.contribution > 0);
+      }).map(function (t) {
         return { text: reasonText(t.feature, f, t.contribution), contribution: t.contribution };
       });
       var paceShare = pace / salary;
@@ -436,10 +429,8 @@
       '<div class="vs">vs <b>' + pct(r72.non_participants) + '</b><br>未參加</div></div>' +
       '<div class="kpi-d">全體 <b class="num">' + pct(r72.value) + '</b>・' + delta(r72.value, r72.prev, 'pp') + '</div></div>');
     h.push(kpi('薪轉戶數', int(k.payroll_accounts.value), '戶', delta(k.payroll_accounts.value, k.payroll_accounts.prev, 'n')));
-    h.push(kpi('本月薪轉入帳總額', yi(k.payroll_inflow_ntd.value), '億元', delta(k.payroll_inflow_ntd.value, k.payroll_inflow_ntd.prev, 'pct')));
     h.push(kpi('目標專戶新增存款', wan(k.goal_account_new_balance_ntd.value), '萬元', delta(k.goal_account_new_balance_ntd.value, k.goal_account_new_balance_ntd.prev, 'pct')));
     h.push(kpi('馬拉松參加率', pct(k.participation.value), int(k.participation.participants) + ' 人', delta(k.participation.value, k.participation.prev, 'pp')));
-    h.push(kpi('跑者檔案完成率', pct(S.survey.completion, 0), int(S.survey.participants * S.survey.completion) + ' 人', '首次參加時填寫・可略過'));
     h.push('</div>');
 
     var rc = window.BankCharts.retentionCurve(S.ops.retention_curve);
@@ -462,21 +453,19 @@
     h.push('</tbody></table></div></div>');
     h.push('</div>');
 
+    var r72Gap = ((r72.participants - r72.non_participants) * 100).toFixed(1);
     h.push('<div class="grid g-1-1">');
-    h.push('<div class="pnl"><div class="pnl-h"><h3>馬拉松轉換漏斗</h3><span class="hint">右欄：較上一階段</span></div><div class="pnl-b">');
-    var fn = S.ops.funnel, top = fn[0].n;
-    fn.forEach(function (s, i) {
-      h.push('<div class="funnel-row"><div>' + esc(s.stage) + (s.hint ? '<span class="s">' + esc(s.hint) + '</span>' : '') + '</div>' +
-        '<div class="fb"><i style="width:' + (s.n / top * 100).toFixed(1) + '%"></i></div>' +
-        '<div class="n">' + int(s.n) + '</div><div class="c">' + (i ? pct(s.n / fn[i - 1].n, 0) : '—') + '</div></div>');
-    });
-    h.push('</div></div>');
+    h.push('<div class="pnl"><div class="pnl-h"><h3>怎麼證明是活動的功勞</h3></div><div class="pnl-b">' +
+      '<p style="margin:0 0 10px">參加與未參加的 72 小時留存率差了 <b>' + r72Gap + ' 個百分點</b>，但不能全算活動的功勞：會主動參加存錢活動的人，本來就比較會存。</p>' +
+      '<p style="margin:0 0 12px">上線做法：每次發薪批次，從符合資格的薪轉戶中隨機保留 <b>10%</b> 不邀請、不推播當對照組，比較兩組 72 小時留存，差距才是活動帶來的增量。</p>' +
+      '<div>' + tag('對照組設計已納入上線計畫・目前數字為合成資料', 'amber') + '</div>' +
+      '</div></div>');
 
     h.push('<div class="pnl"><div class="pnl-h"><h3>今日待辦</h3><span class="hint">' + esc(role().label) + '</span></div><div class="pnl-b flush"><table class="tbl"><tbody>');
     h.push(todoRow('高風險・待處理', highTodo.length + ' 位', '其中 ' + highTodoWeek.length + ' 位本週發薪', '#watchlist?tier=high&status=todo', '前往處理'));
     h.push(todoRow('陪跑推播待主管覆核', reviewN + ' 筆', role().canApprove ? '覆核後才會發送' : '已送出，等待數位金融處覆核', '#watchlist?status=review', role().canApprove ? '前往覆核' : '查看'));
     var gapN = cases.filter(function (c) { return c.gap >= 10 && c.status === 'todo'; }).length;
-    h.push(todoRow('新跑者・自評與實際落差大', gapN + ' 位', '想存的比例比實際多 10 個百分點以上', '#insights', '跑者洞察'));
+    h.push(todoRow('新跑者・自評與實際落差大', gapN + ' 位', '想存的比例比實際多 10 個百分點以上', '#watchlist?status=todo', '前往處理'));
     h.push(todoRow('本週代發薪資批次', batches.length + ' 家', int(batches.reduce(function (s, b) { return s + b.co.payroll_accounts; }, 0)) + ' 位薪轉戶', '#companies', '查看企業'));
     h.push(todoRow('模型下次重新驗證', ymd(reval), '剩 ' + daysBetween(BATCH_DATE, reval) + ' 天・風險管理處', '#governance', '模型與治理'));
     h.push('</tbody></table></div></div>');
@@ -865,14 +854,14 @@
     h.push(pageHead('代發企業', '前 10 大代發薪資企業・占薪轉戶 ' + pct(S.ops.companies_share_of_payroll, 0)));
     h.push('<div class="strip" style="border-left-color:var(--info)"><b>用途：</b>給法金 RM 拜訪企業時談「員工福利儲蓄計畫」——可邀請人數多、留存提升明顯的企業優先拜訪。</div>');
     h.push('<div class="grid g-3-2" style="grid-template-columns:minmax(0,2.4fr) minmax(300px,1fr)"><div class="pnl"><div class="pnl-h"><h3>企業清單</h3><span class="hint">點選企業查看拜訪摘要</span></div><div class="tbl-wrap"><table class="tbl co"><thead><tr>' +
-      '<th>企業</th><th class="r">員工薪轉戶</th><th class="r">馬拉松參加率</th><th class="r">72 小時留存</th><th class="r">較導入前</th><th class="r">平均每站存入</th><th class="r">可邀請未參加</th></tr></thead><tbody>');
+      '<th>企業</th><th class="r">員工薪轉戶</th><th class="r">馬拉松參加率</th><th class="r">72 小時留存</th><th class="r">較導入前</th><th class="r">可邀請未參加</th></tr></thead><tbody>');
     cos.forEach(function (c) {
       var diff = (c.retention_72h - c.retention_72h_before) * 100;
       h.push('<tr class="clickable' + (S.coSel === c.id ? ' on' : '') + '" data-co="' + c.id + '"><td><b>' + esc(c.name) + '</b><div class="sm">' + esc(c.industry) + '・每月 ' + c.payday + ' 日發薪</div></td>' +
         '<td class="r">' + int(c.payroll_accounts) + '</td><td class="r">' + pct(c.participation, 0) + '</td><td class="r">' + pct(c.retention_72h, 0) +
-        '</td><td class="r up">▲ ' + diff.toFixed(0) + ' 百分點</td><td class="r">' + int(c.avg_per_station) + ' 元</td><td class="r"><b>' + int(c.invitable) + '</b></td></tr>');
+        '</td><td class="r up">▲ ' + diff.toFixed(0) + ' 百分點</td><td class="r"><b>' + int(c.invitable) + '</b></td></tr>');
     });
-    h.push('<tr><td><b>合計</b></td><td class="r"><b>' + int(tot.emp) + '</b></td><td class="r">' + pct(tot.part / tot.emp, 0) + '</td><td></td><td></td><td></td><td class="r"><b>' + int(tot.inv) + '</b></td></tr>');
+    h.push('<tr><td><b>合計</b></td><td class="r"><b>' + int(tot.emp) + '</b></td><td class="r">' + pct(tot.part / tot.emp, 0) + '</td><td></td><td></td><td class="r"><b>' + int(tot.inv) + '</b></td></tr>');
     h.push('</tbody></table></div></div>');
     h.push('<div class="pnl co-card" id="co-card">' + companyCard(S.ops.companies.filter(function (c) { return c.id === S.coSel; })[0]) + '</div></div>');
     $('#page-companies').innerHTML = h.join('');
@@ -887,24 +876,12 @@
     return '<div class="pnl-h"><h3>拜訪摘要</h3><button class="btn sm" data-co-act="brief">產出拜訪摘要</button></div><div class="pnl-b">' +
       '<h4>' + esc(c.name) + '</h4><div class="meta">' + esc(c.industry) + '・每月 ' + c.payday + ' 日發薪・承辦 ' + esc(RM_BRANCH[rmName]) + ' ' + esc(rmName) + '</div>' +
       '<dl class="dl"><dt>員工薪轉戶</dt><dd>' + int(c.payroll_accounts) + ' 人</dd><dt>已參加馬拉松</dt><dd>' + int(c.participants) + ' 人（' + pct(c.participation, 0) + '）</dd>' +
-      '<dt>每月薪轉入帳</dt><dd>約 ' + wan(inflow) + ' 萬元</dd><dt>平均每站存入</dt><dd>' + int(c.avg_per_station) + ' 元</dd></dl>' +
+      '<dt>每月薪轉入帳</dt><dd>約 ' + wan(inflow) + ' 萬元</dd></dl>' +
       '<div class="co-compare"><div class="sm" style="font-size:12px;color:var(--ops-muted)">員工 72 小時薪轉留存率</div>' +
       bar('導入前', c.retention_72h_before, '#A9B4C2') + bar('導入後', c.retention_72h, '#C82B24') + '</div>' +
       '<h4 style="font-size:13px;margin-bottom:6px">拜訪話題</h4><ul class="talk">' +
-      '<li>已參加的員工平均每站存 ' + int(c.avg_per_station) + ' 元，跑完 24 站約可存 ' + (c.avg_per_station * 24 / 10000).toFixed(1) + ' 萬元。</li>' +
       '<li>還有 ' + int(c.invitable) + ' 位員工未參加，可請人資在薪資單附上報名連結。</li>' +
-      '<li>可討論企業每站加碼（例如 100 元）作為員工福利。</li>' + coSurveyTalk(c) + '</ul></div>';
-  }
-  function coSurveyTalk(co) {
-    var list = S.cases.filter(function (c) { return c.co.id === co.id && c.survey; });
-    if (list.length < 3) return '';
-    var top = function (key) {
-      var m = {}; list.forEach(function (c) { m[c.survey[key]] = (m[c.survey[key]] || 0) + 1; });
-      var k = Object.keys(m).sort(function (a, b) { return m[b] - m[a]; })[0];
-      return { k: k, p: m[k] / list.length };
-    };
-    var g = top('goal'), b = top('barrier');
-    return '<li>員工最想存「' + esc(SV.goal[g.k]) + '」，最大的敵人是「' + esc(SV.barrier[b.k]) + '」，可據此設計福利儲蓄方案（名單樣本 ' + list.length + ' 人）。</li>';
+      '<li>可討論企業每站加碼（例如 100 元）作為員工福利。</li></ul></div>';
   }
   function bindCompanies() {
     $('#page-companies').addEventListener('click', function (e) {
@@ -916,115 +893,6 @@
         toast('已產出「' + c.name + '」拜訪摘要（示範）');
         renderGovernance();
       }
-    });
-  }
-
-  /* ================= 補給站成效 ================= */
-  function renderSupply() {
-    var rows = S.ops.supply_stations.slice().sort(function (a, b) {
-      return (b.next_station_played - b.next_station_not_played) - (a.next_station_played - a.next_station_not_played);
-    });
-    var players = rows.reduce(function (s, r) { return s + r.players; }, 0);
-    var h = [];
-    h.push(pageHead('補給站成效', '8 款小遊戲・2026 年 11 月・對象為馬拉松參加者'));
-    h.push('<div class="pnl" style="margin-bottom:16px"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>補給站</th><th>對應主題</th><th class="r">遊玩人數</th><th class="r">完成率</th>' +
-      '<th class="r">平均星數</th><th class="r">下一站留存：玩過</th><th class="r">沒玩過</th><th class="r">差異</th></tr></thead><tbody>');
-    rows.forEach(function (r) {
-      h.push('<tr><td><b>' + esc(r.name) + '</b></td><td>' + esc(r.island) + '</td><td class="r">' + int(r.players) + '</td><td class="r">' + pct(r.completion, 0) +
-        '</td><td class="r">' + r.avg_stars.toFixed(1) + ' / 3</td><td class="r">' + pct(r.next_station_played, 0) + '</td><td class="r">' + pct(r.next_station_not_played, 0) +
-        '</td><td class="r up">+' + ((r.next_station_played - r.next_station_not_played) * 100).toFixed(0) + ' 百分點</td></tr>');
-    });
-    h.push('<tr><td><b>合計</b></td><td></td><td class="r"><b>' + int(players) + '</b></td><td colspan="5" class="sm">人次；同一人可玩多款</td></tr>');
-    h.push('</tbody></table></div></div>');
-    h.push('<div class="grid g-2-1"><div class="pnl"><div class="pnl-h"><h3>玩過 vs 沒玩過：下一站仍有分帳的比例</h3>' +
-      '<div class="legend"><span><i class="dotk" style="background:#C82B24"></i>玩過</span><span><i class="dotk" style="background:#8A94A3"></i>沒玩過</span></div></div>' +
-      '<div class="pnl-b" id="db-wrap">' + window.BankCharts.dumbbell(rows) + '</div></div>');
-    var best = rows[0];
-    h.push('<div class="pnl"><div class="pnl-h"><h3>怎麼解讀</h3></div><div class="pnl-b"><ul class="talk">' +
-      '<li>差異最大：<b>' + esc(best.name) + '</b>（+' + ((best.next_station_played - best.next_station_not_played) * 100).toFixed(0) + ' 百分點），陪跑時優先推薦。</li>' +
-      '<li>名單的「補給站推薦」依客戶目標與已完成站點自動帶入。</li>' +
-      '<li>玩過的人本來就較積極，差異不等於因果；正式導入前需以 A/B 測試驗證。</li></ul></div></div></div>');
-    var byKey = {}; S.ops.supply_stations.forEach(function (r) { byKey[r.name] = r; });
-    h.push('<div class="pnl" style="margin-top:16px"><div class="pnl-h"><h3>依「存錢最大的敵人」推薦補給站</h3><span class="hint">來自首次參加問卷</span></div><div class="tbl-wrap"><table class="tbl"><thead><tr>' +
-      '<th>存錢的敵人</th><th class="r">占填答者</th><th>優先推薦</th><th class="r">玩過的下一站留存</th></tr></thead><tbody>');
-    S.survey.barriers.forEach(function (b) {
-      var gname = GAMES[b.game], st = byKey[gname];
-      h.push('<tr><td><b>' + esc(b.label) + '</b></td><td class="r">' + pct(b.share, 0) + '</td><td>' + esc(gname) + '</td><td class="r">' +
-        (st ? pct(st.next_station_played, 0) + ' <span class="sm">（+' + ((st.next_station_played - st.next_station_not_played) * 100).toFixed(0) + '）</span>' : '—') + '</td></tr>');
-    });
-    h.push('</tbody></table></div></div>');
-    $('#page-supply').innerHTML = h.join('');
-    window.BankCharts.bindTips($('#db-wrap'));
-  }
-
-  /* ================= 跑者洞察（首次參加問卷 × 行為） ================= */
-  function barList(items, color, sub) {
-    var max = Math.max.apply(null, items.map(function (x) { return x.share; }));
-    return items.map(function (x) {
-      return '<div class="funnel-row ins-row"><div>' + esc(x.label) + '</div><div class="fb"><i style="width:' + (x.share / max * 100).toFixed(1) + '%;background:' + color + '"></i></div>' +
-        '<div class="n">' + pct(x.share, 0) + '</div><div class="c">' + (sub ? sub(x) : '') + '</div></div>';
-    }).join('');
-  }
-  function renderInsights() {
-    var sv = S.survey, n = sv.participants * sv.completion;
-    var h = [];
-    h.push(pageHead('跑者洞察', '首次參加時的跑者檔案問卷・' + sv.period.replace('-', ' 年 ') + ' 月・填答 ' + int(n) + ' 人'));
-    h.push('<div class="strip" style="border-left-color:var(--info)"><b>為什麼要問：</b>新跑者還沒有行為資料（冷啟動），先用 7 題問卷了解「為什麼存、為什麼存不下」，再由實際行為接手。</div>');
-
-    h.push('<div class="kpis ins-kpis">');
-    h.push(kpi('跑者檔案完成率', pct(sv.completion, 0), int(n) + ' 人', '另有 ' + pct(sv.skipped_any, 0) + ' 略過部分題目'));
-    var topG = sv.goals.slice().sort(function (a, b) { return b.share - a.share; })[0];
-    var topB = sv.barriers[0];
-    h.push(kpi('最多人想存', topG.label, pct(topG.share, 0), '理財動機第一名'));
-    h.push(kpi('最大的存錢敵人', topB.label, pct(topB.share, 0), '補給站優先強化'));
-    var big = sv.gap_bands[sv.gap_bands.length - 1];
-    h.push(kpi('自評落差 ≥10 個百分點', pct(big.share, 0), '的跑者', '6 個月放棄 ' + pct(big.dropout, 0)));
-    h.push('</div>');
-
-    h.push('<div class="grid g-1-1">');
-    h.push('<div class="pnl"><div class="pnl-h"><h3>想存的目標</h3><span class="hint">右欄：72 小時留存</span></div><div class="pnl-b">' +
-      barList(sv.goals, '#C82B24', function (x) { return pct(x.r72, 0); }) +
-      '<p class="note">未填問卷者 72 小時留存 ' + pct(sv.no_survey.r72, 0) + '。「先養成習慣」的人最需要陪跑。</p></div></div>');
-    h.push('<div class="pnl"><div class="pnl-h"><h3>存錢最大的敵人</h3><span class="hint">右欄：推薦補給站</span></div><div class="pnl-b">' +
-      barList(sv.barriers, '#5C6B80', function (x) { return '<span class="sm">' + esc(GAMES[x.game]) + '</span>'; }) + '</div></div>');
-    h.push('</div>');
-
-    h.push('<div class="pnl" style="margin-bottom:16px"><div class="pnl-h"><h3>不同目標的資金留存</h3>' +
-      '<div class="legend"><span><i class="dotk" style="background:#C82B24"></i>72 小時</span><span><i class="dotk" style="background:#A9B4C2"></i>30 天</span></div></div>' +
-      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>目標</th><th class="r">占填答者</th><th style="width:46%">留存率</th><th class="r">72 小時</th><th class="r">30 天</th></tr></thead><tbody>');
-    sv.goals.concat([{ label: sv.no_survey.label, share: null, r72: sv.no_survey.r72, r30: sv.no_survey.r30 }]).forEach(function (g) {
-      h.push('<tr><td><b>' + esc(g.label) + '</b></td><td class="r">' + (g.share == null ? '—' : pct(g.share, 0)) + '</td><td>' +
-        '<div class="ins-dbar"><i style="width:' + (g.r72 * 100) + '%;background:#C82B24"></i></div><div class="ins-dbar"><i style="width:' + (g.r30 * 100) + '%;background:#A9B4C2"></i></div></td>' +
-        '<td class="r">' + pct(g.r72, 0) + '</td><td class="r">' + pct(g.r30, 0) + '</td></tr>');
-    });
-    h.push('</tbody></table></div></div>');
-
-    h.push('<div class="pnl" style="margin-bottom:16px"><div class="pnl-h"><h3>初始跑者類型 → 參加 3 個月後的實際類型</h3><span class="hint">問卷規則分群（尚未經機器學習驗證）</span></div>' +
-      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>初始類型（問卷）</th><th class="r">占填答者</th><th class="r">→ 穩定型</th><th class="r">→ 衝刺後停滯</th><th class="r">→ 落後追趕</th><th class="r">6 個月放棄</th><th>起跑策略</th></tr></thead><tbody>');
-    sv.init_types.forEach(function (t) {
-      var cell = function (v) { return '<td class="r"><span class="ins-heat" style="background:rgba(200,43,36,' + (v * 0.55).toFixed(2) + ')">' + pct(v, 0) + '</span></td>'; };
-      h.push('<tr><td class="nowrap"><b>' + esc(t.label) + '</b></td><td class="r">' + pct(t.share, 0) + '</td>' + cell(t.to.stable) + cell(t.to.sprint_stall) + cell(t.to.catch_up) +
-        '<td class="r">' + pct(t.dropout, 0) + '</td><td>' + esc(t.strategy) + '</td></tr>');
-    });
-    h.push('</tbody></table></div><div class="pnl-b"><p class="note" style="margin:0">問卷分群在「剛加入」時就能用；行為分群要累積幾站才準。兩者並存：前者決定起跑配速，後者接手陪跑。</p></div></div>');
-
-    var gl = S.cases.filter(function (c) { return c.survey; }).sort(function (a, b) { return b.gap - a.gap; }).slice(0, 6);
-    h.push('<div class="grid g-1-1"><div class="pnl"><div class="pnl-h"><h3>自評 vs 實際：預期落差</h3><span class="hint">落差 = 想存比例 − 實際比例</span></div><div class="pnl-b">' +
-      barList(sv.gap_bands, '#B7791F', function (x) { return '放棄 ' + pct(x.dropout, 0); }) +
-      '<p class="note">落差越大越容易放棄。建議先關心原因、調低配速，而不是要求追上原目標。</p></div></div>');
-    h.push('<div class="pnl"><div class="pnl-h"><h3>落差最大的名單客戶</h3><a class="hint" href="#watchlist">預警名單 →</a></div><div class="tbl-wrap"><table class="tbl compact"><thead><tr><th>客戶</th><th class="r">想存</th><th class="r">實際</th><th class="r">落差</th><th>跳站風險</th></tr></thead><tbody>');
-    gl.forEach(function (c) {
-      h.push('<tr class="clickable" data-uid="' + c.uid + '"><td><b>' + esc(c.name) + '</b><div class="sm">' + esc(INIT_TYPE[c.survey.type]) + '</div></td><td class="r">' + c.survey.pace + '%</td><td class="r">' +
-        Math.round(c.actualShare * 100) + '%</td><td class="r"><b>' + c.gap + '</b></td><td>' + riskTag(c.tier, c.score) + '</td></tr>');
-    });
-    h.push('</tbody></table></div></div></div>');
-
-    $('#page-insights').innerHTML = h.join('');
-  }
-  function bindInsights() {
-    $('#page-insights').addEventListener('click', function (e) {
-      var tr = e.target.closest('tr[data-uid]');
-      if (tr) openDrawer(tr.getAttribute('data-uid'));
     });
   }
 
@@ -1041,8 +909,8 @@
       '<dt>名稱</dt><dd>' + esc(mc.name) + '</dd>' +
       '<dt>用途</dt><dd>找出發薪日前可能跳站的參加者，安排陪跑（調低配速、提醒、補給站）</dd>' +
       '<dt>預測目標</dt><dd>未來 6 個月內放棄馬拉松的機率；名單依下一個發薪日排序作為跳站預警</dd>' +
-      '<dt>資料</dt><dd>合成資料 ' + int(mc.training_rows) + ' 人；上線版只用 App 行為（分帳、使用天數、補給站），不用性別、年齡。跑者檔案問卷特徵仍在實驗（見下方）</dd>' +
-      '<dt>使用模型</dt><dd>校準邏輯斯迴歸（可在前端逐項解釋原因）</dd>' +
+      '<dt>資料</dt><dd>合成資料 ' + int(mc.training_rows) + ' 人；上線版只用 App 行為（分帳、使用天數、補給站），不用性別、年齡。問卷答案不進模型</dd>' +
+      '<dt>使用模型</dt><dd>初期以規則排序上線，累積 3 個月真實陪跑資料後，換成校準邏輯斯迴歸（可逐項解釋原因）</dd>' +
       '<dt>版本／上線日</dt><dd>' + esc(mc.version) + '／' + esc(mc.launch_date.replace(/-/g, '/')) + '</dd>' +
       '<dt>負責單位</dt><dd>' + esc(mc.owner) + '</dd>' +
       '<dt>獨立驗證</dt><dd>' + esc(mc.validator) + '</dd>' +
@@ -1050,7 +918,7 @@
 
     h.push('<div class="pnl"><div class="pnl-h"><h3>成效</h3><span class="hint">測試集 ' + int(m.n_test) + ' 人</span></div><div class="pnl-b"><div class="gain-line">' +
       '<div style="flex:1 1 200px" class="big">優先陪跑風險最高的 <b>30%</b> 名單，<br>可涵蓋 <b>' + pct(g30.pct_captured, 0) + '</b> 之後會放棄的人。' +
-      '<p class="note">隨機挑 30% 只能涵蓋約 30%。</p></div>' +
+      '<p class="note">隨機挑 30% 只能涵蓋約 30%。以上為合成資料驗證，證明流程可行，不代表真實成效。</p></div>' +
       '<div style="flex:0 1 280px">' + window.BankCharts.gainCurve(m.gain, 0.3) + '<div class="legend" style="justify-content:center"><span>橫軸：陪跑名單比例・縱軸：涵蓋會放棄者</span></div></div></div></div>');
     h.push('</div></div>');
     h.push('<div class="pnl" style="margin-bottom:16px">' + techBlock() + '</div>');
@@ -1063,44 +931,22 @@
     });
     h.push('</tbody></table></div></div>');
 
-    var bm = (m.models || []).filter(function (x) { return x.id === 'lr_cal'; })[0] || {};
-    h.push('<div class="grid g-1-1"><div class="pnl"><div class="pnl-h"><h3>問卷有沒有幫上忙？（消融實驗）</h3>' + tag('實驗中', 'amber') + '</div><div class="tbl-wrap"><table class="tbl"><thead><tr>' +
-      '<th>模型版本</th><th>使用資料</th><th class="r">PR-AUC</th><th class="r">ROC-AUC</th><th class="r">涵蓋率@30%</th></tr></thead><tbody>' +
-      '<tr><td><b>A</b></td><td>只用問卷</td><td class="r muted">待實測</td><td class="r muted">待實測</td><td class="r muted">待實測</td></tr>' +
-      '<tr><td><b>B</b> ' + tag('上線', 'green') + '</td><td>只用行為</td><td class="r">' + (bm.pr_auc || 0).toFixed(3) + '</td><td class="r">' + (bm.roc_auc || 0).toFixed(3) + '</td><td class="r">' + pct(g30.pct_captured, 0) + '</td></tr>' +
-      '<tr><td><b>C</b></td><td>問卷＋行為</td><td class="r muted">待實測</td><td class="r muted">待實測</td><td class="r muted">待實測</td></tr>' +
-      '</tbody></table></div><div class="pnl-b"><p class="note" style="margin:0">三個版本用同一個預測時點、同一批測試對象比較；累積 3 個月問卷資料後實測。C 沒有明顯勝過 B，就不把問卷放進模型。</p></div></div>');
-    h.push('<div class="pnl"><div class="pnl-h"><h3>跑者檔案：每一題的用途</h3><span class="hint">沒有用途的題目就不問</span></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>題目</th><th>資料欄位</th><th>用途</th></tr></thead><tbody>');
-    SURVEY_USE.forEach(function (r) { h.push('<tr><td class="nowrap"><b>' + esc(r[0]) + '</b></td><td class="nowrap num">' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td></tr>'); });
-    h.push('</tbody></table></div><div class="pnl-b"><p class="note" style="margin:0">刻意不問：年齡、性別、精確薪資、婚姻、資產與負債。</p></div></div></div>');
-
     var checks = [
-      ['ok', '用途限制 D020', '風險分數只用於陪跑；名單頁與推播文案皆不得帶入產品或優惠', '已落實'],
-      ['ok', '客戶同意陪跑', '只對同意「陪跑服務」者主動聯繫；本期 ' + nonConsent + ' 位未同意者僅於 App 內提示', '已落實'],
-      ['ok', '個資去識別化與遮罩', '名單姓名、身分證字號遮罩顯示；匯出僅提供遮罩版', '已落實'],
-      ['ok', '不使用敏感特徵（公平性）', '模型不含性別、年齡、居住地；每月檢視各類跑者的陪跑觸及率', '已落實'],
-      ['ok', '問卷自願、不換點數', '300 Point 在參加時就發放；問卷每題可略過，未填者權益相同', '已落實'],
-      ['ok', '人工覆核後才發送', '推播與配速調整須由送件人以外的主管覆核', '已落實'],
-      ['warn', '模型監控：分數分布漂移', '本月 PSI ' + mc.drift_psi.toFixed(2) + '（門檻 ' + mc.drift_threshold.toFixed(2) + '），超過門檻即暫停名單並重新驗證', '監控中']
+      ['ok', '用途限制 D020', '風險分數只用於陪跑；名單頁與推播文案皆不得帶入產品或優惠', '已落實', '以人為本'],
+      ['ok', '客戶同意陪跑', '只對同意「陪跑服務」者主動聯繫；本期 ' + nonConsent + ' 位未同意者僅於 App 內提示', '已落實', '隱私保護'],
+      ['ok', '個資去識別化與遮罩', '名單姓名、身分證字號遮罩顯示；匯出僅提供遮罩版', '已落實', '隱私保護'],
+      ['ok', '不使用敏感特徵（公平性）', '模型不含性別、年齡、居住地；每月檢視各類跑者的陪跑觸及率', '已落實', '公平與包容'],
+      ['ok', '問卷自願、不做行銷', '300 Point 參加即發放；問卷每題可略過；不問年齡、性別、薪資、婚姻、資產負債；答案只用於陪跑，不用於行銷或授信', '已落實', '隱私保護'],
+      ['ok', '人工覆核後才發送', '推播與配速調整須由送件人以外的主管覆核', '已落實', '治理與問責'],
+      ['warn', '模型監控：分數分布漂移', '本月 PSI ' + mc.drift_psi.toFixed(2) + '（門檻 ' + mc.drift_threshold.toFixed(2) + '），超過門檻即暫停名單並重新驗證', '監控中', '系統穩健與安全'],
+      ['ok', '每位客戶列出前 3 名原因', '名單與明細以白話列出風險原因，邏輯斯迴歸權重可逐項檢視', '已落實', '透明可解釋']
     ];
-    h.push('<div class="grid g-1-1"><div class="pnl"><div class="pnl-h"><h3>治理檢核</h3></div><ul class="checklist">');
+    h.push('<div class="pnl" style="margin-bottom:16px"><div class="pnl-h"><h3>治理檢核（對照金管會 AI 指引六大原則）</h3></div><ul class="checklist">');
     checks.forEach(function (c) {
-      h.push('<li><span class="ck' + (c[0] === 'warn' ? ' warn' : '') + '" aria-hidden="true">' + (c[0] === 'warn' ? '!' : '✓') + '</span><div><div class="t">' + esc(c[1]) + '</div><div class="d">' + esc(c[2]) +
+      h.push('<li><span class="ck' + (c[0] === 'warn' ? ' warn' : '') + '" aria-hidden="true">' + (c[0] === 'warn' ? '!' : '✓') + '</span><div><div class="t">' + esc(c[1]) + ' ' + tag(c[4], 'blue') + '</div><div class="d">' + esc(c[2]) +
         '</div></div>' + tag(c[3], c[0] === 'warn' ? 'amber' : 'green') + '</li>');
     });
     h.push('</ul></div>');
-
-    var fsc = [
-      ['治理與問責', '數位金融處負責模型，風險管理處獨立驗證；所有操作留稽核紀錄'],
-      ['以人為本', '分數只決定「誰先被陪跑」，是否聯繫由行員判斷；客戶可隨時婉拒'],
-      ['隱私保護', '只用客戶同意範圍內的 App 行為資料；名單遮罩、不外流'],
-      ['系統穩健與安全', '版本控管、上線前回測、漂移監控與一鍵停用名單'],
-      ['透明可解釋', '每位客戶列出前 3 名原因；邏輯斯迴歸權重可逐項檢視'],
-      ['公平與包容', '不使用敏感特徵；各類跑者的觸及率與婉拒率每月檢視']
-    ];
-    h.push('<div class="pnl"><div class="pnl-h"><h3>金管會「金融業運用人工智慧(AI)指引」對照</h3></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>原則</th><th>本系統做法</th></tr></thead><tbody>');
-    fsc.forEach(function (r) { h.push('<tr><td class="nowrap"><b>' + esc(r[0]) + '</b></td><td>' + esc(r[1]) + '</td></tr>'); });
-    h.push('</tbody></table></div></div></div>');
 
     var logs = auditAll();
     h.push('<div class="pnl"><div class="pnl-h"><h3>稽核紀錄</h3><div style="display:flex;gap:8px;align-items:center"><span class="hint">共 ' + logs.length + ' 筆</span>' +
@@ -1154,7 +1000,7 @@
   function route() {
     var raw = (location.hash || '#overview').slice(1);
     var parts = raw.split('?');
-    var page = ['overview', 'watchlist', 'companies', 'supply', 'insights', 'governance'].indexOf(parts[0]) >= 0 ? parts[0] : 'overview';
+    var page = ['overview', 'watchlist', 'companies', 'governance'].indexOf(parts[0]) >= 0 ? parts[0] : 'overview';
     if (page === 'watchlist' && parts[1]) {
       S.wl.pay = 'all'; S.wl.tier = 'all'; S.wl.co = 'all'; S.wl.status = 'all'; S.wl.page = 1;
       parts[1].split('&').forEach(function (kv) {
@@ -1202,13 +1048,10 @@
         renderOverview();
         renderWatchlist();
         renderCompanies();
-        renderSupply();
-        renderInsights();
         renderGovernance();
         bindWatchlist();
         bindDrawer();
         bindCompanies();
-        bindInsights();
         bindGovernance();
         bindRole();
         window.addEventListener('hashchange', route);
