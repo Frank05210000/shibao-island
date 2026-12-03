@@ -432,15 +432,17 @@
     });
   }
 
-  // 將手機畫面 #stage 繪製成圓角透明 PNG Blob
-  async function renderStageBlob(stage) {
+  // 將手機含外框繪製成圓角透明 PNG Blob
+  async function renderPhoneBlob(phone) {
     let mapImg = null;
     let mapCanvas = null;
     let prevVisibility = '';
 
     try {
+      await document.fonts.ready;
+
       // 若 3D 地圖可見，先擷取 WebGL 快照並以 <img> 暫代畫布
-      const mapWrap = document.getElementById('map-wrap');
+      const mapWrap = phone.querySelector('#map-wrap');
       if (mapWrap && getComputedStyle(mapWrap).display !== 'none') {
         const canvas = mapWrap.querySelector('canvas');
         if (canvas && SB.map && typeof SB.map.snapshot === 'function') {
@@ -466,17 +468,24 @@
       }
 
       const scale = 2;
-      const srcCanvas = await window.modernScreenshot.domToCanvas(stage, {
+      const srcCanvas = await window.modernScreenshot.domToCanvas(phone, {
         scale,
         backgroundColor: null,
-        // #stage 在手機框內有 inset:12px，複製節點要歸零，否則整張會偏移
-        style: { inset: '0', top: '0', left: '0', right: 'auto', bottom: 'auto', margin: '0' },
-        filter: (node) => node.id !== 'sb-toasts'
+        filter: (node) => node.id !== 'sb-toasts',
+        onCloneNode(clone) {
+          // SVG 內的副本脫離原文件，補回語系以維持中文斷行。
+          clone.lang = phone.closest('[lang]')?.lang || '';
+          // 截圖元件會固定徽章的實測寬高。SVG 重新排版時些微的字寬差
+          // 就會把最後一字推到第二行，讓它落在徽章的背景之外。
+          clone.querySelectorAll('.bk-banner-badge, .ev-card-tag').forEach((badge) => {
+            badge.style.whiteSpace = 'nowrap';
+          });
+        }
       });
 
-      // 依 #stage 圓角裁切透明四角
-      const rect = stage.getBoundingClientRect();
-      const br = parseFloat(getComputedStyle(stage).borderTopLeftRadius) || 0;
+      // 依手機外框圓角裁切透明四角
+      const rect = phone.getBoundingClientRect();
+      const br = parseFloat(getComputedStyle(phone).borderTopLeftRadius) || 0;
       const radius = rect.width > 0 ? br * (srcCanvas.width / rect.width) : br * scale;
 
       let outCanvas = srcCanvas;
@@ -507,7 +516,7 @@
     }
   }
 
-  function downloadStageBlob(blob) {
+  function downloadPhoneBlob(blob) {
     const now = new Date();
     const pad = (n) => String(n).padStart(2, '0');
     const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
@@ -521,14 +530,14 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  // 截取右側手機原型 #stage 畫面並寫入剪貼簿（失敗則改下載 PNG）
+  // 截取右側手機原型並寫入剪貼簿（失敗則改下載 PNG）
   async function capturePhone() {
     if (!window.modernScreenshot || typeof window.modernScreenshot.domToCanvas !== 'function') {
       SB.toast('截圖元件沒有載入', '⚠️');
       return;
     }
-    const stage = document.getElementById('stage');
-    if (!stage) return;
+    const phone = document.getElementById('phone');
+    if (!phone) return;
 
     const btn = document.getElementById('btn-demo-shot');
     const origText = btn ? btn.textContent : '📸 截取手機畫面';
@@ -540,7 +549,7 @@
     try {
       // 同步建立 Promise 並立即呼叫 clipboard.write，保留使用者手勢
       let renderErr = null;
-      const blobPromise = renderStageBlob(stage).catch((err) => {
+      const blobPromise = renderPhoneBlob(phone).catch((err) => {
         renderErr = err || new Error('render failed');
         throw renderErr;
       });
@@ -578,7 +587,7 @@
       if (copied) {
         SB.toast('已複製手機截圖到剪貼簿', '📸');
       } else {
-        downloadStageBlob(blob);
+        downloadPhoneBlob(blob);
         SB.toast('剪貼簿無法使用，已改為下載 PNG', '📸');
       }
     } finally {

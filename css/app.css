@@ -41,13 +41,13 @@ img{display:block;max-width:100%}
   body{background:#EDEDED}
   #desk{padding:24px}
   #pitch{display:block;max-width:400px}
-  /* iPhone 8 比例：螢幕 375×667（16:9），外框 12px；視窗太矮時等比縮小 */
-  #phone{--ph-h:min(691px,calc(100vh - 48px));height:var(--ph-h);width:calc((var(--ph-h) - 24px) * 375 / 667 + 24px);flex:none;border-radius:44px;padding:12px;
+  /* 恢復原本 iPhone 17 Pro 風格：外框 390×844；短視窗維持螢幕 366:820 */
+  #phone{--ph-h:min(844px,calc(100vh - 48px));height:var(--ph-h);width:calc((var(--ph-h) - 24px) * 366 / 820 + 24px);flex:none;border-radius:52px;padding:12px;
     background:#1E1E1E;box-shadow:0 0 0 2px #444,0 30px 60px -20px rgba(0,0,0,.25),inset 0 0 0 2px #000}
-  #stage{inset:12px;border-radius:32px}
-  :root{--status-h:20px}
+  #stage{inset:12px;border-radius:40px}
+  :root{--status-h:44px}
   #statusbar{display:flex;position:absolute;z-index:50;top:0;left:0;right:0;height:var(--status-h);align-items:center;justify-content:space-between;
-    padding:0 24px;font:700 12px var(--num);color:var(--ink);pointer-events:none}
+    padding:0 28px;font:700 15px var(--num);color:var(--ink);pointer-events:none}
   #statusbar .sb-sys{display:flex;gap:6px;align-items:center}
   #statusbar .sig{width:18px;height:11px;background:linear-gradient(90deg,var(--ink) 0 3px,transparent 3px 5px,var(--ink) 5px 8px,transparent 8px 10px,var(--ink) 10px 13px,transparent 13px 15px,var(--ink) 15px 18px);clip-path:polygon(0 100%,100% 0,100% 100%)}
   #statusbar .bat{width:24px;height:11px;border:2px solid var(--ink);border-radius:4px;background:linear-gradient(90deg,var(--ink) 70%,transparent 70%);background-clip:content-box;padding:1px}

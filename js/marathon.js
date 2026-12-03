@@ -1029,12 +1029,6 @@
   font-weight: 900;
   color: #1E1B4B;
 }
-.mrp-custom-desc {
-  margin: 0 0 12px;
-  font-size: 12.5px;
-  line-height: 1.55;
-  color: #475569;
-}
 .mrp-custom-btn {
   width: 100%;
   height: 44px;
@@ -1066,13 +1060,6 @@
   line-height: 1.3;
   margin: 0;
 }
-.mrp-card-desc {
-  font-size: 13px;
-  color: #475569;
-  line-height: 1.55;
-  margin: 0 0 11px;
-}
-
 .mrp-metrics {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -3027,16 +3014,14 @@
     {
       id: 'student-first-pot',
       theme: 'student',
-      badge: '方向 01｜學生族',
+      badge: '01｜學生族',
       term: '2 年路線',
       title: '畢業前存到第一桶金',
-      desc: '適合大學生與打工族，從 30 天記帳抓出隱形開銷開始，一步步把生活費與打工收入變成畢業後的第一桶啟動金。',
       targetLabel: '參考目標',
       targetValue: 'NT$300,000',
       paceLabel: '起步節奏',
       paceValue: '月存 $3,000 起',
       chips: ['① 30 天記帳抓漏', '② 先存再花分帳', '③ 小額定期定額認識'],
-      cta: '參考這個計畫',
       avatarSvg: `
         <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
           <circle cx="32" cy="36" r="14" fill="#FDE1C8"/>
@@ -3054,16 +3039,14 @@
     {
       id: 'travel-japan',
       theme: 'travel',
-      badge: '方向 02｜出國旅行',
+      badge: '02｜出國旅行',
       term: '半年路線',
       title: '把想去日本，變成真的出發',
-      desc: '適合想在半年內存出旅遊基金的小資族，從旅費拆解與專戶提撥開始，連同分批換匯與行前清單一起排進生活。',
       targetLabel: '參考目標',
       targetValue: 'NT$60,000',
       paceLabel: '起步節奏',
       paceValue: '月存 $8,000 × 6 個月',
       chips: ['① 旅費明細拆解', '② 分批換匯提醒', '③ 行前檢核清單'],
-      cta: '參考這個計畫',
       avatarSvg: `
         <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
           <circle cx="30" cy="30" r="12.5" fill="#FDE1C8"/>
@@ -3087,16 +3070,14 @@
     {
       id: 'office-car-downpayment',
       theme: 'office',
-      badge: '方向 03｜上班族',
+      badge: '03｜上班族',
       term: '2 年路線',
       title: '存到買車的第一筆頭期款',
-      desc: '適合想擁有第一台車的上班族，透過薪轉自動分帳專款專用，穩穩存下購車頭期款，同時預先試算保險、稅金與養車預算。',
       targetLabel: '參考目標',
       targetValue: 'NT$250,000',
       paceLabel: '起步節奏',
       paceValue: '月存 $8,500＋年終提撥',
       chips: ['① 購車頭期專戶', '② 年終獎金加速存', '③ 養車與車貸試算'],
-      cta: '參考這個計畫',
       avatarSvg: `
         <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
           <circle cx="30" cy="27" r="12.5" fill="#FDE1C8"/>
@@ -3118,16 +3099,14 @@
     {
       id: 'engineer-home-downpayment',
       theme: 'engineer',
-      badge: '方向 04｜現場工程師',
+      badge: '04｜現場工程師',
       term: '5 年長跑',
       title: '規劃買房頭期款・建立持續理財',
-      desc: '適合戴著工程帽打拚的現場工程師與技術夥伴，把每月薪資與工程獎金有紀律地分層累積，存下買房第一筆頭期款並建立長期持續的理財計畫。',
       targetLabel: '參考目標',
       targetValue: 'NT$1,500,000',
       paceLabel: '起步節奏',
       paceValue: '月存 $20,000＋年度獎金',
       chips: ['① 購屋頭期專戶', '② 工程獎金分層存', '③ 隱藏成本與房貸試算'],
-      cta: '參考這個計畫',
       avatarSvg: `
         <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
           <circle cx="30" cy="33" r="12.5" fill="#FDE1C8"/>
@@ -4141,7 +4120,6 @@
             <h3 class="mrp-card-title">${p.title}</h3>
           </div>
         </div>
-        <p class="mrp-card-desc">${p.desc}</p>
         <div class="mrp-metrics">
           <div class="mrp-metric">
             <div class="mrp-metric-k">${p.targetLabel}</div>
@@ -4156,7 +4134,7 @@
           ${p.chips.map((c) => `<span class="mrp-chip">${c}</span>`).join('')}
         </div>
         <button class="mrp-cta-btn" type="button" data-select-plan="${p.id}">
-          <span>${p.cta}</span>
+          <span>參考計劃</span>
           <span aria-hidden="true">→</span>
         </button>
       </article>
@@ -4269,9 +4247,8 @@
         <!-- Tab 2: Reference Other People's Plans (4 Cards) -->
         <div class="mrp-panel" id="mrp-panel-templates" role="tabpanel" hidden>
           <div class="mrp-intro">
-            <span class="mr-sec-kicker">STEP 01｜參考他人計畫</span>
+            <span class="mr-sec-kicker">STEP 01｜理財示範案例</span>
             <h2 class="mrp-title">先挑一個最貼近你的理財案例</h2>
-            <p class="mrp-sub">看看不同職業與人生階段怎麼起步，點選即可套用範本再依你的收支調整；沒有符合的也能直接問 AI 柴寶。</p>
           </div>
 
           <div class="mrp-cards">
@@ -4288,9 +4265,9 @@
                   <h3 class="mrp-ai-title">都沒有看到適合你的案例嗎？</h3>
                 </div>
               </div>
-              <p class="mrp-ai-desc">無論你是自由接案、剛結婚、準備出國進修，或是有其他專屬夢想，都可以問 AI 柴寶，立刻為你提供參考案例與起步路線！</p>
+              <p class="mrp-ai-desc">告訴柴寶你的目標，取得理財案例與起步建議。</p>
               <button class="mrp-ai-btn" id="mrp-ai-toggle" type="button">
-                <span>問 AI 柴寶提供案例</span>
+                <span>問ＡＩ柴寶</span>
                 <span aria-hidden="true">✨</span>
               </button>
 
@@ -4322,15 +4299,12 @@
                   <h3 class="mrp-custom-title">新增自己的計畫</h3>
                 </div>
               </div>
-              <p class="mrp-custom-desc">想存留學基金、結婚基金、換新設備或任何專屬目標？直接輸入你的計畫名稱，自由勾選 9 種理財積木建立自己的工作流。</p>
               <button class="mrp-custom-btn" id="mrp-create-custom-plan" type="button">
                 <span>＋</span><span>新增自己的計畫</span><span aria-hidden="true">→</span>
               </button>
             </article>
           </div>
         </div>
-
-        <p class="mr-disclaimer">以上案例與目標金額皆為理財規劃教學示範，實際方案將依你的收支狀況調整，不保證投資獲利；正式申辦仍須依銀行 KYC 與商品適合度評估辦理。</p>
       </div>
     `;
   }
@@ -4779,7 +4753,7 @@
       });
       if (panelMine) panelMine.hidden = !isMine;
       if (panelTemplates) panelTemplates.hidden = isMine;
-      if (topBadge) topBadge.textContent = isMine ? '進行中' : `${PLAN_TEMPLATES.length} 種起點`;
+      if (topBadge) topBadge.hidden = !isMine;
       if (scroller) scroller.scrollTop = 0;
     }
 
@@ -4835,7 +4809,7 @@
       aiToggle.addEventListener('click', () => {
         const willOpen = aiBox.hidden;
         aiBox.hidden = !willOpen;
-        aiToggle.querySelector('span').textContent = willOpen ? '收合 AI 案例詢問' : '問 AI 柴寶提供案例';
+        aiToggle.querySelector('span').textContent = willOpen ? '收合 AI 案例詢問' : '問ＡＩ柴寶';
         if (willOpen && aiInput) {
           setTimeout(() => {
             aiBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
