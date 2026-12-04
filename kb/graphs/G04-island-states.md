@@ -2,7 +2,7 @@
 id: G04
 title: 島的狀態
 status: 定案
-depicts: [D014, D005, C05, C07]
+depicts: [C05, C07]
 updated: 2026-11-24
 ---
 
@@ -32,4 +32,4 @@ stateDiagram-v2
 
 規則：建築不會被拆，只會燈暗；環境會荒廢，但一定可以修復。
 
-相關：[D014](../decisions.md#d014)、[D005](../decisions.md#d005)、[C05](../concepts/C05-decay.md)、[C07](../concepts/C07-island-unlock.md)
+相關：[C05](../concepts/C05-decay.md)、[C07](../concepts/C07-island-unlock.md)

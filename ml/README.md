@@ -4,7 +4,7 @@
 產出之輕量 JSON 置於 `assets/ml/`，並與前端 UMD 推論模組（`js/ai/features.js`、`js/ai/score.js`、`js/ai/rules.js`）透過自動化一致性測試確保數值誤差 ≤ `1e-6`。
 
 > [!IMPORTANT]
-> **用途治理（D020）**：流失風險分數**僅限用於陪跑（`coaching`）**——例如每週記帳提醒、建議彈性調降月目標、推薦該情境下一個學習模組、柴寶陪跑訊息。**嚴禁用於行銷、金融商品推薦或授信評估**，所有用途均須通過 `dropout_usage_allowed(purpose)`／`AIRules.dropoutUsageAllowed(purpose)` 閘門檢查。
+> **用途治理**：流失風險分數**僅限用於陪跑（`coaching`）**——例如每週記帳提醒、建議彈性調降月目標、推薦該情境下一個學習模組、柴寶陪跑訊息。**嚴禁用於行銷、金融商品推薦或授信評估**，所有用途均須通過 `dropout_usage_allowed(purpose)`／`AIRules.dropoutUsageAllowed(purpose)` 閘門檢查。
 
 ---
 
@@ -39,14 +39,14 @@ bash ml/run_all.sh
 | `ml/export_content.mjs` | Node.js | 自 `js/data.js` 與 `js/learn.js` 匯出 8 島、測驗與課程規格至 `ml/data/content.json`。 |
 | `ml/generate.py` | Python | 合成 20,000 位跑者（`--n 20000 --months 12 --seed 42 --out ml/data/`），涵蓋 4 情境（`wealth`/`travel`/`house`/`car`）、3 型態（`stable`/`sprint_stall`/`catch_up`）、8 大支出分類與主線學習進度，輸出 `runners.parquet`、`monthly.parquet`、`truth.json`。 |
 | `ml/features.py` | Python | 第 60 天快照特徵與 `dropout_6m` 標籤建構（依 `uid` 70/15/15 切分）；並提供與 `js/ai/features.js` 1:1 對齊的 `dropout_features(...)` 純函式。 |
-| `ml/rules.py` | Python | 保留既有 M06／D003／同意規則，新增 D020 陪跑用途閘門 `dropout_usage_allowed(purpose)` 與流失規則基準 `rule_dropout_score(features)`。 |
+| `ml/rules.py` | Python | 保留既有 M06／貸款限制／同意規則，新增陪跑用途閘門 `dropout_usage_allowed(purpose)` 與流失規則基準 `rule_dropout_score(features)`。 |
 | `ml/cluster.py` | Python | 依逐月記帳天數與儲蓄達成率時間形狀做 KMeans（k ∈ [2, 6] 依 silhouette 自動選取），不讀 `archetype` 自動命名為穩定型／衝刺後停滯／落後追趕，並以淺決策樹萃取中文規則及計算 ARI。 |
 | `ml/train.py` | Python | 單一流失模型比較：規則基準 vs 校準邏輯斯迴歸（Platt 校準於 valid，供瀏覽器計算）vs XGBoost（離線對照）；計算 PR-AUC（含依 `uid` 95% Bootstrap CI）、ROC-AUC、Brier、10-bin 校準與增益曲線。 |
-| `ml/explain.py` | Python | 特徵中文標籤、個人化貢獻排序（Top Reasons）與 D020 陪跑專用行動模板（內建金融商品關鍵字防護）。 |
+| `ml/explain.py` | Python | 特徵中文標籤、個人化貢獻排序（Top Reasons）與陪跑專用行動模板（內建金融商品關鍵字防護）。 |
 | `ml/export.py` | Python | 匯出 6 份帶 `model_version` 與 `synthetic: true` 的 JSON 至 `assets/ml/`：`model_lr.json`、`metrics.json`、`clusters.json`、`analytics.json`、`sample_profiles.json`、`feature_spec.json`。 |
 | `ml/generate_report.py` | Python | 產出模型比較、校準／增益與分群軌跡圖檔，並撰寫 `ml/reports/report.md`。 |
 | `ml/run_all.sh` | Bash | 端到端執行與 pytest 驗收腳本。 |
-| `ml/tests/` | Python | `test_js_parity.py`（Python vs Node.js 特徵／分數／規則一致性 ≤ 1e-6）與 `test_pipeline.py`（防外洩、schema、PR-AUC 區間、D020 無金融商品字詞、隱私無個資）。 |
+| `ml/tests/` | Python | `test_js_parity.py`（Python vs Node.js 特徵／分數／規則一致性 ≤ 1e-6）與 `test_pipeline.py`（防外洩、schema、PR-AUC 區間、陪跑無金融商品字詞、隱私無個資）。 |
 
 ---
 

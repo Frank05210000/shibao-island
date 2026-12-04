@@ -2,7 +2,7 @@
 id: G03
 title: 新用戶旅程
 status: 定案
-depicts: [D012, D013, C06, L02]
+depicts: [C06, L02]
 updated: 2026-11-24
 ---
 
@@ -29,4 +29,4 @@ flowchart TD
   L1 --> MAP["地圖：其他島是灰色<br/>可以學習、可以預覽"]
 ```
 
-相關：[D012](../decisions.md#d012)、[D013](../decisions.md#d013)、[C06](../concepts/C06-onboarding.md)、[L02](../compliance/L02-privacy-consent.md)
+相關：[C06](../concepts/C06-onboarding.md)、[L02](../compliance/L02-privacy-consent.md)

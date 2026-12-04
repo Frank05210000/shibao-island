@@ -2,7 +2,7 @@
 id: G11
 title: AI 示範開發路線
 status: 提案
-depicts: [M07, M08, D015]
+depicts: [M07, M08]
 updated: 2026-11-30
 ---
 
@@ -28,7 +28,7 @@ flowchart LR
   subgraph S4["4 交付"]
     D1["簡報：架構圖<br/>＋混合式決策"]
     D2["簡報：未來驗證計畫<br/>假設 H1–H7＋A/B 測試"]
-    D3["團隊決定 D017"]
+    D3["團隊決定是否採用提案"]
   end
   F1["進階模型<br/>序列、bandit、uplift"]
   F2["真實資料<br/>A/B 測試驗證"]

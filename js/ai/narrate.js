@@ -1,5 +1,5 @@
 /**
- * js/ai/narrate.js: D020 coaching-only Shibao encouragement message helper.
+ * js/ai/narrate.js: Coaching-only Shibao encouragement message helper.
  * Produces warm, plain-Chinese marathon coaching lines based solely on
  * dropout risk tier and non-PII pace signals. Zero financial product wording.
  * UMD module: works in Node.js (via require) and browser (via window.AINarrate).
@@ -22,7 +22,7 @@
   };
 
   /**
-   * Generate a concise D020-compliant coaching note from Shibao.
+   * Generate a concise coaching-only note from Shibao.
    * @param {string} tier     'low' | 'mid' | 'high'
    * @param {string} scenario 'wealth' | 'travel' | 'house' | 'car'
    * @param {Object} features Extracted marathon features

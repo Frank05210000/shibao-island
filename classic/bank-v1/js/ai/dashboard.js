@@ -1040,7 +1040,7 @@
             '<ul class="mi-reason-list">' + reasonsHtml + '</ul>' +
           '</div>' +
           '<div class="mi-subbox">' +
-            '<h4>建議陪跑動作（D020 陪跑專用）</h4>' +
+            '<h4>建議陪跑動作（陪跑專用）</h4>' +
             '<ul class="mi-action-list">' + actionsHtml + '</ul>' +
           '</div>' +
         '</div>' +
@@ -1078,10 +1078,10 @@
       return;
     }
 
-    // D020 Governance Gate Check before rendering coaching list
+    // Governance gate check before rendering coaching list
     var gate = window.AIRules ? window.AIRules.dropoutUsageAllowed('coaching') : { allowed: false, rule: 'MISSING', reason: '缺少規則引擎' };
     if (!gate || !gate.allowed) {
-      el.innerHTML = '<div class="mi-card"><div class="mi-empty">D020 規則閘門未放行：' + esc(gate && gate.reason) + '</div></div>';
+      el.innerHTML = '<div class="mi-card"><div class="mi-empty">用途規則閘門未放行：' + esc(gate && gate.reason) + '</div></div>';
       return;
     }
 
@@ -1153,7 +1153,7 @@
             '<div class="mi-feat-grid">' + featChips + '</div>' +
           '</div>' +
           '<div>' +
-            '<b style="display:block;font-size:12.5px;margin-bottom:8px">個人化陪跑動作（D020）</b>' +
+            '<b style="display:block;font-size:12.5px;margin-bottom:8px">個人化陪跑動作</b>' +
             '<ul class="mi-action-list">' + actItems + '</ul>' +
           '</div>' +
         '</div>' +
@@ -1164,7 +1164,7 @@
 
     el.innerHTML =
       '<div class="mi-d020-bar" role="note">' +
-        '<div class="mi-d020-text">🛡️ <span>流失風險分數只用於陪跑（D020），不得用於行銷或產品推薦</span></div>' +
+        '<div class="mi-d020-text">🛡️ <span>流失風險分數只用於陪跑，不得用於行銷或產品推薦</span></div>' +
         '<span class="mi-badge ok" title="' + esc(gate.reason) + '">✓ 閘門核准：' + esc(gate.rule) + '</span>' +
       '</div>' +
 
@@ -1587,7 +1587,7 @@
 
       var totalN = (state.analytics.funnel && state.analytics.funnel[0]) ? state.analytics.funnel[0].n : 20000;
       $('#mi-version-line').textContent =
-        '以記帳與學習行為預測中途放棄・分數只用於陪跑（D020）｜Model ' +
+        '以記帳與學習行為預測中途放棄・分數只用於陪跑｜Model ' +
         state.modelLR.model_version + ' · 合成跑者 n=' + fmtNum(totalN);
 
       renderActiveTab();

@@ -6,10 +6,8 @@
 
 1. **一個概念一個檔案**。檔名是 `編號-英文代稱.md`，標題寫中文。
 2. **編號永不重用**。概念作廢時把狀態改成 `已取代`，檔案保留不刪。
-3. **改決定 → 先寫決策**。在 [decisions.md](decisions.md) 新增一筆 `D###`，寫明「取代 D###」，再去改相關的概念檔。不要直接覆寫舊內容。
-4. **還沒定的事放 [open-questions.md](open-questions.md)**，不要寫進概念檔裡裝成定案。
-5. **新增概念**：複製 [_template.md](_template.md) → 取下一個可用編號 → 在下方索引加一列。
-6. 不確定的數字（銀行門檻、法規條文）寫「待查」，不要編造。
+3. **新增概念**：複製 [_template.md](_template.md) → 取下一個可用編號 → 在下方索引加一列。
+4. 不確定的數字（銀行門檻、法規條文）寫「待查」，不要編造。
 
 ### 狀態標記
 
@@ -30,8 +28,6 @@
 | M | 行銷與資料應用 | `marketing/` |
 | L | 法遵與風險 | `compliance/` |
 | G | 規則圖（Mermaid） | `graphs/` |
-| D | 決策紀錄 | `decisions.md` |
-| Q | 待決問題 | `open-questions.md` |
 
 ---
 
@@ -48,7 +44,7 @@
 | [C05](concepts/C05-decay.md) | 衰退與降級 | 提案 | 環境會荒廢可修復，建築不倒退 |
 | [C06](concepts/C06-onboarding.md) | 新開戶冷啟動 | 定案 | 開戶即有第一間小屋＋三個新手任務 |
 | [C07](concepts/C07-island-unlock.md) | 島嶼顯示規則 | 定案 | 不鎖島；未使用的島灰色、可學習、可預覽 |
-| [C08](concepts/C08-continent-material.md) | 主大陸材質＝財富 | 已取代 | 草地→石磚→鑲金；被 D001 取代 |
+| [C08](concepts/C08-continent-material.md) | 主大陸材質＝財富 | 已取代 | 草地→石磚→鑲金；已被新版規則取代 |
 | [C09](concepts/C09-perks.md) | 權益系統 | 提案 | 建築與環境都能換實際權益，知識也能換優惠 |
 | [C10](concepts/C10-service-links.md) | 業務導流 | 提案 | 島上一鍵連到真實服務；不導流借錢投資 |
 
@@ -76,7 +72,7 @@
 | [M05](marketing/M05-roadmap.md) | 資料應用三階段 | 暫緩 | 規則 → 集中式 ML → 聯邦學習 |
 | [M06](marketing/M06-segment-table.md) | 內部分群定義表 | 提案 | 先分群再翻成規則；每群寫明禁止事項 |
 | [M07](marketing/M07-data-dictionary.md) | 八島資料字典與特徵規格 | 草案 | 每個欄位的角色、用途層級與禁止用途 |
-| [M08](marketing/M08-ml-proposal.md) | D015 修訂提案：混合式推薦與 ML 原型 | 提案 | 規則管安全、模型管排序；合成資料訓練 |
+| [M08](marketing/M08-ml-proposal.md) | 混合式推薦與 ML 原型修訂提案 | 提案 | 規則管安全、模型管排序；合成資料訓練 |
 
 ### 法遵與風險
 
@@ -93,26 +89,22 @@
 
 | 編號 | 圖 | 狀態 | 對應規則 |
 |---|---|---|---|
-| [G01](graphs/G01-dual-axis.md) | 雙軸模型 | 定案 | D001 |
-| [G02](graphs/G02-island-upgrade.md) | 單島升級規則 | 定案 | D008 |
-| [G03](graphs/G03-user-journey.md) | 新用戶旅程 | 定案 | D012、D013 |
-| [G04](graphs/G04-island-states.md) | 島的狀態 | 定案 | D014、D005 |
-| [G05](graphs/G05-service-links.md) | 業務導流決策樹 | 提案 | D009、D010 |
+| [G01](graphs/G01-dual-axis.md) | 雙軸模型 | 定案 | C01 |
+| [G02](graphs/G02-island-upgrade.md) | 單島升級規則 | 定案 | C03 |
+| [G03](graphs/G03-user-journey.md) | 新用戶旅程 | 定案 | C06、L02 |
+| [G04](graphs/G04-island-states.md) | 島的狀態 | 定案 | C07、C05 |
+| [G05](graphs/G05-service-links.md) | 業務導流決策樹 | 提案 | C10 |
 | [G06](graphs/G06-segmentation.md) | 從島嶼等級到精準行銷 | 提案 | M02、M06 |
 | [G07](graphs/G07-kb-map.md) | 知識庫地圖 | 自動產生 | 全部（執行 `python3 graphs/build_g07.py` 更新） |
-| [G08](graphs/G08-subsystems.md) | 子系統劃分 | 提案 | D008、C05（程式架構，非遊戲規則） |
+| [G08](graphs/G08-subsystems.md) | 子系統劃分 | 提案 | C03、C05（程式架構，非遊戲規則） |
 | [G09](graphs/G09-ai-pipeline.md) | AI 原型資料流程 | 提案 | M07、M08 |
 | [G10](graphs/G10-data-er.md) | 資料 ER 圖 | 提案 | M07、M08 |
 | [G11](graphs/G11-roadmap.md) | AI 示範開發路線 | 提案 | M08 §0 |
 
 ### 紀錄
 
-- [decisions.md](decisions.md)：決策紀錄（D001–）
-- [open-questions.md](open-questions.md)：待決問題（Q01–）
 - [glossary.md](glossary.md)：名詞表
 
 ### 下一個可用編號
 
-C11 · I09 · M09 · L05 · G12 · D017 · Q23
-
-（D008 已由「知識＋行動升級機制」子對話使用）
+C11 · I09 · M09 · L05 · G12

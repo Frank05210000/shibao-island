@@ -4,9 +4,9 @@ Dropout Prediction pipeline:
   1. Data leakage prevention & split isolation
   2. Reproducibility
   3. Exported assets/ml/*.json schemas & statistical sanity
-  4. D020 coaching-only governance (zero financial product terms in risk/profile actions)
+  4. Coaching-only governance (zero financial product terms in risk/profile actions)
   5. Privacy (no PII fields in exported artifacts or generated tables)
-  6. Legacy rules preservation (D003, M06, consent)
+  6. Legacy rules preservation (loan restrictions, M06, consent)
 """
 
 import os
@@ -238,14 +238,15 @@ def test_sample_profiles_and_feature_spec_schema():
         assert item["source"] in {"ledger", "quest", "consent", "plan"}
 
 
-# ================= 3. D020 陪跑用途限制與無金融商品詞彙 =================
+# ================= 3. 陪跑用途限制與無金融商品詞彙 =================
 
 def test_d019_usage_gate_and_no_product_keywords_in_actions():
     assert dropout_usage_allowed("coaching")["allowed"] is True
     for bad in ["marketing", "recommendation", "credit", "outbound", "upsell", ""]:
         res = dropout_usage_allowed(bad)
         assert res["allowed"] is False
-        assert "D020" in res["reason"]
+        assert res["rule"] == "COACHING-ONLY"
+        assert "陪跑用途規範" in res["reason"]
 
     # Check analytics risk actions
     an = _load_json("analytics.json")
@@ -277,7 +278,7 @@ def test_legacy_compliance_rules_unchanged():
     assert allowed(user_no_mkt, "savings", "education")["allowed"] is True
 
     user_low_loan = dict(user_no_mkt, consent_marketing=True, loan_env_level=1, loan_quiz_best=50)
-    assert allowed(user_low_loan, "loan", "product")["rule"] == "D003-LOAN"
+    assert allowed(user_low_loan, "loan", "product")["rule"] == "LOAN-RESPONSIBLE"
 
 
 # ================= 4. 隱私檢查（不含真實個資欄位） =================

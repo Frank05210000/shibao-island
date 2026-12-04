@@ -2,7 +2,7 @@
 id: G08
 title: 子系統劃分
 status: 提案
-depicts: [D008, C01, C03, C05, M06]
+depicts: [C01, C03, C05, M06]
 updated: 2026-11-29
 ---
 
@@ -196,9 +196,9 @@ sequenceDiagram
 
 | 待決問題 | 預留在哪 | 建議介面 | 目前暫行做法 |
 |---|---|---|---|
-| [Q04](../open-questions.md#q04) 衰退時間與階數（[C05](../concepts/C05-decay.md)） | S0 | `SB.decayLevel(id)` → 0..n；新增事件 `decay` {island}；修復走既有 `markMilestone` | 一律回傳 0（不衰退） |
-| [Q07](../open-questions.md#q07) 其餘 7 島的升級條件表 | S7＋S0 | 每島在 `data.js` 加 `milestones: {know:[…], act:[…]}`，`SB.envLevel` 讀表計算 | 全島共用目前的 9 種里程碑 |
-| [Q03](../open-questions.md#q03) 建築/環境階段名稱與美術 | S7＋S1 | 每島在 `data.js` 加 `stages: {env:[…], build:[…]}`，地圖只照表放模型 | 地圖內寫死 |
+| 衰退時間與階數（[C05](../concepts/C05-decay.md)） | S0 | `SB.decayLevel(id)` → 0..n；新增事件 `decay` {island}；修復走既有 `markMilestone` | 一律回傳 0（不衰退） |
+| 其餘 7 島的升級條件表 | S7＋S0 | 每島在 `data.js` 加 `milestones: {know:[…], act:[…]}`，`SB.envLevel` 讀表計算 | 全島共用目前的 9 種里程碑 |
+| 建築/環境階段名稱與美術 | S7＋S1 | 每島在 `data.js` 加 `stages: {env:[…], build:[…]}`，地圖只照表放模型 | 地圖內寫死 |
 
 ## 建議先做的拆分
 
@@ -223,9 +223,9 @@ flowchart LR
 SPEC 是早期寫給 subagent 的規格，下面幾點已經和程式不同。要不要更新 SPEC，由團隊決定。
 
 1. **島的數量**：SPEC 寫 6 島；`data.js` 有 8 島（多了外匯 `fx`、信託 `trust`，目前只有預覽頁）。
-2. **升級規則**：SPEC 寫 4 個里程碑 → 等級 0–4；程式已改成 D008 的雙軸（環境 `envLevel` 0–3＋持有 `holdLevel` 0–3），里程碑也從 4 種變 9 種。
+2. **升級規則**：SPEC 寫 4 個里程碑 → 等級 0–4；程式已改成雙軸（環境 `envLevel` 0–3＋持有 `holdLevel` 0–3），里程碑也從 4 種變 9 種。
 3. **事件**：SPEC 只列 5 個；程式多了 `holding`、`account`、`reset`。`badge` 事件目前沒有聽眾。
 4. **硬性規則衝突**：SPEC 規定不可用 ES modules、不可用外部 CDN；`map3d.js` 用 `type="module"`，並從 unpkg 載入 three.js。展場若沒網路，3D 地圖可能載不出來（待確認離線導覽是否已處理）。
 5. **檔案表**：SPEC 沒列 `demo.js`、`map3d.js`。
 
-相關：[C01](../concepts/C01-dual-axis-visual.md)、[C03](../concepts/C03-island-level.md)、[C05](../concepts/C05-decay.md)、[D008](../decisions.md#d008)、[G02](G02-island-upgrade.md)
+相關：[C01](../concepts/C01-dual-axis-visual.md)、[C03](../concepts/C03-island-level.md)、[C05](../concepts/C05-decay.md)、[G02](G02-island-upgrade.md)

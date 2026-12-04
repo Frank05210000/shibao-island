@@ -137,7 +137,7 @@ def generate_visualizations_and_report(
     md.append(f"- **模型版本**：`{model_version}`")
     md.append(f"- **合成資料標記**：`synthetic: true`（`n={truth['n_runners']:,}` 位合成跑者、模擬 `{truth['months']}` 個月、`seed={truth['seed']}`）")
     md.append(f"- **測試集樣本數 / 第 6 月前放棄基準率**：`n_test = {metrics['n_test']:,}` / `base_rate = {metrics['base_rate']:.2%}`")
-    md.append("- **用途治理（D020）**：流失風險分數**僅限用於陪跑（coaching）**——每週記帳提醒、建議調降月目標、推薦學習模組、柴寶打氣訊息；**嚴禁用於行銷、金融商品推薦或授信評估**。\n")
+    md.append("- **用途治理**：流失風險分數**僅限用於陪跑（coaching）**——每週記帳提醒、建議調降月目標、推薦學習模組、柴寶打氣訊息；**嚴禁用於行銷、金融商品推薦或授信評估**。\n")
 
     md.append("## 1. 測試集模型績效比較（第 60 天快照預測第 180 天前流失）\n")
     md.append("| 模型 | PR-AUC | 95% Bootstrap CI（依 uid） | ROC-AUC | Brier Score |")
@@ -175,7 +175,7 @@ def generate_visualizations_and_report(
     md.append("")
     md.append("![跑者分群軌跡](runner_clusters.png)\n")
 
-    md.append("## 4. 測試集風險分級與陪跑行動（D020 陪跑限定）\n")
+    md.append("## 4. 測試集風險分級與陪跑行動（陪跑限定）\n")
     md.append("| 風險分級 | 分數區間 | 測試集人數 | 佔比 | 實際流失率 | 允許之陪跑行動 |")
     md.append("|---|---|---:|---:|---:|---|")
     for t in analytics["risk"]["tiers"]:
@@ -196,7 +196,7 @@ def generate_visualizations_and_report(
 
     md.append("## 6. 限制與誠實聲明\n")
     md.append("1. 本報告所有數據與模型指標皆建立於 `ml/generate.py` 產生的合成資料，旨在驗證端到端特徵、校準、可解釋性與前後端一致性架構，**不代表真實銀行客戶流失率**。")
-    md.append("2. 所有輸出皆受 D020 規則閘門（`dropout_usage_allowed`）保護，禁止將流失風險分數轉作任何商業行銷、金融商品推薦或信用評分用途。\n")
+    md.append("2. 所有輸出皆受陪跑用途規則閘門（`dropout_usage_allowed`）保護，禁止將流失風險分數轉作任何商業行銷、金融商品推薦或信用評分用途。\n")
 
     report_path = os.path.join(reports_dir, "report.md")
     with open(report_path, "w", encoding="utf-8") as f:

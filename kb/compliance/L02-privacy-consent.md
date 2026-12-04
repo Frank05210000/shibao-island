@@ -4,7 +4,6 @@ title: 個資與行銷同意
 status: 定案
 depends: []
 related: [C06, C09, M02, M03, M04, M06]
-decisions: [D012]
 updated: 2026-11-24
 ---
 

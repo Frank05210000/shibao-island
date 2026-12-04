@@ -4,14 +4,13 @@ title: 八島資料字典與特徵規格
 status: 草案
 depends: [M02, M06, L02, C03]
 related: [M03, M08, L01, L03, C02, C04]
-decisions: [D003, D012, D015]
 updated: 2026-11-30
 ---
 
 # M07 八島資料字典與特徵規格
 
 ## 一句話
-**從程式實際會產生的行為出發，定義每個欄位是什麼、在模型裡扮演什麼角色、能用在哪裡、絕對不能用在哪裡。** 欄位設計直接以「能拿來訓練模型」為標準；要不要真的訓練，見 [M08](M08-ml-proposal.md) 的 D015 修訂提案。
+**從程式實際會產生的行為出發，定義每個欄位是什麼、在模型裡扮演什麼角色、能用在哪裡、絕對不能用在哪裡。** 欄位設計直接以「能拿來訓練模型」為標準；要不要真的訓練，見 [M08](M08-ml-proposal.md) 的修訂提案。
 
 > 本文件是草案。保存期限、各用途的合法依據一律標「待法遵」，不代表已確認合法。
 
@@ -66,7 +65,7 @@ updated: 2026-11-30
 | Feature | 模型輸入 | `credit_quiz_best`、`credit_visit_organic_30d` |
 | Label | 模型要預測的結果，**只能取自時間點 T 之後** | T 後 30 天內是否按「前往 e財寶 信用卡」 |
 | Eligibility | 決定這個人要不要進入預測或推薦，**不放進特徵** | `holdings.credit == 0`、`consent.marketing == true` |
-| Constraint | 系統必須遵守的限制，模型不能覆蓋 | D003 貸款不鼓勵多借、M06 各群禁止事項 |
+| Constraint | 系統必須遵守的限制，模型不能覆蓋 | 貸款不鼓勵多借、M06 各群禁止事項 |
 
 `has_credit_card` 這類持有狀態，在「首次申辦」的預測裡是 Eligibility，不是 Feature；放進特徵就是標籤外洩（label leakage）。
 
@@ -149,7 +148,7 @@ updated: 2026-11-30
 | `{isl}_setting` | Feature | bool | `setting` | U1、U3 | 升級條件 | 服務使用習慣 | — | 已有 |
 | `{isl}_uni_credits` | Feature | int 0–2 | `uniCourses` | U1、U3 | 升級條件 | 學習意願 | — | 已有（fx、trust 無課程，記為「不適用」） |
 | `{isl}_visit_total` | Feature | int | `visits` | U1、U3 | — | 興趣 | — | 已有 |
-| `{isl}_visit_organic_{w}d` | Feature | int | 事件 `visit` + source | U3、U4 | — | **興趣輪廓主要訊號** | 單憑此值推貸款（D003） | 要補 |
+| `{isl}_visit_organic_{w}d` | Feature | int | 事件 `visit` + source | U3、U4 | — | **興趣輪廓主要訊號** | 單憑此值推貸款 | 要補 |
 | `{isl}_visit_guided_{w}d` | Feature | int | 事件 `visit`（recommendation + mission） | U3 | — | 修正推薦造成的偏差 | 當作興趣 | 要補 |
 | `{isl}_days_since_organic` | Feature | int 或缺值 | 事件 `visit` | U3、U4 | — | 近期性 | — | 要補 |
 | `{isl}_calc_{w}d` | Feature | int | 事件 `calc` | U3、U4 | M06 S01 高意向 | 意圖訊號 | 貸款試算直接觸發貸款行銷 | 部分（只有存錢果園；貸款要補） |
@@ -212,7 +211,7 @@ updated: 2026-11-30
 - 未訓練的規則分數**不能叫轉換機率**。
 - 每個維度有三種狀態：有分數、**未測量**（沒資料）、**不適用**（已持有，或該島無此項目）。雷達圖用灰色虛線畫未測量，不補假分數。
 - 知識、興趣都不等於商品適合度；適合度只能來自正式 KYC。
-- 現在的成長雷達是 5 維（`skill` 的 save、pay、credit、invest、protect），改成 8 維 Knowledge 輪廓可以順便解決 [open-questions](../open-questions.md) 裡雷達與島數不一致的問題。
+- 現在的成長雷達是 5 維（`skill` 的 save、pay、credit、invest、protect），改成 8 維 Knowledge 輪廓可以順便解決雷達與島數不一致的問題。
 
 ---
 
@@ -227,7 +226,7 @@ updated: 2026-11-30
 5. T 之後還不滿 30 天的人不放進訓練集，不能標成 0。
 6. 同一個人可以有多個 T，但切分訓練、驗證、測試時同一個人只能在其中一組。
 
-貸款峽谷特別處理（[D003](../decisions.md#d003)、[M06](M06-segment-table.md)）：
+貸款峽谷特別處理（[M06](M06-segment-table.md)）：
 - 不做「會不會申辦貸款」的行銷模型；改預測「會不會完成負債管理相關學習」。
 - 貸款的轉換分數即使算出來，也只給 Constraint 層檢查用，不進推薦排序。
 
@@ -253,4 +252,4 @@ updated: 2026-11-30
 
 ## 未決
 - 保存期限、U2／U3 的合法依據：待法遵。
-- 是否採用 [M08](M08-ml-proposal.md) 的 D015 修訂提案：待團隊決定。
+- 是否採用 [M08](M08-ml-proposal.md) 的修訂提案：待團隊決定。

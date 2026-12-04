@@ -522,7 +522,7 @@
     h.push(pageHead('發薪日預警名單', '配速員每日 06:00 更新・依下一個發薪日與跳站風險排序',
       '<span class="ops-crumb">' + (r.assignee ? '理專視角：只顯示您承辦的客戶' : '數位金融處視角：全行名單') + '</span>'));
     h.push('<div class="strip"><span class="light"><span class="dot"></span>用途閘門 正常</span>' +
-      '<span><b>D020 用途限制：</b>風險分數僅用於陪跑，不得用於行銷或產品推薦。</span><span class="sp"></span>' +
+      '<span><b>用途限制：</b>風險分數僅用於陪跑，不得用於行銷或產品推薦。</span><span class="sp"></span>' +
       '<a href="#governance">治理說明</a></div>');
 
     var cnt = function (fn) { return base.filter(fn).length; };
@@ -683,7 +683,7 @@
       '<div><div class="sm" style="color:var(--ops-muted);font-size:12px;margin-bottom:4px">推播文案預覽（' + esc(list[0].name) + '）</div>' +
       '<div class="msg-prev"><div class="from">柴寶島・陪跑提醒</div>' + esc(pushCopy(list[0])) + '</div>' +
       '<p class="note">金額依每位客戶的配速代入；文案不含任何產品或優惠內容。</p></div>' +
-      '<label class="confirm"><input type="checkbox" data-m="ck"><span>我確認名單皆已同意陪跑服務，推播僅作陪跑提醒，不用於行銷或產品推薦（D020）。</span></label>' +
+      '<label class="confirm"><input type="checkbox" data-m="ck"><span>我確認名單皆已同意陪跑服務，推播僅作陪跑提醒，不用於行銷或產品推薦。</span></label>' +
       '</div><div class="mf"><button class="btn" data-m="cancel">取消</button><button class="btn primary" data-m="ok" disabled>送出主管覆核</button></div>',
       function () {
         list.forEach(function (c) {
@@ -932,7 +932,7 @@
     h.push('</tbody></table></div></div>');
 
     var checks = [
-      ['ok', '用途限制 D020', '風險分數只用於陪跑；名單頁與推播文案皆不得帶入產品或優惠', '已落實', '以人為本'],
+      ['ok', '用途限制', '風險分數只用於陪跑；名單頁與推播文案皆不得帶入產品或優惠', '已落實', '以人為本'],
       ['ok', '客戶同意陪跑', '只對同意「陪跑服務」者主動聯繫；本期 ' + nonConsent + ' 位未同意者僅於 App 內提示', '已落實', '隱私保護'],
       ['ok', '個資去識別化與遮罩', '名單姓名、身分證字號遮罩顯示；匯出僅提供遮罩版', '已落實', '隱私保護'],
       ['ok', '不使用敏感特徵（公平性）', '模型不含性別、年齡、居住地；每月檢視各類跑者的陪跑觸及率', '已落實', '公平與包容'],

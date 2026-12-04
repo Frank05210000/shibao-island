@@ -4,7 +4,6 @@ title: 財富 × 知識四象限
 status: 提案
 depends: [C01, C02, C04]
 related: [M02, M03, L01]
-decisions: [D001]
 updated: 2026-11-24
 ---
 

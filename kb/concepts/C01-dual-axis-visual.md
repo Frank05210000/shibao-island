@@ -1,17 +1,16 @@
 ---
 id: C01
 title: 雙軸視覺模型
-status: 已取代（D019）
+status: 已取代
 depends: []
 related: [C02, C03, C04, C05, M01, L04]
-decisions: [D001, D016]
 updated: 2026-11-24
 ---
 
 # C01 雙軸視覺模型
 
 ## 一句話
-**知識＋行動軸決定環境茂盛度與建築大小等級；真實帳戶持有軸決定建築的上色、細節與鑲金質感**（依 [D016](../decisions.md#d016)，部分取代 [D001](../decisions.md#d001)）。
+**知識＋行動軸決定環境茂盛度與建築大小等級；真實帳戶持有軸決定建築的上色、細節與鑲金質感**。
 
 ## 內容
 
@@ -27,6 +26,3 @@ updated: 2026-11-24
 - 取代了 [C08 主大陸材質＝財富](C08-continent-material.md)。
 - 建築質感僅本人可見：[L04](../compliance/L04-wealth-visibility.md)。
 - 對應到現行架構：[docs/current/ARCHITECTURE.md](../../docs/current/ARCHITECTURE.md)。
-
-## 未決
-[Q01](../open-questions.md#q01) · [Q02](../open-questions.md#q02) · [Q03](../open-questions.md#q03)

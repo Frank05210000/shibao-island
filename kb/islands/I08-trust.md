@@ -32,4 +32,4 @@ updated: 2026-11-24
 
 ## 特別規則
 - 適合高年齡、高知識的客群，見 [M01](../marketing/M01-quadrants.md)。
-- 是否放進原型待決，見 [Q10](../open-questions.md#q10)。
+- 是否放進原型待決。

@@ -2,7 +2,7 @@
 ml/explain.py: Explainability and coaching action helpers for Financial Marathon
 Dropout Prediction.
 
-Strictly enforces D020: all recommended actions are coaching-only (reminders,
+Strictly enforces coaching-only usage: all recommended actions are coaching-only (reminders,
 monthly target adjustments, learning module nudges, Shibao encouragement).
 Zero financial product recommendations or sales terminology.
 """
@@ -89,7 +89,7 @@ def extract_top_reasons(contributions, top_k=3):
 
 def coaching_actions_for_profile(tier, features=None):
     """
-    Return tailored coaching-only actions (D020 compliant) for a runner profile.
+    Return tailored coaching-only actions for a runner profile.
     """
     features = features or {}
     actions = []

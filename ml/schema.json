@@ -3,7 +3,7 @@
   "doc": "柴寶島「理財馬拉松流失預測」資料與特徵規格唯一定義。前端 js/ai/features.js 與離線 ml/*.py 均照此規格實作並通過一致性測試。",
   "model_type": "marathon_dropout",
   "usage_policy": {
-    "rule": "D020-COACHING-ONLY",
+    "rule": "COACHING-ONLY",
     "allowed_purposes": ["coaching"],
     "note": "流失風險分數僅限用於理財馬拉松陪跑協助（提醒、調整月目標、推薦學習模組），嚴禁作為行銷、商品推薦或授信依據。"
   },

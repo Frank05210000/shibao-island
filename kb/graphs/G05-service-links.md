@@ -2,7 +2,7 @@
 id: G05
 title: 業務導流決策樹
 status: 提案
-depicts: [D009, D010, C10]
+depicts: [C10]
 updated: 2026-11-24
 ---
 
@@ -35,4 +35,4 @@ flowchart TD
 
 另外：地圖上方的跑馬燈只放防詐提醒和新課程，不放貸款資訊。
 
-相關：[D009](../decisions.md#d009)、[D010](../decisions.md#d010)、[C10](../concepts/C10-service-links.md)
+相關：[C10](../concepts/C10-service-links.md)

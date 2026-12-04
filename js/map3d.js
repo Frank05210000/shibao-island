@@ -131,7 +131,7 @@ function isPreviewIsland(id) {
   return !!(d && d.preview);
 }
 
-// D019：理財馬拉松不分使用者階級，地圖一律呈現滿級外觀（環境 3＋持有 3）。
+// 理財馬拉松不分使用者階級，地圖一律呈現滿級外觀（環境 3＋持有 3）。
 // 真實等級仍保留在 SB.state（成長護照、銀行端使用），只有地圖畫法不看它。
 const DISPLAY_MAX_LEVEL = true;
 
@@ -606,7 +606,7 @@ function updatePillContent(s) {
 
   let topRow = '';
   if (DISPLAY_MAX_LEVEL) {
-    // D019：不顯示等級數字與預覽鈕，只留島名；學習狀態看下方冒險列
+    // 不顯示等級數字與預覽鈕，只留島名；學習狀態看下方冒險列
     topRow = `<span class="m3-pill-name">${s.name}</span>`;
   } else if (isUni) {
     topRow = `<span class="m3-pill-name">${s.name}</span><span class="m3-pill-stat">🌿${envLv}</span>`;
@@ -721,7 +721,7 @@ function updateIslandVisual(s, popAnimation = false) {
     s.env = env;
     s.showProp = showProp;
   }
-  // D014 不鎖島＋D018 冒險航線：不論有沒有選航線，八座島都浮出水面可自由探索。
+  // 不鎖島＋冒險航線：不論有沒有選航線，八座島都浮出水面可自由探索。
   // 學習狀態改由飽和度、島名標籤與下一站旗子呈現，不再用沉在水下表示「未開發」。
   const developed = true;
   if (s.developed !== developed) {

@@ -1206,7 +1206,7 @@
       content.append(head, collegesWrap);
     }
 
-    /* ---- D018 情境應用：32 個冒險模組依學院（島）歸類，和地圖共用同一份進度 ---- */
+    /* ---- 情境應用：32 個冒險模組依學院（島）歸類，和地圖共用同一份進度 ---- */
     function scnIds() { return (SB.QUEST && SB.QUEST.SCENARIO_IDS) || []; }
     function scnTotal() {
       if (!SB.quest) return 0;
@@ -1425,7 +1425,7 @@
     dockEl.innerHTML = '';
     if (obActive || !SB.state.onboarded) return;
 
-    // 跑馬燈已移除：使用者要求地圖上不放文字廣告（D016）
+    // 跑馬燈已移除：使用者要求地圖上不放文字廣告
 
     const sSav = SB.island('savings');
     const t1Done = !!sSav.uni, t2Done = !!sSav.calc, t3Done = !!sSav.alert;

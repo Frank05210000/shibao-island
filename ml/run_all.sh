@@ -33,9 +33,9 @@ echo ""
 echo ">>> [Step 3/8] 建立第 60 天快照特徵與 dropout_6m 標籤 (ml/features.py)..."
 "$PY" ml/features.py --data-dir ml/data --seed 42
 
-# 4. 驗證規則引擎與 D020 陪跑用途閘門 (Python)
+# 4. 驗證規則引擎與陪跑用途閘門 (Python)
 echo ""
-echo ">>> [Step 4/8] 驗證規則引擎與 D020 陪跑用途閘門 (ml/rules.py)..."
+echo ">>> [Step 4/8] 驗證規則引擎與陪跑用途閘門 (ml/rules.py)..."
 "$PY" ml/rules.py
 
 # 5. 跑者 12 個月軌跡分群與淺決策樹規則萃取 (Python)

@@ -29,11 +29,11 @@ from explain import (
 
 
 def _assert_coaching_only(actions):
-    """Hard safeguard (D020): verify coaching actions never mention financial products."""
+    """Hard safeguard: verify coaching actions never mention financial products."""
     for act in actions:
         for kw in FORBIDDEN_PRODUCT_KEYWORDS:
             if kw in act:
-                raise ValueError(f"D020 violation: forbidden keyword '{kw}' found in coaching action: {act}")
+                raise ValueError(f"Coaching-only violation: forbidden keyword '{kw}' found in coaching action: {act}")
 
 
 def _compute_funnel(runners_sub, m1_hit_series):

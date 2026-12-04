@@ -14,7 +14,7 @@
 4. **現行有效規格**：[docs/current/ARCHITECTURE.md](docs/current/ARCHITECTURE.md)
 5. **技術架構與實作選擇**
 6. **現有程式碼**
-7. **歷史決策與歸檔文件**：`kb/decisions.md`（已取代條目）、`SPEC.md`（已歸檔）
+7. **歸檔文件**：`SPEC.md`（已歸檔）
 
 涉及團隊共同確認的重大決策，保留原始紀錄並標註目前狀態（`Proposed` / `Experimental` / `Active`），不要虛構團隊已同意。
 

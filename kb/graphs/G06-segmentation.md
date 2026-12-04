@@ -2,13 +2,13 @@
 id: G06
 title: 從島嶼等級到精準行銷
 status: 提案
-depicts: [M02, M06, L02, D015]
+depicts: [M02, M06, L02]
 updated: 2026-11-24
 ---
 
 # G06 從島嶼等級到精準行銷
 
-規則版，不用機器學習（D015）。
+規則版，不用機器學習。
 
 ```mermaid
 flowchart LR
@@ -30,4 +30,4 @@ flowchart LR
   A --> K["追蹤：群的人數、<br/>知識等級提升率"]
 ```
 
-相關：[M02](../marketing/M02-rule-table.md)、[M06](../marketing/M06-segment-table.md)、[L02](../compliance/L02-privacy-consent.md)、[D015](../decisions.md#d015)
+相關：[M02](../marketing/M02-rule-table.md)、[M06](../marketing/M06-segment-table.md)、[L02](../compliance/L02-privacy-consent.md)

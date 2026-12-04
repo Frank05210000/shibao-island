@@ -135,7 +135,7 @@
       }
     }
 
-    // 3. D003 貸款限制 (D003 Loan Restrictions: 不鼓勵多借)
+    // 3. 貸款限制 (Loan Restrictions: 不鼓勵多借)
     if (island === 'loan') {
       if (action === 'product' || action === 'service' || action === 'intent') {
         var loanQuiz = user.loan_quiz_best || 0;
@@ -143,8 +143,8 @@
         if (loanQuiz < 70 || loanKnow < 2) {
           return {
             allowed: false,
-            rule: 'D003-LOAN',
-            reason: '貸款知識或測驗未達門檻，落實 D003 責任金融不主動推借貸'
+            rule: 'LOAN-RESPONSIBLE',
+            reason: '貸款知識或測驗未達門檻，落實責任金融不主動推借貸'
           };
         }
       }
@@ -238,7 +238,7 @@
     return {
       allowed: true,
       rule: 'OK',
-      reason: '通過規則檢查（同意、客群禁止事項、D003、持有狀態）'
+      reason: '通過規則檢查（同意、客群禁止事項、貸款限制、持有狀態）'
     };
   }
 
@@ -308,14 +308,14 @@
     if (p === 'coaching') {
       return {
         allowed: true,
-        rule: 'D020-COACHING-ONLY',
-        reason: '符合 D020 規範：流失風險分數僅用於理財馬拉松陪跑協助（提醒、調降月目標、推薦學習模組）'
+        rule: 'COACHING-ONLY',
+        reason: '符合陪跑用途規範：流失風險分數僅用於理財馬拉松陪跑協助（提醒、調降月目標、推薦學習模組）'
       };
     }
     return {
       allowed: false,
-      rule: 'D020-COACHING-ONLY',
-      reason: '違反 D020 規範：流失風險分數僅限用於陪跑（coaching），禁止用於「' + (p || 'unknown') + '」等行銷、商品推薦或授信用途'
+      rule: 'COACHING-ONLY',
+      reason: '違反陪跑用途規範：流失風險分數僅限用於陪跑（coaching），禁止用於「' + (p || 'unknown') + '」等行銷、商品推薦或授信用途'
     };
   }
 

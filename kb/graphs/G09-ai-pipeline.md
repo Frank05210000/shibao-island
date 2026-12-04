@@ -2,7 +2,7 @@
 id: G09
 title: AI 原型資料流程
 status: 提案
-depicts: [M07, M08, M02, M06, L02, D003]
+depicts: [M07, M08, M02, M06, L02]
 updated: 2026-11-30
 ---
 
@@ -51,7 +51,7 @@ flowchart TB
   subgraph HY["混合式推薦"]
     direction TB
     RK["模型排序候選"]
-    GATE{"規則關卡<br/>同意、M06 禁止事項、<br/>D003 貸款、適合度"}
+    GATE{"規則關卡<br/>同意、M06 禁止事項、<br/>貸款限制、適合度"}
     KN{"該島知識<br/>是否足夠？"}
     OUT1["推金融服務資訊<br/>附 reason codes"]
     OUT2["改推該島教育內容"]
@@ -78,8 +78,8 @@ flowchart TB
 ## 讀圖重點
 
 - **兩條資料來源，同一套特徵算法。** 訓練用合成資料（`generate.py`），展示時用玩家自己的存檔（`features.js`）。兩邊必須算出一樣的特徵，靠一致性測試保證。
-- **規則關卡在模型之後。** 模型只負責排序；違反同意、M06 禁止事項、D003 的推薦一律丟掉。
+- **規則關卡在模型之後。** 模型只負責排序；違反同意、M06 禁止事項、貸款限制的推薦一律丟掉。
 - **知識不足就先教。** 模型認為有興趣、但該島知識不夠時，推教育內容，不推服務。
 - **回饋迴圈要人工把關。** 推薦結果會回到事件紀錄，但重新訓練是離線做、審核後才更新，不做即時自我學習。
 
-相關：[M07](../marketing/M07-data-dictionary.md)、[M08](../marketing/M08-ml-proposal.md)、[G10](G10-data-er.md)、[G06](G06-segmentation.md)、[L02](../compliance/L02-privacy-consent.md)、[D003](../decisions.md#d003)
+相關：[M07](../marketing/M07-data-dictionary.md)、[M08](../marketing/M08-ml-proposal.md)、[G10](G10-data-er.md)、[G06](G06-segmentation.md)、[L02](../compliance/L02-privacy-consent.md)

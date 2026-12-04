@@ -4,13 +4,12 @@ title: 主大陸材質＝財富
 status: 已取代
 depends: []
 related: [C01]
-decisions: [D001]
 updated: 2026-11-24
 ---
 
 # C08 主大陸材質＝財富（已取代）
 
-> 被 [D001](../decisions.md#d001) 取代，現行版本見 [C01](C01-dual-axis-visual.md)。保留作紀錄。
+> 已被新版規則取代，現行版本見 [C01](C01-dual-axis-visual.md)。保留作紀錄。
 
 ## 原本的構想
 主大陸分四級，地面材質隨財富管理等級升級：

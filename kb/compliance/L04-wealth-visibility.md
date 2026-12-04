@@ -4,7 +4,6 @@ title: 財富可見性
 status: 提案
 depends: [C01, C02]
 related: []
-decisions: [D004]
 updated: 2026-11-24
 ---
 
@@ -18,4 +17,4 @@ updated: 2026-11-24
 - 也傳達品牌價值觀：鼓勵比知識，不鼓勵比財富。
 
 ## 未決
-是否做社交功能本身還沒決定：[Q12](../open-questions.md#q12)
+是否做社交功能本身還沒決定。

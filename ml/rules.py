@@ -1,6 +1,6 @@
 """
 ml/rules.py: Rule engine, segment classification, and constraint gating.
-Implements M02, M06, D003 loan restrictions and allowed(user, island, action).
+Implements M02, M06, loan restrictions and allowed(user, island, action).
 Serves as the rule baseline for ranking and compliance eligibility checks.
 """
 
@@ -67,12 +67,12 @@ def get_m06_segment(user):
 def allowed(user, island, action) -> dict:
     """
     Check whether an action is allowed for a user and island under compliance rules,
-    M06 segment prohibitions, and D003 loan restrictions.
+    M06 segment prohibitions, and loan restrictions.
 
     Returns dict:
       {
         "allowed": bool,
-        "rule": str,       # Stable rule code (e.g. 'OK', 'CONSENT-DATA', 'CONSENT-MKT', 'HELD', 'D003-LOAN', 'M06-S02', etc.)
+        "rule": str,       # Stable rule code (e.g. 'OK', 'CONSENT-DATA', 'CONSENT-MKT', 'HELD', 'LOAN-RESPONSIBLE', 'M06-S02', etc.)
         "reason": str      # Human readable explanation in Traditional Chinese
       }
     """
@@ -107,7 +107,7 @@ def allowed(user, island, action) -> dict:
                 "reason": "已持有或已申辦該項金融服務，不重複推廣首次申辦"
             }
 
-    # 3. D003 貸款限制 (D003 Loan Restrictions: 不鼓勵多借)
+    # 3. 貸款限制 (Loan Restrictions: 不鼓勵多借)
     if island == "loan":
         if action in ["product", "service", "intent"]:
             loan_quiz = user.get("loan_quiz_best", 0) or 0
@@ -115,8 +115,8 @@ def allowed(user, island, action) -> dict:
             if loan_quiz < 70 or loan_know < 2:
                 return {
                     "allowed": False,
-                    "rule": "D003-LOAN",
-                    "reason": "貸款知識或測驗未達門檻，落實 D003 責任金融不主動推借貸"
+                    "rule": "LOAN-RESPONSIBLE",
+                    "reason": "貸款知識或測驗未達門檻，落實責任金融不主動推借貸"
                 }
 
     # 4. S07 刷卡上班族 禁止事項：卡片持有且存款知識 <= 1 禁止推預借現金、分期
@@ -200,7 +200,7 @@ def allowed(user, island, action) -> dict:
     return {
         "allowed": True,
         "rule": "OK",
-        "reason": "通過規則檢查（同意、客群禁止事項、D003、持有狀態）"
+        "reason": "通過規則檢查（同意、客群禁止事項、貸款限制、持有狀態）"
     }
 
 def rule_predict_intent_score(user, island, apply_gate=False) -> float:
@@ -273,7 +273,7 @@ def rule_predict_edu_score(user, island) -> float:
 
 def dropout_usage_allowed(purpose) -> dict:
     """
-    D020 流失風險分數用途閘門：
+    流失風險分數用途閘門：
     理財馬拉松流失預測分數僅可用於陪跑（coaching），
     嚴禁用於行銷（marketing）、商品推薦（recommendation）或授信（credit）等用途。
     """
@@ -281,13 +281,13 @@ def dropout_usage_allowed(purpose) -> dict:
     if p == "coaching":
         return {
             "allowed": True,
-            "rule": "D020-COACHING-ONLY",
-            "reason": "符合 D020 規範：流失風險分數僅用於理財馬拉松陪跑協助（提醒、調降月目標、推薦學習模組）"
+            "rule": "COACHING-ONLY",
+            "reason": "符合陪跑用途規範：流失風險分數僅用於理財馬拉松陪跑協助（提醒、調降月目標、推薦學習模組）"
         }
     return {
         "allowed": False,
-        "rule": "D020-COACHING-ONLY",
-        "reason": f"違反 D020 規範：流失風險分數僅限用於陪跑（coaching），禁止用於「{p or 'unknown'}」等行銷、商品推薦或授信用途"
+        "rule": "COACHING-ONLY",
+        "reason": f"違反陪跑用途規範：流失風險分數僅限用於陪跑（coaching），禁止用於「{p or 'unknown'}」等行銷、商品推薦或授信用途"
     }
 
 

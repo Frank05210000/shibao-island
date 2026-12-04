@@ -7,7 +7,7 @@
 - 合規與資料治理限制：[CONSTRAINTS.md](CONSTRAINTS.md)
 - 現行系統架構與規格：[docs/current/ARCHITECTURE.md](docs/current/ARCHITECTURE.md)
 - AI 代理與協作規則：[AGENTS.md](AGENTS.md)（細節見 [docs/協作細節.md](docs/協作細節.md)）
-- 知識庫與衝突審查：[kb/README.md](kb/README.md)｜[kb/conflict-audit.md](kb/conflict-audit.md)
+- 知識庫：[kb/README.md](kb/README.md)
 
 ## 主要入口
 

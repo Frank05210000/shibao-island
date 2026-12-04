@@ -1,5 +1,5 @@
 /**
- * js/ai/explain.js: Explainability and D020 coaching action helpers for
+ * js/ai/explain.js: Explainability and coaching action helpers for
  * Financial Marathon Dropout Prediction.
  * Mirrors ml/explain.py. Strictly coaching-only (zero financial product terms).
  * UMD module: works in Node.js (via require) and browser (via window.AIExplain).
@@ -161,7 +161,7 @@
   }
 
   /**
-   * Return D020 coaching-only actions tailored to runner tier and features,
+   * Return coaching-only actions tailored to runner tier and features,
    * matching ml/explain.py coaching_actions_for_profile().
    */
   function coachingActionsForProfile(tier, features) {

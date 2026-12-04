@@ -223,7 +223,8 @@ def test_dropout_usage_gate_parity():
             assert py_res["allowed"] is True
         else:
             assert py_res["allowed"] is False
-            assert "D020" in py_res["reason"]
+            assert py_res["rule"] == "COACHING-ONLY"
+            assert "陪跑用途規範" in py_res["reason"]
 
 
 def test_legacy_rules_preserved_parity():

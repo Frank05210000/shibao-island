@@ -399,7 +399,7 @@
     const s = SB.island(id);
     const know = (s.read ? 1 : 0) + (s.quiz >= 70 ? 1 : 0) + (s.apply ? 1 : 0) + (s.uni ? 1 : 0);
     const act = (s.game > 0 ? 1 : 0) + (s.task ? 1 : 0) + (s.setting ? 1 : 0) + (s.calc ? 1 : 0) + (s.alert ? 1 : 0);
-    // D008：Lv1、Lv2 知識和行動各需一項；Lv3 只需再多一項知識（應用層）
+    // Lv1、Lv2 知識和行動各需一項；Lv3 只需再多一項知識（應用層）
     if (know >= 3 && act >= 2) return 3;
     return Math.min(know, act, 2);
   };
