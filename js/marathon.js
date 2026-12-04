@@ -33,7 +33,7 @@
   justify-content: space-between;
   background:
     linear-gradient(180deg, rgba(16, 78, 152, 0.34) 0%, rgba(16, 78, 152, 0.06) 28%, rgba(15, 36, 68, 0.04) 72%, rgba(12, 28, 54, 0.62) 100%),
-    url(assets/img/marathon-hero-bg.png?v=car-fix-20261204) center bottom / cover no-repeat,
+    url(assets/img/marathon-hero-bg.jpg?v=nocar-20261204) center bottom / cover no-repeat,
     linear-gradient(180deg, #4EA9F8 0%, #8FD4FF 48%, #DCEEFF 100%);
   padding: calc(var(--status-h, 0px) + 14px) 20px 26px;
   color: #ffffff;
