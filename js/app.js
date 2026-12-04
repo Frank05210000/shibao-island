@@ -103,8 +103,8 @@
   call(SB.homeHub, 'init');
   call(SB.campaign, 'init');
 
-  // 一打開就是 e財寶 首頁；柴寶島要從「優惠 › 發薪日儲蓄馬拉松」進入
-  SB.app.goTab(q.get('tab') || 'home');
+  // 一打開就停在「優惠」頁，活動入口「發薪日儲蓄馬拉松」最先被看到；?tab=home 可指定其他分頁
+  SB.app.goTab(q.get('tab') || 'offers');
   if (q.get('view') === 'marathon' && SB.marathon && typeof SB.marathon.open === 'function') {
     SB.marathon.open();
   }
