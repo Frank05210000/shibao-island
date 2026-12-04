@@ -1,6 +1,6 @@
-/* 柴寶島 campaign（S0）— 優惠 › 發薪日儲蓄馬拉松 活動頁、首次參加流程（同意 → 送 100 點 → 跑者檔案問卷）
+/* 柴寶島 campaign（S0）— 優惠 › 發薪日儲蓄馬拉松 活動頁、首次參加流程（同意 → 送 1,000 點 → 跑者檔案問卷）
  * 原則：活動住在「優惠」裡，不佔 e財寶 導覽列、也不改動首頁各部門的模塊。
- * 100 點在「參加」時就入帳，連續 6 站再送 200 點，問卷可整份略過，不拿點數換資料。 */
+ * 1,000 點在「參加」時就入帳，連續 6 站再送 4,000 點（最高 5,000 點），問卷可整份略過，不拿點數換資料。 */
 (function () {
   'use strict';
   const SB = window.SB;
@@ -129,7 +129,7 @@
         h('b', null, '活動詳情')),
       h('div', { class: 'ev-hero' },
         h('img', { src: 'assets/img/banner-marathon.png', alt: '柴寶在跑道上奔跑' }),
-        h('span', { class: 'ev-ribbon' }, isIn ? '✅ 你已參加' : '首次參加送 100 點')),
+        h('span', { class: 'ev-ribbon' }, isIn ? '✅ 你已參加' : '最高獲得 5,000 點柴寶Point！')),
       h('div', { class: 'ev-main' },
         h('h1', { class: 'ev-title' }, '發薪日儲蓄馬拉松'),
         h('p', { class: 'ev-lead' }, '薪水入帳那天，先替未來的自己存一筆。'),
@@ -147,7 +147,7 @@
           h('ol', null,
             h('li', null, '活動期間：2026/12/01 – 2027/05/31。'),
             h('li', null, '對象：彰銀 e財寶 會員，以薪轉帳戶參加者為主。'),
-            h('li', null, '首次參加即贈 100 點，連續完成 6 站再送 200 點，每人限領一次，與是否填寫跑者檔案無關。'),
+            h('li', null, '最高獲得 5,000 點柴寶Point：參加即贈 1,000 點，連續完成 6 站（6 次發薪都存進目標專戶）再贈 4,000 點。每人限領一次，與是否填寫跑者檔案無關。柴寶Point 10 點折抵 1 元。'),
             h('li', null, '跑者檔案只用來建議配速與陪跑提醒，不用於行銷；可隨時刪除。'),
             h('li', null, '本頁為學生競賽概念原型，非彰化銀行官方活動。')))));
 
@@ -157,7 +157,7 @@
     cta.hidden = el.hidden;
     cta.append(isIn
       ? h('button', { class: 'go', onclick: enterRun }, '進入我的馬拉松 ›')
-      : h('button', { onclick: startJoin }, '立即參加・先領 100 點'));
+      : h('button', { onclick: startJoin }, '參加・先領 1,000 點'));
   }
 
   function openEvent() {
@@ -176,7 +176,7 @@
     return h('button', { class: 'ev-card', type: 'button', onclick: isIn ? enterRun : openEvent, 'aria-label': '發薪日儲蓄馬拉松活動' },
       h('div', { class: 'ev-card-img', 'aria-hidden': 'true' }),
       h('div', { class: 'ev-card-b' },
-        h('span', { class: 'ev-card-tag' + (isIn ? ' ok' : '') }, isIn ? '✅ 已參加' : '參加送 100 點'),
+        h('span', { class: 'ev-card-tag' + (isIn ? ' ok' : '') }, isIn ? '✅ 已參加' : '最高送 5,000 點'),
         h('div', { class: 'ev-card-t' }, '發薪日儲蓄馬拉松'),
         h('div', { class: 'ev-card-go' }, isIn ? '繼續我的馬拉松 ›' : '看活動 ›')));
   }
@@ -215,7 +215,7 @@
     /* 2. 已入帳 + 邀請建立跑者檔案 */
     function intro(first) {
       show(h('div', { class: 'jn jn-center' },
-        h('span', { class: 'jn-ok' }, first ? '🎉 100 點已入帳' : '✅ 已參加'),
+        h('span', { class: 'jn-ok' }, first ? '🎉 1,000 點已入帳' : '✅ 已參加'),
         SB.img('shiba-cheer', '柴寶', 'jn-pup'),
         h('h2', { class: 'jn-h' }, '找到你的理財配速'),
         h('p', { class: 'jn-p' }, '7 個小問題，約 45 秒。', h('br'), '柴寶會照你的步調陪你跑。'),

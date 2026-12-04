@@ -176,12 +176,13 @@
   gap: 10px;
   min-width: 248px;
   height: 60px;
-  padding: 0 34px;
+  padding: 0 clamp(18px, 7vw, 34px);
   border-radius: 999px;
   border: 2.5px solid rgba(255, 255, 255, 0.92);
   background: linear-gradient(135deg, #FF4D42 0%, #D9322B 100%);
   color: #ffffff;
   font-size: 18px;
+  white-space: nowrap;
   font-weight: 800;
   letter-spacing: .05em;
   box-shadow:
@@ -2956,7 +2957,7 @@
       name: '大三生・小明',
       title: '畢業前的第一桶金：小明的 2 年理財馬拉松',
       role: '目標：畢業前存到 $300,000（2 年路線）',
-      reward: '🪙 最高 70 點',
+      reward: '🪙 最高 70 柴寶幣',
       thumbImg: 'assets/img/marathon/xiaoming/ch6-finish-line.jpg?v=2',
       thumbAlt: '大三生小明穿畢業袍衝過理財馬拉松終點線',
       ctaText: '🎧 聽聽小明的理財故事',
@@ -2986,7 +2987,7 @@
       name: '上班族・小雅',
       title: '告別雨天擠公車：小雅的 2 年買車頭期款計畫',
       role: '目標：存到購車頭期款 $250,000（2 年路線）',
-      reward: '🪙 最高 100 點',
+      reward: '🪙 最高 100 柴寶幣',
       thumbImg: 'assets/img/marathon/xiaoya/ch1-rainy-commute.jpg',
       thumbAlt: '雨天在公車站等車的白領上班族小雅望著車流萌生買車夢',
       ctaText: '🎧 聽聽小雅的買車故事',
@@ -3001,7 +3002,7 @@
       name: '工程師・阿豪',
       title: '從租屋到擁有自己的家：阿豪的 5 年買房長跑',
       role: '目標：存到買房頭期款 $1,500,000（5 年長跑）',
-      reward: '🪙 最高 120 點',
+      reward: '🪙 最高 120 柴寶幣',
       thumbImg: 'assets/img/marathon/ahao/ch1-city-lights.webp',
       thumbAlt: '工程師阿豪在租屋處的陽台捧著熱茶，望向夜裡的城市燈火',
       ctaText: '🎧 聽聽阿豪的買房故事',
@@ -3985,7 +3986,7 @@
     // 唯一的活動頁（優惠 › 發薪日儲蓄馬拉松）：未參加 → 參加流程；已參加 → 進入我的馬拉松
     const isIn = !!(SB.state && SB.state.campaign && SB.state.campaign.joined);
     renderedJoined = isIn;
-    const ctaText = isIn ? '進入我的馬拉松' : '立即參加・先領 100 點';
+    const ctaText = isIn ? '進入我的馬拉松' : '參加・先領 1,000 點';
     el.innerHTML = `
       <div class="mr-main" id="mr-main">
       <section class="mr-hero" aria-label="發薪日儲蓄馬拉松">
@@ -4004,10 +4005,10 @@
         <div class="mr-center-cta">
           <div class="mr-promo-card" role="note" aria-label="活動獎勵說明">
             <span class="mr-promo-badge">🎁 首次參加・限時加碼</span>
-            <p class="mr-promo-main">參加就送 <strong class="mr-promo-hl">100 點</strong>，連續存滿 6 站再送 <strong class="mr-promo-hl">200 點</strong>財寶 Point！</p>
+            <p class="mr-promo-main">最高獲得 <strong class="mr-promo-hl">5,000 點</strong>柴寶Point！</p>
             <details class="mr-promo-more">
               <summary>點數怎麼領？</summary>
-              <p class="mr-promo-note">※ 參加當下入帳 100 點，與是否填寫跑者檔案無關。之後每次發薪、把錢存進目標專戶就算完成一站；連續完成 6 站（約半年）再入帳 200 點。每人限領一次。</p>
+              <p class="mr-promo-note">※ 參加當下入帳 1,000 點，與是否填寫跑者檔案無關。之後每次發薪、把錢存進目標專戶就算完成一站；連續完成 6 站（約半年）再入帳 4,000 點。每人限領一次，柴寶Point 10 點折抵 1 元。</p>
             </details>
           </div>
           <button class="mr-oval-btn" id="mr-start-btn" type="button">
@@ -4064,7 +4065,7 @@
             <span>${ctaText}</span>
             <span aria-hidden="true">→</span>
           </button>
-          <p class="mr-disclaimer">※ 活動期間 2026/12/01 – 2027/05/31，對象為彰銀 e財寶 會員（以薪轉帳戶為主）。參加即送 100 點，連續完成 6 站再送 200 點，每人限領一次。跑者檔案只用來建議配速與陪跑提醒，不用於行銷，可隨時刪除。本頁為學生競賽概念原型，非彰化銀行官方活動。</p>
+          <p class="mr-disclaimer">※ 活動期間 2026/12/01 – 2027/05/31，對象為彰銀 e財寶 會員（以薪轉帳戶為主）。最高獲得 5,000 點柴寶Point：參加即送 1,000 點，連續完成 6 站再送 4,000 點，每人限領一次；10 點折抵 1 元。跑者檔案只用來建議配速與陪跑提醒，不用於行銷，可隨時刪除。本頁為學生競賽概念原型，非彰化銀行官方活動。</p>
         </div>
       </section>
       </div>
@@ -4188,7 +4189,7 @@
               <div class="mrp-my-tags">
                 <span class="mrp-my-tag" id="mrp-my-m1-save">月存 $3,000</span>
                 <span class="mrp-my-tag" id="mrp-my-m1-review">下個月 1 號 AI 複盤</span>
-                <span class="mrp-my-tag">🪙 30 天挑戰 +20 點</span>
+                <span class="mrp-my-tag">📅 30 天記帳挑戰</span>
               </div>
               <div class="mrp-my-actions">
                 <button class="mrp-my-btn mrp-my-btn--view" type="button" data-view-plan="month1">
@@ -5240,8 +5241,8 @@
           <button class="mrd-card-toggle" id="mrd-remind-toggle" type="button" aria-expanded="true">
             <div class="mrd-card-head-l">
               <span class="mrd-phase-pill">第 1 個月｜每日記帳開關</span>
-              <h3 class="mrd-card-h">開啟每日提醒・持續 1 個月領 20 柴寶幣</h3>
-              <div class="mrd-card-preview" id="mrd-remind-preview">已開啟每日提醒與 30 天挑戰（達標 +20 柴寶幣）</div>
+              <h3 class="mrd-card-h">開啟每日記帳提醒・挑戰連續 1 個月</h3>
+              <div class="mrd-card-preview" id="mrd-remind-preview">已開啟每日提醒與 1 個月挑戰</div>
             </div>
             <span class="mrd-chevron" aria-hidden="true">⌄</span>
           </button>
@@ -5265,20 +5266,20 @@
               <label class="mrd-switch-item is-on" id="mrd-sw-row-2">
                 <div class="mrd-switch-copy">
                   <div class="mrd-switch-t">
-                    <span>🪙 連續記帳 1 個月挑戰</span>
-                    <span class="mrd-coin-tag">達標 +20 柴寶幣</span>
+                    <span>📅 連續記帳 1 個月挑戰</span>
+                    <span class="mrd-coin-tag">30 天</span>
                   </div>
-                  <div class="mrd-switch-p">打開並持續記帳滿 1 個月，即可獲得 20 元柴寶幣獎勵</div>
+                  <div class="mrd-switch-p">打開後首頁會顯示連續記帳天數，陪你養成每天記一筆的習慣</div>
                 </div>
                 <span class="mrd-switch">
-                  <input type="checkbox" id="mrd-sw-challenge" ${saved && saved.thirtyDayChallenge === false ? '' : 'checked'} aria-label="參加連續記帳 1 個月領 20 柴寶幣挑戰">
+                  <input type="checkbox" id="mrd-sw-challenge" ${saved && saved.thirtyDayChallenge === false ? '' : 'checked'} aria-label="參加連續記帳 1 個月挑戰">
                   <span class="mrd-switch-track"></span>
                 </span>
               </label>
             </div>
 
             <div class="mrd-reward-banner is-active" id="mrd-reward-banner">
-              🎉 已開啟每日提醒並加入 1 個月挑戰！持續達標即可領取 +20 柴寶幣
+              🎉 已開啟每日提醒並加入 1 個月挑戰！
             </div>
           </div>
         </section>
@@ -5900,7 +5901,7 @@
           <h3 class="mrv-h"><span>📊 目前設定摘要</span></h3>
           <div class="mrv-row"><span>每月預計儲蓄目標</span><strong>${fmtN(saveAmt)} / 月</strong></div>
           <div class="mrv-row"><span>每月零食／飲料預留金</span><strong>${fmtN(snackAmt)} / 月</strong></div>
-          <div class="mrv-row"><span>每日記帳提醒與 30 天挑戰</span><strong>${m1.dailyReminder === false ? '未開啟' : '已開啟（+20 柴寶幣）'}</strong></div>
+          <div class="mrv-row"><span>每日記帳提醒與 30 天挑戰</span><strong>${m1.dailyReminder === false ? '未開啟' : '已開啟'}</strong></div>
           <div class="mrv-row"><span>AI 下個月自動複盤日</span><strong>下個月 ${reviewDay} 號</strong></div>
         </section>
 
@@ -6707,17 +6708,17 @@
       if (rewardBanner) {
         rewardBanner.classList.toggle('is-active', rOn && cOn);
         if (rOn && cOn) {
-          rewardBanner.textContent = '🎉 已開啟每日提醒並加入 1 個月挑戰！持續達標即可領取 +20 柴寶幣';
+          rewardBanner.textContent = '🎉 已開啟每日提醒並加入 1 個月挑戰！';
         } else if (rOn && !cOn) {
-          rewardBanner.textContent = '🔔 已開啟每日記帳提醒；打開下方挑戰開關即可累計滿 1 個月領 +20 柴寶幣';
+          rewardBanner.textContent = '🔔 已開啟每日記帳提醒；也可以打開下方開關挑戰連續記帳 1 個月';
         } else if (!rOn && cOn) {
-          rewardBanner.textContent = '🪙 已加入 1 個月挑戰；建議同時開啟每日提醒，更容易穩穩拿到 +20 柴寶幣';
+          rewardBanner.textContent = '📅 已加入 1 個月挑戰；同時開啟每日提醒，比較不會忘記記帳';
         } else {
-          rewardBanner.textContent = '目前未開啟每日提醒與挑戰，隨時可打開開始累計 +20 柴寶幣';
+          rewardBanner.textContent = '目前未開啟每日提醒與挑戰，隨時可以打開';
         }
       }
       if (remindPreview) {
-        if (rOn && cOn) remindPreview.textContent = '已開啟每日提醒與 1 個月挑戰（達標 +20 柴寶幣）';
+        if (rOn && cOn) remindPreview.textContent = '已開啟每日提醒與 1 個月挑戰';
         else if (rOn) remindPreview.textContent = '已開啟每日提醒通知（未加入挑戰）';
         else if (cOn) remindPreview.textContent = '已加入 1 個月挑戰（未開啟每日提醒）';
         else remindPreview.textContent = '尚未開啟每日提醒與挑戰';

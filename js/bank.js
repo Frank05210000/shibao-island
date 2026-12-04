@@ -928,7 +928,7 @@
   const OFFER_SLIDES = [
     {
       id: 'marathon',
-      badge: '🏃 參加送 100 點',
+      badge: '🏃 最高送 5,000 點',
       img: 'banner-payday-marathon',
       imgMode: 'cover',
       bg: 'linear-gradient(145deg, #DCEBFA 0%, #BFD8F2 100%)',

@@ -56,6 +56,7 @@
 .qp-btn.sun{background:var(--chb-yellow,#FFC72C);color:var(--ink,#18202C)}
 
 /* Story & NPC dialogue */
+.qp-comic{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:18px;margin:0 0 12px;background:var(--surface-warm,#FAF8F5)}
 .qp-story-box{background:var(--surface-warm,#FAF8F5);border:1px solid var(--border-1,#E3E8EF);border-radius:18px;padding:14px;margin-bottom:14px}
 .qp-chat{display:flex;flex-direction:column;gap:10px;margin:10px 0 12px}
 .qp-line{display:flex;align-items:flex-end;gap:8px}
@@ -416,9 +417,17 @@
       const alreadyDone = isStepDone('story');
       let shown = alreadyDone ? npcLines.length : Math.min(1, npcLines.length);
 
+      // 四格漫畫：assets/img/comics/<情境>/<島>.jpg；沒有圖就不顯示，故事文字照常
+      const comic = h('img', {
+        class: 'qp-comic', src: `assets/img/comics/${sid}/${islandId}.jpg?v=20261204`,
+        alt: `${story.title || mod.title}（四格漫畫）`, loading: 'lazy', decoding: 'async', draggable: 'false',
+      });
+      comic.addEventListener('error', () => comic.remove(), { once: true });
+
       const box = h('div', { class: 'qp-card' },
         h('span', { class: 'qp-kicker' }, '📖 情境故事'),
         h('h3', { class: 'qp-h' }, story.title || mod.title),
+        comic,
         h('div', { class: 'qp-story-box' },
           (story.body || []).map((p) => h('p', { class: 'qp-p' }, p))));
 

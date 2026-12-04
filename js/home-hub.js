@@ -588,9 +588,9 @@
     const { plan, planId } = getActivePlan();
     const saved = SB.ledgerUI && SB.ledgerUI.activePlan ? SB.ledgerUI.activePlan() : null;
     const st = runStatus();
-    // 連續完成 6 站：補發 200 點（只發一次）
+    // 連續完成 6 站：補發 4,000 點（只發一次）
     if (st.joined && st.done >= (SB.CAMPAIGN_BONUS_STATIONS || 6) && typeof SB.grantCampaignBonus === 'function' && SB.grantCampaignBonus()) {
-      setTimeout(() => SB.toast('連續 6 站達標，200 點已入帳！', '🎉'), 400);
+      setTimeout(() => SB.toast('連續 6 站達標，4,000 點已入帳！', '🎉'), 400);
     }
     const hasPlan = st.hasPlan;
     const dl = st.daysToPay;
