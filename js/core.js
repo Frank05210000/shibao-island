@@ -80,7 +80,33 @@
   const defaultQuest = () => ({ scenario: DEFAULT_QUEST_SCENARIO, source: 'default', since: null, modules: {} });
 
   // 記帳：entries 為逐筆收支，budgets 為各支出分類的月預算（唯一寫入者為下方 SB.addLedgerEntry 等）
-  const defaultLedger = () => ({ entries: [], budgets: {}, lastRewardDay: null });
+  const defaultLedger = () => ({ entries: [], budgets: {}, lastRewardDay: null, seeded: false });
+  /* 展示用：新用戶的帳本先放最近 7 天（到昨天）的示範紀錄，打開就有東西可看。
+     只放一次（seeded）；刪光也不會再長回來。任何一個月都不到 10 天，不會讓人直接到站；今天留空，保留「記今天一筆」的示範。 */
+  const SAMPLE_LEDGER = [
+    [7, 'income', 32000, 'salary', 'other', '薪資入帳'], [7, 'expense', 8500, 'housing', 'other', '房租'],
+    [6, 'expense', 85, 'food', 'cash', '早餐蛋餅'], [6, 'expense', 1280, 'transport', 'card', '捷運月票'],
+    [5, 'expense', 120, 'food', 'cash', '午餐便當'], [5, 'expense', 390, 'fun', 'card', '串流訂閱'],
+    [4, 'expense', 65, 'food', 'cash', '超商咖啡'], [4, 'expense', 459, 'shopping', 'card', '日用品'],
+    [3, 'expense', 150, 'food', 'cash', '午餐'], [3, 'expense', 320, 'food', 'card', '朋友聚餐'],
+    [2, 'expense', 45, 'transport', 'cash', '公車'], [2, 'expense', 380, 'study', 'card', '買書'],
+    [1, 'expense', 95, 'food', 'cash', '早餐'], [1, 'expense', 280, 'fun', 'card', '電影票'],
+  ];
+  function seedSampleLedger(L) {
+    if (!L || L.seeded) return L;
+    L.seeded = true;
+    if (L.entries.length) return L;
+    const now = new Date();
+    // 薪資和房租（7 天前那兩筆）不早於本月 1 號，讓「本月」一定看得到收入與結餘
+    const monthAgo = now.getDate() - 1;
+    L.entries = SAMPLE_LEDGER.map(([ago, type, amount, cat, pay, note], i) => {
+      if (ago === 7) ago = Math.min(7, monthAgo);
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ago, 12, i);
+      const date = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      return { id: 'sample-' + (i + 1), type, amount, cat, pay, date, note, t: d.getTime() };
+    });
+    return L;
+  }
 
   const fresh = () => ({
     v: 2,
@@ -96,7 +122,7 @@
     uniCourses: {},
     planner: defaultPlanner(),
     quest: defaultQuest(),
-    ledger: defaultLedger(),
+    ledger: seedSampleLedger(defaultLedger()),
     events: [],
     session: { source: 'unknown', ref: null },
     // 優惠活動「發薪日儲蓄馬拉松」：參加送 1,000 點、連續 6 站再送 4,000 點（最高 5,000 點柴寶Point，10 點折抵 1 元）（與問卷是否填寫無關）
@@ -145,6 +171,7 @@
       if (Number(bk.income) > 0) res.ledger.entries.push({ id: 'mig-in', type: 'income', amount: Math.round(Number(bk.income)), cat: 'salary', pay: 'other', date: day, note: '舊版記帳卡轉入', t: Date.now() });
       if (Number(bk.expense) > 0) res.ledger.entries.push({ id: 'mig-out', type: 'expense', amount: Math.round(Number(bk.expense)), cat: 'other', pay: 'other', date: day, note: bk.note || '舊版記帳卡轉入', t: Date.now() });
     }
+    seedSampleLedger(res.ledger);
     res.route = Array.isArray(s.route) && s.route.length ? [...new Set([...s.route, ...ISLAND_IDS])] : ISLAND_IDS.slice();
     return res;
   }
