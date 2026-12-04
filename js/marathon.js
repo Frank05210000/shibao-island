@@ -3315,7 +3315,7 @@
           <div class="mrs-finish-card">
             <img class="mrs-finish-shiba" src="assets/img/shiba-cheer.png" alt="柴寶祝賀">
             <div class="mrs-finish-amt">NT$300,000</div>
-            <div class="mrs-finish-sub">人生第一桶金達標・累計獲得 +70 柴寶幣</div>
+            <div class="mrs-finish-sub">人生第一桶金達標</div>
           </div>
           <button class="mrs-final-cta" id="mrs-use-plan-btn" type="button">
             <span>參考他的計畫</span>
@@ -3551,7 +3551,7 @@
           <div class="mrs-finish-card">
             <img class="mrs-finish-shiba" src="assets/img/shiba-cheer.png" alt="柴寶祝賀">
             <div class="mrs-finish-amt">NT$250,000+</div>
-            <div class="mrs-finish-sub">購車頭期款達標・累計獲得 +100 柴寶幣</div>
+            <div class="mrs-finish-sub">購車頭期款達標</div>
           </div>
           <button class="mrs-final-cta" id="mrs-use-plan-btn" type="button">
             <span>參考她的計畫</span>
@@ -3707,7 +3707,7 @@
           <div class="mrs-finish-card">
             <img class="mrs-finish-shiba" src="assets/img/shiba-cheer.png" alt="柴寶祝賀">
             <div class="mrs-finish-amt">NT$1,500,000</div>
-            <div class="mrs-finish-sub">買房頭期款達標・累計獲得 +120 柴寶幣</div>
+            <div class="mrs-finish-sub">買房頭期款達標</div>
           </div>
           <button class="mrs-final-cta" id="mrs-use-plan-btn" type="button">
             <span>參考他的計畫</span>
@@ -4008,7 +4008,7 @@
             <p class="mr-promo-main">最高獲得 <strong class="mr-promo-hl">5,000 點</strong>柴寶Point！</p>
             <details class="mr-promo-more">
               <summary>點數怎麼領？</summary>
-              <p class="mr-promo-note">※ 參加當下入帳 1,000 點，與是否填寫跑者檔案無關。之後每次發薪、把錢存進目標專戶就算完成一站；連續完成 6 站（約半年）再入帳 4,000 點。每人限領一次，柴寶Point 10 點折抵 1 元。</p>
+              <p class="mr-promo-note">※ 參加當下入帳 1,000 點，與是否填寫跑者檔案無關。之後每次發薪、把錢存進目標專戶就算完成一站；連續完成 6 站（約半年）再入帳 4,000 點。</p>
             </details>
           </div>
           <button class="mr-oval-btn" id="mr-start-btn" type="button">
@@ -4065,7 +4065,7 @@
             <span>${ctaText}</span>
             <span aria-hidden="true">→</span>
           </button>
-          <p class="mr-disclaimer">※ 活動期間 2026/12/01 – 2027/05/31，對象為彰銀 e財寶 會員（以薪轉帳戶為主）。最高獲得 5,000 點柴寶Point：參加即送 1,000 點，連續完成 6 站再送 4,000 點，每人限領一次；10 點折抵 1 元。跑者檔案只用來建議配速與陪跑提醒，不用於行銷，可隨時刪除。本頁為學生競賽概念原型，非彰化銀行官方活動。</p>
+          <p class="mr-disclaimer">※ 活動期間 2026/12/01 – 2027/05/31，對象為彰銀 e財寶 會員（以薪轉帳戶為主）。最高獲得 5,000 點柴寶Point：參加即送 1,000 點，連續完成 6 站再送 4,000 點，每人限領一次。跑者檔案只用來建議配速與陪跑提醒，不用於行銷，可隨時刪除。本頁為學生競賽概念原型，非彰化銀行官方活動。</p>
         </div>
       </section>
       </div>

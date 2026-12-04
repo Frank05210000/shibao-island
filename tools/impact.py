@@ -24,7 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SKIP_DIRS = {".git", "node_modules", ".vercel", ".agy-staff", "__pycache__", "raw"}
 # 共用核心：改了一定是高影響（README 協作規則裡要先說明的檔案）
-CORE = {"js/core.js", "css/app.css", "index.html", "app.html",
+CORE = {"js/core.js", "css/app.css", "intro.html", "app.html",
         "classic/js/core.js", "classic/css/app.css", "classic/index.html"}
 
 DEF_RE = re.compile(r"(?:window\.)?\bSB\.([A-Za-z_$][\w$]*)\s*=(?!=)")

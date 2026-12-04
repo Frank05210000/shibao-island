@@ -125,7 +125,7 @@
     ledger: seedSampleLedger(defaultLedger()),
     events: [],
     session: { source: 'unknown', ref: null },
-    // 優惠活動「發薪日儲蓄馬拉松」：參加送 1,000 點、連續 6 站再送 4,000 點（最高 5,000 點柴寶Point，10 點折抵 1 元）（與問卷是否填寫無關）
+    // 優惠活動「發薪日儲蓄馬拉松」：參加送 1,000 點、連續 6 站再送 4,000 點（最高 5,000 點柴寶Point）（與問卷是否填寫無關）
     campaign: { joined: false, joinedAt: null, points: 0, rewarded: false },
     // 首次參加時的跑者檔案問卷（每題皆可略過；null 表示整份略過）
     runner: null,

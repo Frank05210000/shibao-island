@@ -1,5 +1,8 @@
 {
   "cleanUrls": true,
+  "redirects": [
+    { "source": "/", "destination": "/app", "permanent": false }
+  ],
   "headers": [
     {
       "source": "/assets/vendor/(.*)",

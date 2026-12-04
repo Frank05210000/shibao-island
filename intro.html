@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>柴寶島 Shibao Island — 發薪日儲蓄馬拉松</title>
+  <link rel="icon" href="assets/img/shiba-head.png">
+  <link rel="stylesheet" href="css/tokens.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      color: var(--ink-1);
+      background:
+        radial-gradient(900px 520px at 10% -10%, rgba(255, 199, 44, .16), transparent 62%),
+        var(--surface-warm);
+      min-height: 100dvh;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    .shell { max-width: 1040px; margin: 0 auto; padding: 28px 24px 48px; }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 18px; }
+    .brand img { width: 44px; height: 44px; border-radius: 12px; object-fit: contain; background: var(--p-yellow); padding: 4px; }
+
+    .hero {
+      display: grid; grid-template-columns: 1.4fr .6fr; gap: 40px;
+      align-items: center; padding: 72px 0 64px;
+    }
+    .kicker { font-size: 14px; font-weight: 800; letter-spacing: .12em; color: var(--chb-red); margin-bottom: 18px; }
+    h1 {
+      font-size: clamp(30px, 7.8vw, 56px); font-weight: 900; line-height: 1.22;
+      letter-spacing: -.02em; margin-bottom: 22px; word-break: keep-all;
+    }
+    h1 span { color: var(--chb-red); }
+    .lead { font-size: clamp(17px, 2vw, 20px); color: var(--ink-2); margin-bottom: 34px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 14px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 16px 28px; min-height: 56px; border-radius: var(--r-md);
+      font-weight: 800; font-size: 17px; text-decoration: none;
+      transition: transform .15s var(--ease-out), background .15s;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--chb-red); color: #fff; box-shadow: 0 8px 20px rgba(200, 43, 36, .24); }
+    .btn-primary:hover { background: var(--chb-red-hover); transform: translateY(-1px); }
+    .btn-secondary { background: var(--surface-0); color: var(--ink-1); border: 1.5px solid var(--border-2); }
+    .btn-secondary:hover { border-color: var(--ink-1); transform: translateY(-1px); }
+    .btn:focus-visible { outline: 3px solid var(--chb-yellow); outline-offset: 3px; }
+    .mascot img { width: 100%; max-width: 260px; display: block; margin: 0 auto; }
+
+    .values { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .val {
+      background: var(--surface-0); border: 1px solid var(--border-1);
+      border-radius: var(--r-card); padding: 26px 24px;
+    }
+    .val small { display: block; font-size: 14px; font-weight: 800; letter-spacing: .1em; color: var(--chb-red); margin-bottom: 8px; }
+    .val p { font-size: 19px; font-weight: 800; line-height: 1.45; }
+
+    .note { margin-top: 40px; font-size: 14px; color: var(--ink-2); text-align: center; }
+
+    @media (max-width: 760px) {
+      .shell { padding: 22px 20px 40px; }
+      .hero { grid-template-columns: 1fr; padding: 44px 0 40px; gap: 8px; }
+      .mascot { order: -1; }
+      .mascot img { max-width: 140px; margin: 0; }
+      .actions .btn { flex: 1 1 100%; }
+      .values { grid-template-columns: 1fr; gap: 12px; }
+      .val { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="brand">
+      <img src="assets/img/shiba-head.png" alt="">
+      柴寶島 × 彰化銀行
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <p class="kicker">發薪日儲蓄馬拉松</p>
+          <h1>薪水進彰銀的那一天，<br><span>先替未來的自己跑一段。</span></h1>
+          <p class="lead">每次薪轉入帳，就是一站。</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="app.html">開始跑（使用者端）</a>
+            <a class="btn btn-secondary" href="ai.html">銀行端・薪轉留存營運台</a>
+          </div>
+        </div>
+        <div class="mascot"><img src="assets/img/shiba-cheer.png" alt="柴寶"></div>
+      </section>
+
+      <section class="values" aria-label="三個角色">
+        <div class="val"><small>跑道</small><p>薪水入帳，先存一站</p></div>
+        <div class="val"><small>補給站</small><p>需要的知識，跑到就出現</p></div>
+        <div class="val"><small>配速員</small><p>快掉速前，先拉你一把</p></div>
+      </section>
+    </main>
+
+    <p class="note">競賽概念原型・銀行端數據皆為合成資料</p>
+  </div>
+</body>
+</html>
