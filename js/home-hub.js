@@ -210,6 +210,8 @@
       .hb-btn.primary { background: var(--chb-red); color: #fff; box-shadow: 0 6px 16px rgba(200,43,36,.24); }
       .hb-btn.primary:hover { background: var(--chb-red-hover); }
       .hb-btn.ghost { background: var(--surface-1); color: var(--ink-1); border: 1px solid var(--border-2); }
+      .hb-station { display: grid; gap: 12px; }
+      .hb-station h3 { margin: 0; }
 
       .hb-tile {
         display: flex; align-items: center; gap: 14px; width: 100%;
@@ -244,6 +246,8 @@
       SB.marathon.openPlanOverview();
     } else if (planId && planId !== 'ai-custom' && typeof SB.marathon.openGoalPlan === 'function') {
       SB.marathon.openGoalPlan(planId);
+    } else if (typeof SB.marathon.openPlanner === 'function') {
+      SB.marathon.openPlanner();
     }
   }
 
@@ -622,6 +626,13 @@
     const total = st.total;
     const doneSt = st.done;
     const startRun = () => {
+      if (saved) {
+        SB.openSheet(h('div', { class: 'hb-station' },
+          h('h3', null, '本站進度'),
+          SB.ledgerUI.goalCard(saved),
+          h('button', { type: 'button', class: 'hb-btn primary', onclick: () => SB.ledgerUI.openAdd() }, '記一筆')));
+        return;
+      }
       if (hasPlan) return openPlanDetail(planId);
       if (SB.marathon && SB.marathon.open) {
         SB.marathon.open();
@@ -646,7 +657,7 @@
             ? ['每站先存 ', h('b', null, `NT$${SB.fmt(saved.monthlySavingsTarget)}`)]
             : '每次薪轉入帳＝跑完一站'),
           h('button', { type: 'button', class: 'hb-btn primary', onclick: startRun },
-            hasPlan ? '跑這一站 →' : '設定我的馬拉松 →')))
+            saved ? '查看這一站 →' : hasPlan ? '繼續設定計畫 →' : '設定我的馬拉松 →')))
     );
 
     // 3. 這一站跑得穩不穩：記帳
