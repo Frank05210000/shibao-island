@@ -168,11 +168,7 @@
 .mp-bar{position:relative;width:46px;height:8px;border-radius:9px;background:var(--cream-2);border:1.5px solid var(--brown);overflow:hidden;flex:none}
 .mp-bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--mint),#8ee0a8);border-radius:9px;transition:width .6s cubic-bezier(.34,1.3,.64,1)}
 .mp-hud-r{display:flex;align-items:center;gap:6px;flex:none}
-.mp-coin{display:flex;align-items:center;gap:4px;height:40px;padding:0 11px 0 7px;background:var(--card);border:3px solid var(--brown);border-radius:99px;box-shadow:0 4px 0 var(--brown);font:900 15px var(--num)}
-.mp-info{flex:none;aspect-ratio:1;justify-content:center;padding:0;font:bold 22px Georgia,serif}
-.mp-coin .ic{font-size:18px;line-height:1}
-.mp-coin.mp-ding{animation:mpDing .5s cubic-bezier(.34,1.56,.64,1)}
-@keyframes mpDing{40%{transform:scale(1.18)}}
+.mp-info{display:flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;padding:0;background:var(--card);border:3px solid var(--brown);border-radius:99px;box-shadow:0 4px 0 var(--brown);font:bold 22px Georgia,serif}
 .mp-grow{display:flex;align-items:center;gap:4px;height:40px;padding:0 12px 0 9px;border-radius:99px;background:var(--sun);border:3px solid var(--brown);box-shadow:0 4px 0 var(--brown);font:900 13px var(--round);white-space:nowrap;transition:transform .08s,box-shadow .08s}
 .mp-grow .ic{font-size:16px;line-height:1}
 .mp-grow:active,.mp-fit:active{transform:translateY(3px);box-shadow:0 1px 0 var(--brown)}
@@ -604,14 +600,13 @@
   }
 
   /* ---------------- HUD ---------------- */
-  let hudBar, hudTxt, hudCoin, fitBtn;
+  let hudBar, hudTxt, fitBtn;
   function buildHud() {
     if (!hud) return;
     hud.innerHTML = '';
     hud.classList.add('mp-hud');
     const h = SB.h;
     hudBar = h('i'); hudTxt = h('em', { style: 'font-style:normal' });
-    hudCoin = h('div', { class: 'mp-coin', role: 'status', 'aria-label': '柴寶幣' }, h('span', { class: 'ic' }, '🪙'), h('b', { class: 'sb-coin-num' }, SB.fmt(SB.state.coins || 0)));
     fitBtn = h('button', { class: 'mp-fit', 'aria-label': '看整個群島', title: '看整個群島', hidden: true, onclick: () => { interacted = false; overview(700); fitBtn.hidden = true; } }, '🧭');
     hud.append(
       h('div', { class: 'mp-brand' },
@@ -619,8 +614,7 @@
         h('div', { class: 'mp-brand-t' }, h('b', null, '柴寶島'),
           h('span', { class: 'mp-build', 'aria-label': '島嶼建設進度' }, h('span', { class: 'mp-bar' }, hudBar), hudTxt))),
       h('div', { class: 'mp-hud-r' },
-        h('button', { type: 'button', class: 'mp-coin mp-info', 'aria-label': '遊玩指南', onclick: () => SB.learn.openGuide({ classic: true }) }, 'i'),
-        hudCoin,
+        h('button', { type: 'button', class: 'mp-info', 'aria-label': '遊玩指南', onclick: () => SB.learn.openGuide({ classic: true }) }, 'i'),
         h('button', { class: 'mp-grow', onclick: () => (SB.learn && SB.learn.openGrowth ? SB.learn.openGrowth() : SB.toast('「我的成長」準備中', '🚧')) },
           h('span', { class: 'ic' }, '📈'), h('span', null, '我的成長'))),
       fitBtn);
@@ -684,7 +678,6 @@
         if (d && d.island && d.leveledUp) { pending.add(d.island); scheduleCelebrate(); }
         refresh();
       });
-      SB.on('coins', () => { if (!hudCoin || REDUCED()) return; hudCoin.classList.remove('mp-ding'); void hudCoin.offsetWidth; hudCoin.classList.add('mp-ding'); });
       SB.on('profile', () => { pending.clear(); build(); interacted = false; overview(700); });
       SB.on('reset', () => { pending.clear(); busy = false; build(); interacted = false; V = fitView(); apply(); });
       SB.on('nav', (d) => {

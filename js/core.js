@@ -80,7 +80,7 @@
   const defaultQuest = () => ({ scenario: DEFAULT_QUEST_SCENARIO, source: 'default', since: null, modules: {} });
 
   // 記帳：entries 為逐筆收支，budgets 為各支出分類的月預算（唯一寫入者為下方 SB.addLedgerEntry 等）
-  const defaultLedger = () => ({ entries: [], budgets: {}, lastRewardDay: null, seeded: false });
+  const defaultLedger = () => ({ entries: [], budgets: {}, seeded: false });
   /* 展示用：新用戶的帳本先放最近 7 天（到昨天）的示範紀錄，打開就有東西可看。
      只放一次（seeded）；刪光也不會再長回來。任何一個月都不到 10 天，不會讓人直接到站；今天留空，保留「記今天一筆」的示範。 */
   const SAMPLE_LEDGER = [
@@ -113,7 +113,7 @@
     uid: genUid(),
     onboarded: false,
     profile: { name: '', persona: 'starter', goal: 'basic', level: 1 },
-    coins: 0, badges: [],
+    badges: [],
     skill: { save: 0, pay: 0, credit: 0, invest: 0, protect: 0 },
     concepts: {}, islands: {}, log: [], route: ISLAND_IDS.slice(), current: 'home',
     holdings: { savings: 0, payment: 0, credit: 0, invest: 0, loan: 0, insure: 0, fx: 0, trust: 0 },
@@ -133,6 +133,7 @@
   function migrate(s) {
     const res = Object.assign(fresh(), s);
     res.v = 2;
+    delete res.coins;
     res.uid = s.uid || res.uid || genUid();
     res.events = Array.isArray(s.events) ? s.events : [];
     res.session = Object.assign({ source: 'unknown', ref: null }, s.session || {});
@@ -163,6 +164,7 @@
       entries: Array.isArray(sl.entries) ? sl.entries.slice() : [],
       budgets: Object.assign({}, sl.budgets || {}),
     });
+    delete res.ledger.lastRewardDay;
     // 舊版規劃卡只存一組收入／支出：轉成本月各一筆，之後由帳本接手
     const bk = res.planner.bookkeeping || {};
     if (!s.ledger && (Number(bk.income) > 0 || Number(bk.expense) > 0)) {
@@ -184,7 +186,7 @@
   }
   SB.state = load();
   SB.save = () => { try { localStorage.setItem(KEY, JSON.stringify(SB.state)); } catch (e) { /* ignore */ } };
-  SB.reset = () => { SB.state = fresh(); SB.save(); SB.emit('reset'); SB.emit('progress', {}); SB.emit('coins', { total: 0 }); };
+  SB.reset = () => { SB.state = fresh(); SB.save(); SB.emit('reset'); SB.emit('progress', {}); };
 
   /* Formal S0 state mutation APIs (so other subsystems do not write SB.state directly) */
   SB.setProfile = (patch) => {
@@ -392,13 +394,6 @@
   };
   SB.log = (type, island, text) => { log(type, island, text); SB.save(); };
 
-  SB.addCoins = function (n, reason) {
-    if (!n) return;
-    SB.state.coins += n; SB.save();
-    SB.toast(`+${n} 柴寶幣${reason ? '・' + reason : ''}`, '🪙');
-    SB.emit('coins', { total: SB.state.coins });
-  };
-
   SB.BADGES = {
     'first-step': { name: '登島第一步', icon: '👣', desc: '完成入島問卷' },
     'reader': { name: '求知柴', icon: '📖', desc: '讀完 3 座島的圖解' },
@@ -460,7 +455,6 @@
     if (after > before) {
       log(key, id, `${nm}・${MS_TEXT[key] || key}`);
       SB.save();
-      SB.addCoins(20, `${nm}學習里程碑`);
       if (after === 3) { SB.giveBadge('builder'); if (id === 'payment') SB.giveBadge('fraud-buster'); }
     } else SB.save();
     // badges by totals
@@ -526,8 +520,6 @@
       const d = SB.islandData(islandId);
       log('quest', islandId, `${d ? d.name : islandId}・${mod.title || '情境任務'}`);
       SB.save();
-      const coins = (mod.reward && mod.reward.coins) || 30;
-      setTimeout(() => SB.addCoins(coins, mod.title || '冒險任務完成'), 400);
       SB.markMilestone(islandId, 'apply');
     }
     SB.emit('quest', { type: 'step', scenario: scenarioId, island: islandId, step, done: !!m.done, justDone });
@@ -542,7 +534,7 @@
     if (!SB.state.ledger || typeof SB.state.ledger !== 'object') SB.state.ledger = defaultLedger();
     return SB.state.ledger;
   }
-  /** e: { type:'expense'|'income', amount, cat, pay, date:'YYYY-MM-DD', note }。opts.silent：示範資料批次寫入，不發獎勵 */
+  /** e: { type:'expense'|'income', amount, cat, pay, date:'YYYY-MM-DD', note }。opts.silent：示範資料批次寫入，略過儲存與通知 */
   SB.addLedgerEntry = function (e, opts) {
     opts = opts || {};
     const amount = Math.round(Number(e && e.amount));
@@ -563,13 +555,7 @@
     if (L.entries.length > LEDGER_MAX) L.entries.splice(0, L.entries.length - LEDGER_MAX);
     if (!opts.silent) {
       if (first) log('ledger', 'savings', '記下第一筆帳');
-      const day = todayStr();
       SB.save();
-      if (entry.date === day && L.lastRewardDay !== day) {
-        L.lastRewardDay = day;
-        SB.save();
-        setTimeout(() => SB.addCoins(5, '今日記帳'), 300);
-      }
       SB.emit('ledger', { type: 'add', entry });
     }
     return entry;
@@ -579,7 +565,6 @@
     const L = ensureLedger();
     L.entries = [];
     L.budgets = Object.assign({}, budgets || {});
-    L.lastRewardDay = null;
     (entries || []).forEach((e) => SB.addLedgerEntry(e, { silent: true }));
     SB.save();
     SB.emit('ledger', { type: 'replace' });
@@ -800,8 +785,7 @@
     const el = SB.h('section', { class: 'sb-ov ' + theme, role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
       SB.h('header', { class: 'sb-ov-head' },
         SB.h('button', { class: 'sb-ov-x', 'aria-label': '返回', onclick: close }, '‹'),
-        SB.h('h2', null, title),
-        SB.h('div', { class: 'sb-ov-coins' }, '🪙 ', SB.h('b', { class: 'sb-coin-num' }, SB.fmt(SB.state.coins)))),
+        SB.h('h2', null, title)),
       root);
     if (content) root.append(content);
     SB.stage().append(el);
@@ -819,7 +803,6 @@
     setTimeout(() => ov.el.remove(), 300);
     ov.onClose && ov.onClose();
   };
-  SB.on('coins', ({ total }) => SB.$$('.sb-coin-num').forEach((e) => (e.textContent = SB.fmt(total))));
 
   /* Global Escape key accessibility handler for dialogs */
   document.addEventListener('keydown', (e) => {
@@ -889,11 +872,9 @@
     const d = SB.islandData(islandId);
     Object.entries(res.concepts || {}).forEach(([c, ok]) => SB.recordConcept(c, !!ok, islandId));
     if (d) SB.addSkill(d.dim, stars * 6 + 2);
-    const prevBest = SB.island(islandId).game;
     log('game', islandId, `${g.title}・${stars} 星`);
     SB.markMilestone(islandId, 'game', stars);
     if (stars === 3) SB.giveBadge('gamer');
-    const coins = stars * 10 + (stars > prevBest ? 10 : 0);
     ov.root.innerHTML = '';
     ov.root.append(SB.h('div', { class: 'sb-result' },
       SB.img(stars >= 2 ? 'shiba-cheer' : stars === 1 ? 'shiba-wave' : 'shiba-oops', '柴寶', 'sb-result-pup'),
@@ -905,7 +886,6 @@
         SB.h('button', { class: 'sb-btn alt', onclick: () => { SB.closeOverlay(ov); setTimeout(() => SB.startGame(g.id), 320); } }, '再玩一次'),
         SB.h('button', { class: 'sb-btn', onclick: () => SB.closeOverlay(ov) }, '回到島上'))));
     if (stars >= 2) SB.confetti();
-    setTimeout(() => SB.addCoins(coins, g.title), 500);
     ov.setTitle(g.title + '・結算');
   }
 })();

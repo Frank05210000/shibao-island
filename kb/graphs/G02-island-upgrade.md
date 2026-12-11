@@ -19,7 +19,6 @@ flowchart TD
   L3 -->|否| A{"這一級的行動條件<br/>完成任一項？"}
   A -->|否| W2["在島上做一次<br/>模擬或試算"]
   A -->|是| UP
-  UP -.->|只有第一次| C["柴寶幣（一次性）"]
 
   H["開戶、投保、申購<br/>自動扣繳、定期定額<br/>（持有，依模擬帳戶）"] -.->|不影響等級| BLD["建築出現或變大"]
   R["預約理專諮詢"] -.->|不影響等級| LINK["業務導流 C10"]
@@ -27,7 +26,7 @@ flowchart TD
   classDef know fill:#e1f5ee,stroke:#1d9e75,color:#085041
   classDef wealth fill:#ffe9d2,stroke:#e8954a,color:#3b2a20
   classDef other fill:#f1efe8,stroke:#888780,color:#444441
-  class K,A,L3,UP,W1,W2,C know
+  class K,A,L3,UP,W1,W2 know
   class H,BLD wealth
   class R,LINK other
 ```

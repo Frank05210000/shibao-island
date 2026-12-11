@@ -190,15 +190,16 @@
       .hb-run-art { display: block; width: 100%; height: 132px; object-fit: cover; object-position: center 42%; background: var(--chb-yellow-soft); cursor: pointer; }
       .hb-run-body { padding: 18px 20px 20px; }
       .hb-run-title { font-size: 24px; line-height: 1.35; font-weight: 900; color: var(--ink-1); margin: 0 0 18px; letter-spacing: -.01em; text-wrap: balance; }
-      .hb-run-count { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
-      .hb-run-count b { font: 900 44px/1 var(--font-num); color: var(--ink-1); letter-spacing: -.02em; }
-      .hb-run-count span { font-size: 16px; font-weight: 700; color: var(--ink-2); }
-      .hb-lane { display: flex; gap: 3px; margin-bottom: 10px; }
-      .hb-lane i { flex: 1; height: 10px; border-radius: 3px; background: var(--surface-2); }
-      .hb-lane i.d { background: var(--ok); }
-      .hb-lane i.now { background: var(--chb-red); }
-      .hb-run-bar { height: 10px; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin-bottom: 10px; }
+      .hb-run-progress { margin-bottom: 16px; }
+      .hb-run-amount { display: grid; gap: 4px; margin-bottom: 12px; }
+      .hb-run-amount b { font: 900 34px/1.15 var(--font-num); color: var(--ink-1); letter-spacing: -.02em; overflow-wrap: anywhere; }
+      .hb-run-progress span, .hb-run-months dt { font-size: 13px; font-weight: 700; color: var(--ink-2); }
+      .hb-run-percent { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+      .hb-run-bar { height: 10px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
       .hb-run-bar i { display: block; height: 100%; background: var(--ok); border-radius: 999px; }
+      .hb-run-months { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 0; }
+      .hb-run-months div { background: var(--surface-2); border-radius: 12px; padding: 9px 10px; }
+      .hb-run-months dd { font-size: 17px; font-weight: 800; margin: 3px 0 0; color: var(--ink-1); }
       .hb-run-pace { font-size: 15px; font-weight: 700; color: var(--ink-2); margin: 0 0 18px; }
       .hb-run-pace b { color: var(--ink-1); font-family: var(--font-num); }
 
@@ -306,7 +307,7 @@
       poster: 'assets/img/banner-marathon.png',
       trigger: '🔥 青年理財計畫',
       title: '彰銀理財馬拉松開跑',
-      desc: '跟 AI 規劃專屬開源節流路線，層層達標最高領 100 點柴寶幣！',
+      desc: '跟 AI 規劃專屬開源節流路線，逐步達成理財目標。',
       actionKind: 'marathon-event',
       ctaCourse: '立即規劃我的路線 →',
       ctaIsland: '看活動總覽'
@@ -554,14 +555,23 @@
     if (topic.hasModule && SB.questPlayer) setTimeout(() => SB.questPlayer.open(topic.island), 1100);
   }
 
-  function lane(done, total) {
-    if (!total) return null;
-    if (total > 36) {
-      return h('div', { class: 'hb-run-bar' }, h('i', { style: { width: Math.max(3, Math.round((done / total) * 100)) + '%' } }));
-    }
-    const cells = [];
-    for (let i = 0; i < total; i++) cells.push(h('i', { class: i < done ? 'd' : i === done ? 'now' : '' }));
-    return h('div', { class: 'hb-lane', 'aria-hidden': 'true' }, cells);
+  function savingsProgress(prog) {
+    const hasTarget = prog.target > 0;
+    const pct = Math.max(0, prog.pct * 100);
+    const pctText = `${Math.floor(pct * 10) / 10}%`;
+    const remaining = hasTarget && prog.planEta != null ? `${prog.planEta} 個月` : '待設定';
+    return h('div', { class: 'hb-run-progress' },
+      h('div', { class: 'hb-run-amount' },
+        h('span', null, '已存金額（依記帳估算）'),
+        h('b', null, `NT$${SB.fmt(prog.saved)}`),
+        hasTarget ? h('span', null, `目標 NT$${SB.fmt(prog.target)}`) : null),
+      h('div', { class: 'hb-run-percent' },
+        h('span', null, '存錢目標完成率'), h('b', null, hasTarget ? pctText : '待設定')),
+      hasTarget ? h('div', { class: 'hb-run-bar', 'aria-hidden': 'true' },
+        h('i', { style: { width: `${pct}%` } })) : null,
+      h('dl', { class: 'hb-run-months' },
+        h('div', null, h('dt', null, '連續達標'), h('dd', null, `${prog.consecutiveHitMonths} 個月`)),
+        h('div', null, h('dt', null, '預計還需'), h('dd', null, remaining))));
   }
 
   function runStatus() {
@@ -581,7 +591,7 @@
     const done = prog ? Math.min(total, prog.hitMonths) : 0;
     const perStation = (saved && saved.monthlySavingsTarget) ? saved.monthlySavingsTarget : null;
     const daysToPay = daysToPayday();
-    return { joined, hasPlan, title, done, total, perStation, daysToPay };
+    return { joined, hasPlan, title, done, total, perStation, daysToPay, progress: prog };
   }
 
   function render() {
@@ -622,13 +632,11 @@
         }, mkt ? '🔐 個人化' : '🛡️ 純教育'))
     );
 
-    // 2. 主角：發薪日儲蓄馬拉松（只用「站數」一種進度）
-    const total = st.total;
-    const doneSt = st.done;
+    // 2. 發薪日儲蓄馬拉松進度
     const startRun = () => {
       if (saved) {
         SB.openSheet(h('div', { class: 'hb-station' },
-          h('h3', null, '本站進度'),
+          h('h3', null, '存錢進度'),
           SB.ledgerUI.goalCard(saved),
           h('button', { type: 'button', class: 'hb-btn primary', onclick: () => SB.ledgerUI.openAdd() }, '記一筆')));
         return;
@@ -650,14 +658,12 @@
           h('h3', { class: 'hb-run-title' }, hasPlan
             ? (saved ? saved.title : plan.title)
             : ['薪水入帳那天，', h('br'), '先替未來的自己跑一段']),
-          saved ? h('div', { class: 'hb-run-count' },
-            h('b', null, String(doneSt)), h('span', null, `／ ${total} 站`)) : null,
-          saved ? lane(doneSt, total) : null,
+          st.progress ? savingsProgress(st.progress) : null,
           h('p', { class: 'hb-run-pace' }, saved && saved.monthlySavingsTarget
-            ? ['每站先存 ', h('b', null, `NT$${SB.fmt(saved.monthlySavingsTarget)}`)]
-            : '每次薪轉入帳＝跑完一站'),
+            ? ['每月存款目標 ', h('b', null, `NT$${SB.fmt(saved.monthlySavingsTarget)}`)]
+            : '設定目標金額與每月存款'),
           h('button', { type: 'button', class: 'hb-btn primary', onclick: startRun },
-            saved ? '查看這一站 →' : hasPlan ? '繼續設定計畫 →' : '設定我的馬拉松 →')))
+            saved ? '查看存錢進度 →' : hasPlan ? '繼續設定計畫 →' : '設定我的馬拉松 →')))
     );
 
     // 3. 這一站跑得穩不穩：記帳
@@ -739,7 +745,7 @@
       if (foot) foot.textContent = '右邊是可操作的手機原型 →';
 
 
-      ['progress', 'holding', 'coins', 'profile', 'account', 'reset', 'consent', 'planner', 'quest', 'ledger'].forEach((ev) => {
+      ['progress', 'holding', 'profile', 'account', 'reset', 'consent', 'planner', 'quest', 'ledger'].forEach((ev) => {
         SB.on(ev, () => { if (mode === 'hub') render(); });
       });
       window.addEventListener('sb:marathon-updated', () => {

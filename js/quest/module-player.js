@@ -190,7 +190,6 @@
 .qp-stamp{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:136px;min-height:136px;padding:16px;border-radius:50%;border:4px double var(--chb-red,#C82B24);background:radial-gradient(circle,#FFF9EB 0%,#FFEAB6 100%);color:var(--chb-red,#C82B24);margin:6px auto 14px;transform:rotate(-5deg);box-shadow:0 6px 18px rgba(200,43,36,.16)}
 .qp-stamp-ic{font-size:34px;line-height:1;margin-bottom:4px}
 .qp-stamp-txt{font:800 14px/1.25 var(--round);max-width:110px}
-.qp-coins-pill{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:999px;background:var(--p-yellow,#FFF6DA);color:#8A5B00;font:800 16px var(--num);margin:6px 0 12px}
 
 /* Scenario Picker Modal */
 .qp-pick-list{display:grid;gap:10px;max-height:56vh;overflow-y:auto;padding:2px;margin:4px 0 12px}
@@ -1502,7 +1501,7 @@
     /* ---------- 7. 獎勵 ---------- */
     function renderReward() {
       const prog = getProg();
-      const reward = mod.reward || { coins: 30, stamp: '冒險達人' };
+      const reward = mod.reward || { stamp: '冒險達人' };
       const nextTarget = SB.quest.next ? SB.quest.next(sid) : null;
 
       if (!prog.done) {
@@ -1511,7 +1510,7 @@
         return [
           h('div', { class: 'qp-reward' },
             h('h3', { class: 'qp-h' }, '還差一步就能領取獎勵！'),
-            h('p', { class: 'qp-sub' }, `尚有未完成步驟（${prog.steps}／${prog.total}），完成後即可點亮印章並獲得柴寶幣。`)),
+            h('p', { class: 'qp-sub' }, `尚有未完成步驟（${prog.steps}／${prog.total}），完成後即可點亮印章。`)),
           h('div', { class: 'qp-actions' },
             h('button', { type: 'button', class: 'qp-btn', onclick: () => go(missing) }, `前往「${missingObj ? missingObj.label : missing}」›`))
         ];
@@ -1533,7 +1532,6 @@
           h('span', { class: 'qp-stamp-ic', 'aria-hidden': 'true' }, scObj.icon || '🏅'),
           h('span', { class: 'qp-stamp-txt' }, reward.stamp || '任務完成')),
         h('h3', { class: 'qp-h' }, `已點亮「${mod.title || islNm}」`),
-        h('div', { class: 'qp-coins-pill' }, `🪙 +${fmt(reward.coins || 30)} 柴寶幣`),
         h('p', { class: 'qp-sub', style: 'margin-bottom:0;' },
           isGoal
             ? `恭喜完成「${scObj.name}」所有主線站點，抵達終點「${(scObj.goal && scObj.goal.label) || ''}」！`

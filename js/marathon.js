@@ -3204,14 +3204,14 @@
         <!-- Chapter 3 -->
         <section class="mrs-ch" data-ch="3">
           <span class="mrs-ch-kicker">CHAPTER 03｜建立習慣</span>
-          <h2 class="mrs-ch-h">為了 20 點柴寶幣，挑戰 30 天記帳</h2>
+          <h2 class="mrs-ch-h">挑戰連續 30 天記帳</h2>
           <div class="mrs-panel mrs-panel--4x3">
             <img src="assets/img/marathon/xiaoming/ch3-daily-tracking.jpg?v=2" loading="lazy" alt="小明在陽光灑落的校園餐桌旁開心地用手機記帳">
           </div>
           <div class="mrs-chat">
             <div class="mrs-bubble-row">
               <div class="mrs-avatar"><img src="assets/img/shiba-head.png" alt="AI 柴寶"></div>
-              <div class="mrs-bubble mrs-bubble--ai">「連續記帳 30 天就能解鎖第一段里程碑，拿到 20 點柴寶幣喔！」</div>
+              <div class="mrs-bubble mrs-bubble--ai">「連續記帳 30 天就能解鎖第一段里程碑！」</div>
             </div>
             <div class="mrs-bubble-row mrs-bubble-row--me">
               <div class="mrs-avatar mrs-avatar--xm"><img src="assets/img/marathon/xiaoming/ch3-daily-tracking.jpg?v=2" alt="小明"></div>
@@ -3229,7 +3229,7 @@
               <span id="mrs-cal-month">本月已記帳 ${logDays} 天</span>
               <button class="mrp-my-btn mrp-my-btn--view" id="mrs-go-ledger" type="button" style="padding:6px 12px;font-size:12px;">去記帳</button>
             </div>
-            <div class="mrs-cal-status${doneDays >= 30 ? ' is-win' : ''}" id="mrs-cal-status">${doneDays >= 30 ? '🎉 完成 30 天記帳挑戰！解鎖 +20 柴寶幣' : `已連續 ${streak} 天，再堅持 ${30 - doneDays} 天就能領取 +20 柴寶幣！`}</div>
+            <div class="mrs-cal-status${doneDays >= 30 ? ' is-win' : ''}" id="mrs-cal-status">${doneDays >= 30 ? '🎉 完成 30 天記帳挑戰！' : `已連續 ${streak} 天，再堅持 ${30 - doneDays} 天就能完成挑戰！`}</div>
           </div>
         </section>
 
@@ -3644,7 +3644,7 @@
               <div class="mrs-bar-head"><span>購屋專戶累計本金</span><strong id="mrs-ah-amt">$900,000</strong></div>
               <div class="mrs-bar-track"><div class="mrs-bar-fill" id="mrs-ah-bar" style="width:60%;background:#EA580C;"></div></div>
             </div>
-            <div class="mrs-cal-status" id="mrs-ah-status">已完成 60%！解鎖中程補給獎勵 +60 柴寶幣</div>
+            <div class="mrs-cal-status" id="mrs-ah-status">已完成 60%，達成中程里程碑！</div>
           </div>
         </section>
 
@@ -3814,10 +3814,10 @@
       });
       if (calStatus) {
         if (done >= 30) {
-          calStatus.textContent = '🎉 完成 30 天記帳挑戰！解鎖 +20 柴寶幣';
+          calStatus.textContent = '🎉 完成 30 天記帳挑戰！';
           calStatus.classList.add('is-win');
         } else {
-          calStatus.textContent = `已連續 ${st} 天，再堅持 ${30 - done} 天就能領取 +20 柴寶幣！`;
+          calStatus.textContent = `已連續 ${st} 天，再堅持 ${30 - done} 天就能完成挑戰！`;
           calStatus.classList.remove('is-win');
         }
       }
@@ -3907,10 +3907,10 @@
         if (ahBar) ahBar.style.width = `${pct}%`;
         if (ahStatus) {
           if (y >= 5) {
-            ahStatus.textContent = '🎉 5 年累計 $1,500,000 達標！解鎖完賽 +120 柴寶幣';
+            ahStatus.textContent = '🎉 5 年累計 $1,500,000 達標！';
             ahStatus.classList.add('is-win');
           } else {
-            ahStatus.textContent = `已完成 ${pct}%！累計解鎖階段獎勵 +${y * 20} 柴寶幣`;
+            ahStatus.textContent = `已完成 ${pct}%，已累積 ${y} 年進度`;
             ahStatus.classList.remove('is-win');
           }
         }
@@ -4368,8 +4368,8 @@
         '每月指定日由 AI 柴寶自動檢視進度並提醒是否微調'
       ],
       ltStages: [
-        { step: '階段 1｜第 2～6 個月（習慣穩固期）', badge: '🪙 +20 柴寶幣', desc: '先存滿 3 個月緊急預備金，維持每週記帳檢視，確認每月 $6,000 儲蓄節奏可長期負擔。' },
-        { step: '階段 2｜第 7～18 個月（認識工具期）', badge: '🪙 +30 柴寶幣', desc: '完成風險屬性與工具認識後，以部分閒置資金嘗試小額定期定額累積（投資具波動風險，不保證獲利）。' },
+        { step: '階段 1｜第 2～6 個月（習慣穩固期）', desc: '先存滿 3 個月緊急預備金，維持每週記帳檢視，確認每月 $6,000 儲蓄節奏可長期負擔。' },
+        { step: '階段 2｜第 7～18 個月（認識工具期）', desc: '完成風險屬性與工具認識後，以部分閒置資金嘗試小額定期定額累積（投資具波動風險，不保證獲利）。' },
         { step: '階段 3｜第 19～24 個月（畢業衝刺期）', badge: '🏁 目標 $300,000', desc: '搭配寒暑假打工與獎學金加成，檢視總進度並穩步衝過畢業前第一桶金終點線。' }
       ]
     },
@@ -4431,7 +4431,7 @@
         '依匯率提醒分 3 批換匯，保留 $6,000 旅程緩衝金'
       ],
       ltStages: [
-        { step: '階段 1｜第 1～2 個月（拆解預算期）', badge: '🪙 +15 柴寶幣', desc: '確認目的地天數與 7 項旅費明細，並與生活緊急預備金分帳存放。' },
+        { step: '階段 1｜第 1～2 個月（拆解預算期）', desc: '確認目的地天數與 7 項旅費明細，並與生活緊急預備金分帳存放。' },
         { step: '階段 2｜第 3～4 個月（鎖定機酒期）', badge: '✈️ 預訂里程碑', desc: '累積約 $36,000，先支付機票與住宿並開始分批換匯日圓。' },
         { step: '階段 3｜第 5～6 個月（行前整備期）', badge: '🏁 目標 $60,000', desc: '完成旅平險、海外刷卡通知與行前清單，帶著安心出發。' }
       ]
@@ -4492,7 +4492,7 @@
         '買車前先試跑 1 個月「車貸月付＋養車費」壓力測試'
       ],
       ltStages: [
-        { step: '階段 1｜第 1～6 個月（分帳建置期）', badge: '🪙 +25 柴寶幣', desc: '建立薪轉自動分帳，穩定同時累積購車專戶與生活預備金。' },
+        { step: '階段 1｜第 1～6 個月（分帳建置期）', desc: '建立薪轉自動分帳，穩定同時累積購車專戶與生活預備金。' },
         { step: '階段 2｜第 7～18 個月（獎金加速期）', badge: '🚗 達標 50%+', desc: '納入第一筆年終提撥，並提前試算車貸 APR 與每月養車持有成本。' },
         { step: '階段 3｜第 19～24 個月（交車檢核期）', badge: '🏁 目標 $250,000', desc: '確認頭期款與 $30,000 交車雜費到位，從容牽回人生第一台車。' }
       ]
@@ -4553,7 +4553,7 @@
         '每年檢視房貸利率情境與 6 個月緊急預備金水位'
       ],
       ltStages: [
-        { step: '階段 1｜第 1 年（專戶奠基期）', badge: '🪙 +30 柴寶幣', desc: '建立購屋專戶與 6 個月生活備用金防線，首年累積 $300,000。' },
+        { step: '階段 1｜第 1 年（專戶奠基期）', desc: '建立購屋專戶與 6 個月生活備用金防線，首年累積 $300,000。' },
         { step: '階段 2｜第 2～3 年（中段檢視期）', badge: '🏠 累積 $900,000', desc: '重新檢視目標區域房價、貸款成數與寬限期後月付承受度。' },
         { step: '階段 3｜第 4～5 年（交屋衝刺期）', badge: '🏁 目標 $1,500,000', desc: '頭期款達標並補足裝潢與代書規費，穩健迎接新家鑰匙。' }
       ]
@@ -4612,7 +4612,7 @@
         '每月由 AI 柴寶自動複盤並依收支變化調整積木參數'
       ],
       ltStages: [
-        { step: '階段 1｜第 1～3 個月（建立節奏期）', badge: '🪙 +20 柴寶幣', desc: '跑順收支盤點與自動分帳規則，確認每月儲蓄額度不會壓縮生活。' },
+        { step: '階段 1｜第 1～3 個月（建立節奏期）', desc: '跑順收支盤點與自動分帳規則，確認每月儲蓄額度不會壓縮生活。' },
         { step: '階段 2｜中段累積期', badge: '📈 穩定推進', desc: '透過積木追蹤預備金、獎金提撥與檢核清單，保持進度可視化。' },
         { step: '階段 3｜達標衝刺期', badge: '🏁 完成目標', desc: '逐項完成檢核清單並驗收累積成果，開心兌現你的專屬夢想。' }
       ]
@@ -5719,7 +5719,7 @@
                   <div class="mrd-lt-item">
                     <div class="mrd-lt-top">
                       <span class="mrd-lt-step">${st.step}</span>
-                      <span class="mrd-lt-badge">${st.badge}</span>
+                      ${st.badge ? `<span class="mrd-lt-badge">${st.badge}</span>` : ''}
                     </div>
                     <p class="mrd-lt-desc">${st.desc}</p>
                   </div>
@@ -6690,7 +6690,7 @@
     if (snackInput) snackInput.addEventListener('input', recalc);
     if (saveSlider) saveSlider.addEventListener('input', recalc);
 
-    // Card 3: Daily reminder & 20-coin challenge toggles
+    // Card 3: Daily reminder & bookkeeping challenge toggles
     const remindCard = overlay.querySelector('#mrd-remind-card');
     const remindToggle = overlay.querySelector('#mrd-remind-toggle');
     const remindPreview = overlay.querySelector('#mrd-remind-preview');

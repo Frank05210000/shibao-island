@@ -58,7 +58,7 @@
 
 - **以人生目標為主軸**：使用者在理財馬拉松選定情境（`wealth` 存錢與財富累積、`travel` 出國旅遊、`house` 買房置產、`car` 買車計畫），3D 地圖依情境排成航線：柴寶金融學堂為起點港 → 4 座主線島（Main Quest）→ 終點目標島；其餘 4 島為支線（Side Quest），仍可自由點選與完整學習（不鎖島）。推薦路線是學習建議，不是關卡限制。
 - **資料分層**（`js/quest/`）：Island（沿用 `data.js`）、Scenario 與 Recommended Route（`scenarios.js`）、Learning Module（`modules/<scenario>.js`，4 × 8 = 32 個，以 `scenarioId:islandId` 載入，格式見 `registry.js`）、User Progress（`SB.state.quest`）、Recommendation（`scenarios.js` 的 `RECOMMEND`）。新增人生目標只需加情境設定與 8 個模組。
-- **進度與狀態寫入**：只透過 `SB.setQuestScenario` / `SB.markQuestStep`（`core.js`）。模組五步：故事 → 知識 → 任務 → 模擬 → 測驗（≥ 60 分）；完成時發柴寶幣並標記島嶼里程碑 `apply`（情境應用）。學習完成狀態（點亮）與環境／持有資料分開保存；介面只呈現點亮。`SB.quest`（`quest.js`）提供唯讀查詢：角色、狀態、下一站、小船停靠站。
+- **進度與狀態寫入**：只透過 `SB.setQuestScenario` / `SB.markQuestStep`（`core.js`）。模組五步：故事 → 知識 → 任務 → 模擬 → 測驗（≥ 60 分）；完成時點亮印章並標記島嶼里程碑 `apply`（情境應用）。學習完成狀態（點亮）與環境／持有資料分開保存；介面只呈現點亮。`SB.quest`（`quest.js`）提供唯讀查詢：角色、狀態、下一站、小船停靠站。
 - **點亮視覺**：未學習低飽和半灰、學習中依進度恢復色彩、完成全彩、下一站光圈與旗幟；柴犬船長小船依進度沿航線前進。
 - **推薦**：情境服務推薦只在開啟「個人化分析與服務推薦」後顯示，並與理財規劃頁共用合規閘門（`SB.recGate` → `AIRules`）；推薦卡使用深色品牌色，申辦任何商品都不是完成學習的條件。
 

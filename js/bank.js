@@ -787,9 +787,6 @@
   /* Render Home View */
   function renderHome(container) {
     if (!container) return;
-    const coins = (SB.state && SB.state.coins) != null ? SB.state.coins : 0;
-    const lvl = (SB.state && SB.state.profile && SB.state.profile.level) || 1;
-    const formattedCoins = typeof SB.fmt === 'function' ? SB.fmt(coins) : coins;
     const st = (SB.homeHub && typeof SB.homeHub.runStatus === 'function') ? SB.homeHub.runStatus() : null;
     let goalCardHtml = '';
     if (st && st.joined) {
@@ -1157,15 +1154,6 @@
   }
 
   /* Update dynamic values */
-  function updateStats() {
-    const lvlEl = document.getElementById('bk-stat-lvl');
-    const coinEl = document.getElementById('bk-stat-coin');
-    const coins = (SB.state && SB.state.coins) != null ? SB.state.coins : 0;
-    const lvl = (SB.state && SB.state.profile && SB.state.profile.level) || 1;
-    if (lvlEl) lvlEl.textContent = String(lvl);
-    if (coinEl) coinEl.textContent = typeof SB.fmt === 'function' ? SB.fmt(coins) : String(coins);
-  }
-
   let initialized = false;
   function init() {
     if (initialized) return;
@@ -1185,9 +1173,6 @@
     if (financeEl) renderFinance(financeEl);
 
     if (typeof SB.on === 'function') {
-      SB.on('coins', updateStats);
-      SB.on('reset', updateStats);
-      SB.on('progress', updateStats);
       const refreshOffers = () => { const el = document.getElementById('bk-offers'); if (el) renderOffers(el); };
       SB.on('campaign', refreshOffers);
       SB.on('reset', refreshOffers);
@@ -1204,7 +1189,6 @@
     if (tab === 'home') {
       const el = document.getElementById('bk-home');
       if (el && !el.children.length) renderHome(el);
-      else updateStats();
     } else if (tab === 'offers') {
       const el = document.getElementById('bk-offers');
       if (el && !el.children.length) renderOffers(el);
@@ -1219,7 +1203,6 @@
 
   SB.bank = {
     init,
-    render,
-    update: updateStats
+    render
   };
 })();

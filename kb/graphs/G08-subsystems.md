@@ -97,7 +97,6 @@ flowchart LR
     ev_account(["account<br/>切示範帳號"])
     ev_badge(["badge"])
     ev_campaign(["campaign"])
-    ev_coins(["coins<br/>幣變動"])
     ev_consent(["consent"])
     ev_holding(["holding<br/>持有變動"])
     ev_ledger(["ledger<br/>記帳變動"])
@@ -113,7 +112,6 @@ flowchart LR
     direction TB
     l_bank["S0 bank.js"]
     l_campaign["S0 campaign.js"]
-    l_core["S0 core.js"]
     l_learn["S3/S4 learn.js"]
     l_ledger_ui["S4 ledger-ui.js"]
     l_map3d["S1 map3d.js"]
@@ -121,16 +119,15 @@ flowchart LR
     l_panel["S2 panel.js"]
   end
   e_app --> ev_nav
-  e_core --> ev_badge & ev_campaign & ev_coins & ev_consent & ev_holding & ev_ledger & ev_planner & ev_profile & ev_progress & ev_quest & ev_reset & ev_track
-  e_demo --> ev_account & ev_campaign & ev_coins & ev_holding & ev_ledger & ev_profile & ev_progress
+  e_core --> ev_badge & ev_campaign & ev_consent & ev_holding & ev_ledger & ev_planner & ev_profile & ev_progress & ev_quest & ev_reset & ev_track
+  e_demo --> ev_account & ev_campaign & ev_holding & ev_ledger & ev_profile & ev_progress
   e_home_hub --> ev_nav
-  e_learn --> ev_coins & ev_nav & ev_profile
+  e_learn --> ev_nav & ev_profile
   e_panel --> ev_nav
   ev_account --> l_map3d & l_panel
   ev_badge -.-> none_badge["（沒人聽）"]
   style none_badge fill:none,stroke:none
   ev_campaign --> l_bank & l_campaign
-  ev_coins --> l_bank & l_core & l_map3d
   ev_consent -.-> none_consent["（沒人聽）"]
   style none_consent fill:none,stroke:none
   ev_holding --> l_map3d & l_panel
@@ -138,7 +135,7 @@ flowchart LR
   ev_nav --> l_map3d
   ev_planner --> l_bank
   ev_profile --> l_map3d
-  ev_progress --> l_bank & l_map3d & l_panel
+  ev_progress --> l_map3d & l_panel
   ev_quest --> l_learn & l_map3d & l_panel
   ev_reset --> l_bank & l_campaign & l_map3d & l_panel
   ev_track -.-> none_track["（沒人聽）"]
@@ -165,10 +162,9 @@ sequenceDiagram
   U->>L: 作答
   L->>C: recordConcept（每題）
   L->>C: markMilestone('savings', 'quiz', 80)
-  C->>C: 重算 envLevel → 升級就加幣、發徽章、存檔
+  C->>C: 重算 envLevel → 判斷是否解鎖徽章並存檔
   C-->>M: emit progress
   C-->>P: emit progress
-  C-->>M: emit coins
   M->>M: 島上長出新環境、HUD 更新
   P->>P: 里程碑打勾
 ```
@@ -183,7 +179,6 @@ sequenceDiagram
 | `islands[id].read / game / quiz / task / apply / uni / setting / calc / alert` | 各島里程碑（知識＋行動） | `SB.markMilestone` | S2、S3、S4、S5（經 S2） |
 | `islands[id].visits`、`current` | 造訪 | `SB.visit` | S1、S2 |
 | `holdings[id]` | 持有等級 0–3（建築，C01 財富軸） | `SB.setHolding` | S6（原型用模擬資料） |
-| `coins` | 柴寶幣 | `SB.addCoins` | S0 規則、S4（花費） |
 | `badges` | 徽章 | `SB.giveBadge` | S0 規則 |
 | `skill` | 五力雷達 | `SB.addSkill` | S3、S5 |
 | `concepts` | 概念答對/錯（適性用） | `SB.recordConcept` | S3 |

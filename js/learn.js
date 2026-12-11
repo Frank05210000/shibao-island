@@ -107,13 +107,6 @@
   }
   const stars = (n) => h('span', { class: 'ln-stars', 'aria-label': `${n} 顆星` }, [1, 2, 3].map((i) => h('i', { class: i <= n ? 'on' : '' }, '★')));
   const lvBadge = (lv) => h('span', { class: 'ln-lv ln-lv' + lv }, (lv === 3 ? '🔥 ' : lv === 2 ? '⭐ ' : '🌱 ') + LV[lv]);
-  function spend(n, reason) {
-    if (SB.state.coins < n) return false;
-    SB.state.coins -= n; SB.save();
-    SB.toast(`-${n} 柴寶幣・${reason}`, '🪙');
-    SB.emit('coins', { total: SB.state.coins });
-    return true;
-  }
   function relTime(t) {
     const s = Math.max(0, (Date.now() - t) / 1000);
     if (s < 60) return '剛剛';
@@ -365,7 +358,7 @@
 .ln-gh .nm{flex:1;min-width:0}
 .ln-gh .nm b{display:block;font-size:19px;font-weight:700;color:var(--ink,#333);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ln-gh .nm .ln-chips{justify-content:flex-start;margin-top:4px}
-.ln-gstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.ln-gstats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
 .ln-gstats div{background:var(--pill,#ECECEC);border:none;border-radius:16px;padding:8px 4px;text-align:center}
 .ln-gstats b{display:block;font:700 20px var(--num);color:var(--ink,#333)}
 .ln-gstats small{font-size:11.5px;font-weight:500;color:var(--ink-2,#666);white-space:nowrap}
@@ -657,12 +650,10 @@
 
     function finish() {
       if (done) return; done = true;
-      const firstTime = !SB.state.badges.includes('first-step');
       const r = applyProfile(false);
       ob.answers.forEach((a) => a && SB.recordConcept(a.concept, a.ok));
       SB.giveBadge('first-step');
       SB.emit('profile');
-      if (firstTime) SB.addCoins(50, '入島禮');
       SB.track('onboard', null);
       SB.confetti();
       ov.close();
@@ -776,13 +767,11 @@
       const optEls = q.opts.map((o, j) => h('button', { class: 'ln-opt', onclick: () => choose(j) },
         h('span', { class: 'k' }, 'ABCDEF'[j]), h('span', { class: 'tx' }, o.label)));
       const list = h('div', { class: 'ln-opts' }, optEls);
-      const canHint = () => !st.hintUsed && q.opts.length > 2 && SB.state.coins >= 5;
+      const canHint = () => !st.hintUsed && q.opts.length > 2;
       const hintBtn = h('button', { class: 'ln-hint', disabled: !canHint(), onclick: hint },
-        '💡 柴寶提示（50/50）', h('span', { class: 'sb-chip' }, '🪙 5'));
-      if (!st.hintUsed && SB.state.coins < 5) hintBtn.title = '柴寶幣不足';
+        '💡 柴寶提示（50/50）');
       function hint() {
         if (!canHint() || list.classList.contains('lock')) return;
-        if (!spend(5, '柴寶提示')) return;
         st.hintUsed = true; hintBtn.disabled = true;
         const wrong = q.opts.map((_, j) => j).filter((j) => j !== q.ans).sort(() => Math.random() - 0.5).slice(0, q.opts.length >= 4 ? 2 : 1);
         wrong.forEach((j) => { optEls[j].classList.add('gone'); optEls[j].setAttribute('aria-disabled', 'true'); });
@@ -832,7 +821,6 @@
       SB.markMilestone(id, 'quiz', pct);
       if (SB.islandLevel(id) === before) SB.log('quiz', id, `${d.name}・小測驗 ${pct}%`);
       if (pct === 100) { SB.giveBadge('quiz-ace'); SB.confetti(); }
-      setTimeout(() => SB.addCoins(correct * 4, '小測驗'), 450);
 
       // per-concept
       const byC = {};
@@ -854,7 +842,7 @@
         h('div', { class: 'ln-center', style: 'display:flex;flex-direction:column;gap:8px;align-items:center' },
           ring, h('div', { class: 'ln-big-stars' }, stars(nStars)),
           h('h2', { class: 'ln-title' }, msg),
-          h('div', { class: 'ln-chips' }, h('span', { class: 'sb-chip' }, `🪙 +${correct * 4}`), h('span', { class: 'sb-chip' }, `🎚️ 難度 ${LV[st.startLv]} → ${LV[st.level]}`))),
+          h('div', { class: 'ln-chips' }, h('span', { class: 'sb-chip' }, `🎚️ 難度 ${LV[st.startLv]} → ${LV[st.level]}`))),
         h('p', { class: 'ln-note' + (pct >= 70 ? ' ok' : '') }, pct >= 70 ? `🏗️ ${d.name}「測驗過關」建設完成！` : '答對 70% 以上，就能完成這一步建設喔'),
         h('h3', { class: 'ln-sec' }, '🧩 概念回顧'),
         h('div', { class: 'sb-card', style: 'padding:10px 16px;border-radius:var(--r-card,24px);box-shadow:var(--shadow-float,0 4px 20px rgba(0,0,0,.08));border:none;' }, cRows),
@@ -1263,7 +1251,6 @@
           ? [{ label: '已修畢此課程 ✓', cls: 'alt' }]
           : [{ label: '我學會了！取得學分 🎓', cls: 'mint', onClick: () => {
               SB.completeCourse(course.id, col.id);
-              SB.addCoins(10, '學堂學分');
               SB.toast(`獲得 1 學分・修畢「${course.title}」`, '🎓');
               SB.confetti && SB.confetti();
               onDone && onDone();
@@ -1304,7 +1291,6 @@
         { label: '取消', cls: 'alt' },
         { label: '確認設定目標 🎯', cls: 'mint', onClick: () => {
           SB.markMilestone('savings', 'calc');
-          SB.addCoins(10, '設定儲蓄目標');
           SB.toast(`儲蓄目標已設定！預計存下 NT$ ${SB.fmt(monthly * months)}`, '🎯');
           renderDock();
         } }
@@ -1340,7 +1326,6 @@
         t3 ? h('span', { class: 'sb-chip', style: 'background:var(--p-mint,#DCF1F0);color:#1F7A6F;border:none;' }, '✓ 已開啟')
            : taskButton('開啟防詐通知', () => {
               SB.markMilestone('savings', 'alert');
-              SB.addCoins(10, '開啟防詐通知');
               SB.toast('已開啟防詐即時推播通知！🛡️', '🔔');
               close();
               renderDock();
@@ -1566,7 +1551,7 @@
         paragraph('每座島各自累計不同的知識與行動項目。同一項重做不會多算一次。'),
         paragraph('知識包含讀完圖解、測驗達 70%、完成情境應用，或修完該島的學堂課程。行動包含小遊戲獲得至少一星、完成模擬任務、試算或開啟提醒。')),
       section('柴寶金融學堂與我的成長', paragraph('從「我的成長」選擇「進入學堂」。進入學院、讀完短課後點「我學會了」領取學分。每門課可領 1 學分，累積 4、8、12 學分，分別獲得學士、碩士、博士。'),
-        paragraph('完成任務可獲得柴寶幣。打開「我的成長」可查看學分、能力、各島最佳成績與學習歷程；點徽章可看取得條件。')),
+        paragraph('打開「我的成長」可查看學分、能力、各島最佳成績與學習歷程；點徽章可看取得條件。')),
       h('h4', null, '各島玩法與冒險筆記'));
     for (const d of SB.DATA.islands) {
       const game = SB.games[d.game];
@@ -1597,7 +1582,6 @@
       h('div', { class: 'ln-gh' }, h('div', { class: 'av' }, SB.img('shiba-head', '頭像')),
         h('div', { class: 'nm' }, h('b', null, pf.name || '柴寶島民'))),
       h('div', { class: 'ln-gstats' },
-        h('div', null, h('b', { class: 'sb-coin-num' }, SB.fmt(S.coins)), h('small', null, '🪙 柴寶幣')),
         h('div', null, h('b', null, `${S.badges.length}`), h('small', null, '🏅 徽章')),
         h('div', null, h('b', null, `${Math.round((totalEnv / (ids.length * 3)) * 100)}%`), h('small', null, '📚 學習進度')))));
 
@@ -1657,7 +1641,7 @@
     content.append(h('div', { class: 'ln-gfoot' },
       h('button', { class: 'sb-btn block', onclick: () => SB.modal({
         title: '要清除所有進度嗎？',
-        html: '柴寶幣、徽章、島嶼建設和學習歷程都會歸零，而且<b>無法復原</b>喔。',
+        html: '徽章、島嶼建設和學習歷程都會歸零，而且<b>無法復原</b>喔。',
         buttons: [{ label: '先不要', cls: 'alt' }, { label: '確定清除', cls: '', onClick: () => { SB.closeOverlay(ov); SB.reset(); setTimeout(() => { if (SB.campaign) SB.campaign.open(); }, 420); } }],
       }) }, '🗑️ 清除進度')));
   }

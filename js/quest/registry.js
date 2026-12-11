@@ -22,7 +22,7 @@
        { type: 'monthlyCost', title, intro, params: { income, items: [{ label, value, min, max, step }] }, takeaway }
      quiz: [SB.QUEST.q(level 1~3, concept, 題目, [4 個選項], 正解索引, 解說) × 5],
      recommend: { services: [{ name, why }], note },  // 只在同意個人化推薦後顯示，不是完成條件
-     reward: { coins: 30, stamp: '印章文字' },
+     reward: { stamp: '印章文字' },
      review: 'draft',                                 // 組員核對完改成 'checked'
      sources: ['依據的法規或公開資料名稱'],
    }

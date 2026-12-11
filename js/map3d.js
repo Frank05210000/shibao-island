@@ -252,25 +252,23 @@ const CSS = `
   align-items: center;
   gap: 8px;
 }
-.m3-coin {
+.m3-info {
   display: flex;
   align-items: center;
-  gap: 5px;
+  justify-content: center;
+  flex: none;
+  width: 40px;
   height: 40px;
-  padding: 0 12px 0 8px;
+  padding: 0;
   background: #ffffff;
   border: none;
   border-radius: var(--r-pill, 999px);
   box-shadow: var(--shadow-float, 0 4px 20px rgba(0,0,0,.08));
-  font: 700 14px var(--num, ui-rounded, system-ui, sans-serif);
-  color: var(--ink, #333333);
+  font: bold 18px Georgia, serif;
+  color: var(--brown);
+  cursor: pointer;
 }
-.m3-info { width:40px;height:40px;flex:none;padding:0;justify-content:center;color:var(--brown);font:bold 18px Georgia,serif;cursor:pointer }
 @media(max-width:359px){.m3-hud{padding-inline:5px}.m3-hud-r{gap:3px}.m3-brand{padding-right:6px;gap:3px}.m3-brand-pup{width:28px;height:28px}.m3-grow-btn{padding-inline:5px}}
-.m3-coin-ic {
-  font-size: 16px;
-  line-height: 1;
-}
 .m3-grow-btn {
   display: flex;
   align-items: center;
@@ -429,7 +427,7 @@ let bannerEl = null, pendingSail = null, sailTimer = null;
 let layoutExtentX = 24, layoutExtentZ = 44;
 const sunkY = WATER_Y - .35;
 const smooth = (a,b,v) => THREE.MathUtils.smoothstep(v,a,b);
-let labelsContainer = null, hudCoinEl = null;
+let labelsContainer = null;
 let dirty = true, ro = null;
 let animRaf = 0, simT = 0, lastTime = nowSec(), wheelGoal = null;
 let hudNameEl = null, draggingMap = false, settlingPan = false;
@@ -1187,9 +1185,6 @@ function refresh() {
 
 function renderHud() {
   if (hudNameEl) hudNameEl.textContent = SB.state?.profile?.name?.trim() || '柴寶島';
-  if (!hudCoinEl) return;
-  const coins = SB.state && SB.state.coins != null ? SB.state.coins : 0;
-  hudCoinEl.textContent = typeof SB.fmt === 'function' ? SB.fmt(coins) : String(coins);
 }
 
 /* ============================================================
@@ -1644,12 +1639,11 @@ function bindInteractions() {
 }
 
 /* ============================================================
-   HUD 建立（返回主頁、柴寶幣、「我的成長」）
+   HUD 建立（返回主頁、遊玩指南、「我的成長」）
    ============================================================ */
 function buildHud(hudEl) {
   if (!hudEl) return;
   hudEl.innerHTML = '';
-  const coins = SB.state && SB.state.coins != null ? SB.state.coins : 0;
 
   // 左上角改為「返回主頁」按鈕（原本的頭貼＋名字在群島裡不重要）
   hudNameEl = null;
@@ -1659,12 +1653,6 @@ function buildHud(hudEl) {
   },
     SB.h('span', { class: 'm3-back-ic', 'aria-hidden': 'true' }, '‹'),
     SB.h('span', { class: 'm3-brand-t' }, '主頁')
-  );
-
-  hudCoinEl = SB.h('b', { class: 'm3-coin-num' }, typeof SB.fmt === 'function' ? SB.fmt(coins) : String(coins));
-  const coinBox = SB.h('div', { class: 'm3-coin', role: 'status', 'aria-label': '柴寶幣' },
-    SB.h('span', { class: 'm3-coin-ic' }, '🪙'),
-    hudCoinEl
   );
 
   const growBtn = SB.h('button', {
@@ -1684,8 +1672,8 @@ function buildHud(hudEl) {
   const hudWrap = SB.h('div', { class: 'm3-hud' },
     brand,
     SB.h('div', { class: 'm3-hud-r' },
-      SB.h('button', { type: 'button', class: 'm3-coin m3-info', 'aria-label': '遊玩指南', onclick: () => SB.learn.openGuide() }, 'i'),
-      coinBox, growBtn)
+      SB.h('button', { type: 'button', class: 'm3-info', 'aria-label': '遊玩指南', onclick: () => SB.learn.openGuide() }, 'i'),
+      growBtn)
   );
 
   hudEl.appendChild(hudWrap);
@@ -1732,13 +1720,6 @@ function bindEvents() {
 
   SB.on('reset', () => {
     refresh();
-  });
-
-  SB.on('coins', (data) => {
-    if (hudCoinEl) {
-      const total = data && data.total != null ? data.total : (SB.state && SB.state.coins != null ? SB.state.coins : 0);
-      hudCoinEl.textContent = typeof SB.fmt === 'function' ? SB.fmt(total) : String(total);
-    }
   });
 
   SB.on('nav', (data) => {

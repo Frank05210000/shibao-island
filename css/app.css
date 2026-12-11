@@ -240,8 +240,8 @@ img{display:block;max-width:100%}
 .sb-ov.on{transform:none}
 .sb-ov-head{flex:none;display:flex;align-items:center;gap:8px;padding:calc(var(--status-h) + 6px) 16px 10px;background:#fff;border-bottom:1px solid var(--line)}
 .sb-ov-head h2{flex:1;margin:0;font-size:18px;font-weight:600;text-align:center;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sb-ov-x{width:40px;height:40px;border-radius:50%;background:var(--pill);border:none;font-size:22px;line-height:1;font-weight:400;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:opacity .15s}
-.sb-ov-coins{min-width:40px;font:700 14px var(--num);background:var(--pill);border:none;border-radius:var(--r-pill);padding:6px 12px;color:var(--ink)}
+.sb-ov-x{flex:none;width:40px;height:40px;border-radius:50%;background:var(--pill);border:none;font-size:22px;line-height:1;font-weight:400;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:opacity .15s}
+.sb-ov-head::after{content:"";flex:0 0 40px}
 .sb-ov-body{position:relative;flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
 /* 遊戲會把自己的 class 加在 .sb-ov-body 上並設 min-height:100%，會把內容推出畫面又不能捲；這裡壓回 0 */
 .sb-ov>.sb-ov-body{min-height:0}

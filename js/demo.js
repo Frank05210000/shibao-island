@@ -17,7 +17,7 @@
         v: 1, onboarded: true,
         account: 'rookie',
         profile: { name: '小柴', persona: 'starter', goal: 'save', level: 1 },
-        coins: 50, badges: ['first-step'],
+        badges: ['first-step'],
         skill: { save: 10, pay: 0, credit: 0, invest: 0, protect: 0 },
         concepts: {},
         islands: {
@@ -48,7 +48,7 @@
         v: 1, onboarded: true,
         account: 'star',
         profile: { name: '阿明', persona: 'starter', goal: 'invest', level: 3 },
-        coins: 380, badges: ['first-step', 'reader', 'gamer', 'quiz-ace', 'ecaibao'],
+        badges: ['first-step', 'reader', 'gamer', 'quiz-ace', 'ecaibao'],
         skill: { save: 85, pay: 80, credit: 75, invest: 85, protect: 70 },
         concepts: { 'compound': { r: 5, w: 0 }, 'dca': { r: 6, w: 1 }, 'revolving-interest': { r: 4, w: 0 }, 'deposit-insurance': { r: 5, w: 0 } },
         islands: {
@@ -89,7 +89,7 @@
         v: 1, onboarded: true,
         account: 'vip',
         profile: { name: '王董', persona: 'family', goal: 'basic', level: 1 },
-        coins: 120, badges: ['first-step'],
+        badges: ['first-step'],
         skill: { save: 30, pay: 15, credit: 20, invest: 25, protect: 20 },
         concepts: { 'deposit-type': { r: 2, w: 2 } },
         islands: {
@@ -242,7 +242,7 @@
         ? { food: 6000, fun: 2000 }
         : { food: 18000, shopping: 15000 };
 
-    return { entries, budgets, lastRewardDay: null };
+    return { entries, budgets };
   }
 
   function ensureDemoMarathonPlan(accId) {
@@ -360,8 +360,7 @@
     SB.emit('profile');
     SB.emit('progress', {});
     SB.emit('holding', {});
-    SB.emit('coins', { total: SB.state.coins });
-    SB.emit('ledger', { type: 'replace' });
+      SB.emit('ledger', { type: 'replace' });
     SB.toast(`已切換示範帳號為「${acc.name}」（含 6 個月記帳，可到銀行端陪跑平台看流失風險）`, '👤');
   }
 

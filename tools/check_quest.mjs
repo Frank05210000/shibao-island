@@ -71,7 +71,7 @@ for (const sc of Q.SCENARIO_IDS) for (const isl of ISLANDS) {
     if (!Array.isArray(q.options) || q.options.length !== 4 || !(q.answer >= 0 && q.answer < 4)) err(k, `quiz[${i}] 選項或答案錯誤`);
   });
   if (!m.recommend || !Array.isArray(m.recommend.services)) err(k, '缺 recommend.services');
-  if (!m.reward || !(m.reward.coins > 0) || !nonEmpty(m.reward.stamp)) err(k, 'reward 需 coins 與 stamp');
+  if (!m.reward || !nonEmpty(m.reward.stamp)) err(k, 'reward 需 stamp');
   if (!['draft', 'checked'].includes(m.review)) err(k, 'review 必須是 draft 或 checked');
 }
 
