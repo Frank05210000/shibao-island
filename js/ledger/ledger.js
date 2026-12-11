@@ -123,6 +123,8 @@
     }
     const saved = base + months.reduce((a, m) => a + Math.max(0, m.balance), 0);
     const done = months.filter((m) => !m.current);
+    let consecutiveHitMonths = 0;
+    for (let i = done.length - 1; i >= 0 && done[i].hit; i--) consecutiveHitMonths++;
     const last3 = (done.length ? done : months).slice(-3);
     const avg = last3.length ? last3.reduce((a, m) => a + m.balance, 0) / last3.length : 0;
     const remain = Math.max(0, target - saved);
@@ -130,7 +132,7 @@
     const planEta = remain === 0 ? 0 : monthly > 0 ? Math.ceil(remain / monthly) : null;
     return {
       target, monthly, saved, remain, pct: target ? Math.min(1, saved / target) : 0,
-      months, hitMonths: done.filter((m) => m.hit).length, closedMonths: done.length,
+      months, hitMonths: done.filter((m) => m.hit).length, consecutiveHitMonths, closedMonths: done.length,
       insufficientMonths: done.filter((m) => m.status === 'insufficient').length,
       avgBalance: Math.round(avg), etaMonths, planEta, startYm,
     };
