@@ -54,6 +54,7 @@
       .lg-err { color: var(--danger); font-size: 12.5px; font-weight: 800; text-align: center; min-height: 18px; margin-bottom: 6px; }
       .lg-save { width: 100%; min-height: 48px; border: 0; border-radius: 14px; background: #0D9488; color: #fff; font: inherit; font-size: 15px; font-weight: 900; cursor: pointer; box-shadow: 0 4px 12px rgba(13,148,136,.24); }
       .lg-save:active { background: #0F766E; }
+      .lg-save:disabled { opacity: .55; cursor: default; box-shadow: none; }
 
       /* Book Overlay */
       .lg-book { padding: 12px 14px 88px; display: flex; flex-direction: column; gap: 12px; }
@@ -131,6 +132,8 @@
       .lg-goal-tip { margin-top: 8px; padding: 9px 11px; border-radius: 12px; background: #FFFFFF; border: 1px solid #CCFBF1; font-size: 12.5px; line-height: 1.45; color: var(--ink-1); }
       .lg-rule-tag { display: inline-block; padding: 1px 6px; border-radius: 6px; background: #CCFBF1; color: #0F766E; font-size: 10.5px; font-weight: 800; margin-right: 6px; vertical-align: 1px; }
       .lg-goal-sim { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #99F6E4; }
+      .lg-goal-sim .lg-save { margin-top: 10px; }
+      .lg-goal-sim .lg-err { margin: 6px 0 0; }
       .lg-goal-sim-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; font-weight: 800; color: var(--ink-2); margin-bottom: 4px; }
       .lg-goal-sim-head b { font-family: var(--font-num); color: #0F766E; font-size: 13.5px; }
       .lg-goal-slider { width: 100%; accent-color: #0D9488; height: 28px; }
@@ -150,17 +153,19 @@
       if (!raw) return null;
       const parsed = JSON.parse(raw);
       if (!parsed || typeof parsed !== 'object') return null;
-      const list = Object.values(parsed).filter((p) => p && typeof p === 'object');
+      const list = Object.entries(parsed).filter(([, p]) => p && typeof p === 'object');
       if (!list.length) return null;
-      list.sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0));
-      const p = list[0];
+      list.sort(([, a], [, b]) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0));
+      const [saveKey, p] = list[0];
       return {
+        saveKey,
         title: p.title || '我的理財目標',
         targetAmount: Number(p.targetAmount) || 0,
         monthlySavingsTarget: Number(p.monthlySavingsTarget) || 0,
         totalMonths: Number(p.totalMonths) || 12,
         startDate: p.startDate || undefined,
         savedAmount: Number(p.savedAmount) || 0,
+        monthlySavingsLimit: SB.marathon?.monthlySavingsLimit?.(p),
       };
     } catch (_) {
       return null;
@@ -364,10 +369,10 @@
       advice = `已連續記帳 ${L.streak()} 天，保持下去！`;
     }
 
-    const baseSave = monthly > 0 ? monthly : 5000;
-    const minSave = Math.max(500, Math.round((baseSave * 0.5) / 500) * 500);
-    const maxSave = Math.max(minSave + 500, Math.round((baseSave * 2) / 500) * 500);
-    const initSave = Math.min(maxSave, Math.max(minSave, Math.round(baseSave / 500) * 500));
+    const canSave = plan.saveKey != null && typeof SB.marathon?.updateMonthlySavingsTarget === 'function';
+    const limit = plan.monthlySavingsLimit ?? Math.max(10000, monthly * 2);
+    const maxSave = Math.max(monthly, limit);
+    const initSave = Math.max(0, monthly);
 
     const simValEl = h('b', null, `NT$${SB.fmt(initSave)} / 月`);
     const simEtaEl = h('b', null, '');
@@ -381,17 +386,37 @@
     const slider = h('input', {
       type: 'range',
       class: 'lg-goal-slider',
-      min: minSave,
+      min: 0,
       max: maxSave,
       step: 500,
       value: initSave,
-      'aria-label': '每月存款模擬',
+      'aria-label': '每月存款目標',
     });
-    slider.addEventListener('input', () => updateSim(Number(slider.value)));
+    const saveError = h('p', { class: 'lg-err', role: 'alert', hidden: true });
+    const saveTarget = canSave ? h('button', {
+      type: 'button', class: 'lg-save', disabled: true,
+      onclick: () => {
+        const amount = Number(slider.value);
+        if (!SB.marathon.updateMonthlySavingsTarget(plan.saveKey, amount)) {
+          saveError.textContent = '未能儲存月存目標，請確認計畫與瀏覽器儲存設定。';
+          saveError.hidden = false;
+          return;
+        }
+        const updatedPlan = activePlan();
+        if (updatedPlan) card.replaceWith(goalCard(updatedPlan));
+        SB.toast(`已儲存每月存款目標 NT$${SB.fmt(amount)}`);
+      },
+    }, '儲存每月存款目標') : null;
+    slider.addEventListener('input', () => {
+      const amount = Number(slider.value);
+      updateSim(amount);
+      saveError.hidden = true;
+      if (saveTarget) saveTarget.disabled = amount === monthly || amount > limit;
+    });
 
     const avgEtaTxt = prog.etaMonths === 0 ? '已達標' : prog.etaMonths != null ? `${prog.etaMonths} 個月` : '資料不足';
 
-    return h('section', { class: 'lg-goal', 'aria-label': '理財目標連動卡' },
+    const card = h('section', { class: 'lg-goal', 'aria-label': '理財目標連動卡' },
       h('div', { class: 'lg-goal-top' },
         h('h3', { class: 'lg-goal-title' }, `🎯 ${plan.title}`),
         h('span', { class: 'lg-goal-pct' }, `${Math.round(prog.pct * 100)}%`)),
@@ -414,8 +439,9 @@
         slider,
         h('div', { class: 'lg-goal-eta' },
           h('span', null, '試算：', simEtaEl),
-          h('span', null, '近 3 月均：', h('b', null, avgEtaTxt))))
-    );
+          h('span', null, '近 3 月均：', h('b', null, avgEtaTxt))),
+        saveTarget, saveError));
+    return card;
   }
 
   function buildDonutSvg(cats, totalExpense) {

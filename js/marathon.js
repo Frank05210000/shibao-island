@@ -4619,14 +4619,52 @@
     }
   };
 
+  const WORKFLOW_PLANS_KEY = 'sb_marathon_saved_plans_v1';
   const savedWorkflowPlans = {};
+
+  function readWorkflowPlans() {
+    const parsed = JSON.parse(localStorage.getItem(WORKFLOW_PLANS_KEY) || '{}');
+    return parsed && typeof parsed === 'object' ? { ...parsed } : {};
+  }
+
   try {
-    const raw = localStorage.getItem('sb_marathon_saved_plans_v1');
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === 'object') Object.assign(savedWorkflowPlans, parsed);
-    }
+    Object.assign(savedWorkflowPlans, readWorkflowPlans());
   } catch (_) {}
+
+  function saveWorkflowPlan(key, record, plans) {
+    plans[key] = record;
+    localStorage.setItem(WORKFLOW_PLANS_KEY, JSON.stringify(plans));
+    Object.keys(savedWorkflowPlans).forEach((k) => { delete savedWorkflowPlans[k]; });
+    Object.assign(savedWorkflowPlans, plans);
+    if (record.baseId === 'student-first-pot') SB.marathon.studentPlanMonth1 = record;
+    window.dispatchEvent(new CustomEvent('sb:marathon-updated', { detail: record }));
+  }
+
+  function updateMonthlySavingsTarget(key, amount) {
+    if (!Number.isSafeInteger(amount) || amount < 0 || amount % 500 !== 0) return false;
+    try {
+      const plans = readWorkflowPlans();
+      const existing = Object.hasOwn(plans, key) && plans[key];
+      if (!existing || typeof existing !== 'object' || amount > monthlySavingsLimit(existing)) return false;
+      saveWorkflowPlan(key, { ...existing, monthlySavingsTarget: amount, updatedAt: Date.now() }, plans);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function savingsLimit(income, expense, snack) {
+    return Math.max(0, Math.floor((income - expense - snack) / 500) * 500);
+  }
+
+  function monthlySavingsLimit(plan) {
+    const cfg = PLAN_WORKFLOW_CONFIGS[plan.baseId] || PLAN_WORKFLOW_CONFIGS.custom;
+    const sum = (rows) => rows.reduce((total, row) => total + Math.max(0, Number(row.amount) || 0), 0);
+    const income = sum(plan.incomes?.length ? plan.incomes : cfg.incomes);
+    const expense = sum(plan.expenses?.length ? plan.expenses : cfg.expenses);
+    const snack = typeof plan.snackBudget === 'number' ? Math.max(0, plan.snackBudget) : cfg.defaultSnack;
+    return savingsLimit(income, expense, snack);
+  }
 
   function formatGoalMoney(value) {
     return '$' + Math.round(Number(value) || 0).toLocaleString('en-US');
@@ -4688,7 +4726,24 @@
   }
 
   if (typeof SB.on === 'function') SB.on('ledger', renderGoalSlot);
-  window.addEventListener('sb:marathon-updated', renderGoalSlot);
+  window.addEventListener('sb:marathon-updated', () => {
+    const overlay = document.getElementById('mr-planner-view');
+    if (overlay) {
+      renderSavedGoalPlans(overlay);
+      renderStudentPlanTags(overlay);
+    }
+    renderGoalSlot();
+  });
+
+  function renderStudentPlanTags(overlay) {
+    const m1 = SB.marathon.studentPlanMonth1 || Object.values(savedWorkflowPlans)
+      .find((plan) => plan && plan.baseId === 'student-first-pot');
+    if (!m1) return;
+    const saveTag = overlay.querySelector('#mrp-my-m1-save');
+    const revTag = overlay.querySelector('#mrp-my-m1-review');
+    if (saveTag) saveTag.textContent = `月存 ${formatGoalMoney(m1.monthlySavingsTarget)}`;
+    if (revTag) revTag.textContent = `下個月 ${m1.aiReviewDayNextMonth || 1} 號 AI 複盤`;
+  }
 
   function openPlanner(referencePlanId) {
     const host = document.getElementById('bk-marathon');
@@ -4716,13 +4771,7 @@
       const selectedCard = overlay.querySelector('.mrp-card.is-selected');
       if (selectedCard) selectedCard.scrollIntoView({ block: 'nearest' });
     }
-    const m1 = SB.marathon.studentPlanMonth1;
-    if (m1) {
-      const saveTag = overlay.querySelector('#mrp-my-m1-save');
-      const revTag = overlay.querySelector('#mrp-my-m1-review');
-      if (saveTag) saveTag.textContent = `月存 $${Math.round(m1.monthlySavingsTarget).toLocaleString('en-US')}`;
-      if (revTag) revTag.textContent = `下個月 ${m1.aiReviewDayNextMonth || 1} 號 AI 複盤`;
-    }
+    renderStudentPlanTags(overlay);
     const scroller = overlay.querySelector('#mrp-scroll');
     if (scroller && !referencePlanId) scroller.scrollTop = 0;
   }
@@ -6278,7 +6327,7 @@
       const snackRaw = snackInput ? Number(snackInput.value) : 0;
       const snack = Number.isFinite(snackRaw) && snackRaw > 0 ? snackRaw : 0;
       const afterSnack = net - snack;
-      const maxSave = Math.max(0, Math.floor(Math.max(0, afterSnack) / 500) * 500);
+      const maxSave = savingsLimit(inc, exp, snack);
 
       if (saveSlider) {
         saveSlider.max = String(maxSave);
@@ -6822,25 +6871,12 @@
           updatedAt: Date.now()
         };
 
-        savedWorkflowPlans[saveKey] = record;
-        SB.marathon.savedPlans = savedWorkflowPlans;
         try {
-          localStorage.setItem('sb_marathon_saved_plans_v1', JSON.stringify(savedWorkflowPlans));
-        } catch (_) {}
-
-        if (cfg.id === 'student-first-pot') {
-          SB.marathon.studentPlanMonth1 = {
-            snackBudget: snack,
-            monthlySavingsTarget: saveTarget,
-            dailyReminder: record.dailyReminder,
-            thirtyDayChallenge: record.thirtyDayChallenge,
-            aiReviewEnabled: reviewEnabled,
-            aiReviewDayNextMonth: reviewDay,
-            activeModules
-          };
+          saveWorkflowPlan(saveKey, record, readWorkflowPlans());
+        } catch (_) {
+          SB.toast('計畫未能儲存，請確認瀏覽器允許儲存資料');
+          return;
         }
-
-        window.dispatchEvent(new CustomEvent('sb:marathon-updated', { detail: record }));
         bindQuestScenario(cfg.id, planTitle);
 
         closeStudentPlan();
@@ -6953,6 +6989,8 @@
     openStudentPlan, closeStudentPlan,
     openPlanOverview, closePlanOverview,
     savedPlans: savedWorkflowPlans,
+    monthlySavingsLimit,
+    updateMonthlySavingsTarget,
     selectedPlan: null
   };
 })();

@@ -638,7 +638,7 @@
         SB.openSheet(h('div', { class: 'hb-station' },
           h('h3', null, '存錢進度'),
           SB.ledgerUI.goalCard(saved),
-          h('button', { type: 'button', class: 'hb-btn primary', onclick: () => SB.ledgerUI.openAdd() }, '記一筆')));
+          h('button', { type: 'button', class: 'hb-btn ghost', onclick: () => SB.ledgerUI.openAdd() }, '記一筆收支')));
         return;
       }
       if (hasPlan) return openPlanDetail(planId);
