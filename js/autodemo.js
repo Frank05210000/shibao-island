@@ -47,8 +47,8 @@
 @keyframes sbdRipple { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
 @keyframes sbdRay { from { opacity: 1; transform: rotate(var(--a)) translateY(13px) scaleY(.4); } 60% { opacity: 1; } to { opacity: 0; transform: rotate(var(--a)) translateY(24px) scaleY(1); } }
 
-.sbd-bar { position: fixed; z-index: 2147482400; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); width: min(560px, calc(100vw - 20px));
-  background: #1d1112; color: #fdeceb; border: 1px solid #ff4d4f; border-radius: 16px; padding: 9px 13px 11px;
+.sbd-bar { position: fixed; z-index: 2147482400; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); width: min(460px, calc(100vw - 20px));
+  background: #1d1112; color: #fdeceb; border: 1px solid #ff4d4f; border-radius: 16px; padding: 7px 11px 8px;
   box-shadow: 0 0 0 1px rgba(255,59,59,.25), 0 12px 40px rgba(255,40,40,.3); transition: top .3s, bottom .3s; }
 .sbd-bar.at-top { bottom: auto; top: calc(10px + env(safe-area-inset-top, 0px)); }
 .sbd-bar.dock { transform: none; }
@@ -60,11 +60,22 @@
 .sbd-bar button:hover { border-color: #ff6b6b; }
 .sbd-bar button.on { background: #ff3b3b; border-color: #ff3b3b; color: #fff; }
 .sbd-sp { display: inline-flex; gap: 2px; }
-.sbd-say { margin-top: 7px; font-size: 15px; line-height: 1.6; min-height: 1.6em; font-weight: 500; }
-.sbd-prog { margin-top: 8px; height: 3px; border-radius: 3px; background: #3a2224; overflow: hidden; }
+.sbd-prog { margin-top: 6px; height: 3px; border-radius: 3px; background: #3a2224; overflow: hidden; }
 .sbd-prog i { display: block; height: 100%; width: 0; background: #ff3b3b; transition: width .4s; }
-.sbd-say.nudge { animation: sbdNudge .4s; }
+.sbd-ch.nudge { color: #fff; animation: sbdNudge .4s; }
 @keyframes sbdNudge { 30% { transform: translateX(-4px); } 60% { transform: translateX(4px); } }
+
+/* 旁白泡泡：貼在要點的地方旁邊，眼睛不用離開手指 */
+.sbd-tip { position: fixed; left: 0; top: 0; z-index: 2147482250; max-width: 280px; pointer-events: none;
+  background: #1d1112; color: #fff; border: 1.5px solid #ff4d4f; border-radius: 14px; padding: 8px 13px;
+  font-size: 15.5px; line-height: 1.45; font-weight: 600; letter-spacing: .01em;
+  box-shadow: 0 8px 24px rgba(0,0,0,.28), 0 0 14px rgba(255,59,59,.35); opacity: 0; transition: opacity .18s; }
+.sbd-tip.on { opacity: 1; }
+.sbd-tip b { color: #ffd34d; font-weight: 800; }
+.sbd-tip-a { position: absolute; left: var(--ax, 50%); width: 12px; height: 12px; margin-left: -6px; background: #1d1112; transform: rotate(45deg); }
+.sbd-tip.above .sbd-tip-a { bottom: -7px; border-right: 1.5px solid #ff4d4f; border-bottom: 1.5px solid #ff4d4f; }
+.sbd-tip.below .sbd-tip-a { top: -7px; border-left: 1.5px solid #ff4d4f; border-top: 1.5px solid #ff4d4f; }
+.sbd-tip.free .sbd-tip-a { display: none; }
 
 .sbd-mask { position: fixed; inset: 0; z-index: 2147482500; background: rgba(12, 8, 9, .55); display: grid; place-items: center; padding: 16px; }
 .sbd-card { width: min(440px, 100%); background: #fff; color: #1f2329; border-radius: 22px; padding: 24px 22px 20px; box-shadow: 0 24px 60px rgba(0,0,0,.35); text-align: center; }
@@ -106,10 +117,12 @@ body.sbd-running .sbd-fab { display: none; }
       '<div class="sbd-row"><span class="sbd-rec"></span><b>AI 示範中</b><span class="sbd-ch"></span>' +
       '<span class="sbd-sp">' + [0.75, 1, 1.5, 2].map((s) => '<button type="button" data-sp="' + s + '">' + s + '×</button>').join('') + '</span>' +
       '<button type="button" data-act="pause">暫停</button><button type="button" data-act="stop">停止</button></div>' +
-      '<div class="sbd-say" aria-live="polite"></div><div class="sbd-prog"><i></i></div>');
-    bar.setAttribute('role', 'status');
-    [lock, ring, hand, bar].forEach((n) => { n.hidden = true; document.body.append(n); });
-    ui = { lock, ring, hand, bar, say: bar.querySelector('.sbd-say'), ch: bar.querySelector('.sbd-ch'), prog: bar.querySelector('.sbd-prog i'), pos: null, target: null };
+      '<div class="sbd-prog"><i></i></div>');
+    const tip = el('sbd-tip', '<span class="sbd-tip-t"></span><i class="sbd-tip-a"></i>');
+    tip.setAttribute('role', 'status');
+    tip.setAttribute('aria-live', 'polite');
+    [lock, ring, hand, tip, bar].forEach((n) => { n.hidden = true; document.body.append(n); });
+    ui = { lock, ring, hand, bar, tip, tipText: tip.querySelector('.sbd-tip-t'), ch: bar.querySelector('.sbd-ch'), prog: bar.querySelector('.sbd-prog i'), pos: null, target: null, tipOn: false };
 
     bar.addEventListener('click', (e) => {
       const sp = e.target.closest('[data-sp]');
@@ -122,7 +135,7 @@ body.sbd-running .sbd-fab { display: none; }
     const block = (e) => {
       if (!st.running) return;
       e.preventDefault(); e.stopPropagation();
-      if (e.type === 'pointerdown') nudge('示範進行中，按下方「停止」就能自己操作。');
+      if (e.type === 'pointerdown') nudge('示範中，按「停止」就能自己玩');
     };
     ['pointerdown', 'click', 'wheel', 'touchmove'].forEach((t) => lock.addEventListener(t, block, { passive: false }));
     document.addEventListener('keydown', (e) => {
@@ -134,7 +147,7 @@ body.sbd-running .sbd-fab { display: none; }
       if (inBar || e.key === 'Tab' || e.metaKey || e.ctrlKey || e.altKey || /^F\d+$/.test(e.key)) return;
       e.preventDefault(); e.stopImmediatePropagation();
     }, true);
-    window.addEventListener('resize', () => { dockBar(); trackRing(); });
+    window.addEventListener('resize', () => { dockBar(); trackRing(); placeTip(); });
     return ui;
   }
 
@@ -144,8 +157,84 @@ body.sbd-running .sbd-fab { display: none; }
     ui.bar.querySelector('[data-act="pause"]').textContent = st.paused ? '繼續' : '暫停';
     ui.prog.style.width = st.total ? Math.round((st.n / st.total) * 100) + '%' : '0';
   }
-  function caption(text) { if (ui) { ui.say.textContent = text || ''; ui.say.classList.remove('nudge'); } }
-  function nudge(text) { const keep = ui.say.textContent; caption(text); void ui.say.offsetWidth; ui.say.classList.add('nudge'); setTimeout(() => { if (ui.say.textContent === text) caption(keep); }, 2200); }
+  /* 旁白用 *重點* 標出黃色關鍵字 */
+  const plain = (t) => (t || '').replace(/\*/g, '');
+  const fmt = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/\*(.+?)\*/g, '<b>$1</b>');
+
+  /* 顯示旁白泡泡。el 是要說明的元素、p 是手指要去的點；沒有 el 就放在畫面中間 */
+  function caption(text, el, p) {
+    if (!ui) return;
+    ui.tipTarget = el || null;
+    ui.tipAt = p || null;
+    if (!text) { hideTip(); return; }
+    if (p) flipBar(p.y);
+    ui.tipText.innerHTML = fmt(text);
+    ui.tip.hidden = false;
+    ui.tip.classList.remove('on');
+    ui.tipOn = true;
+    placeTip();
+    void ui.tip.offsetWidth;
+    ui.tip.classList.add('on');
+  }
+  function hideTip() { if (!ui) return; ui.tipOn = false; ui.tip.classList.remove('on'); }
+  function nudge(text) {
+    const keep = ui.ch.textContent;
+    ui.ch.textContent = text;
+    ui.ch.classList.remove('nudge'); void ui.ch.offsetWidth; ui.ch.classList.add('nudge');
+    setTimeout(() => { if (ui.ch.textContent === text) { ui.ch.textContent = keep; ui.ch.classList.remove('nudge'); } }, 2200);
+  }
+
+  /* 泡泡的活動範圍：使用者端是手機螢幕，其他是整個視窗；扣掉控制條 */
+  function tipBounds(el) {
+    let b = { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
+    const stage = PAGE === 'app' && document.getElementById('stage');
+    if (stage) {
+      const s = stage.getBoundingClientRect();
+      const r = el ? el.getBoundingClientRect() : null;
+      const cx = r ? r.left + r.width / 2 : s.left + s.width / 2;
+      const cy = r ? r.top + r.height / 2 : s.top + s.height / 2;
+      if (cx >= s.left && cx <= s.right && cy >= s.top && cy <= s.bottom) b = { left: s.left, top: s.top, right: s.right, bottom: s.bottom };
+    }
+    if (!ui.bar.hidden && !ui.bar.classList.contains('dock')) {
+      const br = ui.bar.getBoundingClientRect();
+      if (ui.bar.classList.contains('at-top')) b.top = Math.max(b.top, br.bottom + 6);
+      else b.bottom = Math.min(b.bottom, br.top - 6);
+    }
+    return b;
+  }
+  /* 優先放在目標上方（手指從右下伸進來，上方不會被手擋住）；放不下就放手指下方；都不行就放在另一半 */
+  function placeTip() {
+    if (!ui || !ui.tipOn) return;
+    const t = ui.tip, el = ui.tipTarget;
+    if (el && !el.isConnected) { hideTip(); return; }
+    const B = tipBounds(el), m = 8;
+    t.style.maxWidth = Math.min(300, B.right - B.left - m * 2) + 'px';
+    const w = t.offsetWidth, h = t.offsetHeight;
+    let x, y, side;
+    if (!el) {
+      // 沒有目標時放在中間，但避開手指停留的那一半
+      const hy = ui.pos && ui.hand.classList.contains('on') ? ui.pos.y : null;
+      const mid = (B.top + B.bottom) / 2;
+      const at = hy == null ? 0.4 : (hy > mid - 60 ? 0.28 : 0.72);
+      x = (B.left + B.right - w) / 2;
+      y = B.top + (B.bottom - B.top) * at - h / 2;
+      side = 'free';
+    } else {
+      const r = el.getBoundingClientRect();
+      const ax = ui.tipAt ? ui.tipAt.x : r.left + r.width / 2;
+      const ay = ui.tipAt ? ui.tipAt.y : r.top + r.height / 2;
+      const top = Math.max(r.top, B.top);
+      const under = Math.max(Math.min(r.bottom, ay + 20), ay + 58) + 12;
+      if (top - h - 14 >= B.top + m) { y = top - h - 14; side = 'above'; }
+      else if (under + h <= B.bottom - m) { y = under; side = 'below'; }
+      else { y = ay > (B.top + B.bottom) / 2 ? B.top + m : B.bottom - m - h; side = 'free'; }
+      x = clamp(ax - w / 2, B.left + m, B.right - m - w);
+      t.style.setProperty('--ax', clamp(ax - x, 16, w - 16) + 'px');
+    }
+    t.classList.remove('above', 'below', 'free');
+    t.classList.add(side);
+    t.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
+  }
 
   /* 桌機版左邊有產品介紹欄，就把旁白條放在那一欄底部，不擋手機畫面 */
   function dockBar() {
@@ -178,7 +267,7 @@ body.sbd-running .sbd-fab { display: none; }
     while (left > 0) { await gate(); const d = Math.min(left, 90); await sleep(d); left -= d; }
     await gate();
   }
-  const readTime = (t) => clamp((t || '').length * 85, 1300, 5200);
+  const readTime = (t) => clamp(plain(t).length * 125, 1200, 3200);
 
   /* ================= 找元素 ================= */
   const isOurs = (n) => n && n.closest && n.closest('.sbd-layer');
@@ -271,7 +360,11 @@ body.sbd-running .sbd-fab { display: none; }
     const br = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 10;
     ui.ring.style.borderRadius = Math.min(br + 4, 28) + 'px';
     ui.ring.hidden = false;
+    // 從關閉狀態打開時直接出現在新位置，不要從上一個目標滑過來
+    const fresh = !ui.ring.classList.contains('on');
+    if (fresh) ui.ring.style.transition = 'opacity .2s';
     trackRing();
+    if (fresh) { void ui.ring.offsetWidth; ui.ring.style.transition = ''; }
     ui.ring.classList.add('on');
   }
   function trackRing() {
@@ -282,7 +375,7 @@ body.sbd-running .sbd-fab { display: none; }
     const p = 3;
     Object.assign(ui.ring.style, { left: (r.left - p) + 'px', top: (r.top - p) + 'px', width: (r.width + p * 2) + 'px', height: (r.height + p * 2) + 'px' });
   }
-  function loop() { trackRing(); if (st.running) requestAnimationFrame(loop); }
+  function loop() { trackRing(); placeTip(); if (st.running) requestAnimationFrame(loop); }
 
   function burst(x, y) {
     const t = document.createElement('div');
@@ -304,8 +397,8 @@ body.sbd-running .sbd-fab { display: none; }
   async function doPoint(target, text, mode) {
     const el = await find(target);
     await reveal(el);
-    if (text) caption(text);
     const p = aim(el, mode || 'point');
+    caption(text, el, p);
     await handTo(p.x, p.y);
     ringOn(el);
     await wait(text ? readTime(text) : 900);
@@ -315,15 +408,15 @@ body.sbd-running .sbd-fab { display: none; }
     o = o || {};
     const el = await find(target, o.max);
     await reveal(el);
-    if (text) caption(text);
     const p = aim(el, 'tap');
+    caption(text, el, p);
     await handTo(p.x, p.y);
     ringOn(el);
     await wait(text ? readTime(text) * (o.read || 0.55) : 380);
     await press(p.x, p.y);
     ringOn(null);
     if (el.matches('input:not([type=checkbox]):not([type=radio]), textarea')) el.focus({ preventScroll: true });
-    else el.click();
+    else { hideTip(); el.click(); }
     await wait(o.after || 650);
     return el;
   }
@@ -338,15 +431,16 @@ body.sbd-running .sbd-fab { display: none; }
     }
     el.dispatchEvent(new Event('change', { bubbles: true }));
     await wait(450);
+    hideTip();
   }
   async function doSlide(target, to, text) {
     const el = await find(target);
     await reveal(el);
-    if (text) caption(text);
     const min = Number(el.min) || 0, max = Number(el.max) || 100, step = Number(el.step) || 1;
     const thumb = (v) => { const r = el.getBoundingClientRect(); return { x: r.left + 10 + ((v - min) / (max - min)) * (r.width - 20), y: r.top + r.height / 2 }; };
     let v = Number(el.value);
     let p = thumb(v);
+    caption(text, el, thumb(to));
     await handTo(p.x, p.y);
     ringOn(el);
     await wait(text ? readTime(text) * 0.5 : 500);
@@ -366,12 +460,13 @@ body.sbd-running .sbd-fab { display: none; }
     ui.hand.classList.remove('press', 'snap');
     ringOn(null);
     await wait(text ? readTime(text) * 0.45 : 700);
+    hideTip();
   }
 
   /* 腳本裡用的步驟 */
   const S = {
     ch: (name) => ({ ch: name }),
-    say: (text, ms) => ({ run: async () => { caption(val(text)); await wait(ms || readTime(val(text))); } }),
+    say: (text, ms) => ({ run: async () => { ringOn(null); caption(val(text)); await wait(ms || readTime(val(text))); hideTip(); } }),
     point: (t, text) => ({ run: () => doPoint(t, val(text)) }),
     tap: (t, text, o) => ({ run: () => doTap(t, val(text), o) }),
     type: (t, value, text) => ({ run: () => doType(t, value, val(text)) }),
@@ -385,106 +480,105 @@ body.sbd-running .sbd-fab { display: none; }
 
   /* ================= 腳本：使用者端 ================= */
   const pick = (text) => ({ sel: '.jn-opt', text });
+  /* 旁白原則：一句只講一件事，大約 15 字內，一眼看完；*重點* 會變黃色 */
   const APP_SCRIPT = [
     S.ch('① 活動入口'),
-    S.point('.ev-card', '這是 e財寶「優惠」頁。發薪日儲蓄馬拉松的入口就放在精選活動裡。'),
-    S.tap('.ev-card', '點進活動看看。'),
-    S.point('#mr-start-btn', '活動頁一眼看懂：參加就先入帳 1,000 點，連續存滿 6 站最高 5,000 點。'),
-    S.tap('#mr-start-btn', '按「參加・先領 1,000 點」。'),
+    S.point('.ev-card', '馬拉松入口在*精選活動*'),
+    S.tap('.ev-card', '點進去看看'),
+    S.point('#mr-start-btn', '參加就送 *1,000 點*'),
+    S.tap('#mr-start-btn', '按下參加'),
 
     S.ch('② 兩層同意'),
-    S.point({ sel: '.jn-cons label', text: '必要' }, '第一層是必要同意：用薪轉入帳和存款紀錄算馬拉松進度。'),
-    S.point({ sel: '.jn-cons label', text: '可選' }, '第二層「個人化優惠」是可選的，預設不勾。不勾也能完整參加，之後隨時可改。'),
-    S.tap('.jn-btn', '確認後按「同意並參加」。'),
-    S.say('🎉 1,000 點立即入帳。接著柴寶用 7 個小問題找出你的理財配速。', 2600),
-    S.tap({ sel: '.jn-btn', text: '跑者檔案' }, '按「建立我的跑者檔案」，大約 45 秒。'),
+    S.point({ sel: '.jn-cons label', text: '必要' }, '*必要*：用存款紀錄算進度'),
+    S.point({ sel: '.jn-cons label', text: '可選' }, '*可選*：預設不勾，不勾也能玩'),
+    S.tap('.jn-btn', '同意並參加'),
+    S.say('🎉 *1,000 點*入帳！'),
+    S.tap({ sel: '.jn-btn', text: '跑者檔案' }, '7 題找出你的*理財配速*'),
 
     S.ch('③ 跑者檔案 7 題'),
-    S.tap(pick('上班族'), '第 1 題 工作：上班族。', { read: 0.4 }),
-    S.tap(pick('出國旅行'), '第 2 題 想存什麼：出國旅行。', { read: 0.4 }),
-    S.tap(pick('常存不下來'), '第 3 題 存錢習慣：想存，但常存不下來。', { read: 0.4 }),
-    S.tap(pick('20%'), '第 4 題 每次發薪想先存：20%。', { read: 0.4 }),
-    S.tap(pick('月底就沒錢'), '第 5 題 最大的敵人：月底就沒錢了。', { read: 0.4 }),
-    S.tap(pick('一半一半'), '第 6 題 完賽把握：一半一半。', { read: 0.4 }),
-    S.tap(pick('發薪日提醒'), '第 7 題 陪跑方式：發薪日提醒我。', { read: 0.4 }),
+    S.tap(pick('上班族'), '工作：*上班族*', { read: 0.5 }),
+    S.tap(pick('出國旅行'), '目標：*出國旅行*', { read: 0.5 }),
+    S.tap(pick('常存不下來'), '習慣：*常存不下來*', { read: 0.5 }),
+    S.tap(pick('20%'), '想先存 *20%*', { read: 0.5 }),
+    S.tap(pick('月底就沒錢'), '敵人：*月底沒錢*', { read: 0.5 }),
+    S.tap(pick('一半一半'), '把握：*一半一半*', { read: 0.5 }),
+    S.tap(pick('發薪日提醒'), '陪跑：*發薪日提醒*', { read: 0.5 }),
     S.point('.jn-type', () => {
       const t = document.querySelector('.jn-type b');
-      return '柴寶判斷你是「' + (t ? t.textContent.trim() : '高動機挑戰型') + '」：想存 20%，但習慣還不穩，所以建議先從 10% 起跑，跑順再加速。';
+      return '你是*' + (t ? t.textContent.trim() : '高動機挑戰型') + '*';
     }),
-    S.point('.jn-rows', '還會推薦一個補給站小遊戲，針對你最大的存錢敵人練習。'),
-    S.tap({ sel: '.jn-btn', text: '開始我的馬拉松' }, '按「開始我的馬拉松」。'),
+    S.point('.jn-rows', '習慣還不穩，先從 *10%* 起跑'),
+    S.tap({ sel: '.jn-btn', text: '開始我的馬拉松' }, '開始我的馬拉松'),
 
     S.ch('④ 設定存錢計畫'),
-    S.tap('[data-mrp-tab="templates"]', '沒有頭緒的話，可以先參考別人的計畫。'),
-    S.point('.mrp-card--travel', '這份是「半年存 6 萬去日本」，跟剛剛選的出國目標一樣。'),
-    S.tap('[data-select-plan="travel-japan"]', '按「參考計劃」，套用到自己的馬拉松。'),
-    S.point('#mrd-obs-toggle', '第 1 個月先盤點收入和固定支出（這裡是示範數字）。'),
-    S.slide('#mrd-save-slider', 10000, '把每月儲蓄從 8,000 往右拉到 10,000。'),
+    S.tap('[data-mrp-tab="templates"]', '先參考別人的計畫'),
+    S.point('.mrp-card--travel', '*半年存 6 萬*去日本'),
+    S.tap('[data-select-plan="travel-japan"]', '套用這份計畫'),
+    S.slide('#mrd-save-slider', 10000, '月存拉到 *10,000*'),
     S.point(() => { const v = document.getElementById('mrd-save-val'); return v && v.closest('.mrd-kpi'); }, () => {
       const kpis = Array.from(document.querySelectorAll('.mrd-kpi .mrd-kpi-v')).map((e) => e.textContent.trim());
-      return '柴寶馬上重算：每月存 ' + (kpis[0] || '$10,000') + '，每天還能花 ' + (kpis[1] || '約 $293') + '。存多少、花多少一眼就清楚。';
+      return '每天還能花 *' + (kpis[1] || '$293') + '*';
     }),
-    S.tap('#mrd-save-all-btn', '按「儲存並加入我的馬拉松」。'),
+    S.tap('#mrd-save-all-btn', '儲存計畫'),
 
     S.ch('⑤ 問 AI 柴寶'),
-    S.tap('[data-saved-view="travel-japan"]', '計畫存好了。按「查看」打開總覽。'),
-    S.tap('#mrv-chat-ai', '有問題可以直接問 AI 柴寶。'),
-    S.tap('[data-mrv-ask*="1,000"]', '例如：「下個月想多存 1,000 元，每天生活費會變多少？」'),
-    S.point('#mrv-ai-reply', '柴寶用你自己的計畫試算給你看。這是教育性試算，不是投資建議。'),
+    S.tap('[data-saved-view="travel-japan"]', '打開計畫總覽'),
+    S.tap('#mrv-chat-ai', '問問 *AI 柴寶*'),
+    S.tap('[data-mrv-ask*="1,000"]', '想多存 1,000 會怎樣？'),
+    S.point('#mrv-ai-reply', '用你的計畫試算・*非投資建議*'),
 
     S.ch('⑥ 記帳'),
-    S.tap('#mrv-close-btn', '接著示範記帳。先回到我的馬拉松。', { read: 0.35 }),
+    S.tap('#mrv-close-btn', '接著示範*記帳*', { read: 0.5 }),
     S.tap('#mrp-close-btn', null),
-    S.tap('#mr-start-btn', '按「進入我的馬拉松」回到主頁。', { read: 0.35 }),
-    S.point({ sel: '#hub-wrap .hb-btn', text: '查看存錢進度' }, '馬拉松主頁：目標、已存金額和達成率都在這裡。'),
-    S.tap({ sel: '#hub-wrap .hb-btn', text: '查看存錢進度' }, '按「查看存錢進度」。'),
-    S.tap({ sel: '.hb-btn', text: '記一筆收支' }, '按「記一筆收支」。'),
-    S.type('.lg-quick-inp', '午餐 120', '直接打「午餐 120」，柴寶會自己判斷分類和金額（在手機上判斷，不上傳）。'),
-    S.tap('.lg-quick-btn', '按「帶入」。'),
-    S.point('.lg-cat.on', '自動選好「餐飲」，金額也填好了。'),
-    S.tap({ sel: '.lg-save', text: '儲存這筆' }, '按「儲存這筆紀錄」。記帳會自動連動馬拉松進度。'),
+    S.tap('#mr-start-btn', '回到馬拉松主頁', { read: 0.5 }),
+    S.tap({ sel: '#hub-wrap .hb-btn', text: '查看存錢進度' }, '查看*存錢進度*'),
+    S.tap({ sel: '.hb-btn', text: '記一筆收支' }, '記一筆收支'),
+    S.type('.lg-quick-inp', '午餐 120', '打「午餐 120」就好'),
+    S.tap('.lg-quick-btn', '柴寶*自動判斷*'),
+    S.point('.lg-cat.on', '分類、金額都填好了'),
+    S.tap({ sel: '.lg-save', text: '儲存這筆' }, '存檔，*進度自動連動*'),
 
     S.ch('⑦ 情境學習'),
-    S.maybe('.sb-sheet-grab', S.tap('.sb-sheet-grab', '最後看看「學習地圖」。', { read: 0.35 })),
-    S.tap({ sel: '#hub-wrap .hb-tile', text: '學習地圖' }, '依你的目標，柴寶排好要學的單元。出國旅行，就先學旅費拆解和旅行專戶。'),
-    S.point('.qp-steps, .qp-step.active', '每個單元 7 步：故事 → 知識 → 任務 → 模擬 → 測驗 → 推薦 → 獎勵。'),
-    S.tap('.qp-tap-hint', '先看四格漫畫故事。', { read: 0.4 }),
+    S.maybe('.sb-sheet-grab', S.tap('.sb-sheet-grab', null)),
+    S.tap({ sel: '#hub-wrap .hb-tile', text: '學習地圖' }, '依目標排好的*學習單元*'),
+    S.point('.qp-steps, .qp-step.active', '每單元 *7 步*，從故事開始'),
+    S.tap('.qp-tap-hint', '先看四格漫畫', { read: 0.5 }),
     S.tap('.qp-tap-hint', null, { after: 450 }),
     S.tap('.qp-tap-hint', null, { after: 450 }),
     S.tap('.qp-tap-hint', null, { after: 450 }),
-    S.tap({ sel: '.qp-btn', text: '完成故事' }, '看完故事，進到知識重點。'),
-    S.tap({ sel: '.qp-btn', text: '前往任務' }, '一句話一個重點，看懂了就去做任務。'),
-    S.point('input[type=range]', '任務：把 6 萬旅費分配到交通、住宿、餐飲…，動手拆解才記得住。這裡先停下，等一下換你自己玩。'),
-    S.maybe('.sb-ov-x', S.tap('.sb-ov-x', '關掉學習單元。', { read: 0.35 })),
+    S.tap({ sel: '.qp-btn', text: '完成故事' }, '再看*知識重點*'),
+    S.tap({ sel: '.qp-btn', text: '前往任務' }, '一句一個重點'),
+    S.point('input[type=range]', '動手分配旅費，*等等換你玩*'),
+    S.maybe('.sb-ov-x', S.tap('.sb-ov-x', null)),
 
     S.ch('⑧ 銀行端'),
-    S.say('使用者端看完了。接著換到銀行端，看銀行怎麼用這些資料陪跑。', 2600),
-    S.maybe('#pitch a[href="ai.html"]', S.point('#pitch a[href="ai.html"]', '銀行端入口在這裡，直接過去。')),
+    S.say('接著看*銀行端*'),
+    S.maybe('#pitch a[href="ai.html"]', S.point('#pitch a[href="ai.html"]', '銀行端入口')),
   ];
 
   /* ================= 腳本：銀行端 ================= */
   const BANK_SCRIPT = [
     S.ch('① 經營總覽'),
-    S.say('這是銀行端「薪轉留存營運台」。所有數字都是合成資料，不是彰銀真實客戶。', 3200),
+    S.say('銀行端營運台・*全是合成資料*'),
     S.tap('.ops-nav-i[data-page="overview"]', null, { after: 500 }),
-    S.point('#page-overview .kpi.hero', '最重要的指標：發薪後 72 小時薪水還留在彰銀的比例。參加馬拉松的人明顯比沒參加的高。'),
-    S.point('#page-overview .kpi:not(.hero)', '薪轉戶數、目標專戶新增存款、馬拉松參加率，每月追蹤。'),
+    S.point('#page-overview .kpi.hero', '72 小時留存：參加者*明顯較高*'),
+    S.point('#page-overview .kpi:not(.hero)', '每月追蹤的經營指標'),
 
     S.ch('② 發薪日預警名單'),
-    S.tap('.ops-nav-i[data-page="watchlist"]', '名單頁：模型找出下次發薪可能「跳站」的跑者。'),
-    S.maybe('tr[data-uid="__local"]', S.point('tr[data-uid="__local"]', '第一列是「本機使用者」：就是剛剛示範的那位跑者，計畫和記帳一存好，這裡就即時評分。')),
-    S.maybe('tr[data-uid="__local"]', S.tap('tr[data-uid="__local"]', '點開看柴寶怎麼評分。')),
-    S.maybe('#drawer:not([hidden]) .dw-x', S.point('#drawer .dw-b', '用同一套模型，在瀏覽器裡現算。資料不足時會寫「證據不足」，不會亂補分數。')),
+    S.tap('.ops-nav-i[data-page="watchlist"]', '發薪日*跳站預警*名單'),
+    S.maybe('tr[data-uid="__local"]', S.point('tr[data-uid="__local"]', '剛剛示範的跑者，*即時評分*')),
+    S.maybe('tr[data-uid="__local"]', S.tap('tr[data-uid="__local"]', '點開看評分')),
+    S.maybe('#drawer:not([hidden]) .dw-x', S.point('#drawer .dw-b', '資料不足就寫*證據不足*')),
     S.maybe('#drawer:not([hidden]) .dw-x', S.tap('#drawer .dw-x', null, { after: 500 })),
-    S.tap('.counter[data-counter="high"]', '篩出高風險的跑者。'),
-    S.tap('.tbl.wl tr.clickable[data-uid]:not([data-uid="__local"])', '點開一位看明細。'),
-    S.point({ sel: '#drawer .dw-sec', text: '風險原因' }, '列出推高風險的前 3 個原因，例如上個月很少打開 App、分帳金額下滑。理專看得懂為什麼。'),
-    S.point({ sel: '#drawer .dw-sec', text: '建議動作' }, '建議的都是陪跑動作：發薪前一天提醒、調低配速。'),
-    S.say('流失分數只用來陪跑，不拿來行銷、推銷商品或決定貸款，程式裡有合規閘門擋住。', 3600),
+    S.tap('.counter[data-counter="high"]', '篩出*高風險*'),
+    S.tap('.tbl.wl tr.clickable[data-uid]:not([data-uid="__local"])', '點開一位'),
+    S.point({ sel: '#drawer .dw-sec', text: '風險原因' }, '前 3 個*風險原因*'),
+    S.point({ sel: '#drawer .dw-sec', text: '建議動作' }, '建議的都是*陪跑動作*'),
+    S.say('分數只用來陪跑・*不行銷、不放貸*'),
     S.tap('#drawer .dw-x', null, { after: 500 }),
 
     S.ch('③ 模型與治理'),
-    S.tap('.ops-nav-i[data-page="governance"]', '最後是模型與治理：模型怎麼評估、哪些用途被禁止，都攤開給風控和稽核看。'),
+    S.tap('.ops-nav-i[data-page="governance"]', '模型與*禁止用途*全公開'),
     S.wait(1800),
   ];
 
@@ -495,7 +589,7 @@ body.sbd-running .sbd-fab { display: none; }
     ui.lock.hidden = !on;
     ui.bar.hidden = !on && !ui.bar.dataset.keep;
     if (on) { removeCards(); requestAnimationFrame(loop); }
-    else { ui.hand.classList.remove('on', 'press', 'snap'); ringOn(null); ui.pos = null; }
+    else { ui.hand.classList.remove('on', 'press', 'snap'); ringOn(null); hideTip(); ui.pos = null; }
   }
 
   async function run(script, name) {
@@ -520,7 +614,7 @@ body.sbd-running .sbd-fab { display: none; }
     } catch (e) {
       if (e instanceof Lost) {
         console.warn('[AI 示範] 找不到：', e.message);
-        caption('畫面跟預期不一樣，示範先停在這裡，換你自己操作。');
+        caption('畫面跟預期不同，*換你自己操作*');
         ui.lock.hidden = true;
         await sleep(1800);
       } else if (!(e instanceof Stop)) {
