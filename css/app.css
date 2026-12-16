@@ -61,12 +61,23 @@ img{display:block;max-width:100%}
 .pitch-foot{font-weight:600;color:var(--chb-red);font-size:14px}
 
 .pitch-demo-block{background:var(--card);border:none;border-radius:24px;padding:16px;box-shadow:var(--shadow-float);margin:0 0 16px}
-.pitch-demo-title{font-size:15px;font-weight:600;margin:0 0 10px;display:flex;align-items:center;gap:6px;color:var(--ink)}
+/* 展示工具：顏色跟 AI 示範卡片一致（紅＝使用者端示範、深藍＝銀行端、灰＝一般操作） */
+.pitch-demo-title{font-size:13px;font-weight:700;margin:0 0 10px;color:var(--ink-2);letter-spacing:.04em}
+.pitch-demo-row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.pt-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:48px;padding:8px 12px;border:0;border-radius:999px;
+  font-family:inherit;font-weight:700;font-size:15px;line-height:1.2;text-decoration:none;white-space:nowrap;cursor:pointer;transition:transform .1s,filter .15s,background .15s}
+.pt-btn:hover{filter:brightness(1.06)}
+.pt-btn:active{transform:scale(.97)}
+.pt-btn:focus-visible,.pt-chip:focus-visible{outline:2px solid #e03a3a;outline-offset:2px}
+.pt-ai{background:#e03a3a;color:#fff;box-shadow:0 6px 16px rgba(224,58,58,.28);font-size:16px}
+.pt-bank{background:#1f2a3a;color:#fff;box-shadow:0 6px 14px rgba(31,42,58,.2);font-size:14px}
+.pt-plain{background:#f1f2f5;color:#343a46;font-size:14px}
+.pt-plain:hover{background:#e7e9ee;filter:none}
+.pitch-demo-sub{font-size:12px;font-weight:700;color:var(--ink-2);margin:16px 0 6px;letter-spacing:.04em}
 .pitch-demo-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.pitch-demo-btns .sb-btn{min-height:44px;padding:6px 4px;font-size:12px;white-space:nowrap}
-.pitch-demo-sub{font-size:12px;font-weight:600;color:var(--ink-2);margin:14px 0 6px}
-.pitch-demo-btns .sb-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
-.pitch-demo-row2 .sb-btn{min-height:44px;padding:6px 8px;font-size:14px;white-space:nowrap}
+.pt-chip{min-height:44px;padding:6px 4px;border:1.5px solid #e3e5ea;border-radius:14px;background:#fff;color:#343a46;font-family:inherit;font-weight:600;font-size:12.5px;line-height:1.2;white-space:nowrap;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.pt-chip:hover{border-color:#c9ccd4}
+.pt-chip[aria-pressed="true"]{background:#fff1f0;border-color:#e03a3a;color:#c42d2d}
 #btn-demo-shot{width:100%;margin-top:8px;min-height:44px;font-size:14px}
 
 /* ---------- app regions ---------- */
