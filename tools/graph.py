@@ -32,7 +32,7 @@ SUBSYS = {
     "js/rec-gate.js": ("S4", "個人化金融主頁與 AI 柴寶夥伴"),
     "js/ledger/": ("S4", "個人化金融主頁與 AI 柴寶夥伴（記帳）"),
     "js/games/": ("S5", "小遊戲"),
-    "js/demo.js": ("S6", "示範與銀行端"), "js/ai/": ("S6", "示範與銀行端"),
+    "js/demo.js": ("S6", "示範與銀行端"), "js/autodemo.js": ("S6", "示範與銀行端"), "js/ai/": ("S6", "示範與銀行端"),
     "js/data.js": ("S7", "內容資料"),
     "js/quest/modules/": ("S7", "內容資料"), "js/quest/scenarios.js": ("S7", "內容資料"), "js/quest/registry.js": ("S7", "內容資料"),
     "js/quest/": ("S3", "學習與適性（RPG 冒險航線與情境模組）"),

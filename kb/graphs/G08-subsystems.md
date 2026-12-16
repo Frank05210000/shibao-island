@@ -25,7 +25,7 @@ flowchart TB
     S3["S3 學習與適性<br/><small>learn.js 第 1–3 段・RPG 冒險 js/quest/quest.js、js/quest/module-player.js</small>"]
     S4["S4 成長與獎勵（畫面）<br/><small>home-hub.js・rec-gate.js・js/ledger/ledger.js・ledger-ui.js・learn.js 第 4–6 段</small>"]
     S5["S5 小遊戲 ×6<br/><small>games/*.js</small>"]
-    S6["S6 示範與銀行端<br/><small>demo.js、ai/*.js</small>"]
+    S6["S6 示範與銀行端<br/><small>demo.js、autodemo.js、ai/*.js</small>"]
   end
 
   subgraph CORE["S0 平台核心 <small>core.js・app.js・bank.js・campaign.js・marathon.js・app.css</small>"]
@@ -69,7 +69,7 @@ flowchart TB
 | S3 | 學習與適性 | `learn.js` 第 1–3 段 | 入島問卷、推薦航線、適性測驗、e財寶 模擬任務 | `SB.learn.onboarding / startQuiz / startTask / buildRoute` |
 | S4 | 成長與主頁（畫面） | `home-hub.js`、`rec-gate.js`、`js/ledger/ledger.js`、`js/ledger/ledger-ui.js`、`learn.js` 第 4–6 段 | 個人化金融主頁（Dashboard + AI 柴寶夥伴）、8 學院柴寶金融學堂、新手任務、8 島成長護照 | `SB.homeHub.*`、`SB.learn.init / openGrowth / nextAction / openUniversity / showBeginnerTasks` |
 | S5 | 小遊戲 | `games/*.js` | 8 個島各一個遊戲，只回報結果，不寫狀態 | `SB.registerGame({id, start(ctx)})`，結束呼叫 `ctx.finish` |
-| S6 | 示範與銀行端 | `demo.js`；`ai/features.js` `ai/score.js` `ai/rules.js` `ai/explain.js` `ai/narrate.js` `ai/bank-charts.js` `ai/dashboard.js`（獨立頁 `ai.html`，只讀存檔與合成模型） | 3 個示範帳號切換、銀行端薪轉留存營運台、可解釋 AI 決策與護欄對話層 | `SB.demo.*`；`AIFeatures` / `AIScore` / `AIRules` / `AIExplain` / `AINarrate` / `BankCharts` |
+| S6 | 示範與銀行端 | `demo.js`、`autodemo.js`；`ai/features.js` `ai/score.js` `ai/rules.js` `ai/explain.js` `ai/narrate.js` `ai/bank-charts.js` `ai/dashboard.js`（獨立頁 `ai.html`，只讀存檔與合成模型） | 3 個示範帳號切換、AI 手指自動示範（只呼叫畫面按鈕，不寫狀態）、銀行端薪轉留存營運台、可解釋 AI 決策與護欄對話層 | `SB.demo.*`、`SBDemo`；`AIFeatures` / `AIScore` / `AIRules` / `AIExplain` / `AINarrate` / `BankCharts` |
 | S7 | 內容資料 | `data.js` | 8 島文案、題庫、任務步驟、問卷題目 | `SB.DATA` |
 
 S4 的「規則」（學習里程碑、記帳、幣、徽章）在 S0 的 `core.js` 裡；S4 只負責「畫出來」。這樣規則只有一份，地圖和成長頁看到的數字一定一致。
