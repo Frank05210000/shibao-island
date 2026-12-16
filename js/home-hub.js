@@ -683,7 +683,7 @@
             : ['薪水入帳那天，', h('br'), '先替未來的自己跑一段']),
           st.progress ? savingsProgress(st.progress) : null,
           h('p', { class: 'hb-run-pace' }, st.auto
-            ? [`每月 ${st.goal.auth.day} 號先存 `, h('b', null, `NT$${SB.fmt(st.goal.auth.amount)}`), st.goal.auth.paused ? '（已暫停）' : '']
+            ? [`每月 ${st.goal.auth.day} 號先存 `, h('b', null, `NT$${SB.fmt(st.goal.auth.amount)}`), st.goal.auth.ended ? '（授權已終止）' : st.goal.auth.paused ? '（已暫停）' : '']
             : saved && saved.monthlySavingsTarget
               ? ['每月存款目標 ', h('b', null, `NT$${SB.fmt(saved.monthlySavingsTarget)}`)]
               : '設定目標金額與每月存款'),

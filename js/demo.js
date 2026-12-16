@@ -426,6 +426,8 @@
     if (resetBtn) resetBtn.addEventListener('click', confirmReset);
     const payBtn = document.getElementById('btn-demo-payday');
     if (payBtn) payBtn.addEventListener('click', triggerPaydayNotif);
+    const payLowBtn = document.getElementById('btn-demo-payday-low');
+    if (payLowBtn) payLowBtn.addEventListener('click', triggerLowPayday);
     const shotBtn = document.getElementById('btn-demo-shot');
     if (shotBtn) shotBtn.addEventListener('click', capturePhone);
     document.querySelectorAll('#pitch-notif-btns [data-notif]').forEach((b) => {
@@ -641,6 +643,13 @@
     }, 600);
   }
 
+  // 薪水較少的月份（例如請假扣薪）：看「保住生活費、不硬扣、可補存」怎麼運作
+  function triggerLowPayday() {
+    setTimeout(() => {
+      if (SB.paydayUI && typeof SB.paydayUI.simulate === 'function') SB.paydayUI.simulate({ salary: 30000 });
+    }, 600);
+  }
+
   function triggerSupplyNotif() {
     setTimeout(() => {
       if (typeof SB.notify !== 'function') return;
@@ -673,6 +682,7 @@
       btn('🏦 切換到銀行端', '同一個產品的另一面：彰銀薪轉留存營運台', () => { location.href = 'ai.html'; }),
       h('p', { class: 'sb-muted', style: 'font-size:12px;font-weight:600;margin:0 0 6px' }, '模擬手機通知'),
       btn('💰 模擬發薪日', '薪水入帳，依授權先存一站到目標專戶', triggerPaydayNotif),
+      btn('🧾 模擬薪水較少的月份', '薪水 30,000：先保住生活費，只轉得起的部分', triggerLowPayday),
       btn('📚 補給站學習提醒', '在最需要的時候，推一則 30 秒的知識', triggerSupplyNotif),
       btn('🔄 重新開始（新用戶）', '重設為新客戶狀態，從優惠活動頁重新參加', confirmReset),
       btn('🗑️ 清除所有本機資料', '落實資料刪除權並重置為全新用戶', () => SB.deleteAllData())));

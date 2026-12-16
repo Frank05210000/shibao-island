@@ -238,7 +238,10 @@
      - 使用者在存計畫時明確授權（SB.setAutoSave），才會在發薪日轉存；可隨時暫停（SB.pauseAutoSave）。
      - 原型沒有真的薪轉資料：SB.runPayday 模擬「下一個發薪日」入帳，金額為示範金額。
      - 到站以「當次實際轉存 ≥ 約定金額」判定，連續 6 站補發 4,000 點。
-     - 待和銀行確認的規則（子帳戶型態、急用領出是否斷站）不在這裡自行決定。 */
+     - 觸發時機是薪資代發實際入帳，不是固定日期扣款：約定日遇週末，入帳日提前到前一個週五。
+     - 保住生活費：薪水扣掉保留金額（固定支出＋零用＋每天 200 元）後才轉存，不夠就只轉得起的部分；之後可補存差額，這站仍算到。
+     - 轉回薪轉戶隨時可做，已到的站不收回；終止授權後不再轉存，專戶餘額照舊留著。
+     - 以上是原型規則，子帳戶型態、計息與費用待和銀行確認。 */
   const pad2 = (n) => String(n).padStart(2, '0');
   const ymd = (d) => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
   function parseYmd(s) {
@@ -252,6 +255,24 @@
     if (p < d || (!inclusive && p.getTime() === d.getTime())) p = new Date(d.getFullYear(), d.getMonth() + 1, day);
     return ymd(p);
   }
+  // 約定發薪日遇週末，薪資代發通常提前到前一個營業日（國定假日依實際入帳日，原型不另列）
+  function creditDate(dueStr) {
+    const d = parseYmd(dueStr);
+    const wd = d.getDay();
+    if (wd === 6) d.setDate(d.getDate() - 1);
+    if (wd === 0) d.setDate(d.getDate() - 2);
+    return ymd(d);
+  }
+  // 示意帳號末四碼：同一個計畫固定同一組
+  function acctTail(seed) {
+    let x = 7;
+    for (const ch of String(seed)) x = (x * 31 + ch.charCodeAt(0)) % 9973;
+    return String(1000 + (x % 9000));
+  }
+  // 保留生活費：固定支出＋零用，再加每天至少 200 元（示意門檻），轉存不會吃掉這一塊
+  SB.GOAL_DAILY_FLOOR = 200;
+  SB.goalReserve = (o) => ['fixed', 'snack'].reduce((n, k) => n + Math.max(0, Math.round(Number(o && o[k]) || 0)), 0) + 30 * SB.GOAL_DAILY_FLOOR;
+  SB.goalAccounts = (planKey) => ({ fromAcct: '****' + acctTail('salary'), toAcct: '****' + acctTail(planKey) });
   function goalState() {
     if (!SB.state.goal || typeof SB.state.goal !== 'object') SB.state.goal = defaultGoal();
     return SB.state.goal;
@@ -262,10 +283,14 @@
     let consecutive = 0;
     for (let i = g.paydays.length - 1; i >= 0 && g.paydays[i].hit; i--) consecutive++;
     const last = g.paydays.length ? g.paydays[g.paydays.length - 1] : null;
-    const nextDate = a ? (last ? paydayFrom(last.date, a.day, false) : paydayFrom(a.at, a.day, true)) : null;
+    const nextDue = a ? (last ? paydayFrom(last.due || last.date, a.day, false) : paydayFrom(a.at, a.day, true)) : null;
+    // 最近一次發薪沒存滿、沒暫停、授權還在：可以補存差額
+    const topUp = a && !a.ended && last && !last.hit && !last.paused && last.target > last.saved ? last.target - last.saved : 0;
     return {
       auth: a, balance: g.balance, txns: g.txns.slice(), paydays: g.paydays.slice(),
-      stations: g.paydays.filter((p) => p.hit).length, consecutive, last, nextDate,
+      stations: g.paydays.filter((p) => p.hit).length, consecutive, last,
+      nextDue, nextDate: nextDue ? creditDate(nextDue) : null, topUp,
+      withdrawn: g.txns.filter((t) => t.type === 'out').reduce((n, t) => n + t.amount, 0),
     };
   };
   // opts: { planKey, title, amount, day, salary, fixed, snack }；傳 null 代表取消授權
@@ -280,7 +305,9 @@
     const prev = g.auth;
     // 換成另一個計畫：專戶跟著新計畫重新開始（舊計畫的轉存規則不再執行）
     if (prev && prev.planKey !== opts.planKey) Object.assign(g, defaultGoal());
+    const keep = prev && prev.planKey === opts.planKey && !prev.ended;
     const num = (v) => Math.max(0, Math.round(Number(v) || 0));
+    const today = ymd(new Date());
     g.auth = {
       planKey: String(opts.planKey || ''),
       title: String(opts.title || '我的目標'),
@@ -289,9 +316,17 @@
       salary: num(opts.salary),
       fixed: num(opts.fixed),
       snack: num(opts.snack),
+      reserve: SB.goalReserve(opts),
       from: '薪轉戶',
-      at: (prev && prev.planKey === opts.planKey && prev.at) ? prev.at : ymd(new Date()),
+      fromAcct: SB.goalAccounts(opts.planKey).fromAcct,
+      toAcct: SB.goalAccounts(opts.planKey).toAcct,
+      id: keep && prev.id ? prev.id : 'GA-' + today.replace(/-/g, '') + '-' + acctTail(opts.planKey + Date.now()),
+      terms: 'v1.0',
+      method: String(opts.method || '裝置生物辨識'),
+      at: keep && prev.at ? prev.at : today,
+      changedAt: keep ? today : null,
       paused: false,
+      ended: null,
     };
     SB.save();
     SB.track('setting', 'savings', g.auth.amount, { meta: { via: 'goal-auto-save' } });
@@ -300,28 +335,78 @@
   };
   SB.pauseAutoSave = (paused) => {
     const g = goalState();
-    if (!g.auth) return false;
+    if (!g.auth || g.auth.ended) return false;
     g.auth.paused = !!paused;
     SB.save();
     SB.emit('goal', { type: 'auth' });
     return true;
   };
+  // 終止授權：之後發薪不再轉存，專戶餘額與明細留著
+  SB.endAutoSave = () => {
+    const g = goalState();
+    if (!g.auth || g.auth.ended) return false;
+    const lastPay = g.paydays.length ? g.paydays[g.paydays.length - 1].date : '';
+    const today = ymd(new Date());
+    g.auth.ended = lastPay > today ? lastPay : today;
+    g.auth.paused = false;
+    SB.save();
+    SB.track('setting', 'savings', 0, { meta: { via: 'goal-auto-save-end' } });
+    SB.emit('goal', { type: 'auth' });
+    return true;
+  };
+  // 轉回薪轉戶：隨時可做，已到的站不收回
+  SB.withdrawGoal = (amount) => {
+    const g = goalState();
+    const n = Math.min(g.balance, Math.max(0, Math.round(Number(amount) || 0)));
+    if (!n) return 0;
+    g.balance -= n;
+    // 示範時間可能已快轉到模擬的發薪日：日期取「今天」和最後一次發薪較晚的那天，明細才不會倒序
+    const lastPay = g.paydays.length ? g.paydays[g.paydays.length - 1].date : '';
+    const today = ymd(new Date());
+    g.txns.push({ id: 'tx-out-' + g.txns.length, date: lastPay > today ? lastPay : today, type: 'out', amount: n, note: '轉回薪轉戶', t: Date.now() });
+    SB.save();
+    SB.emit('goal', { type: 'withdraw', amount: n });
+    return n;
+  };
+  // 補存差額：最近一次發薪沒存滿時，補足約定金額，這站仍算到
+  SB.topUpGoal = () => {
+    const g = goalState();
+    const st = SB.goalStatus();
+    if (!st.topUp) return null;
+    const rec = g.paydays[g.paydays.length - 1];
+    const n = st.topUp;
+    g.balance += n;
+    g.txns.push({ id: 'tx-top-' + g.txns.length, date: rec.date, type: 'in', amount: n, note: '手動補存差額', t: Date.now() });
+    rec.saved += n;
+    rec.hit = true;
+    rec.toppedUp = n;
+    rec.station = g.paydays.filter((p) => p.hit).length;
+    SB.save();
+    const after = SB.goalStatus();
+    const bonus = after.consecutive >= SB.CAMPAIGN_BONUS_STATIONS ? SB.grantCampaignBonus() : false;
+    SB.emit('goal', Object.assign({ type: 'topup', bonus }, rec));
+    return Object.assign({ bonus, balance: g.balance, stations: after.stations, consecutive: after.consecutive }, rec);
+  };
   // 模擬下一個發薪日：薪水入帳，依授權先轉存到目標專戶（最多轉薪水那麼多）
   SB.runPayday = (opts = {}) => {
     const g = goalState();
     const a = g.auth;
-    if (!a) return null;
-    const date = opts.date || SB.goalStatus().nextDate;
+    if (!a || a.ended) return null;
+    const now = SB.goalStatus();
+    const due = opts.date || now.nextDue;
+    const date = opts.date || now.nextDate;
     const salary = Math.max(0, Math.round(Number(opts.salary) || a.salary || 0));
     const want = a.paused ? 0 : a.amount;
-    const saved = Math.min(want, salary);
+    const room = Math.max(0, salary - (a.reserve || 0));
+    const saved = Math.min(want, room);
     const hit = a.amount > 0 && saved >= a.amount;
     g.balance += saved;
     if (saved > 0) {
       g.txns.push({ id: 'tx-' + date + '-' + g.txns.length, date, type: 'in', amount: saved, note: '薪轉自動分帳', t: Date.now() });
     }
     const rec = {
-      date, salary, target: a.amount, saved, hit, paused: !!a.paused,
+      date, due, salary, target: a.amount, saved, hit, paused: !!a.paused, reserve: a.reserve || 0,
+      short: !a.paused && saved < a.amount,
       station: hit ? g.paydays.filter((p) => p.hit).length + 1 : null,
       left: salary - saved, t: Date.now(),
     };

@@ -357,14 +357,20 @@
     var pays = goal.paydays || [];
     var last = pays.length ? pays[pays.length - 1] : null;
     var nextDate;
-    if (last) { var d = ymdDate(last.date); nextDate = new Date(d.getFullYear(), d.getMonth() + 1, a.day); }
+    if (last) { var d = ymdDate(last.due || last.date); nextDate = new Date(d.getFullYear(), d.getMonth() + 1, a.day); }
     else {
       var at = ymdDate(a.at);
       nextDate = new Date(at.getFullYear(), at.getMonth(), a.day);
       if (nextDate < at) nextDate = new Date(at.getFullYear(), at.getMonth() + 1, a.day);
     }
+    // 約定日遇週末，薪資代發提前到週五入帳（與前台核心同一規則）
+    if (nextDate.getDay() === 6) nextDate.setDate(nextDate.getDate() - 1);
+    else if (nextDate.getDay() === 0) nextDate.setDate(nextDate.getDate() - 2);
+    var txns = goal.txns || [];
     return {
-      title: a.title, amount: a.amount, day: a.day, paused: !!a.paused,
+      title: a.title, amount: a.amount, day: a.day, paused: !!a.paused, ended: a.ended || null,
+      id: a.id || '', at: a.at || '', method: a.method || '', reserve: Number(a.reserve) || 0,
+      withdrawn: txns.filter(function (t) { return t.type === 'out'; }).reduce(function (n, t) { return n + (Number(t.amount) || 0); }, 0),
       balance: Number(goal.balance) || 0,
       stations: pays.filter(function (p) { return p.hit; }).length,
       total: Number(plan.totalMonths || 6),
@@ -514,22 +520,30 @@
       else skip++;
     });
     var n = full + part + skip;
+    // 銀行在意的沉澱存款：名單客戶歷次發薪轉進專戶的總額（合成資料）
+    var sum = 0, times = 0;
+    cases.forEach(function (c) { c.hist.forEach(function (x) { sum += Number(x.amount) || 0; times++; }); });
     var L = S.local && S.local.status === 'ready' ? S.local : null;
     var G = L && L.goal;
     var local;
     if (G && G.last) {
-      local = '<b>' + md(ymdDate(G.last.date)) + ' 薪轉 ' + int(G.last.salary) + ' 元 → 先存 ' + int(G.last.saved) + ' 元</b>' +
-        '<div class="sm">' + (G.last.hit ? '自動到站・第 ' + G.last.station + ' 站' : '未到站') + '・專戶 ' + int(G.balance) + ' 元</div>';
+      var lp = G.last;
+      var how = lp.toppedUp ? '保住生活費先存 ' + int(lp.saved - lp.toppedUp) + '，客戶補存 ' + int(lp.toppedUp) + '・到站'
+        : lp.hit ? '自動到站・第 ' + lp.station + ' 站'
+          : lp.paused ? '客戶暫停，這次未轉存' : '保住生活費，只轉部分';
+      local = '<b>' + md(ymdDate(lp.date)) + ' 薪轉 ' + int(lp.salary) + ' 元 → 專戶 ' + int(lp.saved) + ' 元</b>' +
+        '<div class="sm">' + how + '・專戶餘額 ' + int(G.balance) + ' 元' + (G.ended ? '・已終止授權' : '') + '</div>';
     } else if (G) {
-      local = '<b>已授權每月 ' + G.day + ' 號先存 ' + int(G.amount) + ' 元</b><div class="sm">等第一次發薪</div>';
+      local = '<b>已約定每月 ' + G.day + ' 號先存 ' + int(G.amount) + ' 元</b><div class="sm">等第一次薪資入帳</div>';
     } else {
       local = '<span class="muted">前台存計畫並授權自動轉存後，發薪結果會出現在這裡</span>';
     }
     return '<div class="pnl"><div class="pnl-h"><h3>上一次發薪：自動轉存結果</h3><a href="#watchlist?status=todo" class="hint">預警名單 →</a></div><div class="pnl-b">' +
+      '<p class="sub" style="margin:0 0 10px">名單 ' + int(n) + ' 位歷次發薪共轉進目標專戶 <b class="num">' + (sum / 10000).toFixed(1) + ' 萬元</b>，平均每次 <b class="num">' + int(times ? sum / times : 0) + ' 元</b>：留在本行的存款，不是點數。' + tag('合成資料', 'gray') + '</p>' +
       '<div class="kpis" style="margin:0 0 12px">' +
-      kpi('自動到站', int(full), '人', '薪水入帳後先存滿配速') +
-      kpi('只存部分', int(part), '人', '建議調低配速，讓下一站跑得到') +
-      kpi('跳站', int(skip), '人', '發薪前一天提醒・推薦補給站') +
+      kpi('自動到站', int(full), '人', '薪水入帳後先存滿約定金額') +
+      kpi('只存部分', int(part), '人', '保住生活費只轉得起的部分・提醒可補存差額') +
+      kpi('跳站', int(skip), '人', '客戶暫停或未轉存・發薪前一天提醒') +
       '<div class="kpi kpi-local" style="border:1.5px dashed #C82B24"><div class="kpi-l">本機示範跑者</div><div style="font-size:13px;line-height:1.5;margin-top:6px">' + local + '</div></div>' +
       '</div><p class="note">陪跑名單 ' + int(n) + ' 位的最近一次發薪。存款看目標專戶的實際轉存，不靠客戶記帳估算；建議動作都要客戶同意陪跑服務、經主管覆核才執行。</p></div></div>';
   }
@@ -872,15 +886,20 @@
     var G = L.goal;
     if (G) {
       var lp = G.last;
+      var stTag = G.ended ? ' ' + tag('客戶已終止', 'gray') : G.paused ? ' ' + tag('客戶已暫停', 'amber') : ' ' + tag('生效中', 'green');
+      var lpText = lp ? mdw(ymdDate(lp.date)) + '：薪轉入帳 ' + int(lp.salary) + ' 元，轉進專戶 ' + int(lp.saved) + ' 元' +
+          (lp.toppedUp ? '（自動 ' + int(lp.saved - lp.toppedUp) + ' 元＋客戶補存 ' + int(lp.toppedUp) + ' 元）' : '（' + Math.round(lp.saved / Math.max(1, lp.salary) * 100) + '%）') +
+          (lp.hit ? ' ' + tag('到站', 'green') : lp.paused ? ' ' + tag('暫停', 'amber') : ' ' + tag('保住生活費・部分轉存', 'amber')) : '';
       h.push('<div class="dw-sec"><h4>目標專戶・發薪日自動轉存</h4><dl class="dl">' +
-        '<dt>授權規則</dt><dd>每月 ' + G.day + ' 號從薪轉戶先存 ' + int(G.amount) + ' 元' + (G.paused ? ' ' + tag('客戶已暫停', 'amber') : '') + '</dd>' +
-        '<dt>專戶餘額</dt><dd>' + int(G.balance) + ' 元・已到 ' + G.stations + '/' + G.total + ' 站</dd>' +
-        (lp ? '<dt>最近一次發薪</dt><dd>' + mdw(ymdDate(lp.date)) + '：薪轉入帳 ' + int(lp.salary) + ' 元，先存 ' + int(lp.saved) + ' 元' +
-          '（' + Math.round(lp.saved / Math.max(1, lp.salary) * 100) + '% 留在專戶）' + (lp.hit ? ' ' + tag('到站', 'green') : ' ' + tag('未到站', 'amber')) + '</dd>'
+        '<dt>約定內容</dt><dd>每月 ' + G.day + ' 號薪資入帳後先存 ' + int(G.amount) + ' 元' + stTag + '</dd>' +
+        (G.reserve ? '<dt>保留生活費</dt><dd>薪轉戶至少留 ' + int(G.reserve) + ' 元，不足只轉部分、不透支</dd>' : '') +
+        (G.id ? '<dt>授權紀錄</dt><dd>' + esc(G.id) + '・' + esc(G.at.replace(/-/g, '/')) + ' 客戶本人以' + esc(G.method || '本人驗證') + '確認（示意）</dd>' : '') +
+        '<dt>專戶餘額</dt><dd>' + int(G.balance) + ' 元・已到 ' + G.stations + '/' + G.total + ' 站' + (G.withdrawn ? '・客戶轉回 ' + int(G.withdrawn) + ' 元' : '') + '</dd>' +
+        (lp ? '<dt>最近一次發薪</dt><dd>' + lpText + '</dd>'
           : '<dt>下次發薪</dt><dd>' + mdw(G.nextDate) + '（第一次轉存）</dd>') +
         '</dl>' +
         (G.hist.length ? window.BankCharts.payHistory(G.hist, G.amount) : '') +
-        '<p class="note">存款來自專戶實際轉存（銀行端資料），不靠客戶自行記帳估算。</p></div>');
+        '<p class="note">存款來自專戶實際轉存（銀行端資料），不靠客戶自行記帳估算。銀行端只能檢視，暫停、轉回、終止都由客戶本人在 App 操作。</p></div>');
     }
     h.push('<div class="dw-sec"><h4>跳站風險原因（前 3 名）</h4>' + reasonRows(L.reasons) + '</div>');
     if (L.runner) {

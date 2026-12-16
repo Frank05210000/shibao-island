@@ -67,7 +67,7 @@ flowchart TB
 | S1 | 群島地圖 | `map.js`（替身）、`map3d.js`、`city-models.js`（城區與植栽）、`pixel-renderer.js`（像素渲染）、`walkers.js`（居民）、`clay-models.js`（黏土模型） | 3D 六角地圖、HUD、鏡頭、持有建築與環境景觀 | `SB.map.init / focus / refresh / overview` |
 | S2 | 島嶼頁 | `panel.js` | 單島圖解、里程碑入口、「前往服務」、外匯/信託預覽 | `SB.panel.open(id)` |
 | S3 | 學習與適性 | `learn.js` 第 1–3 段 | 入島問卷、推薦航線、適性測驗、e財寶 模擬任務 | `SB.learn.onboarding / startQuiz / startTask / buildRoute` |
-| S4 | 成長與主頁（畫面） | `home-hub.js`、`rec-gate.js`、`payday.js`（發薪日畫面、目標專戶明細）、`js/ledger/ledger.js`、`js/ledger/ledger-ui.js`、`learn.js` 第 4–6 段 | 個人化金融主頁（Dashboard + AI 柴寶夥伴）、發薪日分帳與目標專戶畫面、8 學院柴寶金融學堂、新手任務、8 島成長護照 | `SB.homeHub.*`、`SB.paydayUI.simulate / open / openAccount`、`SB.learn.init / openGrowth / nextAction / openUniversity / showBeginnerTasks` |
+| S4 | 成長與主頁（畫面） | `home-hub.js`、`rec-gate.js`、`payday.js`（發薪日畫面、目標專戶明細）、`js/ledger/ledger.js`、`js/ledger/ledger-ui.js`、`learn.js` 第 4–6 段 | 個人化金融主頁（Dashboard + AI 柴寶夥伴）、發薪日分帳與目標專戶畫面、8 學院柴寶金融學堂、新手任務、8 島成長護照 | `SB.homeHub.*`、`SB.paydayUI.authorize / simulate / open / openAccount`、`SB.learn.init / openGrowth / nextAction / openUniversity / showBeginnerTasks` |
 | S5 | 小遊戲 | `games/*.js` | 8 個島各一個遊戲，只回報結果，不寫狀態 | `SB.registerGame({id, start(ctx)})`，結束呼叫 `ctx.finish` |
 | S6 | 示範與銀行端 | `demo.js`、`autodemo.js`；`ai/features.js` `ai/score.js` `ai/rules.js` `ai/explain.js` `ai/narrate.js` `ai/bank-charts.js` `ai/dashboard.js`（獨立頁 `ai.html`，只讀存檔與合成模型） | 3 個示範帳號切換、AI 手指自動示範（只呼叫畫面按鈕，不寫狀態）、銀行端薪轉留存營運台、可解釋 AI 決策與護欄對話層 | `SB.demo.*`、`SBDemo`；`AIFeatures` / `AIScore` / `AIRules` / `AIExplain` / `AINarrate` / `BankCharts` |
 | S7 | 內容資料 | `data.js` | 8 島文案、題庫、任務步驟、問卷題目 | `SB.DATA` |
