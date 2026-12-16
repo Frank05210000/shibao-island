@@ -267,7 +267,8 @@ body.sbd-running .sbd-fab { display: none; }
     while (left > 0) { await gate(); const d = Math.min(left, 90); await sleep(d); left -= d; }
     await gate();
   }
-  const readTime = (t) => clamp(plain(t).length * 125, 1200, 3200);
+  // 評審版腳本步驟少，字幕多停一下：2× 時每句約 0.8–1.8 秒，看得完
+  const readTime = (t) => clamp(plain(t).length * 170, 1600, 3600);
 
   /* ================= 找元素 ================= */
   const isOurs = (n) => n && n.closest && n.closest('.sbd-layer');
@@ -479,138 +480,75 @@ body.sbd-running .sbd-fab { display: none; }
   };
 
   /* ================= 腳本：使用者端 ================= */
-  const pick = (text) => ({ sel: '.jn-opt', text });
   /* 旁白原則：一句只講一件事，大約 15 字內，一眼看完；*重點* 會變黃色 */
+  /* 評審版：使用者端 2× 約 60 秒、銀行端約 45 秒，只講銀行最在意的「同意、約定、發薪先存、不硬扣、銀行看得到」 */
+  // 示範中途暫停太久，發薪通知會自己消失：沒點到就直接打開那次的發薪日畫面，示範不中斷
+  let payRec = null;
+  function openPayIfMissed() {
+    if (payRec && !document.querySelector('.pd-station') && SB.paydayUI) SB.paydayUI.open(payRec);
+  }
   const APP_SCRIPT = [
-    S.ch('① 活動入口'),
-    S.point('.ev-card', '馬拉松入口在*精選活動*'),
-    S.tap('.ev-card', '點進去看看'),
-    S.point('#mr-start-btn', '參加就送 *1,000 點*'),
-    S.tap('#mr-start-btn', '按下參加'),
+    S.ch('① 參加與同意'),
+    S.tap('.ev-card', '入口在*精選活動*'),
+    S.tap('#mr-start-btn', '參加就送 *1,000 點*'),
+    S.point('.jn-cons', '行銷同意*預設不勾*'),
+    S.tap('.jn-btn', '同意並參加', { read: 0.4 }),
+    S.tap({ sel: '.jn-link', text: '先略過' }, '問卷*可略過*，不拿點數換資料'),
 
-    S.ch('② 兩層同意'),
-    S.point({ sel: '.jn-cons label', text: '必要' }, '*必要*：用存款紀錄算進度'),
-    S.point({ sel: '.jn-cons label', text: '可選' }, '*可選*：預設不勾，不勾也能玩'),
-    S.tap('.jn-btn', '同意並參加'),
-    S.say('🎉 *1,000 點*入帳！'),
-    S.tap({ sel: '.jn-btn', text: '跑者檔案' }, '7 題找出你的*理財配速*'),
-
-    S.ch('③ 跑者檔案 7 題'),
-    S.tap(pick('上班族'), '工作：*上班族*', { read: 0.5 }),
-    S.tap(pick('出國旅行'), '目標：*出國旅行*', { read: 0.5 }),
-    S.tap(pick('常存不下來'), '習慣：*常存不下來*', { read: 0.5 }),
-    S.tap(pick('20%'), '想先存 *20%*', { read: 0.5 }),
-    S.tap(pick('月底就沒錢'), '敵人：*月底沒錢*', { read: 0.5 }),
-    S.tap(pick('一半一半'), '把握：*一半一半*', { read: 0.5 }),
-    S.tap(pick('發薪日提醒'), '陪跑：*發薪日提醒*', { read: 0.5 }),
-    S.point('.jn-type', () => {
-      const t = document.querySelector('.jn-type b');
-      return '你是*' + (t ? t.textContent.trim() : '高動機挑戰型') + '*';
-    }),
-    S.point('.jn-rows', '習慣還不穩，先從 *10%* 起跑'),
-    S.tap({ sel: '.jn-btn', text: '開始我的馬拉松' }, '開始我的馬拉松'),
-
-    S.ch('④ 設定存錢計畫'),
-    S.tap('[data-mrp-tab="templates"]', '先參考別人的計畫'),
-    S.point('.mrp-card--travel', '*半年存 6 萬*去日本'),
-    S.tap('[data-select-plan="travel-japan"]', '套用這份計畫'),
-    S.slide('#mrd-save-slider', 10000, '月存拉到 *10,000*'),
-    S.point(() => { const v = document.getElementById('mrd-save-val'); return v && v.closest('.mrd-kpi'); }, () => {
-      const kpis = Array.from(document.querySelectorAll('.mrd-kpi .mrd-kpi-v')).map((e) => e.textContent.trim());
-      return '每天還能花 *' + (kpis[1] || '$293') + '*';
-    }),
-    S.tap('#mrd-save-all-btn', '儲存計畫'),
-    S.point('.pa-route', '薪轉戶 → *目標子帳戶*，都是本人的'),
+    S.ch('② 約定發薪日先存'),
+    S.tap('[data-mrp-tab="templates"]', null, { after: 450 }),
+    S.tap('[data-select-plan="travel-japan"]', '套用「*半年存 6 萬*去日本」'),
+    S.slide('#mrd-save-slider', 10000, '月存 *10,000*'),
+    S.tap('#mrd-save-all-btn', '儲存計畫', { read: 0.4 }),
     S.point('.pa-dl', '金額、時機、*保留生活費*寫清楚'),
-    S.tap('#pa-agree', '看完約定・*勾選同意*'),
-    S.tap({ sel: '.pa .hb-btn', text: '同意並驗證本人' }, '下一步'),
+    S.tap('#pa-agree', null, { after: 250 }),
+    S.tap({ sel: '.pa .hb-btn', text: '同意並驗證本人' }, null, { after: 400 }),
     S.tap('#pa-verify-btn', '*本人確認*才生效'),
-    S.point('.pa-receipt', '授權編號、生效日・*有憑證*'),
-    S.tap({ sel: '.pa .hb-btn', text: '好' }, null, { after: 400 }),
+    S.point('.pa-receipt', '授權編號・*有憑證*'),
+    S.tap({ sel: '.pa .hb-btn', text: '好' }, null, { after: 300 }),
 
-    S.ch('⑤ 問 AI 柴寶'),
-    S.tap('[data-saved-view="travel-japan"]', '打開計畫總覽'),
-    S.tap('#mrv-chat-ai', '問問 *AI 柴寶*'),
-    S.tap('[data-mrv-ask*="1,000"]', '想多存 1,000 會怎樣？'),
-    S.point('#mrv-ai-reply', '用你的計畫試算・*非投資建議*'),
+    S.ch('③ 發薪日先存'),
+    S.exec(() => { payRec = SB.paydayUI ? SB.paydayUI.simulate() : null; }),
+    S.maybe('.sb-notif', S.tap('.sb-notif', '薪水入帳・通知*不露金額*')),
+    S.exec(openPayIfMissed),
+    S.wait(600),
+    S.point('.pd-branch.goal', '還沒花，就*先存 10,000*'),
+    S.point('.pd-station', '*第 1 站*完成'),
+    S.tap({ sel: '.pd-btns .hb-btn', text: '好' }, null, { after: 300 }),
 
-    S.ch('⑥ 記帳'),
-    S.tap('#mrv-close-btn', '接著示範*記帳*', { read: 0.5 }),
-    S.tap('#mrp-close-btn', null),
-    S.tap('#mr-start-btn', '回到馬拉松主頁', { read: 0.5 }),
-    S.tap({ sel: '#hub-wrap .hb-ledger .hb-btn', text: '記一筆' }, '記帳管*生活費*'),
-    S.type('.lg-quick-inp', '午餐 120', '打「午餐 120」就好'),
-    S.tap('.lg-quick-btn', '柴寶*自動判斷*'),
-    S.point('.lg-cat.on', '分類、金額都填好了'),
-    S.tap({ sel: '.lg-save', text: '儲存這筆' }, '存檔，*本月結餘*馬上更新'),
-
-    S.ch('⑦ 發薪日'),
-    S.maybe('.sb-sheet-grab', S.tap('.sb-sheet-grab', null)),
-    S.say('快轉到 *1 月 5 日*發薪日'),
-    S.exec(() => { if (SB.paydayUI) SB.paydayUI.simulate(); }),
-    S.point('.sb-notif', '鎖定畫面*不露金額*'),
-    S.tap('.sb-notif', '點開才看明細'),
-    S.wait(700),
-    S.point('.pd-branch.goal', '還沒花，就先存 *10,000*'),
-    S.point('.pd-branch:not(.goal)', '剩下的才是*生活費*'),
-    S.point('.pd-station', '*第 1 站*完成，點數跟著跑'),
-    S.tap({ sel: '.pd-btns .hb-btn', text: '好' }, null, { after: 500 }),
-    S.say('如果下個月薪水*變少*呢？'),
-    S.exec(() => { if (SB.paydayUI) SB.paydayUI.simulate({ salary: 30000 }); }),
-    S.tap('.sb-notif', null),
-    S.wait(700),
-    S.point('.pd-branch.goal', '先保住生活費・*不硬扣*'),
-    S.point('.pd-branch:not(.goal)', '每天至少留 *200 元*'),
+    S.ch('④ 薪水變少也不硬扣'),
+    S.exec(() => { payRec = SB.paydayUI ? SB.paydayUI.simulate({ salary: 30000 }) : null; }),
+    S.maybe('.sb-notif', S.tap('.sb-notif', '下個月薪水*變少*', { read: 0.4 })),
+    S.exec(openPayIfMissed),
+    S.wait(600),
+    S.point('.pd-branch.goal', '先*保住生活費*，只轉得起的'),
     S.tap('.pd-top-up', '補存差額，*這站照算*'),
-    S.point('.ga-acts', '暫停、轉回、終止・*客戶自己決定*'),
-    S.point('.ga-list', '每筆轉存*都有明細*'),
-    S.tap({ sel: '.pd-btns .hb-btn', text: '關閉' }, null, { after: 400 }),
-
-    S.ch('⑧ 情境學習'),
-    S.maybe('.sb-sheet-grab', S.tap('.sb-sheet-grab', null)),
-    S.tap({ sel: '#hub-wrap .hb-tile', text: '學習地圖' }, '依目標排好的*學習單元*'),
-    S.point('.qp-steps, .qp-step.active', '每單元 *7 步*，從故事開始'),
-    S.tap('.qp-tap-hint', '先看四格漫畫', { read: 0.5 }),
-    S.tap('.qp-tap-hint', null, { after: 450 }),
-    S.tap('.qp-tap-hint', null, { after: 450 }),
-    S.tap('.qp-tap-hint', null, { after: 450 }),
-    S.tap({ sel: '.qp-btn', text: '完成故事' }, '再看*知識重點*'),
-    S.tap({ sel: '.qp-btn', text: '前往任務' }, '一句一個重點'),
-    S.point('input[type=range]', '動手分配旅費，*等等換你玩*'),
-    S.maybe('.sb-ov-x', S.tap('.sb-ov-x', null)),
-
-    S.ch('⑨ 銀行端'),
-    S.say('接著看*銀行端*'),
-    S.maybe('#pitch a[href="ai.html"]', S.point('#pitch a[href="ai.html"]', '銀行端入口')),
+    S.point('.ga-acts', '暫停、轉回、終止・*客戶決定*'),
+    S.say('同一筆錢，*銀行端*也看到', 1400),
   ];
 
   /* ================= 腳本：銀行端 ================= */
   const BANK_SCRIPT = [
     S.ch('① 經營總覽'),
-    S.say('銀行端營運台・*全是合成資料*'),
-    S.tap('.ops-nav-i[data-page="overview"]', null, { after: 500 }),
-    S.point('#page-overview .kpi.hero', '72 小時留存：參加者*明顯較高*'),
-    S.point('#page-overview .kpi:not(.hero)', '每月追蹤的經營指標'),
-    S.point({ sel: '#page-overview .pnl', text: '自動轉存結果' }, '上次發薪，*誰先存到了*'),
+    S.tap('.ops-nav-i[data-page="overview"]', '銀行端・*全是合成資料*', { read: 0.5 }),
+    S.point('#page-overview .kpi.hero', '參加者 72 小時留存*明顯較高*'),
     S.point({ sel: '#page-overview .pnl .sub', text: '萬元' }, '留在本行的*存款*，不是點數'),
     S.maybe('#page-overview .kpi-local', S.point('#page-overview .kpi-local', '剛剛那筆錢，*這裡也看到*')),
 
     S.ch('② 發薪日預警名單'),
-    S.tap('.ops-nav-i[data-page="watchlist"]', '發薪日*跳站預警*名單'),
-    S.maybe('tr[data-uid="__local"]', S.point('tr[data-uid="__local"]', '剛剛示範的跑者，*即時評分*')),
-    S.maybe('tr[data-uid="__local"]', S.tap('tr[data-uid="__local"]', '點開看評分')),
-    S.maybe({ sel: '#drawer .dw-sec', text: '目標專戶' }, S.point({ sel: '#drawer .dw-sec', text: '目標專戶' }, '存款看*專戶入帳*，不靠記帳')),
-    S.maybe('#drawer:not([hidden]) .dw-x', S.tap('#drawer .dw-x', null, { after: 500 })),
-    S.tap('.counter[data-counter="high"]', '篩出*高風險*'),
-    S.tap('.tbl.wl tr.clickable[data-uid]:not([data-uid="__local"])', '點開一位'),
-    S.point({ sel: '#drawer .dw-sec', text: '風險原因' }, '前 3 個*風險原因*'),
-    S.point({ sel: '#drawer .dw-sec', text: '建議動作' }, '建議的都是*陪跑動作*'),
-    S.say('分數只用來陪跑・*不行銷、不放貸*'),
-    S.tap('#drawer .dw-x', null, { after: 500 }),
+    S.tap('.ops-nav-i[data-page="watchlist"]', '發薪日*跳站預警*', { read: 0.5 }),
+    S.maybe('tr[data-uid="__local"]', S.tap('tr[data-uid="__local"]', '剛剛示範的跑者', { read: 0.5 })),
+    S.maybe({ sel: '#drawer .dw-sec', text: '目標專戶' }, S.point({ sel: '#drawer .dw-sec', text: '目標專戶' }, '看*專戶入帳*，不靠記帳')),
+    S.maybe('#drawer:not([hidden]) .dw-x', S.tap('#drawer .dw-x', null, { after: 400 })),
+    S.tap('.counter[data-counter="high"]', '篩出*高風險*', { read: 0.5 }),
+    S.tap('.tbl.wl tr.clickable[data-uid]:not([data-uid="__local"])', null, { after: 500 }),
+    S.point({ sel: '#drawer .dw-sec', text: '風險原因' }, '列出*風險原因*'),
+    S.point({ sel: '#drawer .dw-sec', text: '建議動作' }, '只用來陪跑・*不行銷、不放貸*'),
+    S.tap('#drawer .dw-x', null, { after: 400 }),
 
     S.ch('③ 模型與治理'),
     S.tap('.ops-nav-i[data-page="governance"]', '模型與*禁止用途*全公開'),
-    S.wait(1800),
+    S.wait(1200),
   ];
 
   /* ================= 執行 ================= */
