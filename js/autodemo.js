@@ -47,23 +47,29 @@
 @keyframes sbdRipple { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
 @keyframes sbdRay { from { opacity: 1; transform: rotate(var(--a)) translateY(13px) scaleY(.4); } 60% { opacity: 1; } to { opacity: 0; transform: rotate(var(--a)) translateY(24px) scaleY(1); } }
 
-.sbd-bar { position: fixed; z-index: 2147482400; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); width: min(460px, calc(100vw - 20px));
-  background: #1d1112; color: #fdeceb; border: 1px solid #ff4d4f; border-radius: 16px; padding: 7px 11px 8px;
-  box-shadow: 0 0 0 1px rgba(255,59,59,.25), 0 12px 40px rgba(255,40,40,.3); transition: top .3s, bottom .3s; }
+.sbd-bar { position: fixed; z-index: 2147482400; left: 50%; transform: translateX(-50%); bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  background: rgba(29, 17, 18, .94); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #fff;
+  border: 1px solid rgba(255, 77, 79, .55); border-radius: 999px; padding: 5px 5px 5px 14px; overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0,0,0,.28), 0 0 18px rgba(255,59,59,.22); transition: top .3s, bottom .3s; }
 .sbd-bar.at-top { bottom: auto; top: calc(10px + env(safe-area-inset-top, 0px)); }
-.sbd-bar.dock { transform: none; }
-.sbd-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: 12.5px; }
-.sbd-rec { width: 10px; height: 10px; border-radius: 50%; background: #ff3b3b; animation: sbdRec 1s infinite; flex: none; }
+.sbd-row { display: flex; align-items: center; gap: 6px; }
+.sbd-rec { width: 9px; height: 9px; border-radius: 50%; background: #ff3b3b; animation: sbdRec 1s infinite; flex: none; }
+.sbd-bar.paused .sbd-rec { animation: none; background: #8a6b6c; }
 @keyframes sbdRec { 50% { opacity: .25; } }
-.sbd-ch { color: #f6b1b1; flex: 1; min-width: 60px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sbd-bar button { font: inherit; font-size: 12px; background: #2c1719; color: #fdeceb; border: 1px solid #5d2c2f; border-radius: 7px; padding: 3px 9px; cursor: pointer; }
-.sbd-bar button:hover { border-color: #ff6b6b; }
-.sbd-bar button.on { background: #ff3b3b; border-color: #ff3b3b; color: #fff; }
-.sbd-sp { display: inline-flex; gap: 2px; }
-.sbd-prog { margin-top: 6px; height: 3px; border-radius: 3px; background: #3a2224; overflow: hidden; }
+.sbd-name { font-size: 14px; font-weight: 700; white-space: nowrap; margin-right: 4px; letter-spacing: .02em; }
+.sbd-bar button { flex: none; height: 44px; min-width: 44px; padding: 0; border: 0; border-radius: 999px; background: rgba(255,255,255,.1); color: #fff;
+  display: inline-grid; place-items: center; cursor: pointer; font: 700 14px/1 'Noto Sans TC', -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; transition: background .15s, transform .1s; }
+.sbd-bar button:hover { background: rgba(255,255,255,.18); }
+.sbd-bar button:active { transform: scale(.94); }
+.sbd-bar button:focus-visible { outline: 2px solid #ffd34d; outline-offset: 2px; }
+.sbd-bar button svg { width: 18px; height: 18px; display: block; }
+.sbd-bar .sbd-spd { min-width: 52px; padding: 0 12px; font-variant-numeric: tabular-nums; }
+.sbd-bar .sbd-stop { background: #ff3b3b; }
+.sbd-bar .sbd-stop:hover { background: #ff5555; }
+.sbd-bar .sbd-stop.nudge { animation: sbdNudge .5s; box-shadow: 0 0 0 4px rgba(255,211,77,.6); }
+.sbd-prog { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255,255,255,.08); }
 .sbd-prog i { display: block; height: 100%; width: 0; background: #ff3b3b; transition: width .4s; }
-.sbd-ch.nudge { color: #fff; animation: sbdNudge .4s; }
-@keyframes sbdNudge { 30% { transform: translateX(-4px); } 60% { transform: translateX(4px); } }
+@keyframes sbdNudge { 25% { transform: translateX(-3px); } 50% { transform: translateX(3px); } 75% { transform: translateX(-2px); } }
 
 /* 旁白泡泡：貼在要點的地方旁邊，眼睛不用離開手指 */
 .sbd-tip { position: fixed; left: 0; top: 0; z-index: 2147482250; max-width: 280px; pointer-events: none;
@@ -81,12 +87,10 @@
 .sbd-card { width: min(440px, 100%); background: #fff; color: #1f2329; border-radius: 22px; padding: 24px 22px 20px; box-shadow: 0 24px 60px rgba(0,0,0,.35); text-align: center; }
 .sbd-card .sbd-ic { width: 64px; height: 64px; margin: 0 auto 8px; display: grid; place-items: center; border-radius: 50%; background: #fff1f0; }
 .sbd-card .sbd-ic svg { width: 34px; height: 42px; }
-.sbd-card h2 { margin: 0 0 6px; font-size: 21px; line-height: 1.35; }
+.sbd-card h2 { margin: 0 0 18px; font-size: 21px; line-height: 1.35; }
 .sbd-card p { margin: 0 0 12px; font-size: 14px; line-height: 1.65; color: #4b5260; }
-.sbd-card ol { text-align: left; margin: 0 0 14px; padding: 10px 12px 10px 32px; background: #f7f7f9; border-radius: 12px; font-size: 13.5px; line-height: 1.8; color: #343a46; }
-.sbd-card small { display: block; margin: -4px 0 14px; font-size: 12px; color: #8a909c; }
 .sbd-card .sbd-btns { display: grid; gap: 8px; }
-.sbd-card button { font: inherit; border: 0; border-radius: 999px; padding: 12px 16px; font-size: 15px; font-weight: 700; cursor: pointer; }
+.sbd-card button { font: inherit; border: 0; border-radius: 999px; min-height: 48px; padding: 12px 16px; font-size: 15px; font-weight: 700; cursor: pointer; }
 .sbd-card .pri { background: #e03a3a; color: #fff; box-shadow: 0 6px 16px rgba(224,58,58,.3); }
 .sbd-card .sec { background: #f1f2f5; color: #343a46; }
 .sbd-fab { position: fixed; z-index: 2147481000; right: max(12px, env(safe-area-inset-right, 0px)); bottom: calc(96px + env(safe-area-inset-bottom, 0px));
@@ -100,6 +104,12 @@ body.sbd-running .sbd-fab { display: none; }
   /* 手指圖示：白底黑框，食指指尖是點擊位置 */
   const HAND_SVG = '<svg viewBox="0 0 64 80" aria-hidden="true"><path d="M18 48V11a6 6 0 0 1 12 0v20a5.5 5.5 0 0 1 11 0v3a5 5 0 0 1 10 0v3a4.5 4.5 0 0 1 9 0v18c0 12-8 21-20 21h-7c-7 0-12-4-16-10L7 52a4.6 4.6 0 0 1 7-6z" fill="#fff" stroke="#16181d" stroke-width="3.6" stroke-linejoin="round"/><path d="M30 31v11M41 34v9M51 37v8" fill="none" stroke="#16181d" stroke-width="3" stroke-linecap="round"/></svg>';
   const HOT = { x: 24 / 64, y: 4 / 80 }; // 指尖在圖示裡的位置
+  const SPEEDS = [1, 1.5, 2]; // 點一下換下一檔，2× 之後回到 1×
+  const ICON = {
+    pause: '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4.5" y="3.5" width="3.8" height="13" rx="1.2" fill="currentColor"/><rect x="11.7" y="3.5" width="3.8" height="13" rx="1.2" fill="currentColor"/></svg>',
+    play: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.8v12.4a1 1 0 0 0 1.5.86l10-6.2a1 1 0 0 0 0-1.72l-10-6.2A1 1 0 0 0 6 3.8z" fill="currentColor"/></svg>',
+    stop: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',
+  };
 
   /* ================= 介面 ================= */
   let ui = null;
@@ -114,28 +124,34 @@ body.sbd-running .sbd-fab { display: none; }
     const ring = el('sbd-ring');
     const hand = el('sbd-hand', HAND_SVG);
     const bar = el('sbd-bar',
-      '<div class="sbd-row"><span class="sbd-rec"></span><b>AI 示範中</b><span class="sbd-ch"></span>' +
-      '<span class="sbd-sp">' + [0.75, 1, 1.5, 2].map((s) => '<button type="button" data-sp="' + s + '">' + s + '×</button>').join('') + '</span>' +
-      '<button type="button" data-act="pause">暫停</button><button type="button" data-act="stop">停止</button></div>' +
-      '<div class="sbd-prog"><i></i></div>');
+      '<div class="sbd-row"><span class="sbd-rec" aria-hidden="true"></span><b class="sbd-name">AI 示範</b>' +
+      '<button type="button" class="sbd-spd" data-act="speed"></button>' +
+      '<button type="button" data-act="pause"></button>' +
+      '<button type="button" class="sbd-stop" data-act="stop" aria-label="停止示範" title="停止示範">' + ICON.stop + '</button></div>' +
+      '<div class="sbd-prog" aria-hidden="true"><i></i></div>');
+    bar.setAttribute('role', 'toolbar');
+    bar.setAttribute('aria-label', 'AI 示範控制');
     const tip = el('sbd-tip', '<span class="sbd-tip-t"></span><i class="sbd-tip-a"></i>');
     tip.setAttribute('role', 'status');
     tip.setAttribute('aria-live', 'polite');
     [lock, ring, hand, tip, bar].forEach((n) => { n.hidden = true; document.body.append(n); });
-    ui = { lock, ring, hand, bar, tip, tipText: tip.querySelector('.sbd-tip-t'), ch: bar.querySelector('.sbd-ch'), prog: bar.querySelector('.sbd-prog i'), pos: null, target: null, tipOn: false };
+    ui = { lock, ring, hand, bar, tip, tipText: tip.querySelector('.sbd-tip-t'), prog: bar.querySelector('.sbd-prog i'), pos: null, target: null, tipOn: false };
 
     bar.addEventListener('click', (e) => {
-      const sp = e.target.closest('[data-sp]');
-      if (sp) { st.speed = Number(sp.dataset.sp); SS.setItem(SPEED_KEY, String(st.speed)); syncBar(); return; }
       const a = e.target.closest('[data-act]');
       if (!a) return;
+      if (a.dataset.act === 'speed') {
+        st.speed = SPEEDS[(SPEEDS.indexOf(st.speed) + 1) % SPEEDS.length] || 1;
+        SS.setItem(SPEED_KEY, String(st.speed));
+        syncBar();
+      }
       if (a.dataset.act === 'pause') { st.paused = !st.paused; syncBar(); }
       if (a.dataset.act === 'stop') stop();
     });
     const block = (e) => {
       if (!st.running) return;
       e.preventDefault(); e.stopPropagation();
-      if (e.type === 'pointerdown') nudge('示範中，按「停止」就能自己玩');
+      if (e.type === 'pointerdown') nudge();
     };
     ['pointerdown', 'click', 'wheel', 'touchmove'].forEach((t) => lock.addEventListener(t, block, { passive: false }));
     document.addEventListener('keydown', (e) => {
@@ -153,8 +169,15 @@ body.sbd-running .sbd-fab { display: none; }
 
   function syncBar() {
     if (!ui) return;
-    ui.bar.querySelectorAll('[data-sp]').forEach((b) => b.classList.toggle('on', Number(b.dataset.sp) === st.speed));
-    ui.bar.querySelector('[data-act="pause"]').textContent = st.paused ? '繼續' : '暫停';
+    const spd = ui.bar.querySelector('[data-act="speed"]');
+    spd.textContent = st.speed + '×';
+    spd.setAttribute('aria-label', '播放速度 ' + st.speed + ' 倍，點一下切換');
+    spd.title = '切換速度';
+    const pb = ui.bar.querySelector('[data-act="pause"]');
+    pb.innerHTML = st.paused ? ICON.play : ICON.pause;
+    pb.setAttribute('aria-label', st.paused ? '繼續' : '暫停');
+    pb.title = st.paused ? '繼續' : '暫停';
+    ui.bar.classList.toggle('paused', st.paused);
     ui.prog.style.width = st.total ? Math.round((st.n / st.total) * 100) + '%' : '0';
   }
   /* 旁白用 *重點* 標出黃色關鍵字 */
@@ -177,11 +200,11 @@ body.sbd-running .sbd-fab { display: none; }
     ui.tip.classList.add('on');
   }
   function hideTip() { if (!ui) return; ui.tipOn = false; ui.tip.classList.remove('on'); }
-  function nudge(text) {
-    const keep = ui.ch.textContent;
-    ui.ch.textContent = text;
-    ui.ch.classList.remove('nudge'); void ui.ch.offsetWidth; ui.ch.classList.add('nudge');
-    setTimeout(() => { if (ui.ch.textContent === text) { ui.ch.textContent = keep; ui.ch.classList.remove('nudge'); } }, 2200);
+  /* 示範中點畫面：停止鍵抖一下，告訴你從這裡結束 */
+  function nudge() {
+    const b = ui.bar.querySelector('.sbd-stop');
+    b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge');
+    setTimeout(() => b.classList.remove('nudge'), 1200);
   }
 
   /* 泡泡的活動範圍：使用者端是手機螢幕，其他是整個視窗；扣掉控制條 */
@@ -243,12 +266,11 @@ body.sbd-running .sbd-fab { display: none; }
     const r = pitch && pitch.getBoundingClientRect();
     if (r && r.width > 260 && getComputedStyle(pitch).display !== 'none') {
       ui.bar.classList.add('dock');
-      ui.bar.style.left = Math.round(r.left) + 'px';
-      ui.bar.style.width = Math.round(Math.min(r.width, 520)) + 'px';
+      ui.bar.classList.remove('at-top'); // 從手機寬度拉大時，清掉之前「移到上面」的狀態
+      ui.bar.style.left = Math.round(r.left + r.width / 2) + 'px';
     } else {
       ui.bar.classList.remove('dock');
       ui.bar.style.left = '';
-      ui.bar.style.width = '';
     }
   }
   /* 沒有固定位置時：手指在下半部就把旁白條移到上面，避免擋住要點的地方 */
@@ -566,7 +588,6 @@ body.sbd-running .sbd-fab { display: none; }
     if (st.running) return;
     st.stopped = false; st.paused = false; st.n = 0;
     st.total = script.filter((s) => !s.ch).length;
-    ui.ch.textContent = '';
     dockBar();
     setRunning(true);
     syncBar();
@@ -574,7 +595,7 @@ body.sbd-running .sbd-fab { display: none; }
     try {
       for (const step of script) {
         await gate();
-        if (step.ch) { ui.ch.textContent = (name === 'bank' ? '銀行端 ' : '使用者端 ') + step.ch; continue; }
+        if (step.ch) continue; // 段落名稱只給寫腳本的人看，畫面不顯示
         await step.run();
         st.n++;
         syncBar();
@@ -583,7 +604,7 @@ body.sbd-running .sbd-fab { display: none; }
     } catch (e) {
       if (e instanceof Lost) {
         console.warn('[AI 示範] 找不到：', e.message);
-        caption('畫面跟預期不同，*換你自己操作*');
+        caption('示範中斷，*換你操作*');
         ui.lock.hidden = true;
         await sleep(1800);
       } else if (!(e instanceof Stop)) {
@@ -636,37 +657,33 @@ body.sbd-running .sbd-fab { display: none; }
     return mask;
   }
 
-  const STEPS_HTML = '<ol><li>從優惠頁參加活動、兩層同意</li><li>7 題跑者檔案，找出理財配速</li><li>設定存錢計畫，問 AI 柴寶</li><li>記一筆帳、看情境學習單元</li><li>換到銀行端，看陪跑名單怎麼用</li></ol>';
-
   function startCard() {
     if (PAGE === 'app') {
-      card('<h2>讓 AI 點給你看</h2><p>手指會一步一步操作柴寶島，旁白說明每一步在做什麼。大約 3 分鐘，隨時可以暫停、加速或停止。</p>' + STEPS_HTML +
-        '<small>示範會從新用戶開始，清掉這台裝置上的示範進度。</small>', [
-        { label: '▶ 開始示範', cls: 'pri', go: resetAndRun },
-        { label: '我自己逛就好', cls: 'sec' },
+      card('<h2>讓 AI 點給你看</h2>', [
+        { label: '▶ 開始', cls: 'pri', go: resetAndRun },
+        { label: '自己逛', cls: 'sec' },
       ]);
     } else {
-      card('<h2>讓 AI 點給你看</h2><p>手指會帶你看銀行端：經營總覽、發薪日預警名單、模型與治理。大約 1 分鐘。</p>' +
-        '<small>想看完整流程，請從使用者端開始示範。</small>', [
-        { label: '▶ 開始銀行端示範', cls: 'pri', go: () => run(BANK_SCRIPT, 'bank') },
-        { label: '從使用者端開始完整示範', cls: 'sec', go: () => { location.href = 'app.html?demo=1'; } },
-        { label: '我自己逛就好', cls: 'sec' },
+      card('<h2>讓 AI 點給你看</h2>', [
+        { label: '▶ 看銀行端', cls: 'pri', go: () => run(BANK_SCRIPT, 'bank') },
+        { label: '從使用者端看起', cls: 'sec', go: () => { location.href = 'app.html?demo=1'; } },
+        { label: '自己逛', cls: 'sec' },
       ]);
     }
   }
 
   function endCard(ok, name) {
     if (name === 'bank') {
-      card('<h2>' + (ok ? '示範完成！' : '示範已停止') + '</h2><p>' + (ok ? '剛剛看到的是使用者端和銀行端的完整流程。' : '') + '現在換你自己操作，畫面都可以點。</p>', [
-        { label: '回使用者端自己玩', cls: 'pri', go: () => { location.href = 'app.html'; } },
-        { label: '留在營運台', cls: 'sec' },
-        { label: '從頭再看一次', cls: 'sec', go: () => { location.href = 'app.html?demo=1'; } },
+      card('<h2>' + (ok ? '示範完成' : '示範已停止') + '</h2>', [
+        { label: '回使用者端', cls: 'pri', go: () => { location.href = 'app.html'; } },
+        { label: '留在銀行端', cls: 'sec' },
+        { label: '再看一次', cls: 'sec', go: () => { location.href = 'app.html?demo=1'; } },
       ]);
     } else {
-      card('<h2>示範已停止</h2><p>剛剛示範到一半的進度會留著，現在換你自己操作。</p>', [
-        { label: '換我自己玩', cls: 'pri' },
-        { label: '從頭再看一次', cls: 'sec', go: resetAndRun },
-        { label: '直接看銀行端示範', cls: 'sec', go: () => { location.href = 'ai.html?demo=cont'; } },
+      card('<h2>示範已停止</h2>', [
+        { label: '自己玩', cls: 'pri' },
+        { label: '再看一次', cls: 'sec', go: resetAndRun },
+        { label: '看銀行端', cls: 'sec', go: () => { location.href = 'ai.html?demo=cont'; } },
       ]);
     }
   }
