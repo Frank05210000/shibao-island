@@ -547,6 +547,23 @@ body.sbd-running .sbd-fab { display: none; }
     S.point('.pd-branch.goal', '先*保住生活費*，只轉得起的'),
     S.tap('.pd-top-up', '補存差額，*這站照算*'),
     S.point('.ga-acts', '暫停、轉回、終止・*客戶決定*'),
+
+    S.ch('⑤ 遊戲學習'),
+    S.maybe('.sb-sheet-grab', S.tap('.sb-sheet-grab', null, { after: 350 })),
+    S.maybe('#mrp-close-btn', S.tap('#mrp-close-btn', null, { after: 400 })),
+    S.maybe('#mr-start-btn', S.tap('#mr-start-btn', null, { after: 500 })),
+    S.tap({ sel: '#hub-wrap .hb-tile', text: '學習地圖' }, '照目標排好的*遊戲學習*'),
+    S.tap('.qp-tap-hint', '先看四格漫畫', { read: 0.4, after: 400 }),
+    S.tap('.qp-tap-hint', null, { after: 300 }),
+    S.tap('.qp-tap-hint', null, { after: 300 }),
+    S.tap('.qp-tap-hint', null, { after: 300 }),
+    S.tap({ sel: '.qp-btn', text: '完成故事' }, null, { after: 400 }),
+    S.tap({ sel: '.qp-btn', text: '前往任務' }, '再動手*分配 6 萬旅費*', { read: 0.4 }),
+    S.slide(() => document.querySelectorAll('.qp-range')[0], 22000, '機票拉高'),
+    S.slide(() => document.querySelectorAll('.qp-range')[1], 20000, null),
+    S.slide(() => document.querySelectorAll('.qp-range')[4], 7000, '留*緊急預備金*'),
+    S.tap({ sel: '.qp-btn', text: '送出' }, '剛好 *60,000*，送出'),
+    S.point(() => [...document.querySelectorAll('.qp-card *')].filter((e) => (e.innerText || '').trim().startsWith('✓')).pop(), '玩完就學會*拆預算*'),
   ];
 
   /* ================= 腳本：銀行端 ================= */
