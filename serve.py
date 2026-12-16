@@ -24,7 +24,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         super().end_headers()
 
 
+class Server(http.server.ThreadingHTTPServer):
+    # 預設佇列只有 5，app.html 一次要 40 多個檔案，超過的連線會被重設（ERR_CONNECTION_RESET）
+    request_queue_size = 128
+
+
 print(f"serving {root} on http://localhost:{port}")
-http.server.ThreadingHTTPServer(
-    ("", port), functools.partial(Handler, directory=root)
-).serve_forever()
+Server(("", port), functools.partial(Handler, directory=root)).serve_forever()
