@@ -53,12 +53,12 @@
         position: absolute; inset: 0; width: 100%; max-width: 100%;
         overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
         background: var(--surface-1, #F7F8FA);
-        padding: 68px 14px 104px;
+        padding: 20px 14px 104px;
         z-index: 6;
         box-sizing: border-box;
       }
       #hub-wrap * { box-sizing: border-box; min-width: 0; }
-      .hb-back { display: inline-flex; align-items: center; height: 36px; margin: 0 0 6px; padding: 0 14px 0 10px; border: 0; border-radius: 999px; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.06); font-size: 15px; font-weight: 700; color: var(--ink, #333); cursor: pointer; }
+      .hb-back { display: inline-flex; align-items: center; height: 36px; margin: 0 0 14px; padding: 0 14px 0 10px; border: 0; border-radius: 999px; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.06); font-size: 15px; font-weight: 700; color: var(--ink, #333); cursor: pointer; }
       #hub-wrap[hidden] { display: none !important; }
 
       /* 1. Compact Header */
@@ -66,8 +66,8 @@
         display: flex; align-items: center; justify-content: space-between;
         margin: 12px 2px 18px; gap: 8px;
       }
-      .hb-greet h2 { font-size: 24px; font-weight: 900; color: var(--ink-1); margin: 0; line-height: 1.2; }
-      .hb-greet p { font-size: 15px; font-weight: 700; color: var(--ink-2); margin: 4px 0 0; }
+      .hb-greet h2 { font-size: 0px; font-weight: 900; color: var(--ink-1); margin: 0; line-height: 1.2; }
+      .hb-greet p { font-size: 0px; font-weight: 700; color: var(--ink-2); margin: 4px 0 0; }
       .hb-top-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
       .hb-privacy-chip {
         border: 1px solid #BCE5D6; background: var(--ok-soft, #E6F7F0); color: #0B5E44;
@@ -615,25 +615,26 @@
     hubEl.append(h('button', { type: 'button', class: 'hb-back', onclick: () => SB.app.goTab('offers') }, '‹ 優惠'));
 
     // 1. 問候
-    hubEl.append(
-      h('div', { class: 'hb-top' },
-        h('div', { class: 'hb-greet' },
-          h('h2', null, `嗨，${name}`),
-          h('p', null, dl === 0 ? '今天發薪，起跑吧！' : `再 ${dl} 天發薪`)),
-        h('button', {
-          type: 'button',
-          class: 'hb-privacy-chip' + (mkt ? ' mkt-on' : ''),
-          title: mkt ? '已開啟個人化推薦，點擊可改回純教育模式' : '純教育模式，點擊可開啟個人化推薦',
-          onclick: () => {
-            SB.setMarketingConsent(!mkt);
-            SB.toast(!mkt ? '已開啟個人化推薦（可隨時關閉）' : '已切換為純金融教育模式', '🛡️');
-            render();
-          }
-        }, mkt ? '🔐 個人化' : '🛡️ 純教育'))
-    );
+    // hubEl.append(
+    //   h('div', { class: 'hb-top' },
+    //     h('div', { class: 'hb-greet' },
+    //       h('h2', null, `嗨，${name}`),
+    //       h('p', null, dl === 0 ? '今天發薪，起跑吧！' : `再 ${dl} 天發薪`)),
+    //     h('button', {
+    //       type: 'button',
+    //       class: 'hb-privacy-chip' + (mkt ? ' mkt-on' : ''),
+    //       title: mkt ? '已開啟個人化推薦，點擊可改回純教育模式' : '純教育模式，點擊可開啟個人化推薦',
+    //       onclick: () => {
+    //         SB.setMarketingConsent(!mkt);
+    //         SB.toast(!mkt ? '已開啟個人化推薦（可隨時關閉）' : '已切換為純金融教育模式', '🛡️');
+    //         render();
+    //       }
+    //     }, mkt ? '🔐 個人化' : '🛡️ 純教育'))
+    // );
 
     // 2. 發薪日儲蓄馬拉松進度
     const startRun = () => {
+      console.log(`start run: ${saved}, ${hasPlan}, ${SB.marathon && SB.marathon.open}\n`)
       if (saved) {
         SB.openSheet(h('div', { class: 'hb-station' },
           h('h3', null, '存錢進度'),
@@ -645,6 +646,7 @@
       if (SB.marathon && SB.marathon.open) {
         SB.marathon.open();
         if (typeof SB.marathon.openPlanner === 'function') SB.marathon.openPlanner();
+        // SB.marathon.close();
       }
     };
     hubEl.append(
@@ -659,9 +661,9 @@
             ? (saved ? saved.title : plan.title)
             : ['薪水入帳那天，', h('br'), '先替未來的自己跑一段']),
           st.progress ? savingsProgress(st.progress) : null,
-          h('p', { class: 'hb-run-pace' }, saved && saved.monthlySavingsTarget
-            ? ['每月存款目標 ', h('b', null, `NT$${SB.fmt(saved.monthlySavingsTarget)}`)]
-            : '設定目標金額與每月存款'),
+          // h('p', { class: 'hb-run-pace' }, saved && saved.monthlySavingsTarget
+          //   ? ['每月存款目標 ', h('b', null, `NT$${SB.fmt(saved.monthlySavingsTarget)}`)]
+          //   : '設定目標金額與每月存款'),
           h('button', { type: 'button', class: 'hb-btn primary', onclick: startRun },
             saved ? '查看存錢進度 →' : hasPlan ? '繼續設定計畫 →' : '設定我的馬拉松 →')))
     );

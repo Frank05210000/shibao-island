@@ -418,13 +418,13 @@
   font-size: 16.5px;
   font-weight: 900;
   line-height: 1.25;
-  text-wrap: balance;
+  // text-wrap: balance;
   text-shadow: 0 2px 10px rgba(10, 24, 46, 0.55);
 }
 .mr-thumb-sub {
   font-size: 11.5px;
   color: rgba(255, 255, 255, 0.92);
-  margin-top: 2px;
+  margin-top: 0;
 }
 .mr-story-body {
   padding: 14px 16px 16px;
@@ -433,9 +433,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid #EDF3FA;
+  // margin-top: 12px;
+  // padding-top: 12px;
+  // border-top: 1px solid #EDF3FA;
 }
 .mr-story-read-btn {
   width: 100%;
@@ -4026,7 +4026,7 @@
       <section class="mr-stories" id="mr-stories-sec" aria-label="情境故事範例">
         <span class="mr-sec-kicker">跑者故事範例</span>
         <h2 class="mr-sec-h">看看大家怎麼把發薪日變成一站</h2>
-        <p class="mr-sec-p">目標不一樣、每站存的金額也不一樣，重點是薪水一入帳就先存。</p>
+        <p class=""></p>
 
         <div class="mr-story-list">
           ${STORIES.map((st) => `
@@ -4040,14 +4040,14 @@
                 <div class="mr-thumb-bottom">
                   <div>
                     <div class="mr-thumb-title">${st.title}</div>
-                    <div class="mr-thumb-sub">${st.name}・${st.role}</div>
+                    <div class="mr-thumb-sub"></div>
                   </div>
                 </div>
               </div>
               <div class="mr-story-body">
-                <p class="mr-story-goal">${st.goal}</p>
+                <p class="mr-story-goal"></p>
                 <div class="mr-route-steps">
-                  ${st.steps.map((s) => `<span class="mr-step-chip">${s}</span>`).join('')}
+                  
                 </div>
                 <div class="mr-story-cta-row">
                   <button class="mr-story-read-btn${st.theme === 'office' ? ' mr-story-read-btn--office' : st.theme === 'engineer' ? ' mr-story-read-btn--engineer' : ''}" type="button">
@@ -4061,10 +4061,6 @@
         </div>
 
         <div class="mr-foot-cta">
-          <button class="mr-oval-btn" id="mr-start-btn-2" type="button">
-            <span>${ctaText}</span>
-            <span aria-hidden="true">→</span>
-          </button>
           <p class="mr-disclaimer">※ 活動期間 2026/12/01 – 2027/05/31，對象為彰銀 e財寶 會員（以薪轉帳戶為主）。最高獲得 5,000 點柴寶Point：參加即送 1,000 點，連續完成 6 站再送 4,000 點，每人限領一次。跑者檔案只用來建議配速與陪跑提醒，不用於行銷，可隨時刪除。本頁為學生競賽概念原型，非彰化銀行官方活動。</p>
         </div>
       </section>
@@ -4103,9 +4099,9 @@
       else openPlanner();
     };
     const start1 = el.querySelector('#mr-start-btn');
-    const start2 = el.querySelector('#mr-start-btn-2');
     if (start1) start1.addEventListener('click', onStart);
-    if (start2) start2.addEventListener('click', onStart);
+    // const start2 = el.querySelector('#mr-start-btn-2');
+    // if (start2) start2.addEventListener('click', onStart);
   }
 
   function buildPlannerHTML() {
@@ -4629,7 +4625,7 @@
 
   try {
     Object.assign(savedWorkflowPlans, readWorkflowPlans());
-  } catch (_) {}
+  } catch (_) { }
 
   function saveWorkflowPlan(key, record, plans) {
     plans[key] = record;
@@ -4748,6 +4744,8 @@
   function openPlanner(referencePlanId) {
     const host = document.getElementById('bk-marathon');
     if (!host) return;
+
+    host.hidden = false
     closeStory();
     let overlay = host.querySelector('#mr-planner-view');
     if (!overlay) {
@@ -4781,12 +4779,18 @@
     const host = document.getElementById('bk-marathon');
     if (!host) return;
     const overlay = host.querySelector('#mr-planner-view');
-    if (overlay) overlay.hidden = true;
+    if (overlay) {
+      overlay.hidden = true
+      // host.hidden = true
+      // const main = host.querySelector('#mr-main');
+      // main.hidden = true
+
+    };
   }
 
   function bindPlannerEvents(overlay) {
     const closeBtn = overlay.querySelector('#mrp-close-btn');
-    if (closeBtn) closeBtn.addEventListener('click', closePlanner);
+    if (closeBtn) closeBtn.addEventListener('click', close); // log: 已修復只呼叫 closePlanner() 問題
 
     const tabs = Array.from(overlay.querySelectorAll('[data-mrp-tab]'));
     const panelMine = overlay.querySelector('#mrp-panel-mine');
@@ -5718,10 +5722,10 @@
               <label class="mrd-review-label" for="mrd-review-day">📅 下個月複盤通知日期</label>
               <select class="mrd-review-select" id="mrd-review-day" aria-label="選擇下個月複盤日期">
                 ${Array.from({ length: 28 }, (_, i) => {
-                  const d = i + 1;
-                  const sel = ((saved && saved.aiReviewDayNextMonth) || 1) === d;
-                  return `<option value="${d}"${sel ? ' selected' : ''}>下個月 ${d} 號</option>`;
-                }).join('')}
+      const d = i + 1;
+      const sel = ((saved && saved.aiReviewDayNextMonth) || 1) === d;
+      return `<option value="${d}"${sel ? ' selected' : ''}>下個月 ${d} 號</option>`;
+    }).join('')}
               </select>
             </div>
             <div class="mrd-review-chips" aria-label="常用複盤日期快選">
@@ -5868,9 +5872,9 @@
         </div>
         <div class="mrv-matrix-grid">
           ${g.items.map((it) => {
-            const cls = it.state === 'done' ? 'mrv-mcell--done' : (it.state === 'curr' ? 'mrv-mcell--curr is-focus' : 'mrv-mcell--todo');
-            return `<button class="mrv-mcell ${cls}" type="button" data-ym="${it.year}年${it.month}月" data-mstate="${it.state}"><span>${it.month}月</span></button>`;
-          }).join('')}
+      const cls = it.state === 'done' ? 'mrv-mcell--done' : (it.state === 'curr' ? 'mrv-mcell--curr is-focus' : 'mrv-mcell--todo');
+      return `<button class="mrv-mcell ${cls}" type="button" data-ym="${it.year}年${it.month}月" data-mstate="${it.state}"><span>${it.month}月</span></button>`;
+    }).join('')}
         </div>
       </div>
     `).join('');
@@ -6843,9 +6847,9 @@
           .map((slot) => slot.getAttribute('data-mod-slot'));
         const checkStates = checkListEl
           ? Array.from(checkListEl.querySelectorAll('.mrd-check-item')).map((item) => ({
-              text: (item.querySelector('span') && item.querySelector('span').textContent) || '',
-              done: Boolean(item.querySelector('input[type="checkbox"]') && item.querySelector('input[type="checkbox"]').checked)
-            }))
+            text: (item.querySelector('span') && item.querySelector('span').textContent) || '',
+            done: Boolean(item.querySelector('input[type="checkbox"]') && item.querySelector('input[type="checkbox"]').checked)
+          }))
           : [];
 
         const prevRecord = savedWorkflowPlans[saveKey];

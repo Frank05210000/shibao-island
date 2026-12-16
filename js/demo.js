@@ -688,12 +688,12 @@
     }, h('b', null, label), sub ? h('span', { class: 'sb-muted', style: 'font-size:12px;font-weight:400' }, sub) : null);
     SB.openSheet(h('div', { style: 'padding:4px 2px 8px' },
       h('h3', { style: 'margin:0 0 12px' }, '⚙️ 更多'),
-      h('p', { class: 'sb-muted', style: 'font-size:12px;font-weight:600;margin:0 0 6px' }, '模擬手機通知'),
-      btn('💰 發薪日入帳通知', '薪水入帳那一刻，提醒先存一站', triggerPaydayNotif),
-      btn('📚 補給站學習提醒', '在最需要的時候，推一則 30 秒的知識', triggerSupplyNotif),
-      btn('📊 開啟銀行端理財馬拉松陪跑平台', '查看理財馬拉松陪跑指標與即時本機進度', () => { window.open('ai.html', '_blank', 'noopener'); }),
-      btn('🔄 重新開始（新用戶）', '重設為新客戶狀態，從優惠活動頁重新參加', confirmReset),
-      btn('🗑️ 清除所有本機資料', '落實資料刪除權並重置為全新用戶', () => SB.deleteAllData())));
+      h('p', { class: 'sb-muted', style: 'font-size:12px;font-weight:600;margin:0 0 6px' }, ''),
+      btn('💰 發薪日入帳通知', '', triggerPaydayNotif),
+      btn('📚 補給站學習提醒', '', triggerSupplyNotif),
+      btn('📊 開啟銀行端理財馬拉松陪跑平台', '', () => { window.open('ai.html', '_blank', 'noopener'); }),
+      btn('🔄 重新開始（新用戶）', '', confirmReset),
+      btn('🗑️ 清除所有本機資料', '', () => SB.deleteAllData())));
   }
 
   if (document.readyState === 'loading') {

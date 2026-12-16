@@ -396,9 +396,9 @@
 }
 .bk-banner-pill-card {
   background: #ffffff;
-  border-radius: 20px;
+  // border-radius: 20px;
   padding: 14px 16px;
-  margin: 0 10px 10px;
+  // margin: 0 10px 10px;
   box-shadow: var(--shadow-float, 0 4px 20px rgba(0,0,0,.08));
   position: relative;
 }
