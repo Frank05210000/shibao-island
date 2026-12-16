@@ -132,7 +132,6 @@
         h('span', { class: 'ev-ribbon' }, isIn ? '✅ 你已參加' : '最高獲得 5,000 點柴寶Point！')),
       h('div', { class: 'ev-main' },
         h('h1', { class: 'ev-title' }, '發薪日儲蓄馬拉松'),
-        h('p', { class: 'ev-lead' }, '薪水入帳那天，先替未來的自己存一筆。'),
         h('div', { class: 'ev-pts' },
           h('div', { class: 'ev-pts-n' }, '100', h('small', null, '點')),
           h('div', { class: 'ev-pts-t' },

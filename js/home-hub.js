@@ -53,12 +53,12 @@
         position: absolute; inset: 0; width: 100%; max-width: 100%;
         overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
         background: var(--surface-1, #F7F8FA);
-        padding: 68px 14px 104px;
+        padding: 20px 14px 104px;
         z-index: 6;
         box-sizing: border-box;
       }
       #hub-wrap * { box-sizing: border-box; min-width: 0; }
-      .hb-back { display: inline-flex; align-items: center; height: 36px; margin: 0 0 6px; padding: 0 14px 0 10px; border: 0; border-radius: 999px; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.06); font-size: 15px; font-weight: 700; color: var(--ink, #333); cursor: pointer; }
+      .hb-back { display: inline-flex; align-items: center; height: 36px; margin: 0 0 14px; padding: 0 14px 0 10px; border: 0; border-radius: 999px; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.06); font-size: 15px; font-weight: 700; color: var(--ink, #333); cursor: pointer; }
       #hub-wrap[hidden] { display: none !important; }
 
       /* 1. Compact Header */
@@ -636,25 +636,7 @@
     // 0. 這裡是「優惠」裡的活動，提供返回
     hubEl.append(h('button', { type: 'button', class: 'hb-back', onclick: () => SB.app.goTab('offers') }, '‹ 優惠'));
 
-    // 1. 問候
-    hubEl.append(
-      h('div', { class: 'hb-top' },
-        h('div', { class: 'hb-greet' },
-          h('h2', null, `嗨，${name}`),
-          h('p', null, st.nextPay ? `下次發薪 ${st.nextPay}` : dl === 0 ? '今天發薪，起跑吧！' : `再 ${dl} 天發薪`)),
-        h('button', {
-          type: 'button',
-          class: 'hb-privacy-chip' + (mkt ? ' mkt-on' : ''),
-          title: mkt ? '已開啟個人化推薦，點擊可改回純教育模式' : '純教育模式，點擊可開啟個人化推薦',
-          onclick: () => {
-            SB.setMarketingConsent(!mkt);
-            SB.toast(!mkt ? '已開啟個人化推薦（可隨時關閉）' : '已切換為純金融教育模式', '🛡️');
-            render();
-          }
-        }, mkt ? '🔐 個人化' : '🛡️ 純教育'))
-    );
-
-    // 2. 發薪日儲蓄馬拉松進度
+    // 1. 發薪日儲蓄馬拉松進度
     const startRun = () => {
       if (st.auto && SB.paydayUI) return SB.paydayUI.openAccount();
       if (saved) {

@@ -679,13 +679,20 @@
     }, h('b', null, label), sub ? h('span', { class: 'sb-muted', style: 'font-size:12px;font-weight:400' }, sub) : null);
     SB.openSheet(h('div', { style: 'padding:4px 2px 8px' },
       h('h3', { style: 'margin:0 0 12px' }, '⚙️ 更多'),
-      btn('🏦 切換到銀行端', '同一個產品的另一面：彰銀薪轉留存營運台', () => { location.href = 'ai.html'; }),
-      h('p', { class: 'sb-muted', style: 'font-size:12px;font-weight:600;margin:0 0 6px' }, '模擬手機通知'),
-      btn('💰 模擬發薪日', '薪水入帳，依授權先存一站到目標專戶', triggerPaydayNotif),
-      btn('🧾 模擬薪水較少的月份', '薪水 30,000：先保住生活費，只轉得起的部分', triggerLowPayday),
-      btn('📚 補給站學習提醒', '在最需要的時候，推一則 30 秒的知識', triggerSupplyNotif),
-      btn('🔄 重新開始（新用戶）', '重設為新客戶狀態，從優惠活動頁重新參加', confirmReset),
-      btn('🗑️ 清除所有本機資料', '落實資料刪除權並重置為全新用戶', () => SB.deleteAllData())));
+      btn('🏦 切換到銀行端', '', () => { location.href = 'ai.html'; }),
+      btn('💰 模擬發薪日', '', triggerPaydayNotif),
+      btn('🧾 模擬薪水較少的月份', '', triggerLowPayday),
+      btn('📚 補給站學習提醒', '', triggerSupplyNotif),
+      (() => { // 參加後撤回或開啟行銷同意的入口（首頁問候列拿掉後移到這裡）
+        const on = !!(SB.state.consent && SB.state.consent.marketing);
+        return btn(on ? '🔐 個人化推薦：開啟中' : '🛡️ 純教育模式', on ? '點一下改回純教育，不再推薦產品' : '點一下開啟個人化推薦（可隨時關閉）', () => {
+          SB.setMarketingConsent(!on);
+          SB.toast(!on ? '已開啟個人化推薦（可隨時關閉）' : '已切換為純金融教育模式', '🛡️');
+          if (SB.homeHub && typeof SB.homeHub.render === 'function') SB.homeHub.render();
+        });
+      })(),
+      btn('🔄 重新開始（新用戶）', '', confirmReset),
+      btn('🗑️ 清除所有本機資料', '', () => SB.deleteAllData())));
   }
 
   if (document.readyState === 'loading') {

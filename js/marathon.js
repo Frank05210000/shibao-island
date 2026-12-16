@@ -418,13 +418,12 @@
   font-size: 16.5px;
   font-weight: 900;
   line-height: 1.25;
-  text-wrap: balance;
   text-shadow: 0 2px 10px rgba(10, 24, 46, 0.55);
 }
 .mr-thumb-sub {
   font-size: 11.5px;
   color: rgba(255, 255, 255, 0.92);
-  margin-top: 2px;
+  margin-top: 0;
 }
 .mr-story-body {
   padding: 14px 16px 16px;
@@ -433,9 +432,6 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid #EDF3FA;
 }
 .mr-story-read-btn {
   width: 100%;
@@ -4026,7 +4022,6 @@
       <section class="mr-stories" id="mr-stories-sec" aria-label="情境故事範例">
         <span class="mr-sec-kicker">跑者故事範例</span>
         <h2 class="mr-sec-h">看看大家怎麼把發薪日變成一站</h2>
-        <p class="mr-sec-p">目標不一樣、每站存的金額也不一樣，重點是薪水一入帳就先存。</p>
 
         <div class="mr-story-list">
           ${STORIES.map((st) => `
@@ -4040,15 +4035,10 @@
                 <div class="mr-thumb-bottom">
                   <div>
                     <div class="mr-thumb-title">${st.title}</div>
-                    <div class="mr-thumb-sub">${st.name}・${st.role}</div>
                   </div>
                 </div>
               </div>
               <div class="mr-story-body">
-                <p class="mr-story-goal">${st.goal}</p>
-                <div class="mr-route-steps">
-                  ${st.steps.map((s) => `<span class="mr-step-chip">${s}</span>`).join('')}
-                </div>
                 <div class="mr-story-cta-row">
                   <button class="mr-story-read-btn${st.theme === 'office' ? ' mr-story-read-btn--office' : st.theme === 'engineer' ? ' mr-story-read-btn--engineer' : ''}" type="button">
                     <span>${st.ctaText}</span>
@@ -4061,10 +4051,6 @@
         </div>
 
         <div class="mr-foot-cta">
-          <button class="mr-oval-btn" id="mr-start-btn-2" type="button">
-            <span>${ctaText}</span>
-            <span aria-hidden="true">→</span>
-          </button>
           <p class="mr-disclaimer">※ 活動期間 2026/12/01 – 2027/05/31，對象為彰銀 e財寶 會員（以薪轉帳戶為主）。最高獲得 5,000 點柴寶Point：參加即送 1,000 點，連續完成 6 站再送 4,000 點，每人限領一次。跑者檔案只用來建議配速與陪跑提醒，不用於行銷，可隨時刪除。本頁為學生競賽概念原型，非彰化銀行官方活動。</p>
         </div>
       </section>
@@ -4103,9 +4089,7 @@
       else openPlanner();
     };
     const start1 = el.querySelector('#mr-start-btn');
-    const start2 = el.querySelector('#mr-start-btn-2');
     if (start1) start1.addEventListener('click', onStart);
-    if (start2) start2.addEventListener('click', onStart);
   }
 
   function buildPlannerHTML() {
@@ -4748,6 +4732,7 @@
   function openPlanner(referencePlanId) {
     const host = document.getElementById('bk-marathon');
     if (!host) return;
+    host.hidden = false; // 從首頁直接開計畫時，馬拉松頁本身可能還藏著
     closeStory();
     let overlay = host.querySelector('#mr-planner-view');
     if (!overlay) {
@@ -4786,7 +4771,7 @@
 
   function bindPlannerEvents(overlay) {
     const closeBtn = overlay.querySelector('#mrp-close-btn');
-    if (closeBtn) closeBtn.addEventListener('click', closePlanner);
+    if (closeBtn) closeBtn.addEventListener('click', close); // 關掉整個馬拉松頁回首頁，不停在活動介紹
 
     const tabs = Array.from(overlay.querySelectorAll('[data-mrp-tab]'));
     const panelMine = overlay.querySelector('#mrp-panel-mine');
