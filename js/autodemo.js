@@ -7,12 +7,14 @@
  *   - 頁面上任何 [data-sbd-start] 按鈕
  *   - 網址加 ?demo=1 → 先跳出開始卡片（給評審的連結或 QR Code 用）
  *   - ?demo=run（使用者端，重置後自動開始）、?demo=cont（銀行端，接續使用者端）
+ *   - 沒帶 ?demo 時，打開網站 5 秒後自動跳出開始卡片（同一個分頁只問一次）
  */
 (function () {
   'use strict';
 
   const SS = window.sessionStorage;
   const SPEED_KEY = 'sbd-speed';
+  const ASKED_KEY = 'sbd-asked'; // 本分頁已自動問過要不要 AI 示範
   const PAGE = document.getElementById('phone') ? 'app' : (document.getElementById('ops-main') ? 'bank' : null);
   if (!PAGE) return;
 
@@ -516,7 +518,7 @@ body.sbd-running .sbd-fab { display: none; }
     S.tap('#mr-start-btn', '參加就送 *1,000 點*'),
     S.point('.jn-cons', '行銷同意*預設不勾*'),
     S.tap('.jn-btn', '同意並參加', { read: 0.4 }),
-    S.tap({ sel: '.jn-link', text: '先略過' }, '問卷*可略過*，不拿點數換資料'),
+    S.tap({ sel: '.jn-link', text: '先略過' }, '先不填問卷，把握時間看*其他重要功能*'),
 
     S.ch('② 約定發薪日先存'),
     S.tap('[data-mrp-tab="templates"]', null, { after: 450 }),
@@ -735,6 +737,15 @@ body.sbd-running .sbd-fab { display: none; }
     if (mode === 'run' && PAGE === 'app') bootTimer = setTimeout(() => run(APP_SCRIPT, 'app'), boot);
     else if (mode === 'cont' && PAGE === 'bank') bootTimer = setTimeout(() => run(BANK_SCRIPT, 'bank'), boot);
     else if (mode) bootTimer = setTimeout(startCard, 300);
+    else if (!SS.getItem(ASKED_KEY)) {
+      // 評審打開網站不一定會注意到示範按鈕：5 秒後主動問一次，已經在示範或卡片開著就不打擾
+      bootTimer = setTimeout(() => {
+        if (st.running || document.querySelector('.sbd-mask')) return;
+        SS.setItem(ASKED_KEY, '1');
+        startCard();
+      }, 5000);
+    }
+    if (mode) SS.setItem(ASKED_KEY, '1'); // 從示範連結進來的不用再問
     document.addEventListener('click', (e) => { if (e.target.closest('[data-sbd-start]')) clearTimeout(bootTimer); }, true);
   }
 
