@@ -424,6 +424,8 @@
   function bindPitchButtons() {
     const resetBtn = document.getElementById('btn-demo-reset');
     if (resetBtn) resetBtn.addEventListener('click', confirmReset);
+    const payBtn = document.getElementById('btn-demo-payday');
+    if (payBtn) payBtn.addEventListener('click', triggerPaydayNotif);
     const shotBtn = document.getElementById('btn-demo-shot');
     if (shotBtn) shotBtn.addEventListener('click', capturePhone);
     document.querySelectorAll('#pitch-notif-btns [data-notif]').forEach((b) => {
@@ -632,30 +634,10 @@
     return 'savings';
   }
 
+  // 發薪日：有授權自動轉存就真的模擬入帳＋轉存（核心 SB.runPayday），沒有就提醒先設定
   function triggerPaydayNotif() {
     setTimeout(() => {
-      if (typeof SB.notify !== 'function') return;
-      const st = (SB.homeHub && typeof SB.homeHub.runStatus === 'function') ? SB.homeHub.runStatus() : null;
-      const joined = !!(st && st.joined);
-      const hasPlan = !!(joined && st.hasPlan);
-      let body = '設定一個目標，以後每次發薪都自動先存一站。';
-      if (hasPlan) {
-        const nextSt = st.done + 1;
-        body = st.perStation != null
-          ? `第 ${nextSt} 站開跑：先把 NT$${typeof SB.fmt === 'function' ? SB.fmt(st.perStation) : st.perStation} 存進目標專戶？`
-          : `第 ${nextSt} 站開跑：先存一站再花錢？`;
-      }
-      SB.notify({
-        title: '薪水入帳了',
-        body,
-        onTap: () => {
-          if (joined) {
-            if (SB.app && typeof SB.app.goTab === 'function') SB.app.goTab('island');
-          } else if (SB.campaign && typeof SB.campaign.open === 'function') {
-            SB.campaign.open();
-          }
-        }
-      });
+      if (SB.paydayUI && typeof SB.paydayUI.simulate === 'function') SB.paydayUI.simulate();
     }, 600);
   }
 
@@ -688,10 +670,10 @@
     }, h('b', null, label), sub ? h('span', { class: 'sb-muted', style: 'font-size:12px;font-weight:400' }, sub) : null);
     SB.openSheet(h('div', { style: 'padding:4px 2px 8px' },
       h('h3', { style: 'margin:0 0 12px' }, '⚙️ 更多'),
+      btn('🏦 切換到銀行端', '同一個產品的另一面：彰銀薪轉留存營運台', () => { location.href = 'ai.html'; }),
       h('p', { class: 'sb-muted', style: 'font-size:12px;font-weight:600;margin:0 0 6px' }, '模擬手機通知'),
-      btn('💰 發薪日入帳通知', '薪水入帳那一刻，提醒先存一站', triggerPaydayNotif),
+      btn('💰 模擬發薪日', '薪水入帳，依授權先存一站到目標專戶', triggerPaydayNotif),
       btn('📚 補給站學習提醒', '在最需要的時候，推一則 30 秒的知識', triggerSupplyNotif),
-      btn('📊 開啟銀行端理財馬拉松陪跑平台', '查看理財馬拉松陪跑指標與即時本機進度', () => { window.open('ai.html', '_blank', 'noopener'); }),
       btn('🔄 重新開始（新用戶）', '重設為新客戶狀態，從優惠活動頁重新參加', confirmReset),
       btn('🗑️ 清除所有本機資料', '落實資料刪除權並重置為全新用戶', () => SB.deleteAllData())));
   }

@@ -784,22 +784,28 @@
     }
   }
 
+  const escHtml = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
   /* Render Home View */
   function renderHome(container) {
     if (!container) return;
     const st = (SB.homeHub && typeof SB.homeHub.runStatus === 'function') ? SB.homeHub.runStatus() : null;
     let goalCardHtml = '';
     if (st && st.joined) {
-      const mainText = st.hasPlan ? `第 ${st.done}／${st.total} 站` : '還沒設定目標';
-      const payText = st.daysToPay === 0 ? '今天發薪，先存這一站' : `再 ${st.daysToPay} 天發薪`;
+      const fmt = (n) => (typeof SB.fmt === 'function' ? SB.fmt(n) : n);
+      // 授權自動轉存後，這一列就是目標專戶本身：顯示餘額與站數
+      const mainText = st.auto ? `NT$${fmt(st.goal.balance)}`
+        : st.hasPlan ? `第 ${st.done}／${st.total} 站` : '還沒設定目標';
+      const payText = (st.auto ? `第 ${st.done}／${st.total} 站・` : '') +
+        (st.nextPay ? `下次發薪 ${st.nextPay}` : st.daysToPay === 0 ? '今天發薪，先存這一站' : `再 ${st.daysToPay} 天發薪`);
       const perText = st.perStation != null
-        ? `・每站 NT$${typeof SB.fmt === 'function' ? SB.fmt(st.perStation) : st.perStation}`
+        ? `・每站 NT$${fmt(st.perStation)}`
         : '';
       // 這是客戶持有的「目標專戶」，不是活動入口，因此放在帳戶卡片下方作為帳戶列
       goalCardHtml = `
       <button type="button" class="sb-card bk-goal-card" id="bk-goal-card">
         <div class="bk-goal-main">
-          <div class="bk-goal-kicker">目標專戶・發薪日儲蓄馬拉松</div>
+          <div class="bk-goal-kicker">${st.auto ? `${escHtml(st.goal.auth.title)}・目標專戶` : '目標專戶・發薪日儲蓄馬拉松'}</div>
           <div class="bk-goal-title">${mainText}</div>
           <div class="bk-goal-sub">${payText}${perText}</div>
         </div>
@@ -906,6 +912,7 @@
 
     const goalBtn = container.querySelector('#bk-goal-card');
     if (goalBtn) goalBtn.addEventListener('click', () => {
+      if (st && st.auto && SB.paydayUI) return SB.paydayUI.openAccount();
       if (SB.app && typeof SB.app.goTab === 'function') SB.app.goTab('island');
     });
 
@@ -1181,6 +1188,8 @@
       SB.on('reset', refreshHome);
       SB.on('ledger', refreshHome);
       SB.on('planner', refreshHome);
+      SB.on('goal', refreshHome);
+      window.addEventListener('sb:marathon-updated', refreshHome);
     }
   }
 

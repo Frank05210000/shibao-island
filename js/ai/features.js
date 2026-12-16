@@ -140,6 +140,24 @@
     var balM1 = m1Income - m1Expense;
     var balM2 = m2Income - m2Expense;
 
+    // 有發薪日自動轉存紀錄時，每段的存款改看實際轉進目標專戶的金額（與 ml/features.py 一致）
+    if (Array.isArray(input.deposits)) {
+      balM1 = 0.0;
+      balM2 = 0.0;
+      for (var di = 0; di < input.deposits.length; di++) {
+        var dep = input.deposits[di];
+        if (!dep || typeof dep !== 'object') continue;
+        var depDay = parseUtcDay(dep.date);
+        if (depDay === null) continue;
+        var depOff = depDay - startDay;
+        if (depOff < 0 || depOff >= 60 || depDay > snapDay) continue;
+        var depAmt = Number(dep.amount || 0);
+        if (isNaN(depAmt)) depAmt = 0;
+        if (depOff < 30) balM1 += depAmt;
+        else balM2 += depAmt;
+      }
+    }
+
     var hitM1 = (monthlyTarget > 0 && balM1 >= monthlyTarget) ? 1 : 0;
     var hitM2 = (monthlyTarget > 0 && balM2 >= monthlyTarget) ? 1 : 0;
 

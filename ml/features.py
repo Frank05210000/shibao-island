@@ -161,7 +161,7 @@ def _clip(val, lo, hi):
     return max(lo, min(hi, val))
 
 
-def dropout_features(payload=None, *, ledger=None, quest=None, consent=None, plan=None, now=None):
+def dropout_features(payload=None, *, ledger=None, quest=None, consent=None, plan=None, now=None, deposits=None):
     """
     Compute the 14 marathon dropout features from frontend state objects:
       - ledger: { entries: [{ id, type:'expense'|'income', amount, cat, pay, date:'YYYY-MM-DD', note, t }], budgets: { cat: amount } }
@@ -169,6 +169,9 @@ def dropout_features(payload=None, *, ledger=None, quest=None, consent=None, pla
       - consent: { service: bool }
       - plan:   { monthlySavingsTarget, totalMonths, scenario, startDate }
       - now:    'YYYY-MM-DD' or ms timestamp (defaults to startDate + 60 days)
+      - deposits: optional [{ date:'YYYY-MM-DD', amount }] — payday auto-transfers into the goal account.
+        When given, each window's savings come from these actual transfers instead of
+        ledger income − expense (the bank sees the transfer; bookkeeping is only an estimate).
 
     Matches js/ai/features.js AIFeatures.dropoutFeatures identically.
     """
@@ -178,6 +181,7 @@ def dropout_features(payload=None, *, ledger=None, quest=None, consent=None, pla
         consent = payload.get("consent", consent)
         plan = payload.get("plan", plan)
         now = payload.get("now", now)
+        deposits = payload.get("deposits", deposits)
 
     ledger = ledger or {}
     quest = quest or {}
@@ -249,6 +253,24 @@ def dropout_features(payload=None, *, ledger=None, quest=None, consent=None, pla
     log_days_m2 = len(m2_days)
     bal_m1 = m1_income - m1_expense
     bal_m2 = m2_income - m2_expense
+
+    if isinstance(deposits, list):
+        bal_m1 = 0.0
+        bal_m2 = 0.0
+        for dep in deposits:
+            if not isinstance(dep, dict):
+                continue
+            dep_day = _parse_utc_day(dep.get("date"))
+            if dep_day is None:
+                continue
+            offset = dep_day - start_day
+            if offset < 0 or offset >= 60 or dep_day > snap_day:
+                continue
+            amt = float(dep.get("amount") or 0.0)
+            if offset < 30:
+                bal_m1 += amt
+            else:
+                bal_m2 += amt
 
     hit_m1 = 1 if (monthly_target > 0 and bal_m1 >= monthly_target) else 0
     hit_m2 = 1 if (monthly_target > 0 and bal_m2 >= monthly_target) else 0

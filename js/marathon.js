@@ -344,6 +344,11 @@
   line-height: 1.5;
   margin: 14px 0 0;
 }
+.mr-auth { text-align: left; }
+.mr-auth-rule { margin: 0 0 10px; font-size: 15px; line-height: 1.6; color: #142238; }
+.mr-auth-rule b { color: #C8102E; }
+.mr-auth-list { margin: 0 0 10px; padding-left: 18px; font-size: 13px; line-height: 1.7; color: #475569; }
+.mr-auth-note { margin: 0; font-size: 11px; color: #8C97A8; line-height: 1.5; }
 
 /* Featured 16:9 Story Card (Xiaoming) */
 .mr-story-card--featured {
@@ -5791,6 +5796,39 @@
     `;
   }
 
+  // 儲存計畫後請使用者明確授權「發薪日自動轉存」：不同意就只記帳估算進度，不會自動轉帳。
+  // 已授權同一個計畫、金額也沒變時不再詢問。
+  function askAutoSave(opts) {
+    if (typeof SB.setAutoSave !== 'function' || typeof SB.modal !== 'function' || !(opts.amount > 0)) return;
+    const cur = SB.state.goal && SB.state.goal.auth;
+    const same = cur && cur.planKey === opts.planKey;
+    if (same && cur.amount === opts.amount && cur.day === opts.day) {
+      SB.setAutoSave(opts); // 同步收支數字（不改授權內容）
+      return;
+    }
+    const money = (n) => '$' + Math.round(n).toLocaleString('en-US');
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    setTimeout(() => SB.modal({
+      title: same ? '更新發薪日自動轉存？' : '發薪日先存，要授權嗎？',
+      html: `<div class="mr-auth">
+        <p class="mr-auth-rule">每月 <b>${opts.day} 號</b>薪水入帳後，從<b>薪轉戶</b>轉存 <b>${money(opts.amount)}</b> 到「${esc(opts.title)}」目標專戶。</p>
+        <ul class="mr-auth-list">
+          <li>錢在薪水被花掉前就先存好，這一站就算跑完</li>
+          <li>隨時可以暫停或調整金額，專戶的錢隨時能轉回</li>
+          <li>薪水不夠時不硬扣，只存得起的金額</li>
+        </ul>
+        <p class="mr-auth-note">概念原型：示範金額，不會真的扣款。專戶型態與規則待和彰化銀行確認。</p>
+      </div>`,
+      buttons: [
+        { label: '先不要，我自己存', cls: 'alt' },
+        { label: same ? '更新授權' : '授權自動轉存', cls: 'sun', onClick: () => {
+          SB.setAutoSave(opts);
+          SB.toast(`已授權：每月 ${opts.day} 號先存 ${money(opts.amount)}`, '🏦');
+        } },
+      ],
+    }), 350);
+  }
+
   // 儲存計畫後，依計畫或自訂目標文字切換 RPG 冒險情境；判斷不出來就請使用者自己選
   function bindQuestScenario(planId, title) {
     if (!SB.quest || typeof SB.setQuestScenario !== 'function') return;
@@ -6891,6 +6929,18 @@
           const revMsg = reviewEnabled ? `下個月 ${reviewDay} 號 AI 複盤` : '未開啟 AI 複盤';
           SB.toast(`已儲存「${planTitle}」（月存 ${fmt(saveTarget)}・${revMsg}）！`, '💾');
         }
+        const sumRows = (rows) => rows.reduce((t, r) => t + Math.max(0, Number(r.amount) || 0), 0);
+        // 專戶名稱：範本計畫的標題是口號，改用短名稱（例：半年日本自由行）；自訂計畫用使用者取的名字
+        const accountTitle = customNameInput ? planTitle : (String(cfg.topTitle || '').split('・').pop() || planTitle);
+        askAutoSave({
+          planKey: saveKey,
+          title: accountTitle,
+          amount: saveTarget,
+          day: Number(paydaySelect ? paydaySelect.value : cfg.payday) || 5,
+          salary: sumRows(record.incomes),
+          fixed: sumRows(record.expenses),
+          snack,
+        });
       });
     }
 

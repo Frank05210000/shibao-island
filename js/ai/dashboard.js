@@ -351,6 +351,27 @@
       return valid[0];
     } catch (e) { return null; }
   }
+  function ymdDate(s) { var p = String(s || '').split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function goalSummary(goal, plan) {
+    var a = goal.auth;
+    var pays = goal.paydays || [];
+    var last = pays.length ? pays[pays.length - 1] : null;
+    var nextDate;
+    if (last) { var d = ymdDate(last.date); nextDate = new Date(d.getFullYear(), d.getMonth() + 1, a.day); }
+    else {
+      var at = ymdDate(a.at);
+      nextDate = new Date(at.getFullYear(), at.getMonth(), a.day);
+      if (nextDate < at) nextDate = new Date(at.getFullYear(), at.getMonth() + 1, a.day);
+    }
+    return {
+      title: a.title, amount: a.amount, day: a.day, paused: !!a.paused,
+      balance: Number(goal.balance) || 0,
+      stations: pays.filter(function (p) { return p.hit; }).length,
+      total: Number(plan.totalMonths || 6),
+      last: last, nextDate: nextDate,
+      hist: pays.slice(-6).map(function (p) { return { label: md(ymdDate(p.date)), amount: Number(p.saved) || 0 }; })
+    };
+  }
   function evaluateLocalRunner() {
     if (!S.model || !window.AIFeatures || !window.AIScore) return { status: 'empty' };
     try {
@@ -358,7 +379,10 @@
       var plan = loadLatestMarathonPlan();
       var ledger = (saved && saved.ledger && typeof saved.ledger === 'object') ? saved.ledger : null;
       var entries = (ledger && Array.isArray(ledger.entries)) ? ledger.entries : [];
-      if (!plan || !entries.length) return { status: 'empty', hasPlan: Boolean(plan), entryCount: entries.length };
+      // 客戶授權了發薪日自動轉存：存款看目標專戶的實際轉存（銀行自己看得到的資料），記帳只看使用情形
+      var goal = (saved && saved.goal && saved.goal.auth && plan && saved.goal.auth.planKey === plan.saveKey) ? saved.goal : null;
+      var paydays = (goal && Array.isArray(goal.paydays)) ? goal.paydays : [];
+      if (!plan || (!entries.length && !goal)) return { status: 'empty', hasPlan: Boolean(plan), entryCount: entries.length };
 
       var quest = (saved && saved.quest && typeof saved.quest === 'object') ? saved.quest : {};
       var consent = Boolean(saved && saved.consent && saved.consent.data);
@@ -367,6 +391,7 @@
       var now = new Date();
       var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       var todayStr = today.getFullYear() + '-' + pad2(today.getMonth() + 1) + '-' + pad2(today.getDate());
+      // 評分一律以今天為快照：前台「模擬發薪日」的日期在未來，那幾筆轉存只顯示在專戶區塊，不提前算進分數
       // 計畫超過 60 天時取最近 60 天為觀察窗，與訓練特徵口徑一致
       var start = String(plan.startDate || todayStr).slice(0, 10);
       var sp = start.split('-');
@@ -379,14 +404,16 @@
       }
       var features = window.AIFeatures.dropoutFeatures({
         ledger: ledger, quest: quest, consent: { service: consent },
-        plan: { monthlySavingsTarget: Number(plan.monthlySavingsTarget), totalMonths: Number(plan.totalMonths || 12), startDate: start, scenario: scenario },
-        now: todayStr
+        plan: { monthlySavingsTarget: Number(goal ? goal.auth.amount : plan.monthlySavingsTarget), totalMonths: Number(plan.totalMonths || 12), startDate: start, scenario: scenario },
+        now: todayStr,
+        deposits: goal ? paydays.map(function (p) { return { date: p.date, amount: Number(p.saved) || 0 }; }) : undefined
       });
       var scored = window.AIScore.dropoutScore(features, S.model);
       var top = window.AIExplain ? window.AIExplain.extractTopReasons(scored.contributions, 3) : [];
       return {
         status: 'ready', scenario: scenario, features: features, score: scored.score, tier: scored.tier,
-        pace: Number(plan.monthlySavingsTarget), consent: consent, entryCount: entries.length,
+        pace: Number(goal ? goal.auth.amount : plan.monthlySavingsTarget), consent: consent, entryCount: entries.length,
+        goal: goal ? goalSummary(goal, plan) : null,
         runner: (saved && saved.runner && saved.runner.answers) ? saved.runner : null,
         reasons: top.map(function (t) { return { text: reasonText(t.feature, features, t.contribution), contribution: t.contribution }; }),
         actions: window.AIExplain ? window.AIExplain.coachingActionsForProfile(scored.tier, features) : [],
@@ -453,6 +480,8 @@
     h.push('</tbody></table></div></div>');
     h.push('</div>');
 
+    h.push(paydayResultPanel(cases));
+
     var r72Gap = ((r72.participants - r72.non_participants) * 100).toFixed(1);
     h.push('<div class="grid g-1-1">');
     h.push('<div class="pnl"><div class="pnl-h"><h3>怎麼證明是活動的功勞</h3></div><div class="pnl-b">' +
@@ -473,6 +502,36 @@
 
     $('#page-overview').innerHTML = h.join('');
     window.BankCharts.bindRetentionCurve($('#rc-wrap svg'), S.ops.retention_curve, rc.geom);
+  }
+  // 上一次發薪：陪跑名單裡每位客戶最近一次自動轉存的結果，加上本機示範跑者（同一筆錢在前台與這裡一起更新）
+  function paydayResultPanel(cases) {
+    var full = 0, part = 0, skip = 0;
+    cases.forEach(function (c) {
+      var last = c.hist[c.hist.length - 1];
+      if (!last) return;
+      if (last.amount >= c.pace * 0.95) full++;
+      else if (last.amount > 0) part++;
+      else skip++;
+    });
+    var n = full + part + skip;
+    var L = S.local && S.local.status === 'ready' ? S.local : null;
+    var G = L && L.goal;
+    var local;
+    if (G && G.last) {
+      local = '<b>' + md(ymdDate(G.last.date)) + ' 薪轉 ' + int(G.last.salary) + ' 元 → 先存 ' + int(G.last.saved) + ' 元</b>' +
+        '<div class="sm">' + (G.last.hit ? '自動到站・第 ' + G.last.station + ' 站' : '未到站') + '・專戶 ' + int(G.balance) + ' 元</div>';
+    } else if (G) {
+      local = '<b>已授權每月 ' + G.day + ' 號先存 ' + int(G.amount) + ' 元</b><div class="sm">等第一次發薪</div>';
+    } else {
+      local = '<span class="muted">前台存計畫並授權自動轉存後，發薪結果會出現在這裡</span>';
+    }
+    return '<div class="pnl"><div class="pnl-h"><h3>上一次發薪：自動轉存結果</h3><a href="#watchlist?status=todo" class="hint">預警名單 →</a></div><div class="pnl-b">' +
+      '<div class="kpis" style="margin:0 0 12px">' +
+      kpi('自動到站', int(full), '人', '薪水入帳後先存滿配速') +
+      kpi('只存部分', int(part), '人', '建議調低配速，讓下一站跑得到') +
+      kpi('跳站', int(skip), '人', '發薪前一天提醒・推薦補給站') +
+      '<div class="kpi kpi-local" style="border:1.5px dashed #C82B24"><div class="kpi-l">本機示範跑者</div><div style="font-size:13px;line-height:1.5;margin-top:6px">' + local + '</div></div>' +
+      '</div><p class="note">陪跑名單 ' + int(n) + ' 位的最近一次發薪。存款看目標專戶的實際轉存，不靠客戶記帳估算；建議動作都要客戶同意陪跑服務、經主管覆核才執行。</p></div></div>';
   }
   function kpi(label, value, unit, d) {
     return '<div class="kpi"><div class="kpi-l">' + esc(label) + '</div><div class="kpi-v num">' + value + '<small>' + esc(unit) + '</small></div><div class="kpi-d">' + d + '</div></div>';
@@ -596,8 +655,12 @@
     if (L.status !== 'ready') {
       return '<tr class="demo">' + head + '<td colspan="8" class="muted">尚未偵測到本機的馬拉松計畫與記帳紀錄。到 <a href="app.html">使用者端 App</a> 建立計畫並記一筆帳後，這裡會即時評分。</td></tr>';
     }
-    return '<tr class="demo clickable" data-uid="__local">' + head +
-      '<td class="muted">—</td><td class="muted">—</td><td class="muted">' + L.entryCount + ' 筆記帳</td>' +
+    var G = L.goal;
+    var mid = G
+      ? '<td class="muted">—</td><td class="nowrap">' + mdw(G.nextDate) + '</td><td><b>' + G.stations + '/' + G.total + ' 站</b>' +
+        '<div class="sm">' + (G.last ? md(ymdDate(G.last.date)) + ' 已先存 ' + int(G.last.saved) + ' 元' : '已授權，等第一次發薪') + '</div></td>'
+      : '<td class="muted">—</td><td class="muted">—</td><td class="muted">' + L.entryCount + ' 筆記帳</td>';
+    return '<tr class="demo clickable" data-uid="__local">' + head + mid +
       '<td>' + riskTag(L.tier, L.score) + '</td>' +
       '<td class="reasons">' + L.reasons.filter(function (x) { return x.contribution > 0; }).slice(0, 2).map(function (x) { return '<div>' + esc(x.text) + '</div>'; }).join('') + '</td>' +
       '<td class="act"><div>' + (L.tier === 'high' ? '調低配速至 ' + int(lowerPace(L.pace)) + ' 元/站' : L.tier === 'mid' ? '發薪日前一天推播提醒' : '到站後送完成肯定') + '</div><div>瀏覽器端即時評分</div></td>' +
@@ -806,6 +869,19 @@
       '<dt>補給站完成</dt><dd>' + Math.round(f.main_modules_done || 0) + '/4</dd>' +
       '<dt>陪跑服務同意</dt><dd>' + (L.consent ? tag('已同意', 'green') : tag('未同意', 'gray')) + '</dd>' +
       (L.ruleScore != null ? '<dt>規則基準分數</dt><dd>' + Math.round(L.ruleScore * 100) + '（對照用）</dd>' : '') + '</dl></div>');
+    var G = L.goal;
+    if (G) {
+      var lp = G.last;
+      h.push('<div class="dw-sec"><h4>目標專戶・發薪日自動轉存</h4><dl class="dl">' +
+        '<dt>授權規則</dt><dd>每月 ' + G.day + ' 號從薪轉戶先存 ' + int(G.amount) + ' 元' + (G.paused ? ' ' + tag('客戶已暫停', 'amber') : '') + '</dd>' +
+        '<dt>專戶餘額</dt><dd>' + int(G.balance) + ' 元・已到 ' + G.stations + '/' + G.total + ' 站</dd>' +
+        (lp ? '<dt>最近一次發薪</dt><dd>' + mdw(ymdDate(lp.date)) + '：薪轉入帳 ' + int(lp.salary) + ' 元，先存 ' + int(lp.saved) + ' 元' +
+          '（' + Math.round(lp.saved / Math.max(1, lp.salary) * 100) + '% 留在專戶）' + (lp.hit ? ' ' + tag('到站', 'green') : ' ' + tag('未到站', 'amber')) + '</dd>'
+          : '<dt>下次發薪</dt><dd>' + mdw(G.nextDate) + '（第一次轉存）</dd>') +
+        '</dl>' +
+        (G.hist.length ? window.BankCharts.payHistory(G.hist, G.amount) : '') +
+        '<p class="note">存款來自專戶實際轉存（銀行端資料），不靠客戶自行記帳估算。</p></div>');
+    }
     h.push('<div class="dw-sec"><h4>跳站風險原因（前 3 名）</h4>' + reasonRows(L.reasons) + '</div>');
     if (L.runner) {
       var ra = L.runner.answers || {}, rd = L.runner.derived || {};
@@ -1056,7 +1132,7 @@
         bindRole();
         window.addEventListener('hashchange', route);
         window.addEventListener('storage', function (e) {
-          if (e.key === 'shibao-v1' || e.key === 'sb_marathon_saved_plans_v1') { S.local = evaluateLocalRunner(); renderWatchlist(); }
+          if (e.key === 'shibao-v1' || e.key === 'sb_marathon_saved_plans_v1') { S.local = evaluateLocalRunner(); renderOverview(); renderWatchlist(); }
         });
         route();
       })

@@ -129,7 +129,10 @@
     campaign: { joined: false, joinedAt: null, points: 0, rewarded: false },
     // 首次參加時的跑者檔案問卷（每題皆可略過；null 表示整份略過）
     runner: null,
+    // 目標專戶：使用者授權的發薪日自動轉存、專戶餘額與明細、每次發薪紀錄（唯一寫入者為下方 SB.setAutoSave／SB.runPayday）
+    goal: defaultGoal(),
   });
+  function defaultGoal() { return { auth: null, balance: 0, txns: [], paydays: [] }; }
   function migrate(s) {
     const res = Object.assign(fresh(), s);
     res.v = 2;
@@ -145,6 +148,13 @@
     res.campaign = Object.assign({ joined: false, joinedAt: null, points: 0, rewarded: false },
       s.campaign || (s.onboarded ? { joined: true, rewarded: true, points: 100 } : {}));
     res.runner = (s.runner && typeof s.runner === 'object') ? s.runner : null;
+    const sg = (s && s.goal && typeof s.goal === 'object') ? s.goal : {};
+    res.goal = {
+      auth: (sg.auth && typeof sg.auth === 'object') ? Object.assign({}, sg.auth) : null,
+      balance: Number(sg.balance) || 0,
+      txns: Array.isArray(sg.txns) ? sg.txns.slice() : [],
+      paydays: Array.isArray(sg.paydays) ? sg.paydays.slice() : [],
+    };
     const dp = defaultPlanner();
     const sp = (s && s.planner && typeof s.planner === 'object') ? s.planner : {};
     res.planner = {
@@ -224,6 +234,105 @@
     SB.emit('campaign', c);
     return first;
   };
+  /* 目標專戶與發薪日自動轉存
+     - 使用者在存計畫時明確授權（SB.setAutoSave），才會在發薪日轉存；可隨時暫停（SB.pauseAutoSave）。
+     - 原型沒有真的薪轉資料：SB.runPayday 模擬「下一個發薪日」入帳，金額為示範金額。
+     - 到站以「當次實際轉存 ≥ 約定金額」判定，連續 6 站補發 4,000 點。
+     - 待和銀行確認的規則（子帳戶型態、急用領出是否斷站）不在這裡自行決定。 */
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const ymd = (d) => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  function parseYmd(s) {
+    const [y, m, d] = String(s || '').slice(0, 10).split('-').map(Number);
+    return (y && m && d) ? new Date(y, m - 1, d) : new Date();
+  }
+  // dateStr 之後（inclusive 時含當天）的第一個發薪日
+  function paydayFrom(dateStr, day, inclusive) {
+    const d = parseYmd(dateStr);
+    let p = new Date(d.getFullYear(), d.getMonth(), day);
+    if (p < d || (!inclusive && p.getTime() === d.getTime())) p = new Date(d.getFullYear(), d.getMonth() + 1, day);
+    return ymd(p);
+  }
+  function goalState() {
+    if (!SB.state.goal || typeof SB.state.goal !== 'object') SB.state.goal = defaultGoal();
+    return SB.state.goal;
+  }
+  SB.goalStatus = () => {
+    const g = goalState();
+    const a = g.auth;
+    let consecutive = 0;
+    for (let i = g.paydays.length - 1; i >= 0 && g.paydays[i].hit; i--) consecutive++;
+    const last = g.paydays.length ? g.paydays[g.paydays.length - 1] : null;
+    const nextDate = a ? (last ? paydayFrom(last.date, a.day, false) : paydayFrom(a.at, a.day, true)) : null;
+    return {
+      auth: a, balance: g.balance, txns: g.txns.slice(), paydays: g.paydays.slice(),
+      stations: g.paydays.filter((p) => p.hit).length, consecutive, last, nextDate,
+    };
+  };
+  // opts: { planKey, title, amount, day, salary, fixed, snack }；傳 null 代表取消授權
+  SB.setAutoSave = (opts) => {
+    const g = goalState();
+    if (!opts) {
+      g.auth = null;
+      SB.save();
+      SB.emit('goal', { type: 'auth' });
+      return null;
+    }
+    const prev = g.auth;
+    // 換成另一個計畫：專戶跟著新計畫重新開始（舊計畫的轉存規則不再執行）
+    if (prev && prev.planKey !== opts.planKey) Object.assign(g, defaultGoal());
+    const num = (v) => Math.max(0, Math.round(Number(v) || 0));
+    g.auth = {
+      planKey: String(opts.planKey || ''),
+      title: String(opts.title || '我的目標'),
+      amount: num(opts.amount),
+      day: Math.min(28, Math.max(1, Number(opts.day) || 5)),
+      salary: num(opts.salary),
+      fixed: num(opts.fixed),
+      snack: num(opts.snack),
+      from: '薪轉戶',
+      at: (prev && prev.planKey === opts.planKey && prev.at) ? prev.at : ymd(new Date()),
+      paused: false,
+    };
+    SB.save();
+    SB.track('setting', 'savings', g.auth.amount, { meta: { via: 'goal-auto-save' } });
+    SB.emit('goal', { type: 'auth' });
+    return g.auth;
+  };
+  SB.pauseAutoSave = (paused) => {
+    const g = goalState();
+    if (!g.auth) return false;
+    g.auth.paused = !!paused;
+    SB.save();
+    SB.emit('goal', { type: 'auth' });
+    return true;
+  };
+  // 模擬下一個發薪日：薪水入帳，依授權先轉存到目標專戶（最多轉薪水那麼多）
+  SB.runPayday = (opts = {}) => {
+    const g = goalState();
+    const a = g.auth;
+    if (!a) return null;
+    const date = opts.date || SB.goalStatus().nextDate;
+    const salary = Math.max(0, Math.round(Number(opts.salary) || a.salary || 0));
+    const want = a.paused ? 0 : a.amount;
+    const saved = Math.min(want, salary);
+    const hit = a.amount > 0 && saved >= a.amount;
+    g.balance += saved;
+    if (saved > 0) {
+      g.txns.push({ id: 'tx-' + date + '-' + g.txns.length, date, type: 'in', amount: saved, note: '薪轉自動分帳', t: Date.now() });
+    }
+    const rec = {
+      date, salary, target: a.amount, saved, hit, paused: !!a.paused,
+      station: hit ? g.paydays.filter((p) => p.hit).length + 1 : null,
+      left: salary - saved, t: Date.now(),
+    };
+    g.paydays.push(rec);
+    SB.save();
+    const st = SB.goalStatus();
+    const bonus = hit && st.consecutive >= SB.CAMPAIGN_BONUS_STATIONS ? SB.grantCampaignBonus() : false;
+    SB.emit('goal', Object.assign({ type: 'payday', bonus }, rec));
+    return Object.assign({ bonus, balance: g.balance, stations: st.stations, consecutive: st.consecutive }, rec);
+  };
+
   /* 跑者檔案：answers 為 { 題目id: 選項value }，未答的題目不存 */
   SB.setRunnerProfile = (answers, derived) => {
     SB.state.runner = answers ? { answers: Object.assign({}, answers), derived: derived || null, at: Date.now() } : null;

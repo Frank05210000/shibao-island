@@ -526,11 +526,12 @@
 
   // 發薪日：原型固定每月 5 日（與提案一致）
   const PAYDAY = 5;
-  function daysToPayday(now) {
+  function daysToPayday(now, day) {
     now = now || new Date();
+    day = day || PAYDAY;
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    let next = new Date(now.getFullYear(), now.getMonth(), PAYDAY);
-    if (next < today) next = new Date(now.getFullYear(), now.getMonth() + 1, PAYDAY);
+    let next = new Date(now.getFullYear(), now.getMonth(), day);
+    if (next < today) next = new Date(now.getFullYear(), now.getMonth() + 1, day);
     return Math.round((next - today) / 86400000);
   }
 
@@ -562,7 +563,7 @@
     const remaining = hasTarget && prog.planEta != null ? `${prog.planEta} 個月` : '待設定';
     return h('div', { class: 'hb-run-progress' },
       h('div', { class: 'hb-run-amount' },
-        h('span', null, '已存金額（依記帳估算）'),
+        h('span', null, prog.source === 'goal' ? '目標專戶餘額' : '已存金額（依記帳估算）'),
         h('b', null, `NT$${SB.fmt(prog.saved)}`),
         hasTarget ? h('span', null, `目標 NT$${SB.fmt(prog.target)}`) : null),
       h('div', { class: 'hb-run-percent' },
@@ -570,7 +571,8 @@
       hasTarget ? h('div', { class: 'hb-run-bar', 'aria-hidden': 'true' },
         h('i', { style: { width: `${pct}%` } })) : null,
       h('dl', { class: 'hb-run-months' },
-        h('div', null, h('dt', null, '連續達標'), h('dd', null, `${prog.consecutiveHitMonths} 個月`)),
+        h('div', null, h('dt', null, prog.source === 'goal' ? '連續到站' : '連續達標'),
+          h('dd', null, `${prog.consecutiveHitMonths} ${prog.source === 'goal' ? '站' : '個月'}`)),
         h('div', null, h('dt', null, '預計還需'), h('dd', null, remaining))));
   }
 
@@ -583,15 +585,35 @@
     } catch (e) {}
     const saved = (SB.ledgerUI && typeof SB.ledgerUI.activePlan === 'function')
       ? SB.ledgerUI.activePlan() : null;
-    const prog = (saved && SB.ledger && typeof SB.ledger.planProgress === 'function')
-      ? SB.ledger.planProgress(saved) : null;
+    // 授權了發薪日自動轉存：進度看目標專戶的實際轉存；沒授權才用記帳估算
+    const g = (saved && typeof SB.goalStatus === 'function') ? SB.goalStatus() : null;
+    const auto = !!(g && g.auth && g.auth.planKey === saved.saveKey);
+    const prog = auto ? goalProgress(saved, g)
+      : (saved && SB.ledger && typeof SB.ledger.planProgress === 'function') ? SB.ledger.planProgress(saved) : null;
     const hasPlan = !!(saved || plan);
     const title = (saved && saved.title) || (plan && plan.title) || '';
     const total = saved ? Math.max(1, saved.totalMonths || 12) : 0;
     const done = prog ? Math.min(total, prog.hitMonths) : 0;
-    const perStation = (saved && saved.monthlySavingsTarget) ? saved.monthlySavingsTarget : null;
-    const daysToPay = daysToPayday();
-    return { joined, hasPlan, title, done, total, perStation, daysToPay, progress: prog };
+    const perStation = auto ? g.auth.amount
+      : (saved && saved.monthlySavingsTarget) ? saved.monthlySavingsTarget : null;
+    const daysToPay = daysToPayday(null, auto ? g.auth.day : PAYDAY);
+    // 模擬過發薪日後，示範時間已經走到那天：改寫「下次發薪 M/D」，不再用今天倒數
+    const nextPay = (auto && g.last && g.nextDate) ? g.nextDate.slice(5).split('-').map(Number).join('/') : null;
+    return { joined, hasPlan, title, done, total, perStation, daysToPay, nextPay, progress: prog, auto, goal: auto ? g : null };
+  }
+
+  // 目標專戶的進度，欄位和 SB.ledger.planProgress 一致，畫面可以共用
+  function goalProgress(saved, g) {
+    const target = Number(saved.targetAmount) || 0;
+    const monthly = g.auth.amount;
+    const savedAmt = g.balance;
+    const remain = Math.max(0, target - savedAmt);
+    return {
+      source: 'goal', target, monthly, saved: savedAmt, remain,
+      pct: target ? Math.min(1, savedAmt / target) : 0,
+      hitMonths: g.stations, consecutiveHitMonths: g.consecutive, closedMonths: g.paydays.length,
+      planEta: remain === 0 ? 0 : monthly > 0 ? Math.ceil(remain / monthly) : null,
+    };
   }
 
   function render() {
@@ -619,7 +641,7 @@
       h('div', { class: 'hb-top' },
         h('div', { class: 'hb-greet' },
           h('h2', null, `嗨，${name}`),
-          h('p', null, dl === 0 ? '今天發薪，起跑吧！' : `再 ${dl} 天發薪`)),
+          h('p', null, st.nextPay ? `下次發薪 ${st.nextPay}` : dl === 0 ? '今天發薪，起跑吧！' : `再 ${dl} 天發薪`)),
         h('button', {
           type: 'button',
           class: 'hb-privacy-chip' + (mkt ? ' mkt-on' : ''),
@@ -634,6 +656,7 @@
 
     // 2. 發薪日儲蓄馬拉松進度
     const startRun = () => {
+      if (st.auto && SB.paydayUI) return SB.paydayUI.openAccount();
       if (saved) {
         SB.openSheet(h('div', { class: 'hb-station' },
           h('h3', null, '存錢進度'),
@@ -659,11 +682,13 @@
             ? (saved ? saved.title : plan.title)
             : ['薪水入帳那天，', h('br'), '先替未來的自己跑一段']),
           st.progress ? savingsProgress(st.progress) : null,
-          h('p', { class: 'hb-run-pace' }, saved && saved.monthlySavingsTarget
-            ? ['每月存款目標 ', h('b', null, `NT$${SB.fmt(saved.monthlySavingsTarget)}`)]
-            : '設定目標金額與每月存款'),
+          h('p', { class: 'hb-run-pace' }, st.auto
+            ? [`每月 ${st.goal.auth.day} 號先存 `, h('b', null, `NT$${SB.fmt(st.goal.auth.amount)}`), st.goal.auth.paused ? '（已暫停）' : '']
+            : saved && saved.monthlySavingsTarget
+              ? ['每月存款目標 ', h('b', null, `NT$${SB.fmt(saved.monthlySavingsTarget)}`)]
+              : '設定目標金額與每月存款'),
           h('button', { type: 'button', class: 'hb-btn primary', onclick: startRun },
-            saved ? '查看存錢進度 →' : hasPlan ? '繼續設定計畫 →' : '設定我的馬拉松 →')))
+            st.auto ? '查看目標專戶 →' : saved ? '查看存錢進度 →' : hasPlan ? '繼續設定計畫 →' : '設定我的馬拉松 →')))
     );
 
     // 3. 這一站跑得穩不穩：記帳
@@ -745,7 +770,7 @@
       if (foot) foot.textContent = '右邊是可操作的手機原型 →';
 
 
-      ['progress', 'holding', 'profile', 'account', 'reset', 'consent', 'planner', 'quest', 'ledger'].forEach((ev) => {
+      ['progress', 'holding', 'profile', 'account', 'reset', 'consent', 'planner', 'quest', 'ledger', 'goal'].forEach((ev) => {
         SB.on(ev, () => { if (mode === 'hub') render(); });
       });
       window.addEventListener('sb:marathon-updated', () => {

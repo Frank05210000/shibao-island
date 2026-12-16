@@ -65,6 +65,7 @@
 
 ### 3.6 記帳與流失陪跑
 - **記帳**：`SB.state.ledger`（`entries`、`budgets`），寫入只透過 `SB.addLedgerEntry` / `SB.removeLedgerEntry` / `SB.setLedgerBudget`（`core.js`）；`SB.ledger`（`js/ledger/ledger.js`）唯讀查詢，`SB.ledgerUI`（`ledger-ui.js`）提供記一筆、我的帳本與目標連動卡。馬拉松的 30 天挑戰與規劃卡片讀真實記帳。
+- **發薪日自動轉存（目標專戶）**：`SB.state.goal`（`auth` 授權規則、`balance`、`txns`、`paydays`），寫入只透過 `SB.setAutoSave` / `SB.pauseAutoSave` / `SB.runPayday`（`core.js`），變動時發 `goal` 事件；儲存計畫時由使用者授權（可暫停、不硬扣），`payday.js` 提供發薪日分帳畫面與專戶明細。主頁存錢進度與銀行端本機跑者在有授權時改讀專戶轉存，不靠記帳估算。概念原型為示範金額，專戶型態與規則待和彰化銀行確認。
 - **流失預測**：`ml/schema.json`（`model_type: marathon_dropout`）是唯一特徵規格；標籤為計畫開始後 180 天內連續 30 天沒記帳或中止（不含提前完賽）。前端 `AIFeatures.dropoutFeatures` → `AIScore.dropoutScore`（校準 LR），離線另有 XGBoost 對照與跑者分群。
 - **用途閘門**：`AIRules.dropoutUsageAllowed(purpose)` / `ml/rules.py` 僅允許 `coaching`，其餘一律回傳 `COACHING-ONLY` 拒絕。
 - **銀行端 `ai.html`**：營運總覽、陪跑名單（含本機跑者即時評分）、學習成效、跑者分群、模型五個分頁；不出現商品推薦、申辦或行銷名單。

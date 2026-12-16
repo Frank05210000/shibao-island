@@ -136,7 +136,31 @@ def ledger_fixtures():
         "quest": {"scenario": "house", "modules": {}},
     }
 
-    return [f1, f2, f3, f4]
+    # 5. Payday auto-transfer runner: savings come from goal-account deposits, not ledger balance
+    f5 = {
+        "plan": {
+            "scenario": "travel",
+            "monthlySavingsTarget": 10000,
+            "totalMonths": 6,
+            "startDate": "2026-12-17",
+        },
+        "now": "2027-02-05",
+        "consent": {"service": True},
+        "ledger": {
+            "budgets": {},
+            "entries": [
+                {"id": "d1", "type": "expense", "amount": 120, "cat": "food", "pay": "cash", "date": "2026-12-17", "note": "", "t": _utc_ms("2026-12-17")},
+            ],
+        },
+        "quest": {"scenario": "travel", "modules": {}},
+        "deposits": [
+            {"date": "2027-01-05", "amount": 10000},
+            {"date": "2027-02-05", "amount": 6000},
+            {"date": "2027-03-05", "amount": 10000},
+        ],
+    }
+
+    return [f1, f2, f3, f4, f5]
 
 
 def _run_node(code, payload):
