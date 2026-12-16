@@ -92,6 +92,7 @@
 .sbd-card .sbd-btns { display: grid; gap: 8px; }
 .sbd-card button { font: inherit; border: 0; border-radius: 999px; min-height: 48px; padding: 12px 16px; font-size: 15px; font-weight: 700; cursor: pointer; }
 .sbd-card .pri { background: #e03a3a; color: #fff; box-shadow: 0 6px 16px rgba(224,58,58,.3); }
+.sbd-card .bank { background: #1f2a3a; color: #fff; box-shadow: 0 6px 16px rgba(31,42,58,.25); }
 .sbd-card .sec { background: #f1f2f5; color: #343a46; }
 .sbd-fab { position: fixed; z-index: 2147481000; right: max(12px, env(safe-area-inset-right, 0px)); bottom: calc(96px + env(safe-area-inset-bottom, 0px));
   display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 999px; padding: 9px 14px 9px 10px; font: 700 13px/1 'Noto Sans TC', sans-serif;
@@ -546,7 +547,6 @@ body.sbd-running .sbd-fab { display: none; }
     S.point('.pd-branch.goal', '先*保住生活費*，只轉得起的'),
     S.tap('.pd-top-up', '補存差額，*這站照算*'),
     S.point('.ga-acts', '暫停、轉回、終止・*客戶決定*'),
-    S.say('同一筆錢，*銀行端*也看到', 1400),
   ];
 
   /* ================= 腳本：銀行端 ================= */
@@ -612,19 +612,14 @@ body.sbd-running .sbd-fab { display: none; }
       }
     }
     setRunning(false);
-    if (ok && name === 'app') {
-      // 使用者端跑完，帶到銀行端接著示範
-      location.href = 'ai.html?demo=cont';
-      return;
-    }
-    endCard(ok, name);
+    endCard(ok, name); // 跑完先問下一步，不自動跳到銀行端
   }
 
   function stop() { st.stopped = true; st.paused = false; }
 
   /* ================= 開始、結束卡片 ================= */
   function removeCards() { document.querySelectorAll('.sbd-mask').forEach((m) => m.remove()); }
-  function card(html, buttons) {
+  function card(html, buttons, focusAt) {
     buildUI();
     removeCards();
     const back = document.activeElement;
@@ -652,49 +647,37 @@ body.sbd-running .sbd-fab { display: none; }
     document.body.append(mask);
     const h = mask.querySelector('h2');
     if (h) h.id = 'sbd-card-h';
-    const first = box.querySelector('button');
-    if (first) first.focus();
+    const first = box.querySelectorAll('button')[focusAt || 0];
+    if (first) first.focus({ preventScroll: true, focusVisible: false }); // 鍵盤可直接按 Enter，滑鼠／觸控時不畫外框
     return mask;
   }
 
-  function startCard() {
-    if (PAGE === 'app') {
-      card('<h2>讓 AI 點給你看</h2>', [
-        { label: '▶ 開始', cls: 'pri', go: resetAndRun },
-        { label: '自己逛', cls: 'sec' },
-      ]);
-    } else {
-      card('<h2>讓 AI 點給你看</h2>', [
-        { label: '▶ 看銀行端', cls: 'pri', go: () => run(BANK_SCRIPT, 'bank') },
-        { label: '從使用者端看起', cls: 'sec', go: () => { location.href = 'app.html?demo=1'; } },
-        { label: '自己逛', cls: 'sec' },
-      ]);
-    }
+  /* 所有示範卡片都同一組選擇：使用者端、銀行端、我自己看；focusAt 是建議的下一步 */
+  function chooser(title, focusAt) {
+    card('<h2>' + title + '</h2>', [
+      { label: '使用者端 AI 示範', cls: 'pri', go: startUserDemo },
+      { label: '銀行端 AI 示範', cls: 'bank', go: startBankDemo },
+      { label: '我自己看', cls: 'sec' },
+    ], focusAt);
   }
-
+  function startCard() { chooser('讓 AI 點給你看', PAGE === 'bank' ? 1 : 0); }
   function endCard(ok, name) {
-    if (name === 'bank') {
-      card('<h2>' + (ok ? '示範完成' : '示範已停止') + '</h2>', [
-        { label: '回使用者端', cls: 'pri', go: () => { location.href = 'app.html'; } },
-        { label: '留在銀行端', cls: 'sec' },
-        { label: '再看一次', cls: 'sec', go: () => { location.href = 'app.html?demo=1'; } },
-      ]);
-    } else {
-      card('<h2>示範已停止</h2>', [
-        { label: '自己玩', cls: 'pri' },
-        { label: '再看一次', cls: 'sec', go: resetAndRun },
-        { label: '看銀行端', cls: 'sec', go: () => { location.href = 'ai.html?demo=cont'; } },
-      ]);
-    }
+    if (!ok) { chooser('示範已停止', PAGE === 'bank' ? 1 : 0); return; }
+    if (name === 'app') chooser('使用者端示範完成', 1);
+    else chooser('銀行端示範完成', 2);
+  }
+  function startBankDemo() {
+    if (PAGE === 'bank') run(BANK_SCRIPT, 'bank');
+    else location.href = 'ai.html?demo=cont';
   }
 
   /* 從新用戶開始：清掉柴寶島的本機進度，重新載入後自動開跑 */
-  function resetAndRun() {
+  function startUserDemo() {
     try {
       localStorage.removeItem(window.SB_STORE_KEY || 'shibao-v1');
       localStorage.removeItem('sb_marathon_saved_plans_v1');
     } catch (_) { /* 無法存取儲存空間時照常重新載入 */ }
-    location.href = location.pathname + '?demo=run';
+    location.href = 'app.html?demo=run';
   }
 
   /* ================= 進入點 ================= */
