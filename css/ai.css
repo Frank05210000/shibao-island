@@ -369,3 +369,7 @@ details.tech[open] summary { border-bottom: 1px solid var(--border-1); }
 .ins-heat { display: inline-block; min-width: 46px; padding: 2px 6px; border-radius: 3px; text-align: right; font-variant-numeric: tabular-nums; }
 @media (max-width: 1100px) { .ins-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .ins-row { grid-template-columns: 88px minmax(0, 1fr) 40px; } .ins-row .c { display: none; } }
+
+/* 手機版回使用者端：側欄底部連結在 ≤760px 收起，改放標題列，跟 AI 示範同款低調小按鈕 */
+.ops-to-app { display: none; text-decoration: none; }
+@media (max-width: 760px) { .ops-to-app { display: inline-flex; align-items: center; } }
