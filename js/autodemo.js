@@ -7,7 +7,7 @@
  *   - 頁面上任何 [data-sbd-start] 按鈕
  *   - 網址加 ?demo=1 → 先跳出開始卡片（給評審的連結或 QR Code 用）
  *   - ?demo=run（使用者端，重置後自動開始）、?demo=cont（銀行端，接續使用者端）
- *   - 沒帶 ?demo 時，打開網站 5 秒後自動跳出開始卡片（同一個分頁只問一次）
+ *   - 沒帶 ?demo 時，打開網站 3 秒後自動跳出開始卡片（同一個分頁只問一次）
  */
 (function () {
   'use strict';
@@ -738,12 +738,12 @@ body.sbd-running .sbd-fab { display: none; }
     else if (mode === 'cont' && PAGE === 'bank') bootTimer = setTimeout(() => run(BANK_SCRIPT, 'bank'), boot);
     else if (mode) bootTimer = setTimeout(startCard, 300);
     else if (!SS.getItem(ASKED_KEY)) {
-      // 評審打開網站不一定會注意到示範按鈕：5 秒後主動問一次，已經在示範或卡片開著就不打擾
+      // 評審打開網站不一定會注意到示範按鈕：3 秒後主動問一次，已經在示範或卡片開著就不打擾
       bootTimer = setTimeout(() => {
         if (st.running || document.querySelector('.sbd-mask')) return;
         SS.setItem(ASKED_KEY, '1');
         startCard();
-      }, 5000);
+      }, 3000);
     }
     if (mode) SS.setItem(ASKED_KEY, '1'); // 從示範連結進來的不用再問
     document.addEventListener('click', (e) => { if (e.target.closest('[data-sbd-start]')) clearTimeout(bootTimer); }, true);
