@@ -42,6 +42,7 @@
 - **影響評估**：修改共用檔案前可用 `python3 tools/impact.py <檔案>` 評估影響範圍。
 - **推送流程**：直接推 `main`（不發 PR），推前先 `git pull --ff-only`；確保線上版本（https://shibao-island.vercel.app ）可正常運作。
 - **工作紀錄**：每次推送前執行 `python3 tools/log.py "用中文說明做了什麼與為什麼"`（未完成加 `--wip`），與改動放同一個 commit。不要為了閱讀而打開 `WORKLOG.md`（僅衝突時處理）。
+- **素材清單**：新增、改動網頁用到的檔案（圖片、js、css、配音）後，推送前跑 `python3 tools/precache.py` 更新 `precache.json`，背景程式 `sw.js` 才會把新版存到展示電腦（網路卡住時用）。
 - **禁止提交**：`.agy-staff/`、`.agy-briefs/`、`assets/img/raw/`、`assets/img/clay-raw/`、`ml/.venv/`、`.vercel`、任何金鑰。
 
 ---

@@ -17,6 +17,7 @@ import asyncio
 import hashlib
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -112,6 +113,7 @@ def main():
     keys = [a for a in sys.argv[1:] if a in VOICES] or [DEFAULT]
     for k in keys:
         asyncio.run(build(k, VOICES[k], texts))
+    subprocess.run([sys.executable, str(ROOT / 'tools' / 'precache.py')], check=False)  # 背景程式的素材清單跟著更新
 
 
 if __name__ == '__main__':
