@@ -24,7 +24,7 @@
   class Stop extends Error {}
   class Lost extends Error {}
 
-  const st = { running: false, paused: false, stopped: false, speed: Number(SS.getItem(SPEED_KEY)) || 1, n: 0, total: 0 };
+  const st = { running: false, paused: false, stopped: false, speed: Number(SS.getItem(SPEED_KEY)) || 1.5 /* 預設 1.5× */, n: 0, total: 0 };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const val = (v) => (typeof v === 'function' ? v() : v);
