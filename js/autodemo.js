@@ -661,7 +661,7 @@ body.sbd-running .sbd-fab { display: none; }
     S.tap('#drawer .dw-x', null, { after: 400 }),
 
     S.ch('③ 總結'),
-    S.say('存款留在彰銀，*客戶也不被硬扣*'),
+    S.say('發薪日先存，銀行*留住存款*、客戶*守住生活費*'),
     S.wait(600),
   ];
 
