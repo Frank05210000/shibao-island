@@ -328,16 +328,31 @@ body.sbd-running .sbd-fab { display: none; }
   if (voiceQ) SS.setItem(VOICE_KEY, voiceQ);
   const VOICE = SS.getItem(VOICE_KEY) || 'hsiaochen';
   const MUTE_KEY = 'sbd-mute';
-  const narr = { map: null, audio: null, last: null, mute: !!SS.getItem(MUTE_KEY), blocked: false };
+  const narr = { map: null, audio: null, last: null, mute: !!SS.getItem(MUTE_KEY), blocked: false, ready: {} };
+  const narrDir = 'assets/narr/' + VOICE + '/';
   if (VOICE !== 'off') {
-    fetch('assets/narr/' + VOICE + '/manifest.json').then((r) => (r.ok ? r.json() : null)).then((m) => { narr.map = m; if (ui) syncBar(); }).catch(() => {});
+    fetch(narrDir + 'manifest.json').then((r) => (r.ok ? r.json() : null)).then((m) => { narr.map = m; if (ui) syncBar(); if (m) preload(m); }).catch(() => {});
+  }
+  /* 打開網站就把全部配音先下載到記憶體（約 700 KB），示範時網路卡住也照樣有聲音 */
+  function preload(m) {
+    const files = [...new Set(Object.values(m).map((v) => v.f))];
+    const one = async () => {
+      for (let f; (f = files.shift()); ) {
+        try {
+          const r = await fetch(narrDir + f);
+          if (r.ok) narr.ready[f] = URL.createObjectURL(await r.blob());
+        } catch (e) { /* 這句沒載到，播放時再直接抓檔案 */ }
+      }
+    };
+    const go = () => { for (let i = 0; i < 4; i++) one(); };
+    if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });
   }
   function speak(text) {
     hush();
     narr.last = text;
     const hit = text && narr.map && narr.map[text];
     if (!hit || narr.mute || narr.blocked) return;
-    const a = new Audio('assets/narr/' + VOICE + '/' + hit.f);
+    const a = new Audio(narr.ready[hit.f] || narrDir + hit.f);
     a.playbackRate = st.speed;
     narr.audio = a;
     // 重新載入頁面後還沒點過畫面，瀏覽器會擋自動播放：喇叭鍵變黃，點一下就有聲音，示範照常跑
@@ -550,7 +565,7 @@ body.sbd-running .sbd-fab { display: none; }
   /* 腳本裡用的步驟 */
   const S = {
     ch: (name) => ({ ch: name }),
-    say: (text, ms) => ({ run: async () => { ringOn(null); caption(val(text)); await wait(ms || readTime(val(text))); hideTip(); } }),
+    say: (text, ms) => ({ run: async () => { ringOn(null); caption(val(text)); await wait(ms || readTime(val(text))); await spoken(); hideTip(); } }),
     point: (t, text) => ({ run: () => doPoint(t, val(text)) }),
     tap: (t, text, o) => ({ run: () => doTap(t, val(text), o) }),
     type: (t, value, text) => ({ run: () => doType(t, value, val(text)) }),
@@ -645,9 +660,9 @@ body.sbd-running .sbd-fab { display: none; }
     S.point({ sel: '#drawer .dw-sec', text: '建議動作' }, '只用來陪跑・*不行銷、不放貸*'),
     S.tap('#drawer .dw-x', null, { after: 400 }),
 
-    S.ch('③ 模型與治理'),
-    S.tap('.ops-nav-i[data-page="governance"]', '模型與*禁止用途*全公開'),
-    S.wait(1200),
+    S.ch('③ 總結'),
+    S.say('存款留在彰銀，*客戶也不被硬扣*'),
+    S.wait(600),
   ];
 
   /* ================= 執行 ================= */
