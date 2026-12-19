@@ -104,6 +104,7 @@
   background: #e03a3a; color: #fff; box-shadow: 0 8px 22px rgba(224,58,58,.38); cursor: pointer; }
 .sbd-fab svg { width: 20px; height: 25px; }
 body.sbd-running .sbd-fab { display: none; }
+.sbd-bar .sbd-snd.blocked { background: #ffd34d; color: #1d1112; animation: sbdGlow 1.3s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .sbd-ring, .sbd-rec { animation: none; } .sbd-hand { transition-duration: .01s; } }
 `;
 
@@ -114,6 +115,8 @@ body.sbd-running .sbd-fab { display: none; }
   const ICON = {
     pause: '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4.5" y="3.5" width="3.8" height="13" rx="1.2" fill="currentColor"/><rect x="11.7" y="3.5" width="3.8" height="13" rx="1.2" fill="currentColor"/></svg>',
     play: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.8v12.4a1 1 0 0 0 1.5.86l10-6.2a1 1 0 0 0 0-1.72l-10-6.2A1 1 0 0 0 6 3.8z" fill="currentColor"/></svg>',
+    sound: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5h3l4-3.5v12l-4-3.5H3z" fill="currentColor"/><path d="M13 7a4 4 0 0 1 0 6M15 4.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    mute: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5h3l4-3.5v12l-4-3.5H3z" fill="currentColor"/><path d="M13 7.5l5 5M18 7.5l-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
     stop: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',
   };
 
@@ -132,6 +135,7 @@ body.sbd-running .sbd-fab { display: none; }
     const bar = el('sbd-bar',
       '<div class="sbd-row"><span class="sbd-rec" aria-hidden="true"></span><b class="sbd-name">AI 示範</b>' +
       '<button type="button" class="sbd-spd" data-act="speed"></button>' +
+      '<button type="button" class="sbd-snd" data-act="sound" hidden></button>' +
       '<button type="button" data-act="pause"></button>' +
       '<button type="button" class="sbd-stop" data-act="stop" aria-label="停止示範" title="停止示範">' + ICON.stop + '</button></div>' +
       '<div class="sbd-prog" aria-hidden="true"><i></i></div>');
@@ -152,6 +156,13 @@ body.sbd-running .sbd-fab { display: none; }
         syncBar();
       }
       if (a.dataset.act === 'pause') { st.paused = !st.paused; syncBar(); }
+      if (a.dataset.act === 'sound') {
+        narr.mute = narr.blocked ? false : !narr.mute;
+        narr.blocked = false;
+        SS.setItem(MUTE_KEY, narr.mute ? '1' : '');
+        if (narr.mute) hush(); else if (narr.last) speak(narr.last);
+        syncBar();
+      }
       if (a.dataset.act === 'stop') stop();
     });
     const block = (e) => {
@@ -184,6 +195,16 @@ body.sbd-running .sbd-fab { display: none; }
     pb.setAttribute('aria-label', st.paused ? '繼續' : '暫停');
     pb.title = st.paused ? '繼續' : '暫停';
     ui.bar.classList.toggle('paused', st.paused);
+    const snd = ui.bar.querySelector('[data-act="sound"]');
+    snd.hidden = !narr.map;
+    snd.innerHTML = narr.mute || narr.blocked ? ICON.mute : ICON.sound;
+    snd.classList.toggle('blocked', !!narr.blocked);
+    snd.setAttribute('aria-label', narr.blocked ? '瀏覽器擋住聲音，點一下開啟配音' : (narr.mute ? '開啟配音' : '關閉配音'));
+    snd.title = narr.blocked ? '點一下開啟聲音' : (narr.mute ? '開啟配音' : '關閉配音');
+    if (narr.audio) {
+      narr.audio.playbackRate = st.speed;
+      if (st.paused) narr.audio.pause(); else if (narr.audio.paused) narr.audio.play().catch(() => {});
+    }
     ui.prog.style.width = st.total ? Math.round((st.n / st.total) * 100) + '%' : '0';
   }
   /* 旁白用 *重點* 標出黃色關鍵字 */
@@ -196,6 +217,7 @@ body.sbd-running .sbd-fab { display: none; }
     ui.tipTarget = el || null;
     ui.tipAt = p || null;
     if (!text) { hideTip(); return; }
+    speak(text);
     if (p) flipBar(p.y);
     ui.tipText.innerHTML = fmt(text);
     ui.tip.hidden = false;
@@ -297,6 +319,39 @@ body.sbd-running .sbd-fab { display: none; }
   }
   // 評審版腳本步驟少，字幕多停一下：2× 時每句約 0.8–1.8 秒，看得完
   const readTime = (t) => clamp(plain(t).length * 170, 1600, 3600);
+
+  /* ================= 配音 ================= */
+  /* 字幕就是配音稿：tools/tts_build.py 先把每句字幕合成到 assets/narr/<聲音>/，這裡用字幕原文查表播放。
+   * 預設曉臻；網址加 ?voice=off 關掉（其他聲音要先用工具做出音檔）。沒有音檔的句子只顯示字幕。 */
+  const VOICE_KEY = 'sbd-voice';
+  const voiceQ = new URLSearchParams(location.search).get('voice');
+  if (voiceQ) SS.setItem(VOICE_KEY, voiceQ);
+  const VOICE = SS.getItem(VOICE_KEY) || 'hsiaochen';
+  const MUTE_KEY = 'sbd-mute';
+  const narr = { map: null, audio: null, last: null, mute: !!SS.getItem(MUTE_KEY), blocked: false };
+  if (VOICE !== 'off') {
+    fetch('assets/narr/' + VOICE + '/manifest.json').then((r) => (r.ok ? r.json() : null)).then((m) => { narr.map = m; if (ui) syncBar(); }).catch(() => {});
+  }
+  function speak(text) {
+    hush();
+    narr.last = text;
+    const hit = text && narr.map && narr.map[text];
+    if (!hit || narr.mute || narr.blocked) return;
+    const a = new Audio('assets/narr/' + VOICE + '/' + hit.f);
+    a.playbackRate = st.speed;
+    narr.audio = a;
+    // 重新載入頁面後還沒點過畫面，瀏覽器會擋自動播放：喇叭鍵變黃，點一下就有聲音，示範照常跑
+    a.play().catch((e) => {
+      if (narr.audio === a) narr.audio = null;
+      if (e && e.name === 'NotAllowedError') { narr.blocked = true; syncBar(); }
+    });
+    a.addEventListener('ended', () => { if (narr.audio === a) narr.audio = null; });
+  }
+  function hush() { if (narr.audio) { narr.audio.pause(); narr.audio = null; } }
+  /* 這句還沒講完就先等，下一步才不會把話切掉 */
+  async function spoken() {
+    while (narr.audio && !narr.audio.ended) { await gate(); await sleep(60); }
+  }
 
   /* ================= 找元素 ================= */
   const isOurs = (n) => n && n.closest && n.closest('.sbd-layer');
@@ -558,7 +613,7 @@ body.sbd-running .sbd-fab { display: none; }
     S.maybe('#mrp-close-btn', S.tap('#mrp-close-btn', null, { after: 400 })),
     S.maybe('#mr-start-btn', S.tap('#mr-start-btn', null, { after: 500 })),
     S.tap({ sel: '#hub-wrap .hb-tile', text: '學習地圖' }, '照目標排好的*遊戲學習*'),
-    S.tap('.qp-tap-hint', '先看四格漫畫', { read: 0.4, after: 400 }),
+    S.tap('.qp-tap-hint', '來玩*學習補給站*，學習知識', { read: 0.4, after: 400 }),
     S.tap('.qp-tap-hint', null, { after: 300 }),
     S.tap('.qp-tap-hint', null, { after: 300 }),
     S.tap('.qp-tap-hint', null, { after: 300 }),
@@ -602,7 +657,7 @@ body.sbd-running .sbd-fab { display: none; }
     ui.lock.hidden = !on;
     ui.bar.hidden = !on && !ui.bar.dataset.keep;
     if (on) { removeCards(); requestAnimationFrame(loop); }
-    else { ui.hand.classList.remove('on', 'press', 'snap'); ringOn(null); hideTip(); ui.pos = null; }
+    else { ui.hand.classList.remove('on', 'press', 'snap'); ringOn(null); hideTip(); hush(); ui.pos = null; }
   }
 
   async function run(script, name) {
@@ -619,6 +674,7 @@ body.sbd-running .sbd-fab { display: none; }
         await gate();
         if (step.ch) continue; // 段落名稱只給寫腳本的人看，畫面不顯示
         await step.run();
+        await spoken();
         st.n++;
         syncBar();
       }
