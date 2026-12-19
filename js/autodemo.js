@@ -632,7 +632,7 @@ body.sbd-running .sbd-fab { display: none; }
     S.tap('.ops-nav-i[data-page="overview"]', '銀行端・*全是合成資料*', { read: 0.5 }),
     S.point('#page-overview .kpi.hero', '參加者 72 小時留存*明顯較高*'),
     S.point({ sel: '#page-overview .pnl .sub', text: '萬元' }, '留在本行的*存款*，不是點數'),
-    S.maybe('#page-overview .kpi-local', S.point('#page-overview .kpi-local', '剛剛那筆錢，*這裡也看到*')),
+    S.maybe('#page-overview .kpi-local', S.point('#page-overview .kpi-local', '客戶專戶存入的 10,000，*這裡看得到*')),
 
     S.ch('② 發薪日預警名單'),
     S.tap('.ops-nav-i[data-page="watchlist"]', '發薪日*跳站預警*', { read: 0.5 }),
