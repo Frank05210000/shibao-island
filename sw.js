@@ -30,11 +30,15 @@ self.addEventListener('fetch', (e) => {
   e.respondWith(networkFirst(req, keyOf(req.url)));
 });
 
+/* Vercel 會把 app.html 轉址成 /app；轉址過的回應不能拿來開頁面，存之前複製成一般回應 */
+function plain(r) {
+  return r.redirected ? new Response(r.body, { status: r.status, statusText: r.statusText, headers: r.headers }) : r;
+}
+
 async function networkFirst(req, key) {
   const cache = await caches.open(CACHE);
   const net = fetch(req).then((r) => {
-    // 轉址過的回應不能拿來回應頁面，不存
-    if (r.ok && r.status === 200 && !r.redirected) cache.put(key, r.clone()).catch(() => {});
+    if (r.ok && r.status === 200) cache.put(key, plain(r.clone())).catch(() => {});
     return r;
   });
   const first = await Promise.race([
@@ -43,7 +47,7 @@ async function networkFirst(req, key) {
   ]);
   if (first instanceof Response) return first;
   const hit = await cache.match(key);
-  return hit || net; // 電腦上沒有這份，只好繼續等網路
+  return hit ? plain(hit) : net; // 電腦上沒有這份，只好繼續等網路
 }
 
 /* ================= 開站預存 ================= */
@@ -79,7 +83,7 @@ async function precache() {
       const [path, hash] = item;
       try {
         const r = await fetch(base + path, { cache: 'no-store' });
-        if (r.ok) { await cache.put(base + path, r); have[path] = hash; }
+        if (r.ok) { await cache.put(base + path, plain(r)); have[path] = hash; }
       } catch (_) { /* 這個沒抓到，下次開站再補 */ }
       done++;
       if (done % 5 === 0 || !todo.length) await tell({ type: 'precache', done, total: all.length });

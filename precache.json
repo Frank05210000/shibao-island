@@ -1,5 +1,5 @@
 {
-"v": "94822f1038",
+"v": "2c1a87e3b8",
 "files": {
 "ai.html": "39166e072f",
 "app.html": "bd6b3d2b1d",
@@ -181,6 +181,7 @@
 "js/quest/registry.js": "37e52cae6f",
 "js/quest/scenarios.js": "9c1d7fbaa2",
 "js/rec-gate.js": "79a899d994",
+"js/sw-register.js": "facc4726ce",
 "js/walkers.js": "fa6f3220e2"
 }
 }
