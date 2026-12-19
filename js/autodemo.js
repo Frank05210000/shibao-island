@@ -8,6 +8,7 @@
  *   - 網址加 ?demo=1 → 先跳出開始卡片（給評審的連結或 QR Code 用）
  *   - ?demo=run（使用者端，重置後自動開始）、?demo=cont（銀行端，接續使用者端）
  *   - 沒帶 ?demo 時，打開網站 3 秒後自動跳出開始卡片（同一個分頁只問一次）
+ *   - 只有在這張自動詢問卡選了使用者端，播完才倒數 6 秒接著播銀行端；其他入口播完都等使用者選
  */
 (function () {
   'use strict';
@@ -15,6 +16,8 @@
   const SS = window.sessionStorage;
   const SPEED_KEY = 'sbd-speed';
   const ASKED_KEY = 'sbd-asked'; // 本分頁已自動問過要不要 AI 示範
+  const CHAIN_KEY = 'sbd-chain'; // 從自動詢問卡開始的使用者端示範：播完倒數接銀行端
+  const CHAIN_SECS = 6;
   const PAGE = document.getElementById('phone') ? 'app' : (document.getElementById('ops-main') ? 'bank' : null);
   if (!PAGE) return;
 
@@ -672,18 +675,38 @@ body.sbd-running .sbd-fab { display: none; }
   }
 
   /* 所有示範卡片都同一組選擇：使用者端、銀行端、我自己看；focusAt 是建議的下一步 */
-  function chooser(title, focusAt) {
-    card('<h2>' + title + '</h2>', [
-      { label: '使用者端 AI 示範', cls: 'pri', go: startUserDemo },
+  function chooser(title, focusAt, onUser) {
+    return card('<h2>' + title + '</h2>', [
+      { label: '使用者端 AI 示範', cls: 'pri', go: onUser || (() => startUserDemo(false)) },
       { label: '銀行端 AI 示範', cls: 'bank', go: startBankDemo },
       { label: '我自己看', cls: 'sec' },
     ], focusAt);
   }
   function startCard() { chooser('讓 AI 點給你看', PAGE === 'bank' ? 1 : 0); }
+  /* 開站自動詢問那張卡：選使用者端的話，播完會倒數接銀行端 */
+  function askCard() { chooser('讓 AI 點給你看', PAGE === 'bank' ? 1 : 0, () => startUserDemo(true)); }
   function endCard(ok, name) {
+    const chain = name === 'app' && SS.getItem(CHAIN_KEY);
+    if (name === 'app') SS.removeItem(CHAIN_KEY);
     if (!ok) { chooser('示範已停止', PAGE === 'bank' ? 1 : 0); return; }
-    if (name === 'app') chooser('使用者端示範完成', 1);
-    else chooser('銀行端示範完成', 2);
+    if (name !== 'app') { chooser('銀行端示範完成', 2); return; }
+    const mask = chooser('使用者端示範完成', 1);
+    if (chain) countdown(mask, 1, CHAIN_SECS);
+  }
+  /* 按鈕上倒數，時間到自動按下；點任何按鈕或 Esc 關掉卡片就停止 */
+  function countdown(mask, idx, secs) {
+    const btn = mask.querySelectorAll('.sbd-btns button')[idx];
+    if (!btn) return;
+    const label = btn.textContent;
+    let n = secs;
+    const tick = () => {
+      if (!mask.isConnected) { clearInterval(timer); return; }
+      if (n <= 0) { clearInterval(timer); btn.click(); return; }
+      btn.textContent = label + '（' + n + ' 秒後自動播放）';
+      n--;
+    };
+    const timer = setInterval(tick, 1000);
+    tick();
   }
   function startBankDemo() {
     if (PAGE === 'bank') run(BANK_SCRIPT, 'bank');
@@ -691,7 +714,8 @@ body.sbd-running .sbd-fab { display: none; }
   }
 
   /* 從新用戶開始：清掉柴寶島的本機進度，重新載入後自動開跑 */
-  function startUserDemo() {
+  function startUserDemo(chain) {
+    if (chain) SS.setItem(CHAIN_KEY, '1'); else SS.removeItem(CHAIN_KEY);
     try {
       localStorage.removeItem(window.SB_STORE_KEY || 'shibao-v1');
       localStorage.removeItem('sb_marathon_saved_plans_v1');
@@ -742,7 +766,7 @@ body.sbd-running .sbd-fab { display: none; }
       bootTimer = setTimeout(() => {
         if (st.running || document.querySelector('.sbd-mask')) return;
         SS.setItem(ASKED_KEY, '1');
-        startCard();
+        askCard();
       }, 3000);
     }
     if (mode) SS.setItem(ASKED_KEY, '1'); // 從示範連結進來的不用再問
