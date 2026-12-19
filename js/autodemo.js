@@ -604,7 +604,7 @@ body.sbd-running .sbd-fab { display: none; }
     S.maybe('.sb-notif', S.tap('.sb-notif', '如果下個月薪水*變少*……', { read: 0.4 })),
     S.exec(openPayIfMissed),
     S.wait(600),
-    S.point('.pd-branch.goal', '先*保住生活費*，只轉得起的'),
+    S.point('.pd-branch.goal', '先*保留生活費*，再轉剩下能存的金額'),
     S.tap('.pd-top-up', '補存差額，*這站照算*'),
     S.point('.ga-acts', '暫停、轉回、終止・*客戶決定*'),
 
