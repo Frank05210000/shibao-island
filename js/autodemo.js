@@ -612,7 +612,7 @@ body.sbd-running .sbd-fab { display: none; }
     S.maybe('.sb-sheet-grab', S.tap('.sb-sheet-grab', null, { after: 350 })),
     S.maybe('#mrp-close-btn', S.tap('#mrp-close-btn', null, { after: 400 })),
     S.maybe('#mr-start-btn', S.tap('#mr-start-btn', null, { after: 500 })),
-    S.tap({ sel: '#hub-wrap .hb-tile', text: '學習地圖' }, '照目標排好的*遊戲學習*'),
+    S.tap({ sel: '#hub-wrap .hb-tile', text: '學習地圖' }, '根據使用者選擇的*出國旅行存錢計畫*，安排學習地圖'),
     S.tap('.qp-tap-hint', '來玩*學習補給站*，學習知識', { read: 0.4, after: 400 }),
     S.tap('.qp-tap-hint', null, { after: 300 }),
     S.tap('.qp-tap-hint', null, { after: 300 }),
