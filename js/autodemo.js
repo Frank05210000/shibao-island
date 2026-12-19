@@ -601,7 +601,7 @@ body.sbd-running .sbd-fab { display: none; }
 
     S.ch('④ 薪水變少也不硬扣'),
     S.exec(() => { payRec = SB.paydayUI ? SB.paydayUI.simulate({ salary: 30000 }) : null; }),
-    S.maybe('.sb-notif', S.tap('.sb-notif', '下個月薪水*變少*', { read: 0.4 })),
+    S.maybe('.sb-notif', S.tap('.sb-notif', '如果下個月薪水*變少*……', { read: 0.4 })),
     S.exec(openPayIfMissed),
     S.wait(600),
     S.point('.pd-branch.goal', '先*保住生活費*，只轉得起的'),
