@@ -618,7 +618,7 @@ body.sbd-running .sbd-fab { display: none; }
     S.tap('.qp-tap-hint', null, { after: 300 }),
     S.tap('.qp-tap-hint', null, { after: 300 }),
     S.tap({ sel: '.qp-btn', text: '完成故事' }, null, { after: 400 }),
-    S.tap({ sel: '.qp-btn', text: '前往任務' }, '再動手*分配 6 萬旅費*', { read: 0.4 }),
+    S.tap({ sel: '.qp-btn', text: '前往任務' }, '練習*分配旅費預算*', { read: 0.4 }),
     S.slide(() => document.querySelectorAll('.qp-range')[0], 22000, '機票拉高'),
     S.slide(() => document.querySelectorAll('.qp-range')[1], 20000, null),
     S.slide(() => document.querySelectorAll('.qp-range')[4], 7000, '留*緊急預備金*'),
