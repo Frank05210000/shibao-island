@@ -78,6 +78,12 @@ img{display:block;max-width:100%}
 .pt-chip{min-height:44px;padding:6px 4px;border:1.5px solid #e3e5ea;border-radius:14px;background:#fff;color:#343a46;font-family:inherit;font-weight:600;font-size:12.5px;line-height:1.2;white-space:nowrap;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
 .pt-chip:hover{border-color:#c9ccd4}
 .pt-chip[aria-pressed="true"]{background:#fff1f0;border-color:#e03a3a;color:#c42d2d}
+/* 展示工具下方：手機掃碼開正式站，橫向小卡不把左欄撐高 */
+.pitch-qr{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:24px;padding:12px 16px 12px 12px;box-shadow:var(--shadow-float);margin:0 0 16px}
+.pitch-qr img{flex:none;width:96px;height:96px;image-rendering:pixelated;border-radius:8px}
+.pitch-qr-t{display:flex;flex-direction:column;gap:4px;min-width:0}
+.pitch-qr-t b{font-size:15px;color:var(--ink)}
+.pitch-qr-t span{font:600 12.5px var(--num);color:var(--ink-2);word-break:break-all}
 #btn-demo-shot{width:100%;margin-top:8px;min-height:44px;font-size:14px}
 
 /* ---------- app regions ---------- */
