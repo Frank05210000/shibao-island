@@ -890,7 +890,7 @@
   padding: 18px 16px 38px;
 }
 .mrp-intro {
-  margin-bottom: 16px;
+  margin-bottom: 0;
 }
 .mrp-title {
   font-size: 22px;
@@ -1588,6 +1588,7 @@
   line-height: 1.3;
 }
 .mrd-hero-sub {
+  display: none; /* 精簡文字：整類不顯示 */
   font-size: 12.5px;
   color: rgba(255, 255, 255, 0.92);
   margin: 0 0 12px;
@@ -1691,6 +1692,7 @@
   margin: 0 0 2px;
 }
 .mrd-card-preview {
+  display: none; /* 精簡文字：整類不顯示 */
   font-size: 12px;
   color: #5A6B80;
   font-weight: 600;
@@ -1933,6 +1935,7 @@
 }
 
 .mrd-edit-hint {
+  display: none; /* 精簡文字：整類不顯示 */
   font-size: 11.5px;
   color: #64748B;
   margin: 0 0 10px;
@@ -2415,6 +2418,7 @@
   margin: 0 0 4px;
 }
 .mrp-my-sub {
+  display: none; /* 精簡文字：整類不顯示 */
   font-size: 12.5px;
   color: #55657A;
   line-height: 1.5;
@@ -4142,12 +4146,6 @@
       <div class="mrp-scroll" id="mrp-scroll">
         <!-- Tab 1: My Active Marathon Plans -->
         <div class="mrp-panel" id="mrp-panel-mine" role="tabpanel">
-          <div class="mrp-intro">
-            <span class="mr-sec-kicker">MY MARATHON｜進行中的計畫</span>
-            <h2 class="mrp-title">點擊卡片，回到你的理財工作流</h2>
-            <p class="mrp-sub">已參加的馬拉松計畫會顯示在這裡，點進去即可查看或微調積木；也能按下方「＋」新增另一個存錢計畫。</p>
-          </div>
-
           <div class="mrp-my-list">
             <article class="mrp-my-card" id="mrp-card-my-month1">
               <div class="mrp-my-top">
@@ -4190,7 +4188,7 @@
                 <span class="mrp-my-status mrp-my-status--ai">✨ AI 已複盤｜第 2～24 個月</span>
                 <span class="mrp-my-go">目標 $300,000</span>
               </div>
-              <h3 class="mrp-my-title">🎓 畢業前第一桶金（AI 已生成遠期目標）</h3>
+              <h3 class="mrp-my-title">🎓 畢業前第一桶金</h3>
               <p class="mrp-my-sub">已完成第 1 個月複盤並與 AI 討論完畢，已自動展開第 2～24 個月每月的儲蓄與階段目標卡片。</p>
               <div class="mrp-my-stats" aria-label="計畫核心指標">
                 <div class="mrp-my-stat">
@@ -4231,11 +4229,6 @@
 
         <!-- Tab 2: Reference Other People's Plans (4 Cards) -->
         <div class="mrp-panel" id="mrp-panel-templates" role="tabpanel" hidden>
-          <div class="mrp-intro">
-            <span class="mr-sec-kicker">STEP 01｜理財示範案例</span>
-            <h2 class="mrp-title">先挑一個最貼近你的理財案例</h2>
-          </div>
-
           <div class="mrp-cards">
             ${cardsHtml}
 
@@ -4308,7 +4301,7 @@
       totalMonths: 24,
       stageLabelLT: '第 2～24 月',
       ltTabLabel: 'AI 複盤後（第 2～24 個月）',
-      snackLabel: '🧋 每月零食／飲料預留金（先扣掉）',
+      snackLabel: '每月零食／飲料預留金',
       snackSub: '先留一筆固定享樂額度，計畫才跑得久',
       defaultSnack: 1500,
       defaultSave: 3000,
@@ -4319,7 +4312,7 @@
       expenses: [
         { name: '房租', amount: 8000 },
         { name: '手機網路費', amount: 599 },
-        { name: '軟體訂閱費（Spotify / iCloud 等）', amount: 290 }
+        { name: '軟體訂閱費', amount: 290 }
       ],
       quickExpenses: [
         ['通勤月票', 1200], ['學貸／分期', 2000], ['健身房', 988], ['水電瓦斯', 800], ['保險費', 1500]
@@ -5020,7 +5013,6 @@
               <div class="mrd-ad-copy">
                 <span class="mrd-ad-badge">${a.badge}</span>
                 <h4 class="mrd-ad-title">${a.title}</h4>
-                <p class="mrd-ad-desc">${a.desc}</p>
                 <div class="mrd-ad-actions">
                   <button class="mrd-ad-btn mrd-ad-btn--solid" type="button" data-ad-island="${a.island}">${a.ctaIsland}</button>
                   <button class="mrd-ad-btn mrd-ad-btn--ghost" type="button" data-ad-college="${a.college}">${a.ctaCourse}</button>
@@ -5228,7 +5220,6 @@
             <div class="mrd-snack-box">
               <div class="mrd-snack-l">
                 <div class="mrd-snack-t">${cfg.snackLabel}</div>
-                <div class="mrd-snack-sub">${cfg.snackSub}</div>
               </div>
               <div class="mrd-amt-wrap">
                 <span class="mrd-nt">$</span>
@@ -5289,7 +5280,6 @@
                     <span>🔔 每日記帳提醒通知</span>
                     <span class="mrd-coin-tag">每天 21:00</span>
                   </div>
-                  <div class="mrd-switch-p">每天發送提醒通知提醒你來記帳，花 30 秒紀錄今日花費</div>
                 </div>
                 <span class="mrd-switch">
                   <input type="checkbox" id="mrd-sw-remind" ${saved && saved.dailyReminder === false ? '' : 'checked'} aria-label="開啟每日記帳提醒通知">
@@ -5303,7 +5293,6 @@
                     <span>📅 連續記帳 1 個月挑戰</span>
                     <span class="mrd-coin-tag">30 天</span>
                   </div>
-                  <div class="mrd-switch-p">打開後首頁會顯示連續記帳天數，陪你養成每天記一筆的習慣</div>
                 </div>
                 <span class="mrd-switch">
                   <input type="checkbox" id="mrd-sw-challenge" ${saved && saved.thirtyDayChallenge === false ? '' : 'checked'} aria-label="參加連續記帳 1 個月挑戰">
@@ -5681,16 +5670,11 @@
               <h3 class="mrd-ai-next-h">設定 AI 下個月幾號來複盤計畫</h3>
             </div>
           </div>
-          <p class="mrd-ai-next-p">
-            把這塊積木放上後，第 1 個月的工作流就先停在這裡。等下個月指定日期由 AI 柴寶自動幫你複盤，再依實際進度接上下一階段積木。
-          </p>
-
           <label class="mrd-switch-item" id="mrd-ai-sw-row" style="background:rgba(255,255,255,0.14);border-color:rgba(255,255,255,0.3);margin-bottom:12px;">
             <div class="mrd-switch-copy">
               <div class="mrd-switch-t" style="color:#ffffff;">
                 <span>🔔 開啟下個月 AI 複盤通知</span>
               </div>
-              <div class="mrd-switch-p" style="color:rgba(255,255,255,0.86);">打開才會於指定日期通知並啟動 AI 複盤；關閉則不會自動複盤</div>
             </div>
             <span class="mrd-switch">
               <input type="checkbox" id="mrd-sw-ai-review" ${saved && saved.aiReviewEnabled === false ? '' : 'checked'} aria-label="開啟下個月 AI 複盤通知">

@@ -957,7 +957,6 @@
             ${OFFER_SLIDES.map((_, i) => `<i data-slide="${i}" class="${i === offersSlideIdx ? 'on' : ''}"></i>`).join('')}
           </div>` : ''}
           <div class="bk-banner-t" id="bk-b-title">${s.title}</div>
-          <div class="bk-banner-d" id="bk-b-desc">${s.desc}</div>
         </div>
       </div>
 
@@ -1015,7 +1014,6 @@
       const badge = container.querySelector('#bk-b-badge');
       const img = container.querySelector('#bk-b-img');
       const title = container.querySelector('#bk-b-title');
-      const desc = container.querySelector('#bk-b-desc');
       if (card) {
         card.style.background = cur.bg;
         card.setAttribute('aria-label', cur.title);
@@ -1028,7 +1026,6 @@
         img.alt = cur.title;
       }
       if (title) title.textContent = cur.title;
-      if (desc) desc.textContent = cur.desc;
       container.querySelectorAll('#bk-b-dots i').forEach((dot, i) => {
         dot.classList.toggle('on', i === offersSlideIdx);
       });
