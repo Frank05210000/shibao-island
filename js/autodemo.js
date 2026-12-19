@@ -159,7 +159,6 @@ body.sbd-running .sbd-fab { display: none; }
       if (a.dataset.act === 'sound') {
         narr.mute = narr.blocked ? false : !narr.mute;
         narr.blocked = false;
-        SS.setItem(MUTE_KEY, narr.mute ? '1' : '');
         if (narr.mute) hush(); else if (narr.last) speak(narr.last);
         syncBar();
       }
@@ -201,9 +200,10 @@ body.sbd-running .sbd-fab { display: none; }
     snd.classList.toggle('blocked', !!narr.blocked);
     snd.setAttribute('aria-label', narr.blocked ? '瀏覽器擋住聲音，點一下開啟配音' : (narr.mute ? '開啟配音' : '關閉配音'));
     snd.title = narr.blocked ? '點一下開啟聲音' : (narr.mute ? '開啟配音' : '關閉配音');
-    if (narr.audio) {
-      narr.audio.playbackRate = st.speed;
-      if (st.paused) narr.audio.pause(); else if (narr.audio.paused) narr.audio.play().catch(() => {});
+    if (narr.el && narr.playing) {
+      narr.el.playbackRate = st.speed;
+      if (st.paused) { narr.el.pause(); narr.until = Infinity; }
+      else if (narr.el.paused) { narr.el.play().catch(() => {}); narr.until = performance.now() + (narr.el.duration - narr.el.currentTime || 3) * 1000 / st.speed + 1500; }
     }
     ui.prog.style.width = st.total ? Math.round((st.n / st.total) * 100) + '%' : '0';
   }
@@ -328,7 +328,9 @@ body.sbd-running .sbd-fab { display: none; }
   if (voiceQ) SS.setItem(VOICE_KEY, voiceQ);
   const VOICE = SS.getItem(VOICE_KEY) || 'hsiaochen';
   const MUTE_KEY = 'sbd-mute';
-  const narr = { map: null, audio: null, last: null, mute: !!SS.getItem(MUTE_KEY), blocked: false, ready: {} };
+  // 配音預設開啟；靜音只到這次重新整理為止，不會留到下次
+  SS.removeItem(MUTE_KEY);
+  const narr = { map: null, el: null, playing: false, until: 0, last: null, mute: false, blocked: false, ready: {} };
   const narrDir = 'assets/narr/' + VOICE + '/';
   if (VOICE !== 'off') {
     fetch(narrDir + 'manifest.json').then((r) => (r.ok ? r.json() : null)).then((m) => { narr.map = m; if (ui) syncBar(); if (m) preload(m); }).catch(() => {});
@@ -347,25 +349,40 @@ body.sbd-running .sbd-fab { display: none; }
     const go = () => { for (let i = 0; i < 4; i++) one(); };
     if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });
   }
+  /* 全程只用同一個播放器換音檔：每句開新播放器時，偶爾會卡在 0 秒不出聲 */
+  function player() {
+    if (narr.el) return narr.el;
+    const a = new Audio();
+    a.preload = 'auto';
+    a.addEventListener('ended', () => { narr.playing = false; });
+    a.addEventListener('error', () => { narr.playing = false; });
+    narr.el = a;
+    return a;
+  }
   function speak(text) {
     hush();
     narr.last = text;
     const hit = text && narr.map && narr.map[text];
     if (!hit || narr.mute || narr.blocked) return;
-    const a = new Audio(narr.ready[hit.f] || narrDir + hit.f);
+    const a = player();
+    a.src = narr.ready[hit.f] || narrDir + hit.f;
     a.playbackRate = st.speed;
-    narr.audio = a;
-    // 重新載入頁面後還沒點過畫面，瀏覽器會擋自動播放：喇叭鍵變黃，點一下就有聲音，示範照常跑
+    narr.playing = true;
+    narr.until = performance.now() + hit.ms / st.speed + 1500; // 萬一卡住，最多等這麼久就往下走
+    // 重新載入頁面後還沒點過畫面，瀏覽器可能擋自動播放：喇叭鍵變黃，點一下就有聲音，示範照常跑
     a.play().catch((e) => {
-      if (narr.audio === a) narr.audio = null;
+      narr.playing = false;
       if (e && e.name === 'NotAllowedError') { narr.blocked = true; syncBar(); }
     });
-    a.addEventListener('ended', () => { if (narr.audio === a) narr.audio = null; });
   }
-  function hush() { if (narr.audio) { narr.audio.pause(); narr.audio = null; } }
+  function hush() { narr.playing = false; if (narr.el) narr.el.pause(); }
   /* 這句還沒講完就先等，下一步才不會把話切掉 */
   async function spoken() {
-    while (narr.audio && !narr.audio.ended) { await gate(); await sleep(60); }
+    while (narr.playing && !narr.el.ended) {
+      await gate();
+      if (!st.paused && performance.now() > narr.until) break;
+      await sleep(60);
+    }
   }
 
   /* ================= 找元素 ================= */
