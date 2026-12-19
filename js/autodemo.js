@@ -201,7 +201,7 @@ body.sbd-running .sbd-fab { display: none; }
     snd.setAttribute('aria-label', narr.blocked ? '瀏覽器擋住聲音，點一下開啟配音' : (narr.mute ? '開啟配音' : '關閉配音'));
     snd.title = narr.blocked ? '點一下開啟聲音' : (narr.mute ? '開啟配音' : '關閉配音');
     if (narr.el && narr.playing) {
-      narr.el.playbackRate = st.speed;
+      narr.el.playbackRate = narr.el.defaultPlaybackRate = st.speed;
       if (st.paused) { narr.el.pause(); narr.until = Infinity; }
       else if (narr.el.paused) { narr.el.play().catch(() => {}); narr.until = performance.now() + (narr.el.duration - narr.el.currentTime || 3) * 1000 / st.speed + 1500; }
     }
@@ -366,7 +366,9 @@ body.sbd-running .sbd-fab { display: none; }
     if (!hit || narr.mute || narr.blocked) return;
     const a = player();
     a.src = narr.ready[hit.f] || narrDir + hit.f;
+    a.defaultPlaybackRate = st.speed; // 換音檔會把速度重設成 defaultPlaybackRate
     a.playbackRate = st.speed;
+    narr.moved = performance.now(); narr.pos = 0; narr.retry = 0; narr.ms = hit.ms;
     narr.playing = true;
     narr.until = performance.now() + hit.ms / st.speed + 1500; // 萬一卡住，最多等這麼久就往下走
     // 重新載入頁面後還沒點過畫面，瀏覽器可能擋自動播放：喇叭鍵變黃，點一下就有聲音，示範照常跑
@@ -376,6 +378,17 @@ body.sbd-running .sbd-fab { display: none; }
     });
   }
   function hush() { narr.playing = false; if (narr.el) narr.el.pause(); }
+  /* Chrome 偶爾換了音檔卻沒開始播（進度停在原地、沒聲音）：播放中 0.6 秒沒前進就重播這句 */
+  setInterval(() => {
+    const a = narr.el;
+    if (!a || !narr.playing || st.paused || a.ended) return;
+    const now = performance.now();
+    if (a.currentTime !== narr.pos) { narr.pos = a.currentTime; narr.moved = now; return; }
+    if (now - narr.moved > 600 && narr.retry < 2) {
+      narr.retry++; narr.moved = now; narr.until = now + narr.ms / st.speed + 1500;
+      a.load(); a.playbackRate = st.speed; a.play().catch(() => {});
+    }
+  }, 100);
   /* 這句還沒講完就先等，下一步才不會把話切掉 */
   async function spoken() {
     while (narr.playing && !narr.el.ended) {

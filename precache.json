@@ -1,5 +1,5 @@
 {
-"v": "0e46af1c5b",
+"v": "6d6f3cd364",
 "files": {
 "ai.html": "39166e072f",
 "app.html": "bd6b3d2b1d",
@@ -146,7 +146,7 @@
 "js/ai/rules.js": "e9a13b824a",
 "js/ai/score.js": "5d0dcac615",
 "js/app.js": "dd86d18b05",
-"js/autodemo.js": "f64a23f54d",
+"js/autodemo.js": "c6d1f5eec8",
 "js/bank.js": "59b814cdee",
 "js/campaign.js": "603bb05266",
 "js/city-models.js": "8dceb3751f",
